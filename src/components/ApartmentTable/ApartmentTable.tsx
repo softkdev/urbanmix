@@ -6,7 +6,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import { useContext } from 'react';
-import {AppContextProvider} from "../../data/AppContext/AppContextProvider";
+import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { CircularProgress, MenuItem, Select } from '@mui/material';
 
 export default function BasicTable() {
