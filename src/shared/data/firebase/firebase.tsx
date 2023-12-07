@@ -1,5 +1,6 @@
 /* eslint-disable max-len */
 import { FirebaseApp, initializeApp } from 'firebase/app';
+import { getFirebaseCollectionRef, getFirebaseDocumentRef } from "@/shared/data/firebase/helpers.tsx";
 
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
@@ -39,3 +40,14 @@ const firebaseConfig = {
 const app: FirebaseApp = initializeApp(firebaseConfig);
 
 console.log("Firebase is initiated", app)
+
+function getDatabase() {
+  if (!app) {
+    throw Error('Firebase not initiated');
+  }
+
+  return {
+    users: getFirebaseCollectionRef<UserData>('users'),
+    user: (id: string) => getFirebaseDocumentRef<UserData>(`users/${id}`),
+  };
+}

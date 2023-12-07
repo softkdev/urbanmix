@@ -1,0 +1,84 @@
+import {
+  FirestoreDataConverter,
+  WithFieldValue,
+  DocumentData,
+  QueryDocumentSnapshot,
+  getFirestore,
+  collection,
+  doc,
+  getDocs,
+  Query,
+  getDoc,
+  DocumentReference,
+  setDoc,
+  deleteDoc,
+} from 'firebase/firestore';
+// import { reportAppError } from '@/shared/tools/errorReporting.ts';
+
+const converter = function converter<T>(): FirestoreDataConverter<T> {
+  return {
+    toFirestore: (data: WithFieldValue<T>): DocumentData => {
+      return data as DocumentData;
+    },
+    fromFirestore: (snap: QueryDocumentSnapshot) => {
+      return { ...snap.data(), id: snap.id } as T;
+    },
+  };
+};
+
+// helpers
+export function getFirebaseCollectionRef<T>(collectionPath: string) {
+  return collection(getFirestore(), collectionPath).withConverter(converter<T>());
+}
+
+export function getFirebaseDocumentRef<T>(docPath: string) {
+  return doc(getFirestore(), docPath).withConverter(converter<T>());
+}
+
+export async function getFirebaseDocuments<T>(query: Query<T>)
+  : Promise<({ id: string; } & T)[] | T[]> {
+  try {
+    const docsSnap = await getDocs(query);
+    return docsSnap.docs.map((docSnap: QueryDocumentSnapshot<T>) => ({
+      id: docSnap.id,
+      ...docSnap.data(),
+    }));
+  } catch (error) {
+    // reportAppError(error, 'Error getting documents');
+    return [];
+  }
+}
+
+export async function getFirebaseDocument<T>(docRef: DocumentReference<T>)
+  : Promise<({ id: string; } & T) | T | null> {
+  try {
+    const docSnap = await getDoc(docRef);
+    return docSnap.exists() ? {
+      id: docSnap.id,
+      ...docSnap.data(),
+    } : null;
+  } catch (error) {
+    console.error('Error getting document', error);
+    return null;
+  }
+}
+
+// FUCK TYPESCRIPT
+function replaceUndefinedWithNull<T>(obj: T): { [K in keyof T]: T[K] | null } {
+  return Object.keys(obj).reduce((acc, key) => {
+    const k = key as keyof T;
+    acc[k] = obj[k] === undefined ? null : obj[k];
+    return acc;
+  }, {} as { [K in keyof T]: T[K] | null });
+}
+
+export async function setFirebaseDocument<T>(docRef: DocumentReference<T>, data: T) {
+  const cleanData = replaceUndefinedWithNull(data);
+  // @ts-ignore
+  await setDoc(docRef, cleanData);
+  return docRef.id;
+}
+
+export async function deleteFirebaseDocument<T>(docRef: DocumentReference<T>) {
+  await deleteDoc(docRef);
+}

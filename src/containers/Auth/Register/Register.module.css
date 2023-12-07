@@ -1,0 +1,20 @@
+.textfield {
+    width: 100%;
+    max-width: 400px;
+    margin: 10px;
+}
+
+.mainBox {
+    padding: 10px;
+    margin: 0 auto;
+    display: flex;
+    gap: 20px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    left: 0px;
+}

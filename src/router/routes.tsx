@@ -1,15 +1,33 @@
-import { RouteObject } from 'react-router-dom';
+import { Navigate, RouteObject } from "react-router-dom";
 
 import NotFound from '@/pages/NotFound';
 
 import HomePage from '@/pages/Home';
-import MainLayout from "@/layouts/MainLayout";
+import MainLayout from '@/layouts/MainLayout';
+import AuthPage from '@/containers/Auth/AuthPage';
+import Login from '@/containers/Auth/Login/Login';
+import Register from '@/containers/Auth/Register/Register';
+import AuthGuardedOutlet from '@/containers/AuthGuardedOutlet/AuthGuardedOutlet';
 
 const authRoutes: RouteObject[] = [{
-  path: '/',
+  path: '/auth',
   // Auth layout without a navbar can be added here or inside the AuthPage component
-  element: <HomePage />,
-  children: [],
+  element: <AuthPage />,
+  children: [
+    {
+      path: '*',
+      element: <Navigate to="login" replace />,
+      index: true,
+    },
+    {
+      path: 'login',
+      element: <Login />,
+    },
+    {
+      path: 'register',
+      element: <Register />,
+    },
+  ],
 }];
 
 const privateRoutes: RouteObject[] = [{
@@ -17,11 +35,21 @@ const privateRoutes: RouteObject[] = [{
   element: (
     // Main App layout with Nav Bar
     <MainLayout>
-      <HomePage />
+      <AuthGuardedOutlet />
     </MainLayout>
   ),
   errorElement: <NotFound />,
-  children: [],
+  children: [
+    {
+      path: '/dashboard',
+      element: (
+        // Main App layout with Nav Bar
+        <MainLayout>
+          <HomePage />
+        </MainLayout>
+      ),
+    }
+  ],
 }];
 
 const publicRoutes: RouteObject[] = [
