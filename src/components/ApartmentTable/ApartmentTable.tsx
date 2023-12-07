@@ -18,8 +18,9 @@ export default function BasicTable() {
       <Table size="small" sx={{ maxWidth: '100%' }} aria-label="simple table">
         <TableHead>
           <TableRow>
-            <TableCell>Apartment</TableCell>
-            <TableCell align="right">State</TableCell>
+            <TableCell align="center">Apartment</TableCell>
+            <TableCell align="center">Floor</TableCell>
+            <TableCell align="center">State</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -31,10 +32,11 @@ export default function BasicTable() {
                 backgroundColor: row.highlighted ? '#eeeeee' : '',
               }}
             >
-              <TableCell component="th" scope="row">
+              <TableCell align="center" component="th" scope="row">
                 {row.name}
               </TableCell>
-              <TableCell align="right">
+              <TableCell align="center">{row.name.split(' ')[1][0]}</TableCell>
+              <TableCell align="center">
                 <Select
                   size="small"
                   id="demo-simple-select"

@@ -2,7 +2,7 @@
   "compilerOptions": {
     "types": ["node"],
     "paths": {
-      "@/*": ["./src/*"],
+      "@/*": ["./src/*"]
     },
     "target": "ES2020",
     "useDefineForClassFields": true,
@@ -24,6 +24,7 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": [
+    "dist",
     "postcss.config.js",
     "tailwind.config.js",
     "vite.config.ts",

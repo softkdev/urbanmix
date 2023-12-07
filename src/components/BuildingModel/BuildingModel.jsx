@@ -78,11 +78,7 @@ export default function BuildingModel() {
         <color attach="background" args={['#15151a']} />
         <Suspense fallback={null}>
           <Model />
-          <OrbitControls minDistance={850}
-                         maxDistance={850}
-                         enablePan={false}
-                         minPolarAngle={1.2}
-                         maxPolarAngle={1.2} />
+          <OrbitControls  />
           <Environment preset="sunset" />
         </Suspense>
       </Canvas>
