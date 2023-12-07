@@ -1,8 +1,5 @@
-/* eslint-disable max-len */
 import { FirebaseApp, initializeApp } from 'firebase/app';
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const {
   VITE_FIREBASE_APIKEY,
   VITE_FIREBASE_AUTHDOMAIN,
@@ -15,27 +12,16 @@ const {
 } = import.meta.env;
 
 console.log(VITE_ENV);
-// TODO: urbanmix dev firebase
-// const firebaseConfig = {
-//   apiKey: VITE_FIREBASE_APIKEY,
-//   authDomain: VITE_FIREBASE_AUTHDOMAIN,
-//   projectId: VITE_FIREBASE_PROJECTID,
-//   storageBucket: VITE_FIREBASE_STORAGEBUCKET,
-//   messagingSenderId: VITE_FIREBASE_MESSAGINGSENDERID,
-//   appId: VITE_FIREBASE_APPID,
-//   measurementId: VITE_FIREBASE_MEASUREMENTID,
-// };
-
 const firebaseConfig = {
-  apiKey: "AIzaSyAyWRxkFT8VOAJ6ujNXD6XcKeEKgyir4BI",
-  authDomain: "urbanmix-app.firebaseapp.com",
-  projectId: "urbanmix-app",
-  storageBucket: "urbanmix-app.appspot.com",
-  messagingSenderId: "966102405142",
-  appId: "1:966102405142:web:40399ef6a7f1629b6fa537",
-  measurementId: "G-SL7JQ6MC2B"
+  apiKey: VITE_FIREBASE_APIKEY as string,
+  authDomain: VITE_FIREBASE_AUTHDOMAIN as string,
+  projectId: VITE_FIREBASE_PROJECTID as string,
+  storageBucket: VITE_FIREBASE_STORAGEBUCKET as string,
+  messagingSenderId: VITE_FIREBASE_MESSAGINGSENDERID as string,
+  appId: VITE_FIREBASE_APPID as string,
+  measurementId: VITE_FIREBASE_MEASUREMENTID as string,
 };
 
 const app: FirebaseApp = initializeApp(firebaseConfig);
 
-console.log("Firebase is initiated", app)
+console.log('Firebase is initiated', app);

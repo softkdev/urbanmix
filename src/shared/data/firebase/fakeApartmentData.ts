@@ -19,7 +19,7 @@ export const meshMap = {
   imagetostl_mesh9: 'Apt 304',
   imagetostl_mesh23: 'Apt 404',
   imagetostl_mesh18: 'Apt 504',
-}
+};
 
 export const meshMapRev = {
   'Apt 101': 'imagetostl_mesh2',
@@ -42,7 +42,7 @@ export const meshMapRev = {
   'Apt 304': 'imagetostl_mesh9',
   'Apt 404': 'imagetostl_mesh23',
   'Apt 504': 'imagetostl_mesh18',
-}
+};
 
 export interface ApartmentData {
   name: string;

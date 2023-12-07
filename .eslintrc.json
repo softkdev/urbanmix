@@ -7,8 +7,10 @@
     "eslint:recommended",
     "plugin:@typescript-eslint/recommended",
     "plugin:react/recommended",
-    "airbnb-base",
-    "airbnb/rules/react",
+    "airbnb",
+    "airbnb-typescript",
+    "airbnb/hooks",
+    "plugin:prettier/recommended",
     "plugin:@typescript-eslint/recommended-requiring-type-checking"
   ],
   "parser": "@typescript-eslint/parser",
@@ -21,7 +23,8 @@
   "plugins": [
     "@typescript-eslint",
     "react",
-    "import"
+    "import",
+    "prettier"
   ],
   "rules": {
     "react/jsx-filename-extension": [
@@ -40,6 +43,8 @@
     "import/prefer-default-export": "off",
     "react/jsx-one-expression-per-line": "off",
     "react/jsx-props-no-spreading": "off",
+    "react/no-unescaped-entities": "off",
+    "no-nested-ternary": "off",
     "object-curly-spacing": "off",
     "linebreak-style": "off",
     "no-console": "off",
@@ -48,6 +53,7 @@
     "no-unused-vars": "off",
     "no-trailing-spaces": "off",
     "no-param-reassign": "off",
+    "import/no-extraneous-dependencies": "off",
     "import/extensions": "off",
     "@typescript-eslint/no-empty-function": "off",
     "@typescript-eslint/ban-ts-comment": "off",
@@ -57,11 +63,13 @@
       "argsIgnorePattern": "^_",
       "ignoreRestSiblings": true
     }],
-    "react/require-default-props": "off"
+    "react/require-default-props": "off",
+    "react/react-in-jsx-scope": "off"
   },
   "settings": {
     "import/resolver": {
-      "typescript": {}
+      "typescript": {
+      }
     }
   }
 }

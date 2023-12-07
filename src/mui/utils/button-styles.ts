@@ -1,6 +1,6 @@
-import colors from '../colors.ts';
+import colors from '../colors';
 
-type ButtonType = 'primary' | 'secondary' | 'warning' | 'info'
+type ButtonType = 'primary' | 'secondary' | 'warning' | 'info';
 
 export const getContainedButtonStyles = (type: ButtonType) => {
   return {
