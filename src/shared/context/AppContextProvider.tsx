@@ -1,18 +1,19 @@
-import { ApartmentData } from '../ApartmentData.ts';
+import { ApartmentData } from '@/shared/data/firebase/fakeApartmentData.ts';
 import React, { createContext, useEffect, useState } from 'react';
-import { doc, setDoc, getDoc, getFirestore } from "firebase/firestore";
+import { doc, setDoc, getDoc, getFirestore } from 'firebase/firestore';
+
+import '@/shared/data/firebase/firebase.tsx';
 
 export const AppContextProvider = createContext({
-  apartmentData: [] as ApartmentData[],
-  setApartmentData: (() => {}) as React.Dispatch<React.SetStateAction<ApartmentData[]>>,
-  updateApartmentsDB: (() => {}) as (newData: ApartmentData[]) => void,
+    apartmentData: [] as ApartmentData[],
+    setApartmentData: (() => {}) as React.Dispatch<React.SetStateAction<ApartmentData[]>>,
+    updateApartmentsDB: (() => {}) as (newData: ApartmentData[]) => void,
   }
 );
 
 export const AppContext = () => {
   const [apartmentData, setApartmentData] = useState<ApartmentData[]>([]);
   const docRef = doc(getFirestore(), "data", "building1");
-
   useEffect( () => {
     getDoc(docRef).then((docSnap) => {
       if (docSnap.exists()) {
@@ -34,5 +35,5 @@ export const AppContext = () => {
   }
 
 
-  return { value: {apartmentData, setApartmentData, updateApartmentsDB} };
+  return { value: { apartmentData, setApartmentData, updateApartmentsDB } };
 }

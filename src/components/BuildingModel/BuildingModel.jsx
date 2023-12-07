@@ -3,11 +3,11 @@ import * as THREE from "three";
 import {useContext, useLayoutEffect, useRef} from "react";
 import {Canvas} from "@react-three/fiber";
 import { useLoader } from "@react-three/fiber";
-import { GLTFLoader  } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { GLTFLoader  } from "three/examples/jsm/loaders/GLTFLoader";
 import { Environment, OrbitControls } from "@react-three/drei";
 import { Suspense } from "react";
-import {meshMap} from "../../data/ApartmentData";
-import {AppContextProvider} from "../../data/AppContext/AppContextProvider";
+import {meshMap} from "@/shared/data/firebase/fakeApartmentData";
+import {AppContextProvider} from "@/shared/context/AppContextProvider";
 import {CircularProgress} from "@mui/material";
 
 const regular = new THREE.MeshStandardMaterial({ color: "lightgray" });
