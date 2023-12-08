@@ -8,7 +8,10 @@ export const getSelectedOptions = (options: string[], id: string) => {
   return newOptions;
 };
 
-export const convertFirebaseTimestamp = (timestamp:any) => {
+export const convertFirebaseTimestamp = (timestamp: {
+  seconds: number;
+  nanoseconds: number;
+}) => {
   if (timestamp) {
     const seconds = timestamp.seconds || 0;
     const nanoseconds = timestamp.nanoseconds || 0;

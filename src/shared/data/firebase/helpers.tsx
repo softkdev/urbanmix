@@ -28,15 +28,18 @@ const converter = function converter<T>(): FirestoreDataConverter<T> {
 
 // helpers
 export function getFirebaseCollectionRef<T>(collectionPath: string) {
-  return collection(getFirestore(), collectionPath).withConverter(converter<T>());
+  return collection(getFirestore(), collectionPath).withConverter(
+    converter<T>()
+  );
 }
 
 export function getFirebaseDocumentRef<T>(docPath: string) {
   return doc(getFirestore(), docPath).withConverter(converter<T>());
 }
 
-export async function getFirebaseDocuments<T>(query: Query<T>)
-  : Promise<({ id: string; } & T)[] | T[]> {
+export async function getFirebaseDocuments<T>(
+  query: Query<T>
+): Promise<({ id: string } & T)[] | T[]> {
   try {
     const docsSnap = await getDocs(query);
     return docsSnap.docs.map((docSnap: QueryDocumentSnapshot<T>) => ({
@@ -49,14 +52,17 @@ export async function getFirebaseDocuments<T>(query: Query<T>)
   }
 }
 
-export async function getFirebaseDocument<T>(docRef: DocumentReference<T>)
-  : Promise<({ id: string; } & T) | T | null> {
+export async function getFirebaseDocument<T>(
+  docRef: DocumentReference<T>
+): Promise<({ id: string } & T) | T | null> {
   try {
     const docSnap = await getDoc(docRef);
-    return docSnap.exists() ? {
-      id: docSnap.id,
-      ...docSnap.data(),
-    } : null;
+    return docSnap.exists()
+      ? {
+          id: docSnap.id,
+          ...docSnap.data(),
+        }
+      : null;
   } catch (error) {
     console.error('Error getting document', error);
     return null;
@@ -65,14 +71,20 @@ export async function getFirebaseDocument<T>(docRef: DocumentReference<T>)
 
 // FUCK TYPESCRIPT
 function replaceUndefinedWithNull<T>(obj: T): { [K in keyof T]: T[K] | null } {
-  return Object.keys(obj).reduce((acc, key) => {
-    const k = key as keyof T;
-    acc[k] = obj[k] === undefined ? null : obj[k];
-    return acc;
-  }, {} as { [K in keyof T]: T[K] | null });
+  return Object.keys(obj).reduce(
+    (acc, key) => {
+      const k = key as keyof T;
+      acc[k] = obj[k] === undefined ? null : obj[k];
+      return acc;
+    },
+    {} as { [K in keyof T]: T[K] | null }
+  );
 }
 
-export async function setFirebaseDocument<T>(docRef: DocumentReference<T>, data: T) {
+export async function setFirebaseDocument<T>(
+  docRef: DocumentReference<T>,
+  data: T
+) {
   const cleanData = replaceUndefinedWithNull(data);
   // @ts-ignore
   await setDoc(docRef, cleanData);

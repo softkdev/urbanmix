@@ -1,4 +1,4 @@
-import React, {
+import {
   ReactNode,
   useEffect,
   useState,
@@ -18,26 +18,29 @@ import {
   signOut as signOutFirebase,
 } from 'firebase/auth';
 // import LogRocket from 'logrocket';
-import { UserData } from '../interfaces/UserData.tsx';
 import { getUserDataById, saveUser } from '../data/data_connector.tsx';
 
 export interface AuthProviderProps {
-  children: ReactNode | null
+  children: ReactNode | null;
 }
 
 export interface AuthContextModel {
-  isLoading: boolean
-  auth: Auth
-  user: User | null | undefined,
-  userData: UserData | null,
-  signIn: (email: string, password: string) => Promise<UserCredential>
-  signUp: (email: string, password: string, data: Partial<UserData>) => Promise<UserCredential>
-  resetPassword: (email: string) => Promise<void>
-  signOut: () => Promise<void>
+  isLoading: boolean;
+  auth: Auth;
+  user: User | null | undefined;
+  userData: IUserData | null;
+  signIn: (email: string, password: string) => Promise<UserCredential>;
+  signUp: (
+    email: string,
+    password: string,
+    data: Partial<IUserData>
+  ) => Promise<UserCredential>;
+  resetPassword: (email: string) => Promise<void>;
+  signOut: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextModel>(
-  {} as AuthContextModel,
+  {} as AuthContextModel
 );
 
 export function useAuth(): AuthContextModel {
@@ -48,23 +51,40 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const auth = getAuth();
   const [user, setUser] = useState<User | null | undefined>(undefined);
-  const [userData, setUserData] = useState<UserData | null>(null);
+  const [userData, setUserData] = useState<IUserData | null>(null);
 
-  async function signIn(email: string, password: string): Promise<UserCredential> {
+  async function signIn(
+    email: string,
+    password: string
+  ): Promise<UserCredential> {
     setIsLoading(true);
     setUser(undefined);
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const userCredential = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
     setUserData(await getUserDataById(userCredential.user.uid));
     setIsLoading(false);
     return userCredential;
   }
 
-  async function signUp(email: string, password: string, signUpUserData: Partial<UserData>)
-    : Promise<UserCredential> {
+  async function signUp(
+    email: string,
+    password: string,
+    signUpUserData: Partial<UserData>
+  ): Promise<UserCredential> {
     setIsLoading(true);
     setUser(undefined);
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    await saveUser({ ...signUpUserData, id: userCredential.user.uid } as UserData);
+    const userCredential = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+    await saveUser({
+      ...signUpUserData,
+      id: userCredential.user.uid,
+    } as UserData);
     setUserData({ ...signUpUserData, id: userCredential.user.uid } as UserData);
     setIsLoading(false);
     return userCredential;
@@ -104,25 +124,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
     });
   }, []);
 
-  const values = useMemo(() => ({
-    isLoading,
-    auth,
-    user,
-    userData,
-    signIn,
-    signUp,
-    resetPassword,
-    signOut,
-  }), [
-    isLoading,
-    auth,
-    user,
-    userData,
-    signIn,
-    signUp,
-    resetPassword,
-    signOut,
-  ]);
+  const values = useMemo(
+    () => ({
+      isLoading,
+      auth,
+      user,
+      userData,
+      signIn,
+      signUp,
+      resetPassword,
+      signOut,
+    }),
+    [isLoading, auth, user, userData, signIn, signUp, resetPassword, signOut]
+  );
 
   return <AuthContext.Provider value={values}>{children}</AuthContext.Provider>;
 }

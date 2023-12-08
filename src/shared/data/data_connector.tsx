@@ -1,4 +1,9 @@
-export async function saveUser(userToSave: UserData)
-  : Promise<string> {
+export async function saveUser(userToSave: UserData): Promise<string> {
   return saveUserImp(userToSave);
 }
+
+export const getUserDataById = async (
+  userId: string
+): Promise<UserData | null> => {
+  return getUserDataByIdImp(userId);
+};

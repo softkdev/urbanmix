@@ -1,12 +1,15 @@
 import React from 'react';
 import { LinkProps, createTheme } from '@mui/material';
-import { NavLink as RouterLink, NavLinkProps as RouterLinkProps } from 'react-router-dom';
+import {
+  NavLink as RouterLink,
+  NavLinkProps as RouterLinkProps,
+} from 'react-router-dom';
 
-import colors from './colors.ts';
+import colors from './colors';
 import {
   getContainedButtonStyles,
   getOutlinedButtonStyles,
-} from './utils/button-styles.ts';
+} from './utils/button-styles';
 
 const fontFamily = "'Inter', sans-serif";
 
@@ -19,8 +22,9 @@ const LinkBehavior = React.forwardRef<
     <RouterLink
       ref={ref}
       to={href}
-      // eslint-disable-next-line no-nested-ternary
-      className={({ isActive, isPending }) => (isPending ? 'pending' : isActive ? 'active' : '')}
+      className={({ isActive, isPending }) =>
+        isPending ? 'pending' : isActive ? 'active' : ''
+      }
       end
       {...other}
     />

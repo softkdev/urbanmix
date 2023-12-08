@@ -1,14 +1,19 @@
 import React, { useState } from 'react';
 import {
   Alert,
-  Box, Button, Snackbar, Stack, TextField, Typography,
+  Box,
+  Button,
+  Snackbar,
+  Stack,
+  TextField,
+  Typography,
 } from '@mui/material';
 
 import { Link, useNavigate } from 'react-router-dom';
-import styles from './Login.module.css';
 import { useAuth } from '@/shared/context/AuthProvider.tsx';
 import colors from '@/mui/colors';
 import ResetPasswordDialog from '@/containers/Auth/Login/ResetPasswordDialog.tsx';
+import styles from './Login.module.css';
 
 export default function Login() {
   const { signIn, resetPassword } = useAuth();
@@ -37,8 +42,12 @@ export default function Login() {
 
   return (
     <Box className={styles.mainBox} component="form" onSubmit={handleSubmit}>
-      <Typography variant="h4">Welcome to <b>Agasim</b></Typography>
-      <Typography variant="h4">(<b>Ag</b>ile <b>A</b>dvisory <b>Sim</b>ulator)</Typography>
+      <Typography variant="h4">
+        Welcome to <b>Agasim</b>
+      </Typography>
+      <Typography variant="h4">
+        (<b>Ag</b>ile <b>A</b>dvisory <b>Sim</b>ulator)
+      </Typography>
       <TextField
         className={styles.textfield}
         label="Email"
@@ -62,15 +71,13 @@ export default function Login() {
           Invalid login details
         </Typography>
       )}
-      <Button
-        variant="contained"
-        color="primary"
-        type="submit"
-      >
+      <Button variant="contained" color="primary" type="submit">
         Login
       </Button>
       <Typography variant="subtitle2" color={colors.primary}>
-        <Link to="#" onClick={() => setOpenResetDialog(true)}>Forgot Password?</Link>
+        <Link to="#" onClick={() => setOpenResetDialog(true)}>
+          Forgot Password?
+        </Link>
       </Typography>
       <ResetPasswordDialog
         open={openResetDialog}
@@ -83,8 +90,16 @@ export default function Login() {
           <Link to="/auth/register">Sign up</Link>
         </Typography>
       </Stack>
-      <Snackbar open={openSnackbar} autoHideDuration={4000} onClose={() => setOpenSnackbar(false)}>
-        <Alert onClose={() => setOpenSnackbar(false)} severity="success" sx={{ width: '100%' }}>
+      <Snackbar
+        open={openSnackbar}
+        autoHideDuration={4000}
+        onClose={() => setOpenSnackbar(false)}
+      >
+        <Alert
+          onClose={() => setOpenSnackbar(false)}
+          severity="success"
+          sx={{ width: '100%' }}
+        >
           Password reset email was sent!
         </Alert>
       </Snackbar>
