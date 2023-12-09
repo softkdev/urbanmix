@@ -1,4 +1,5 @@
 import colors from '../colors';
+
 type ButtonType = 'primary' | 'secondary' | 'warning' | 'info';
 
 export const getContainedButtonStyles = (type: ButtonType) => {

@@ -1,6 +1,5 @@
 import { Navigate, RouteObject } from 'react-router-dom';
 
-import MainLayout from '@/layouts/MainLayout';
 import AuthLayout from '@/layouts/AuthLayout';
 
 import HomePage from '@/pages/Home';
@@ -43,19 +42,12 @@ const authRoutes: RouteObject[] = [
 const privateRoutes: RouteObject[] = [
   {
     path: '/',
-    element: (
-      // Main App layout with Nav Bar
-      <MainLayout>
-        <AuthGuardedOutlet />
-      </MainLayout>
-    ),
+    element: <AuthGuardedOutlet />,
     errorElement: <NotFoundPage />,
     children: [
       {
         index: true,
-        element: (
-          <HomePage />
-        ),
+        element: <HomePage />,
       },
     ],
   },
@@ -65,9 +57,7 @@ const publicRoutes: RouteObject[] = [
   //  Public layout without a navbar can be added here
   {
     path: '/',
-    element: (
-      <WelcomePage />
-    ),
+    element: <WelcomePage />,
     errorElement: <NotFoundPage />,
     children: [],
   },
