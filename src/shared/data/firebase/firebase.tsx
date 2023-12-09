@@ -1,8 +1,10 @@
 import { FirebaseApp, initializeApp } from 'firebase/app';
 import {
   getFirebaseCollectionRef,
+  getFirebaseDocument,
   getFirebaseDocumentRef,
-} from '@/shared/data/firebase/helpers.tsx';
+  setFirebaseDocument,
+} from '@/shared/data/firebase/helpers';
 
 const {
   VITE_FIREBASE_APIKEY,
@@ -41,4 +43,14 @@ function getDatabase() {
     users: getFirebaseCollectionRef<UserData>('users'),
     user: (id: string) => getFirebaseDocumentRef<UserData>(`users/${id}`),
   };
+}
+
+export async function getUserDataByIdImp(
+  userId: string
+): Promise<UserData | null> {
+  return getFirebaseDocument(getDatabase().user(userId));
+}
+
+export async function saveUserImp(userToSave: UserData): Promise<string> {
+  return setFirebaseDocument(getDatabase().user(userToSave.id), userToSave);
 }

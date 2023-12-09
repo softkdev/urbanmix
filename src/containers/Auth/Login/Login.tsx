@@ -1,19 +1,11 @@
 import React, { useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Snackbar,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Box, Button, Stack, TextField, Typography } from '@mui/material';
 
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '@/shared/context/AuthProvider.tsx';
-import colors from '@/mui/colors';
-import ResetPasswordDialog from '@/containers/Auth/Login/ResetPasswordDialog.tsx';
-import styles from './Login.module.css';
+import { useAuth } from '@/shared/context/AuthProvider';
+import ResetPasswordDialog from '@/containers/Auth/Login/ResetPasswordDialog';
+import { useAlert } from '@/contexts/Alert/AlertContext';
+import AnimationLogo from '@/components/AnimationLogo/AnimationLogo';
 
 export default function Login() {
   const { signIn, resetPassword } = useAuth();
@@ -21,88 +13,112 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [openResetDialog, setOpenResetDialog] = React.useState(false);
-  const [openSnackbar, setOpenSnackbar] = React.useState(false);
+  const { showAlert } = useAlert();
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     try {
+      setLoading(true);
+      // For demonstration, we'll use a setTimeout to show loading animation at least 2s
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
       await signIn(email, password);
       navigate('/');
     } catch (err) {
       setError(true);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleResetPassword = async (emailToReset: string) => {
+  const handleResetPassword = (emailToReset: string) => {
     resetPassword(emailToReset).then(() => {
-      setOpenSnackbar(true);
+      showAlert('Password reset email was sent!', 'success');
     });
   };
 
-  return (
-    <Box className={styles.mainBox} component="form" onSubmit={handleSubmit}>
-      <Typography variant="h4">
-        Welcome to <b>Agasim</b>
+  return !loading ? (
+    <Box
+      component="form"
+      className="flex flex-col w-full items-center"
+      onSubmit={handleSubmit}
+    >
+      <Typography
+        variant="h4"
+        className="text-white text-[25px] font-semibold mb-24"
+      >
+        Welcome Back! Login to your workspace
       </Typography>
-      <Typography variant="h4">
-        (<b>Ag</b>ile <b>A</b>dvisory <b>Sim</b>ulator)
-      </Typography>
-      <TextField
-        className={styles.textfield}
-        label="Email"
-        variant="outlined"
-        onChange={(e) => setEmail(e.target.value)}
-        type="username"
-        required
-        size="small"
-      />
-      <TextField
-        className={styles.textfield}
-        label="Password"
-        type="password"
-        variant="outlined"
-        onChange={(e) => setPassword(e.target.value)}
-        required
-        size="small"
-      />
-      {error && (
-        <Typography variant="subtitle2" color="red">
-          Invalid login details
-        </Typography>
-      )}
-      <Button variant="contained" color="primary" type="submit">
-        Login
-      </Button>
-      <Typography variant="subtitle2" color={colors.primary}>
-        <Link to="#" onClick={() => setOpenResetDialog(true)}>
-          Forgot Password?
-        </Link>
-      </Typography>
+      <div className="flex flex-col w-full max-w-[476px] gap-4">
+        <TextField
+          className="py-4"
+          label="Email"
+          variant="outlined"
+          onChange={(e) => setEmail(e.target.value)}
+          type="username"
+          fullWidth
+          required
+          InputLabelProps={{ shrink: true }}
+        />
+        <TextField
+          className="py-4"
+          label="Password"
+          type="password"
+          fullWidth
+          variant="outlined"
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          InputLabelProps={{ shrink: true }}
+        />
+
+        {error && (
+          <Typography variant="subtitle2" color="red">
+            Invalid login details
+          </Typography>
+        )}
+        <Button variant="contained" color="primary" fullWidth type="submit">
+          Login
+        </Button>
+      </div>
       <ResetPasswordDialog
         open={openResetDialog}
         onClose={() => setOpenResetDialog(false)}
         resetPassword={handleResetPassword}
       />
-      <Stack direction="row" gap={1}>
-        <Typography variant="subtitle2">Don&apos;t have an account?</Typography>
-        <Typography variant="subtitle2" color={colors.primary}>
-          <Link to="/auth/register">Sign up</Link>
+      <Stack direction="row" gap={1} marginTop={1}>
+        <Typography
+          variant="subtitle2"
+          className="text-info-400 cursor-pointer underline hover:no-underline"
+          onClick={() => setOpenResetDialog(true)}
+        >
+          Forgot Password?
         </Typography>
       </Stack>
-      <Snackbar
-        open={openSnackbar}
-        autoHideDuration={4000}
-        onClose={() => setOpenSnackbar(false)}
-      >
-        <Alert
-          onClose={() => setOpenSnackbar(false)}
-          severity="success"
-          sx={{ width: '100%' }}
-        >
-          Password reset email was sent!
-        </Alert>
-      </Snackbar>
+      <Stack direction="row" gap={1} marginTop={5}>
+        <Typography variant="subtitle2" className="text-white">
+          Don&apos;t have an account?
+        </Typography>
+        <Typography variant="subtitle2">
+          <Link
+            to="/auth/register"
+            className="text-info-400 hover:no-underline"
+          >
+            Sign up
+          </Link>
+        </Typography>
+      </Stack>
     </Box>
+  ) : (
+    <Stack direction="column" alignItems="center" gap={1}>
+      <Typography
+        variant="h4"
+        className="text-white text-[25px] font-semibold mb-24"
+      >
+        Launching Aulder Capital Workspace...
+      </Typography>
+      <AnimationLogo />
+    </Stack>
   );
 }

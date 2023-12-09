@@ -1,3 +1,8 @@
+import {
+  saveUserImp,
+  getUserDataByIdImp,
+} from '@/shared/data/firebase/firebase';
+
 export async function saveUser(userToSave: UserData): Promise<string> {
   return saveUserImp(userToSave);
 }

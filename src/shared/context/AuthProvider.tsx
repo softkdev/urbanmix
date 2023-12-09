@@ -18,7 +18,7 @@ import {
   signOut as signOutFirebase,
 } from 'firebase/auth';
 // import LogRocket from 'logrocket';
-import { getUserDataById, saveUser } from '../data/data_connector.tsx';
+import { getUserDataById, saveUser } from '../data/data_connector';
 
 export interface AuthProviderProps {
   children: ReactNode | null;
@@ -28,12 +28,12 @@ export interface AuthContextModel {
   isLoading: boolean;
   auth: Auth;
   user: User | null | undefined;
-  userData: IUserData | null;
+  userData: UserData | null;
   signIn: (email: string, password: string) => Promise<UserCredential>;
   signUp: (
     email: string,
     password: string,
-    data: Partial<IUserData>
+    data: Partial<UserData>
   ) => Promise<UserCredential>;
   resetPassword: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -51,7 +51,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const auth = getAuth();
   const [user, setUser] = useState<User | null | undefined>(undefined);
-  const [userData, setUserData] = useState<IUserData | null>(null);
+  const [userData, setUserData] = useState<UserData | null>(null);
 
   async function signIn(
     email: string,
@@ -76,6 +76,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   ): Promise<UserCredential> {
     setIsLoading(true);
     setUser(undefined);
+
     const userCredential = await createUserWithEmailAndPassword(
       auth,
       email,
@@ -107,10 +108,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       if (loggedUser) {
         if (!userData) {
           setIsLoading(true);
-          const userData = await getUserDataById(loggedUser.uid);
-          setUserData(userData);
+          const userLoadedData = await getUserDataById(loggedUser.uid);
+          setUserData(userLoadedData);
           // LogRocket.identify(loggedUser.uid, {
-          //   name: `${userData?.firstName} ${userData?.lastName}`,
+          //   name: `${userData?.fullName}`,
           //   email: `${userData?.email}`,
           //
           //   isAdmin: `${userData?.isAdmin}`,

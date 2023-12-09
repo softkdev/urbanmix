@@ -1,20 +1,27 @@
 import { Navigate, RouteObject } from 'react-router-dom';
 
-import NotFound from '@/pages/NotFound';
+import MainLayout from '@/layouts/MainLayout';
+import AuthLayout from '@/layouts/AuthLayout';
 
 import HomePage from '@/pages/Home';
-import MainLayout from '@/layouts/MainLayout';
+import WelcomePage from '@/pages/Welcome';
+import NotFoundPage from '@/pages/NotFound';
 
 import AuthPage from '@/containers/Auth/AuthPage';
 import Login from '@/containers/Auth/Login/Login';
 import Register from '@/containers/Auth/Register/Register';
+
 import AuthGuardedOutlet from '@/containers/AuthGuardedOutlet/AuthGuardedOutlet';
 
 const authRoutes: RouteObject[] = [
   {
     path: '/auth',
     // Auth layout without a navbar can be added here or inside the AuthPage component
-    element: <AuthPage />,
+    element: (
+      <AuthLayout>
+        <AuthPage />
+      </AuthLayout>
+    ),
     children: [
       {
         path: '*',
@@ -42,15 +49,12 @@ const privateRoutes: RouteObject[] = [
         <AuthGuardedOutlet />
       </MainLayout>
     ),
-    errorElement: <NotFound />,
+    errorElement: <NotFoundPage />,
     children: [
       {
-        path: '/dashboard',
+        index: true,
         element: (
-          // Main App layout with Nav Bar
-          <MainLayout>
-            <HomePage />
-          </MainLayout>
+          <HomePage />
         ),
       },
     ],
@@ -62,12 +66,9 @@ const publicRoutes: RouteObject[] = [
   {
     path: '/',
     element: (
-      // Main App layout with Nav Bar
-      <MainLayout>
-        <HomePage />
-      </MainLayout>
+      <WelcomePage />
     ),
-    errorElement: <NotFound />,
+    errorElement: <NotFoundPage />,
     children: [],
   },
 ];

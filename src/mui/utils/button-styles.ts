@@ -1,9 +1,9 @@
 import colors from '../colors';
-
 type ButtonType = 'primary' | 'secondary' | 'warning' | 'info';
 
 export const getContainedButtonStyles = (type: ButtonType) => {
   return {
+    backgroundColor: type,
     borderColor: colors[`${type}-50`],
 
     ':hover': {

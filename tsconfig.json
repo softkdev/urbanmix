@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "baseUrl": "./",
     "types": ["node"],
     "paths": {
       "@/*": ["./src/*"]
@@ -24,6 +25,7 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": [
+    "types",
     "postcss.config.js",
     "tailwind.config.js",
     "vite.config.ts",

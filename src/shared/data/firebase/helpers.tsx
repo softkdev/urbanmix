@@ -71,7 +71,7 @@ export async function getFirebaseDocument<T>(
 
 // FUCK TYPESCRIPT
 function replaceUndefinedWithNull<T>(obj: T): { [K in keyof T]: T[K] | null } {
-  return Object.keys(obj).reduce(
+  return Object.keys(obj as any).reduce(
     (acc, key) => {
       const k = key as keyof T;
       acc[k] = obj[k] === undefined ? null : obj[k];
