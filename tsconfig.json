@@ -29,7 +29,8 @@
     "tailwind.config.js",
     "vite.config.ts",
     ".eslintrc.json",
-    "src"
+    "src",
+    "dts"
   ],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

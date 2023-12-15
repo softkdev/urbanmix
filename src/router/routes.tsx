@@ -5,14 +5,14 @@ import NotFound from '@/pages/NotFound';
 import HomePage from '@/pages/Home';
 import MainLayout from '@/layouts/MainLayout';
 
-const authRoutes: RouteObject[] = [
-  {
-    path: '/',
-    // Auth layout without a navbar can be added here or inside the AuthPage component
-    element: <HomePage />,
-    children: [],
-  },
-];
+// const authRoutes: RouteObject[] = [
+//   {
+//     path: '/',
+//     // Auth layout without a navbar can be added here or inside the AuthPage component
+//     element: <HomePage />,
+//     children: [],
+//   },
+// ];
 
 const privateRoutes: RouteObject[] = [
   {
@@ -28,25 +28,25 @@ const privateRoutes: RouteObject[] = [
   },
 ];
 
-const publicRoutes: RouteObject[] = [
-  //  Public layout without a navbar can be added here
-  {
-    path: '/',
-    element: (
-      // Main App layout with Nav Bar
-      <MainLayout>
-        <HomePage />
-      </MainLayout>
-    ),
-    errorElement: <NotFound />,
-    children: [],
-  },
-];
+// const publicRoutes: RouteObject[] = [
+//   //  Public layout without a navbar can be added here
+//   {
+//     path: '/',
+//     element: (
+//       // Main App layout with Nav Bar
+//       <MainLayout>
+//         <HomePage />
+//       </MainLayout>
+//     ),
+//     errorElement: <NotFound />,
+//     children: [],
+//   },
+// ];
 
 const routes: RouteObject[] = [
-  ...authRoutes,
+  // ...authRoutes,
   ...privateRoutes,
-  ...publicRoutes,
+  // ...publicRoutes,
 ];
 
 export default routes;

@@ -1,7 +1,7 @@
 import React, { createContext, useEffect, useState } from 'react';
 
-import { ApartmentData } from '@/shared/data/firebase/fakeApartmentData';
 import { doc, setDoc, getDoc, getFirestore } from 'firebase/firestore';
+import { ApartmentData } from '@/shared/data/firebase/fakeApartmentData';
 
 import '@/shared/data/firebase/firebase.tsx';
 
