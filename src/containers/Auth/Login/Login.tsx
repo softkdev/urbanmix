@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Box, Button, Stack, TextField, Typography } from '@mui/material';
 
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/shared/context/AuthProvider';
 import ResetPasswordDialog from '@/containers/Auth/Login/ResetPasswordDialog';
 import { useAlert } from '@/contexts/Alert/AlertContext';
@@ -14,8 +14,11 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [openResetDialog, setOpenResetDialog] = React.useState(false);
+  const [openResetDialog, setOpenResetDialog] = useState(false);
   const { showAlert } = useAlert();
+  const location = useLocation();
+
+  const from = location.state?.from || '/';
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -25,7 +28,7 @@ export default function Login() {
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
       await signIn(email, password);
-      navigate('/');
+      navigate(from, { replace: true });
     } catch (err) {
       setError(true);
     } finally {
@@ -47,7 +50,7 @@ export default function Login() {
     >
       <Typography
         variant="h4"
-        className="text-white text-[25px] font-semibold mb-24"
+        className="text-white text-base sm:text-[25px] font-semibold mb-10 sm:mb-24"
       >
         Welcome Back! Login to your workspace
       </Typography>
@@ -101,10 +104,7 @@ export default function Login() {
           Don&apos;t have an account?
         </Typography>
         <Typography variant="subtitle2">
-          <Link
-            to="/auth/register"
-            className="text-info-400 hover:no-underline"
-          >
+          <Link to="/register" className="text-info-400 hover:no-underline">
             Sign up
           </Link>
         </Typography>

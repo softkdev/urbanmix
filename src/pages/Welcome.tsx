@@ -8,13 +8,13 @@ const Welcome: FC = () => {
         <img src="/logo.svg" alt="Logo" className="mb-8" />
         <div className="flex items-center bg-primary p-3 justify-center w-1/2 rounded-full">
           <Link
-            to="/auth/login"
+            to="/login"
             className="text-white  pr-16 border-0 border-solid border-r border-white"
           >
             Login
           </Link>
           <Link
-            to="/auth/register"
+            to="/register"
             className="text-white pl-16 border-0 border-solid border-l border-white"
           >
             Sign Up

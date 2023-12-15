@@ -31,6 +31,7 @@ export default function Register() {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
     if (password !== confirmPassword) {
       setError('Passwords do not match!');
       return;
@@ -79,7 +80,7 @@ export default function Register() {
     >
       <Typography
         variant="h4"
-        className="text-white text-[25px] font-semibold mb-16"
+        className="text-white text-lg sm:text-[25px] font-semibold mb-10 sm:mb-16"
       >
         Create an account
       </Typography>
@@ -134,6 +135,7 @@ export default function Register() {
         />
         <TextField
           required
+          defaultValue=""
           className="py-4"
           select
           onChange={(e) =>
@@ -165,7 +167,7 @@ export default function Register() {
           Already have an account?
         </Typography>
         <Typography variant="subtitle2">
-          <Link to="/auth/login" className="text-info-400 hover:no-underline">
+          <Link to="/login" className="text-info-400 hover:no-underline">
             Log in
           </Link>
         </Typography>

@@ -37,3 +37,9 @@
 .animation-rotate-logo {
   animation: rotate-logo 1s linear infinite;
 }
+
+@supports (-webkit-touch-callout: none) {
+  .h-screen {
+    height: -webkit-fill-available;
+  }
+}
