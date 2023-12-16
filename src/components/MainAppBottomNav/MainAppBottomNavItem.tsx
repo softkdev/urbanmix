@@ -8,7 +8,7 @@ type Props = {
 const MainAppBottomNavItem: FC<Props> = ({ icon }) => {
   return (
     <div
-      className="flex items-center justify-center shrink-0 w-[60px] h-[60px]
+      className="hover:opacity-80 flex items-center justify-center shrink-0 w-[52px] h-[52px]
         border-[3px] border-black bg-charade rounded-full cursor-pointer"
     >
       <AppIcon name={icon} />

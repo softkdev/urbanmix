@@ -10,7 +10,7 @@ type Props = {
 const MainAppAction: FC<Props> = ({ title, icon, isBig }) => {
   return (
     <div
-      className={`flex flex-col justify-center items-center shrink-0 w-[65px] h-[65px]
+      className={`hover:opacity-80 flex flex-col justify-center items-center shrink-0 w-[65px] h-[65px]
         border-[3px] border-tuna bg-mirage rounded-full cursor-pointer ${
           isBig && 'w-[85px] h-[85px]'
         }`}

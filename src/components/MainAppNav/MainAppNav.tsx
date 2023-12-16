@@ -1,4 +1,4 @@
-import { Link } from '@mui/material';
+import { Link, Typography } from '@mui/material';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 const MainAppNav = () => {
@@ -14,8 +14,10 @@ const MainAppNav = () => {
 
       <div className="flex items-center gap-40">
         {...items.map((i) => (
-          <Link key={i.link} href={i.link} className="font-poppins text-gray">
-            {i.title}
+          <Link key={i.link} href={i.link} className="font-poppins no-underline">
+            <Typography variant="body2" color="gray">
+              {i.title}
+            </Typography>
           </Link>
         ))}
       </div>
