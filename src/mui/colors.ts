@@ -1,22 +1,22 @@
 const colors = {
-  primary: '#007AFF',
-  'primary-900': '#001833',
-  'primary-800': '#003166',
-  'primary-700': '#004999',
-  'primary-600': '#0062CC',
-  'primary-400': '#3395FF',
-  'primary-300': '#66AFFF',
+  white: '#FFF',
+
+  primary: '#F528A9',
+  'primary-900': '#F13CA6',
+  'primary-800': '#E752A2',
+  'primary-700': '#DD68A0',
+  'primary-600': '#D2839E',
+  'primary-400': '#C79E9C',
+  'primary-300': '#BDBA9A',
   'primary-200': '#99CAFF',
   'primary-100': '#CCE4FF',
   'primary-50': '#E6F2FF',
   'primary-25': '#F2F8FF',
-
   info: '#3A3A3C',
-  'info-900': '#111112',
   'info-800': '#28282A',
   'info-700': '#28282A',
   'info-600': '#28282A',
-  'info-400': '#58585A',
+  'info-400': '#5C5B66',
   'info-300': '#757577',
   'info-200': '#939395',
   'info-100': '#B0B0B2',
@@ -56,21 +56,6 @@ const colors = {
 
   stroke: '#F6F9FC',
   stroke2: '#DDE5EC',
-
-  epics: {
-    purple: '#4545F4',
-    pink: '#F445E3',
-    cyan: '#31B3DC',
-    orange: '#F49945',
-    coral: '#FF907D',
-    'pink-light': '#FF69B2',
-    'pink-light-2': '#FF85A7',
-    yellow: '#FFC65E',
-    grey: '#A7B1E8',
-    green: '#25C196',
-    'light-blue': '#00B2FF',
-    blue: '#0060E0',
-  },
 };
 
 export default colors;

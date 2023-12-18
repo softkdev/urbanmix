@@ -63,6 +63,11 @@
     "import/extensions": "off",
     "@typescript-eslint/no-empty-function": "off",
     "@typescript-eslint/ban-ts-comment": "off",
+    "@typescript-eslint/no-misused-promises": "off",
+    "react-hooks/exhaustive-deps": "off",
+    "no-promise-executor-return": "off",
+    "@typescript-eslint/no-floating-promises": "off",
+    "jsx-a11y/alt-text": "off",
     "max-len": ["error", { "code": 120 }],
     "@typescript-eslint/no-unused-vars": ["error", {
       "args": "all",

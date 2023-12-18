@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /** @type {import('tailwindcss').Config} */
 
-import muiColors from './src/mui/colors.ts';
+import muiColors from './src/mui/colors';
 
 const spacing = Array.from({ length: 51 }, (_, i) => i).reduce(
   (prev, current) => {
@@ -15,39 +15,40 @@ const spacing = Array.from({ length: 51 }, (_, i) => i).reduce(
 
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  margin: (theme, { negative }) => ({
+    ...theme('spacing'),
+    ...negative(theme('spacing')),
+  }),
+  padding: (theme) => theme('spacing'),
+  space: (theme, { negative }) => ({
+    ...theme('spacing'),
+    ...negative(theme('spacing')),
+  }),
+  minHeight: (theme) => ({
+    ...theme('spacing'),
+  }),
+  height: (theme) => theme('spacing'),
+  maxHeight: (theme, { negative }) => ({
+    ...theme('spacing'),
+    ...negative(theme('spacing')),
+  }),
+  minWidth: (theme) => ({
+    ...theme('spacing'),
+    ...theme('maxWidth'),
+  }),
+  width: (theme) => theme('spacing'),
+  maxWidth: (theme, { breakpoints }) => ({
+    ...theme('spacing'),
+    ...breakpoints(theme('screens')),
+  }),
+  gap: (theme) => theme('spacing'),
+  inset: (theme, { negative }) => ({
+    ...theme('width'),
+    ...negative(theme('width')),
+  }),
   theme: {
     extend: {
-      margin: (theme, { negative }) => ({
-        ...theme('spacing'),
-        ...negative(theme('spacing')),
-      }),
-      padding: (theme) => theme('spacing'),
-      space: (theme, { negative }) => ({
-        ...theme('spacing'),
-        ...negative(theme('spacing')),
-      }),
-      minHeight: (theme) => ({
-        ...theme('spacing'),
-      }),
-      height: (theme) => theme('spacing'),
-      maxHeight: (theme, { negative }) => ({
-        ...theme('spacing'),
-        ...negative(theme('spacing')),
-      }),
-      minWidth: (theme) => ({
-        ...theme('spacing'),
-        ...theme('maxWidth'),
-      }),
-      width: (theme) => theme('spacing'),
-      maxWidth: (theme, { breakpoints }) => ({
-        ...theme('spacing'),
-        ...breakpoints(theme('screens')),
-      }),
-      gap: (theme) => theme('spacing'),
-      inset: (theme, { negative }) => ({
-        ...theme('width'),
-        ...negative(theme('width')),
-      }),
+
       keyframes: {
         highlightNew: {
           from: { backgroundColor: '#b6bee3' },

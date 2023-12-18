@@ -1,52 +1,62 @@
 import { RouteObject } from 'react-router-dom';
 
-import NotFound from '@/pages/NotFound';
+import AuthLayout from '@/layouts/AuthLayout';
 
 import HomePage from '@/pages/Home';
-import MainLayout from '@/layouts/MainLayout';
+import WelcomePage from '@/pages/Welcome';
+import NotFoundPage from '@/pages/NotFound';
 
-// const authRoutes: RouteObject[] = [
-//   {
-//     path: '/',
-//     // Auth layout without a navbar can be added here or inside the AuthPage component
-//     element: <HomePage />,
-//     children: [],
-//   },
-// ];
+import Login from '@/containers/Auth/Login/Login';
+import Register from '@/containers/Auth/Register/Register';
+
+import PublicRoutes from '@/containers/PublicRoutes';
+import PrivateRoutes from '@/containers/PrivateRoutes';
 
 const privateRoutes: RouteObject[] = [
   {
     path: '/',
-    element: (
-      // Main App layout with Nav Bar
-      <MainLayout>
-        <HomePage />
-      </MainLayout>
-    ),
-    errorElement: <NotFound />,
-    children: [],
+    element: <PrivateRoutes />,
+    errorElement: <NotFoundPage />,
+    children: [
+      {
+        index: true,
+        element: <HomePage />,
+      },
+    ],
   },
 ];
 
-// const publicRoutes: RouteObject[] = [
-//   //  Public layout without a navbar can be added here
-//   {
-//     path: '/',
-//     element: (
-//       // Main App layout with Nav Bar
-//       <MainLayout>
-//         <HomePage />
-//       </MainLayout>
-//     ),
-//     errorElement: <NotFound />,
-//     children: [],
-//   },
-// ];
+const publicRoutes: RouteObject[] = [
+  {
+    path: '/',
+    element: <PublicRoutes />,
+    errorElement: <NotFoundPage />,
 
-const routes: RouteObject[] = [
-  // ...authRoutes,
-  ...privateRoutes,
-  // ...publicRoutes,
+    children: [
+      {
+        path: 'welcome',
+        element: <WelcomePage />,
+      },
+      {
+        path: 'login',
+        element: (
+          <AuthLayout>
+            <Login />
+          </AuthLayout>
+        ),
+      },
+      {
+        path: 'register',
+        element: (
+          <AuthLayout>
+            <Register />
+          </AuthLayout>
+        ),
+      },
+    ],
+  },
 ];
+
+const routes: RouteObject[] = [...privateRoutes, ...publicRoutes];
 
 export default routes;

@@ -36,15 +36,6 @@ const theme = createTheme({
   palette: {
     primary: {
       main: colors.primary,
-      900: colors['primary-900'],
-      800: colors['primary-800'],
-      700: colors['primary-700'],
-      600: colors['primary-600'],
-      400: colors['primary-400'],
-      300: colors['primary-300'],
-      200: colors['primary-200'],
-      100: colors['primary-100'],
-      50: colors['primary-50'],
     },
     secondary: {
       main: colors.secondary,
@@ -60,7 +51,6 @@ const theme = createTheme({
     },
     info: {
       main: colors.info,
-      900: colors['info-900'],
       400: colors['info-400'],
       300: colors['info-300'],
       200: colors['info-200'],
@@ -84,9 +74,8 @@ const theme = createTheme({
   /* ---------- TYPOGRAPHY ---------- */
   typography: {
     fontFamily,
-
     allVariants: {
-      color: colors.info,
+      color: colors.white,
       fontFamily,
     },
 
@@ -136,6 +125,14 @@ const theme = createTheme({
 
   /* ---------- COMPONENTS ---------- */
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: {
+          backgroundColor: 'black',
+          color: 'white',
+        },
+      },
+    },
     /* ---------- BUTTON ---------- */
     MuiButtonBase: {
       defaultProps: {
@@ -186,19 +183,19 @@ const theme = createTheme({
 
         sizeSmall: {
           height: '36px',
-          borderRadius: '6px',
+          borderRadius: '4px',
           padding: '0 18px',
           fontSize: '14px',
         },
         sizeMedium: {
-          height: '42px',
-          borderRadius: '8px',
+          height: '40px',
+          borderRadius: '4px',
           padding: '0 24px',
           fontSize: '16px',
         },
         sizeLarge: {
           height: '48px',
-          borderRadius: '8px',
+          borderRadius: '4px',
           padding: '0 30px',
           fontSize: '18px',
           fontWeight: '400',
@@ -206,11 +203,11 @@ const theme = createTheme({
 
         root: {
           boxShadow: 'none',
-          border: '1px solid',
           textTransform: 'none',
           display: 'flex',
           alignItems: 'center',
           gap: '5px',
+          borderRadius: '4px',
 
           ':hover': {
             boxShadow: 'none',
@@ -230,8 +227,16 @@ const theme = createTheme({
           '& input, & input::placeholder': {
             fontSize: '16px',
             lineHeight: '16px',
+            backgroundColor: colors.white,
+            borderRadius: '4px',
+            color: colors['info-400'],
           },
 
+          '.MuiSelect-select': {
+            padding: '8px 14px',
+            backgroundColor: colors.white,
+            borderRadius: '4px',
+          },
           '.MuiInputBase-sizeSmall': {
             '& input, & input::placeholder': {
               fontSize: '14px',
@@ -240,17 +245,20 @@ const theme = createTheme({
           },
 
           '.MuiInputBase-root:not(.MuiInputBase-sizeSmall) input': {
-            padding: '12px 14px',
+            padding: '9px 14px',
           },
 
           '& fieldset': {
-            borderRadius: '12px',
             borderColor: colors.stroke2,
             transition: 'border .2s',
           },
 
+          '.Mui-focused  fieldset': {
+            border: `none`,
+            color: `${colors.white}`,
+          },
           '&:hover .MuiInputBase-root:not(.Mui-focused) fieldset': {
-            borderColor: `${colors['primary-200']} !important`,
+            borderColor: `${colors.white} !important`,
           },
         },
       },
@@ -314,6 +322,7 @@ const theme = createTheme({
           padding: '6px 12px',
           borderRadius: '8px',
           fontSize: '16px',
+          color: colors['info-700'],
 
           '&:hover': {
             backgroundColor: colors.stroke,
