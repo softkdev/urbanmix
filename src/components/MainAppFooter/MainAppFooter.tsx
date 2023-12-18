@@ -17,7 +17,7 @@ const MainAppFooter = () => {
   );
 
   return (
-    <div className="relative w-full h-[110px] shrink-0">
+    <div className="relative w-full h-[93px] shrink-0">
       <MainAppLayoutPattern
         largeSlot={largeSlot}
         smallSlot={<MainAppBottomNav />}
