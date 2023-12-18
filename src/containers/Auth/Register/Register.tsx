@@ -80,13 +80,13 @@ export default function Register() {
     >
       <Typography
         variant="h4"
-        className="text-white text-lg sm:text-[25px] font-semibold mb-10 sm:mb-16"
+        className="text-white text-lg sm:text-[25px] font-semibold mb-[40px] sm:mb-[64px]"
       >
         Create an account
       </Typography>
-      <div className="flex flex-col w-full max-w-[476px] gap-4">
+      <div className="flex flex-col w-full max-w-[476px] gap-16">
         <TextField
-          className="py-4"
+          className="py-16"
           label="Full Name"
           variant="outlined"
           onChange={(e) =>
@@ -100,7 +100,7 @@ export default function Register() {
           InputLabelProps={{ shrink: true }}
         />
         <TextField
-          className="py-4"
+          className="py-16"
           fullWidth
           label="Email"
           variant="outlined"
@@ -114,7 +114,7 @@ export default function Register() {
           InputLabelProps={{ shrink: true }}
         />
         <TextField
-          className="py-4"
+          className="py-16"
           label="Password"
           fullWidth
           variant="outlined"
@@ -124,7 +124,7 @@ export default function Register() {
           InputLabelProps={{ shrink: true }}
         />
         <TextField
-          className="py-4"
+          className="py-16"
           label="Confirm Password"
           fullWidth
           variant="outlined"
@@ -136,7 +136,7 @@ export default function Register() {
         <TextField
           required
           defaultValue=""
-          className="py-4"
+          className="py-16"
           select
           onChange={(e) =>
             setUserData((prevUserData) => {
@@ -177,7 +177,7 @@ export default function Register() {
     <Stack direction="column" alignItems="center" gap={1}>
       <Typography
         variant="h4"
-        className="text-white text-[25px] font-semibold mb-24"
+        className="text-white text-[25px] font-semibold mb-[96px]"
       >
         Launching Aulder Capital Workspace...
       </Typography>

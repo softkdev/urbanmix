@@ -11,7 +11,7 @@ import {
   getOutlinedButtonStyles,
 } from './utils/button-styles';
 
-const fontFamily = "'Inter', sans-serif";
+const fontFamily = "'Poppins', sans-serif";
 
 const LinkBehavior = React.forwardRef<
   HTMLAnchorElement,
@@ -101,8 +101,25 @@ const theme = createTheme({
     body2: {
       fontSize: '16px',
     },
+
+    body2Medium: {
+      fontSize: '16px',
+      fontWeight: '500',
+    },
+
     caption: {
       fontSize: '14px',
+    },
+    caption2: {
+      fontSize: '12px',
+    },
+    captionMedium: {
+      fontSize: '14px',
+      fontWeight: '500',
+    },
+    captionLight: {
+      fontSize: '14px',
+      fontWeight: '300',
     },
   },
 

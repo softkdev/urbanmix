@@ -54,9 +54,9 @@ export default function Login() {
       >
         Welcome Back! Login to your workspace
       </Typography>
-      <div className="flex flex-col w-full max-w-[476px] gap-4">
+      <div className="flex flex-col w-full max-w-[476px] gap-16">
         <TextField
-          className="py-4"
+          className="py-16"
           label="Email"
           variant="outlined"
           onChange={(e) => setEmail(e.target.value)}
@@ -66,7 +66,7 @@ export default function Login() {
           InputLabelProps={{ shrink: true }}
         />
         <TextField
-          className="py-4"
+          className="py-16"
           label="Password"
           type="password"
           fullWidth
@@ -114,7 +114,7 @@ export default function Login() {
     <Stack direction="column" alignItems="center" gap={1}>
       <Typography
         variant="h4"
-        className="text-white text-[25px] font-semibold mb-24"
+        className="text-white text-[25px] font-semibold mb-[96px]"
       >
         Launching Aulder Capital Workspace...
       </Typography>
