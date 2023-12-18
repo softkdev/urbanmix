@@ -158,7 +158,7 @@ export default function Register() {
             {error}
           </Typography>
         )}
-        <Button variant="contained" color="primary" type="submit">
+        <Button variant="contained" className="bg-primary" type="submit">
           Sign up
         </Button>
       </div>
