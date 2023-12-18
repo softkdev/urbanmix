@@ -14,7 +14,11 @@ const MainAppNav = () => {
 
       <div className="flex items-center gap-40">
         {...items.map((i) => (
-          <Link key={i.link} href={i.link} className="font-poppins no-underline">
+          <Link
+            key={i.link}
+            href={i.link}
+            className="font-poppins no-underline"
+          >
             <Typography variant="body2" color="gray">
               {i.title}
             </Typography>

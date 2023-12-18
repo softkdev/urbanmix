@@ -3,6 +3,8 @@ import { RouteObject } from 'react-router-dom';
 import NotFound from '@/pages/NotFound';
 
 import HomePage from '@/pages/Home';
+import PortfolioPage from '@/pages/Portfolio';
+
 import MainLayout from '@/layouts/MainLayout';
 
 // const authRoutes: RouteObject[] = [
@@ -21,6 +23,17 @@ const privateRoutes: RouteObject[] = [
       // Main App layout with Nav Bar
       <MainLayout>
         <HomePage />
+      </MainLayout>
+    ),
+    errorElement: <NotFound />,
+    children: [],
+  },
+  {
+    path: '/portfolio',
+    element: (
+      // Main App layout with Nav Bar
+      <MainLayout>
+        <PortfolioPage />
       </MainLayout>
     ),
     errorElement: <NotFound />,
