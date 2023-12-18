@@ -1,0 +1,100 @@
+import { useMemo } from 'react';
+
+import { Project, UnitStatus, UnitType } from './mockData';
+
+import BuildingInfo from './BuildingInfo';
+import ProjectView from './ProjectView';
+import ProjectDoughnutChart from './ProjectDoughnutChart';
+import ProjectStatusList from './ProjectStatusList';
+
+export const filterColors = {
+  [UnitStatus.NOTICE]: '#D9D9D9',
+  [UnitStatus.INSPECT]: '#CD3185',
+  [UnitStatus.TURNOVER]: '#F8BE1C',
+  [UnitStatus.LEASE]: '#71DC6D',
+  [UnitStatus.DONE]: '#D9D9D9',
+};
+
+type ProjectSlideProps = {
+  project: Project;
+  filter?: UnitStatus;
+};
+
+const ProjectSlide = ({ filter, project }: ProjectSlideProps) => {
+  const unitsStatisticData = useMemo(() => {
+    const types = [
+      UnitType.A,
+      UnitType.B,
+      UnitType.C,
+      UnitType.D,
+      UnitType.E,
+      UnitType.F,
+    ];
+    const statuses = [
+      UnitStatus.NOTICE,
+      UnitStatus.INSPECT,
+      UnitStatus.TURNOVER,
+      UnitStatus.LEASE,
+      UnitStatus.DONE,
+    ];
+
+    if (filter) {
+      return types.map((unitType) => ({
+        label: `${filter} ${unitType} type`,
+        type: `${unitType}`,
+        points: project.buildings[0].units
+          .filter((item) => item.status === filter)
+          .filter((item) => item.type === unitType).length,
+        color: filterColors[filter],
+      }));
+    }
+
+    return statuses.map((status) => ({
+      label: `${status}`,
+      type: '',
+      points: project.buildings[0].units.filter(
+        (item) => item.status === status
+      ).length,
+      color: filterColors[status],
+    }));
+  }, [filter, project.buildings]);
+
+  return (
+    <ProjectView
+      projectId={project.id}
+      buildingId={
+        project.buildings.length === 1 ? project.buildings[0].id : null
+      }
+      filter={filter}
+      coverImagePath={project.coverImagePath}
+      name={project.name}
+      address={project.address}
+      detailInfo={
+        <BuildingInfo
+          type={project.buildings[0].type}
+          units={project.buildings[0].units.length}
+          yearBuilt={project.buildings[0].yearBuilt}
+          avgSFUnits={1046}
+          buildings={project.buildings.length}
+          floors={project.buildings[0].floors}
+        />
+      }
+      circleChartComponent={
+        <ProjectDoughnutChart
+          label="Units"
+          totalPoints={project.buildings[0].units.length}
+          data={unitsStatisticData}
+          className="h-[45px] w-[45px]"
+        />
+      }
+      statusList={
+        <ProjectStatusList
+          totalPoints={project.buildings[0].units.length}
+          statuses={unitsStatisticData}
+        />
+      }
+    />
+  );
+};
+
+export default ProjectSlide;
