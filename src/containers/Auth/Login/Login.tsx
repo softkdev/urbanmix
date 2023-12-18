@@ -81,7 +81,7 @@ export default function Login() {
             Invalid login details
           </Typography>
         )}
-        <Button variant="contained" color="primary" fullWidth type="submit">
+        <Button variant="contained" className="bg-primary" fullWidth type="submit">
           Login
         </Button>
       </div>
