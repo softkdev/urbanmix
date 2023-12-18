@@ -54,7 +54,7 @@ const colors = {
   'info-light-600': '#D2DDE9',
   'info-light-50': '#FAFCFD',
 
-  stroke: '#F6F9FC',
+  stroke: '#54EAFF',
   stroke2: '#DDE5EC',
 
   epics: {
