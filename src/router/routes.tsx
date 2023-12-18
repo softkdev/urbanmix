@@ -1,65 +1,68 @@
 import { RouteObject } from 'react-router-dom';
 
-import NotFound from '@/pages/NotFound';
+import AuthLayout from '@/layouts/AuthLayout';
 
 import HomePage from '@/pages/Home';
 import PortfolioPage from '@/pages/Portfolio';
+import WelcomePage from '@/pages/Welcome';
+import NotFoundPage from '@/pages/NotFound';
 
-import MainLayout from '@/layouts/MainLayout';
+import Login from '@/containers/Auth/Login/Login';
+import Register from '@/containers/Auth/Register/Register';
 
-// const authRoutes: RouteObject[] = [
-//   {
-//     path: '/',
-//     // Auth layout without a navbar can be added here or inside the AuthPage component
-//     element: <HomePage />,
-//     children: [],
-//   },
-// ];
+import PublicRoutes from '@/containers/PublicRoutes';
+import PrivateRoutes from '@/containers/PrivateRoutes';
 
 const privateRoutes: RouteObject[] = [
   {
     path: '/',
-    element: (
-      // Main App layout with Nav Bar
-      <MainLayout>
-        <HomePage />
-      </MainLayout>
-    ),
-    errorElement: <NotFound />,
-    children: [],
+    element: <PrivateRoutes />,
+    errorElement: <NotFoundPage />,
+
+    children: [
+      {
+        index: true,
+        element: <HomePage />,
+      },
+      {
+        path: 'portfolio',
+        element: <PortfolioPage />,
+      },
+    ],
   },
+];
+
+const publicRoutes: RouteObject[] = [
   {
-    path: '/portfolio',
-    element: (
-      // Main App layout with Nav Bar
-      <MainLayout>
-        <PortfolioPage />
-      </MainLayout>
-    ),
-    errorElement: <NotFound />,
-    children: [],
+    path: '/',
+    element: <PublicRoutes />,
+    errorElement: <NotFoundPage />,
+
+    children: [
+      {
+        path: 'welcome',
+        element: <WelcomePage />,
+      },
+      {
+        path: 'login',
+        element: (
+          <AuthLayout>
+            <Login />
+          </AuthLayout>
+        ),
+      },
+      {
+        path: 'register',
+        element: (
+          <AuthLayout>
+            <Register />
+          </AuthLayout>
+        ),
+      },
+    ],
   },
 ];
 
-// const publicRoutes: RouteObject[] = [
-//   //  Public layout without a navbar can be added here
-//   {
-//     path: '/',
-//     element: (
-//       // Main App layout with Nav Bar
-//       <MainLayout>
-//         <HomePage />
-//       </MainLayout>
-//     ),
-//     errorElement: <NotFound />,
-//     children: [],
-//   },
-// ];
-
-const routes: RouteObject[] = [
-  // ...authRoutes,
-  ...privateRoutes,
-  // ...publicRoutes,
-];
+const routes: RouteObject[] = [...privateRoutes, ...publicRoutes];
 
 export default routes;

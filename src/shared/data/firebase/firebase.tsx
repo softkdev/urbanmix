@@ -1,4 +1,10 @@
 import { FirebaseApp, initializeApp } from 'firebase/app';
+import {
+  getFirebaseCollectionRef,
+  getFirebaseDocument,
+  getFirebaseDocumentRef,
+  setFirebaseDocument,
+} from '@/shared/data/firebase/helpers';
 
 const {
   VITE_FIREBASE_APIKEY,
@@ -27,3 +33,24 @@ const firebaseConfig = {
 const app: FirebaseApp = initializeApp(firebaseConfig);
 
 console.log('Firebase is initiated', app);
+
+function getDatabase() {
+  if (!app) {
+    throw Error('Firebase not initiated');
+  }
+
+  return {
+    users: getFirebaseCollectionRef<UserData>('users'),
+    user: (id: string) => getFirebaseDocumentRef<UserData>(`users/${id}`),
+  };
+}
+
+export async function getUserDataByIdImp(
+  userId: string
+): Promise<UserData | null> {
+  return getFirebaseDocument(getDatabase().user(userId));
+}
+
+export async function saveUserImp(userToSave: UserData): Promise<string> {
+  return setFirebaseDocument(getDatabase().user(userToSave.id), userToSave);
+}

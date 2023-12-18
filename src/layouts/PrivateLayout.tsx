@@ -1,9 +1,10 @@
 import { FC, PropsWithChildren } from 'react';
-import MainAppHeader from '@/components/MainAppHeader/MainAppHeader';
-import MainAppFooter from '@/components/MainAppFooter/MainAppFooter';
-import LeaseLifecycleBar from '@/components/LeaseLifecycleBar/LeaseLifecycleBar';
+import MainAppHeader from "@/components/MainAppHeader/MainAppHeader";
+import LeaseLifecycleBar from "@/components/LeaseLifecycleBar/LeaseLifecycleBar";
+import MainAppFooter from "@/components/MainAppFooter/MainAppFooter";
 
-const MainLayout: FC<PropsWithChildren> = ({ children }) => {
+const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
+
   return (
     <div className="flex flex-col w-screen h-screen overflow-hidden">
       <MainAppHeader />
@@ -21,4 +22,4 @@ const MainLayout: FC<PropsWithChildren> = ({ children }) => {
   );
 };
 
-export default MainLayout;
+export default PrivateLayout;
