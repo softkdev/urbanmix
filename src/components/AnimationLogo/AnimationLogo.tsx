@@ -2,7 +2,7 @@ import { FC } from 'react';
 
 const AnimationLogo: FC = () => {
   return (
-    <div className="h-20 w-20 [perspective:1000px]">
+    <div className="h-[80px] w-[80px] [perspective:1000px]">
       <div
         className="relative
         w-full h-full animation-rotate-logo transition-all duration-500 [transform-style:preserve-3d]"

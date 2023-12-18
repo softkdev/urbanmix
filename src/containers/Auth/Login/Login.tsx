@@ -50,7 +50,7 @@ export default function Login() {
     >
       <Typography
         variant="h4"
-        className="text-white text-base sm:text-[25px] font-semibold mb-10 sm:mb-24"
+        className="text-white text-base sm:text-[25px] font-semibold mb-[40px] sm:mb-[96px]"
       >
         Welcome Back! Login to your workspace
       </Typography>
