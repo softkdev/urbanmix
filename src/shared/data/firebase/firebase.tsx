@@ -2,9 +2,12 @@ import { FirebaseApp, initializeApp } from 'firebase/app';
 import {
   getFirebaseCollectionRef,
   getFirebaseDocument,
+  getFirebaseDocuments,
   getFirebaseDocumentRef,
   setFirebaseDocument,
+  deleteFirebaseDocument,
 } from '@/shared/data/firebase/helpers';
+import { Project, UnitHistory } from '@/shared/interfaces/Project';
 
 const {
   VITE_FIREBASE_APIKEY,
@@ -42,6 +45,16 @@ function getDatabase() {
   return {
     users: getFirebaseCollectionRef<UserData>('users'),
     user: (id: string) => getFirebaseDocumentRef<UserData>(`users/${id}`),
+    projects: getFirebaseCollectionRef<Project>('projects'),
+    project: (id: string) => getFirebaseDocumentRef<Project>(`projects/${id}`),
+    unitsHistory: (projectId: string) =>
+      getFirebaseCollectionRef<UnitHistory>(
+        `projects/${projectId}/units_history`
+      ),
+    unitHistory: (projectId: string, unitHistoryId: string) =>
+      getFirebaseDocumentRef<UnitHistory>(
+        `projects/${projectId}/units_history/${unitHistoryId}`
+      ),
   };
 }
 
@@ -53,4 +66,59 @@ export async function getUserDataByIdImp(
 
 export async function saveUserImp(userToSave: UserData): Promise<string> {
   return setFirebaseDocument(getDatabase().user(userToSave.id), userToSave);
+}
+
+export async function getProjectByIdImp(
+  projectId: string
+): Promise<Project | null> {
+  return getFirebaseDocument(getDatabase().project(projectId));
+}
+
+export async function getAllProjectsImp(): Promise<Project[]> {
+  return getFirebaseDocuments(getDatabase().projects);
+}
+
+export async function saveProjectImp(projectToSave: Project): Promise<string> {
+  return setFirebaseDocument(
+    getDatabase().project(projectToSave.id),
+    projectToSave
+  );
+}
+
+export async function deleteProjectImp(projectId: string) {
+  await deleteFirebaseDocument(getDatabase().project(projectId));
+}
+
+export async function getUnitHistoryByIdImp(
+  projectId: string,
+  unitHistoryId: string
+): Promise<UnitHistory | null> {
+  return getFirebaseDocument(
+    getDatabase().unitHistory(projectId, unitHistoryId)
+  );
+}
+
+export async function getAllUnitsHistoryImp(
+  projectId: string
+): Promise<UnitHistory[]> {
+  return getFirebaseDocuments(getDatabase().unitsHistory(projectId));
+}
+
+export async function saveUnitHistoryImp(
+  projectId: string,
+  unitHistoryToSave: UnitHistory
+): Promise<string> {
+  return setFirebaseDocument(
+    getDatabase().unitHistory(projectId, unitHistoryToSave.id),
+    unitHistoryToSave
+  );
+}
+
+export async function deleteUnitHistoryImp(
+  projectId: string,
+  unitHistoryId: string
+) {
+  await deleteFirebaseDocument(
+    getDatabase().unitHistory(projectId, unitHistoryId)
+  );
 }
