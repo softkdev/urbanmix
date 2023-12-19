@@ -22,7 +22,7 @@ const Welcome: FC = () => {
         </div>
       </div>
       <img
-        src="/bg-bottom-auth.jpg"
+        src="/bg-bottom-auth.png"
         className="absolute left-0 bottom-0 w-full"
       />
     </div>
