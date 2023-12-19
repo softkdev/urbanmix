@@ -20,7 +20,7 @@ const PrivateRoutes = () => {
       <Outlet />
     </PrivateLayout>
   ) : (
-    <Navigate to="login" state={{ from: location }} />
+    <Navigate to="welcome" state={{ from: location }} />
   );
 };
 
