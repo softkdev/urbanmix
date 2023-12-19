@@ -1,8 +1,8 @@
 /* eslint-disable */
 import './styles.css';
 import * as THREE from 'three';
-import {useContext, useLayoutEffect, useRef, Suspense, useEffect} from 'react';
-import {Canvas, useLoader, useThree} from '@react-three/fiber';
+import {useContext, useLayoutEffect, useRef, Suspense} from 'react';
+import {Canvas, useLoader} from '@react-three/fiber';
 
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { Environment, OrbitControls } from '@react-three/drei';
