@@ -1,8 +1,8 @@
-import { useRef, useEffect, ReactNode, CSSProperties } from 'react';
+import { useRef, useEffect, ReactNode, CSSProperties, useState } from 'react';
 import { Stack } from '@mui/material';
 
-import LeftControlButton from './LeftControlButton';
-import RightControlButton from './RightControlButton';
+import AppIcon from '@/components/shared/AppIcon/AppIcon';
+import ControlButton from './ControlButton';
 
 type SwiperProps = {
   slideWidth: number;
@@ -14,7 +14,8 @@ type SwiperProps = {
 const Swiper = ({ slideWidth, children, className, style }: SwiperProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollableRef = useRef<HTMLDivElement>(null);
-  console.log(slideWidth);
+  const [disabledLeftControl, setDisabledLeftControl] = useState(true);
+  const [disabledRightControl, setDisabledRightControl] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -40,13 +41,38 @@ const Swiper = ({ slideWidth, children, className, style }: SwiperProps) => {
           scrollable.scrollBy(-ev.movementX, 0);
         }
       });
+
+      scrollable.addEventListener('scroll', () => {
+        if (scrollable.scrollLeft < 30) {
+          setDisabledLeftControl(true);
+        } else {
+          setDisabledLeftControl(false);
+        }
+
+        if (
+          scrollable.scrollWidth -
+            scrollable.scrollLeft -
+            scrollable.offsetWidth <
+          30
+        ) {
+          setDisabledRightControl(true);
+        } else {
+          setDisabledRightControl(false);
+        }
+      });
     }
   }, []);
 
   const handleLeftClick = () => {
     const scrollable = scrollableRef.current;
 
-    if (scrollable) {
+    if (scrollable && scrollable.scrollLeft < 30) {
+      scrollable.scrollBy({
+        left: -scrollable.scrollLeft,
+        top: 0,
+        behavior: 'smooth',
+      });
+    } else if (scrollable) {
       scrollable.scrollBy({
         left: -slideWidth - 16,
         top: 0,
@@ -58,7 +84,17 @@ const Swiper = ({ slideWidth, children, className, style }: SwiperProps) => {
   const handleRightClick = () => {
     const scrollable = scrollableRef.current;
 
-    if (scrollable) {
+    if (
+      scrollable &&
+      scrollable.scrollWidth - scrollable.scrollLeft - scrollable.offsetWidth <
+        30
+    ) {
+      scrollable.scrollTo({
+        left: scrollable.scrollWidth,
+        top: 0,
+        behavior: 'smooth',
+      });
+    } else if (scrollable) {
       scrollable.scrollBy({
         left: slideWidth + 16,
         top: 0,
@@ -79,10 +115,23 @@ const Swiper = ({ slideWidth, children, className, style }: SwiperProps) => {
         {children}
       </Stack>
       <div className="absolute left-[-90px] top-1/2">
-        <LeftControlButton onClick={handleLeftClick} />
+        <ControlButton onClick={handleLeftClick} disabled={disabledLeftControl}>
+          <AppIcon
+            name="navArrowLeft"
+            className="scale-x-[150%] scale-y-[350%]"
+          />
+        </ControlButton>
       </div>
       <div className="absolute right-[-90px] top-1/2">
-        <RightControlButton onClick={handleRightClick} />
+        <ControlButton
+          onClick={handleRightClick}
+          disabled={disabledRightControl}
+        >
+          <AppIcon
+            name="navArrowRight"
+            className="scale-x-[150%] scale-y-[350%]"
+          />
+        </ControlButton>
       </div>
     </div>
   );
