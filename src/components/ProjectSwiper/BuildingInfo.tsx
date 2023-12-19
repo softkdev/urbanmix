@@ -1,4 +1,4 @@
-import { Typography } from '@mui/material';
+import { Typography, Stack } from '@mui/material';
 
 type BuildingInfoProps = {
   type: string;
@@ -27,11 +27,18 @@ const BuildingInfo = ({
   ];
 
   return (
-    <div className="flex flex-row gap-x-24 gap-y-8 items-center flex-wrap">
+    <Stack
+      direction="row"
+      alignItems="center"
+      className="flex-wrap gap-x-24 gap-y-8"
+    >
       {data.map((item) => (
-        <div
+        <Stack
           key={item.label}
-          className="w-[125px] flex flex-row justify-between items-center"
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          className="w-[125px]"
         >
           <Typography variant="captionMedium" className="text-white">
             {item.label}:
@@ -40,9 +47,9 @@ const BuildingInfo = ({
           <Typography variant="captionMedium" className="text-white">
             {item.value}
           </Typography>
-        </div>
+        </Stack>
       ))}
-    </div>
+    </Stack>
   );
 };
 

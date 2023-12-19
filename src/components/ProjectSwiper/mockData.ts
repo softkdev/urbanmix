@@ -1,13 +1,6 @@
 /* eslint-disable max-classes-per-file */
 import { faker } from '@faker-js/faker';
-
-export enum UnitStatus {
-  NOTICE = 'NOTICE',
-  INSPECT = 'INSPECT',
-  TURNOVER = 'TURNOVER',
-  LEASE = 'LEASE',
-  DONE = 'DONE',
-}
+import { LeaseLifecycle } from '@/shared/enums';
 
 export enum UnitType {
   A = 'A',
@@ -28,7 +21,7 @@ export interface Unit {
   floorPlanPath: string | null;
   coverImagePath: string | null;
   modelPath: string | null;
-  status: UnitStatus;
+  status: LeaseLifecycle;
   type: UnitType;
 }
 
@@ -70,7 +63,7 @@ class MockUnit implements Unit {
 
   modelPath: string | null;
 
-  status: UnitStatus;
+  status: LeaseLifecycle;
 
   type: UnitType;
 
@@ -85,11 +78,11 @@ class MockUnit implements Unit {
     this.coverImagePath = null;
     this.modelPath = null;
     this.status = [
-      UnitStatus.NOTICE,
-      UnitStatus.INSPECT,
-      UnitStatus.TURNOVER,
-      UnitStatus.LEASE,
-      UnitStatus.DONE,
+      LeaseLifecycle.NOTICE,
+      LeaseLifecycle.INSPECT,
+      LeaseLifecycle.TURNOVER,
+      LeaseLifecycle.LEASE,
+      LeaseLifecycle.DONE,
     ][Math.floor(Math.random() * 5)];
     this.type = [
       UnitType.A,

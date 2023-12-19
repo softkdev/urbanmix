@@ -1,4 +1,4 @@
-import { Typography } from '@mui/material';
+import { Typography, Stack } from '@mui/material';
 
 type ProjectStatusItemProps = {
   points: number;
@@ -14,16 +14,16 @@ const ProjectStatusItem = ({
   color,
 }: ProjectStatusItemProps) => {
   return (
-    <div className="flex flex-row gap-4 items-center">
+    <Stack direction="row" alignItems="center" gap="4px">
       <div
-        className="rounded-full w-14 h-14"
+        className="h-14 w-14 rounded-full"
         style={{ backgroundColor: color }}
       />
       <Typography
         variant="caption2"
         className="text-white"
       >{`${points} ${type} | ${percentage}%`}</Typography>
-    </div>
+    </Stack>
   );
 };
 

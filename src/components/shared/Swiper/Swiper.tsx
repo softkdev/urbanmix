@@ -1,4 +1,5 @@
-import { useRef, useEffect, ReactNode } from 'react';
+import { useRef, useEffect, ReactNode, CSSProperties } from 'react';
+import { Stack } from '@mui/material';
 
 import LeftControlButton from './LeftControlButton';
 import RightControlButton from './RightControlButton';
@@ -7,9 +8,10 @@ type SwiperProps = {
   slideWidth: number;
   children: ReactNode[];
   className?: string;
+  style?: CSSProperties;
 };
 
-const Swiper = ({ slideWidth, children, className }: SwiperProps) => {
+const Swiper = ({ slideWidth, children, className, style }: SwiperProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollableRef = useRef<HTMLDivElement>(null);
   console.log(slideWidth);
@@ -66,17 +68,20 @@ const Swiper = ({ slideWidth, children, className }: SwiperProps) => {
   };
 
   return (
-    <div className={`relative ${className}`} ref={containerRef}>
-      <div
-        className="flex h-[670px] w-auto select-none flex-row flex-nowrap items-start gap-16 overflow-x-hidden"
+    <div className={`relative ${className}`} style={style} ref={containerRef}>
+      <Stack
+        direction="row"
+        justifyItems="flex-start"
+        gap="16px"
+        className="w-auto flex-nowrap overflow-x-hidden"
         ref={scrollableRef}
       >
         {children}
-      </div>
-      <div className="absolute left-[-90px] top-[275px]">
+      </Stack>
+      <div className="absolute left-[-90px] top-1/2">
         <LeftControlButton onClick={handleLeftClick} />
       </div>
-      <div className="absolute right-[-90px] top-[275px]">
+      <div className="absolute right-[-90px] top-1/2">
         <RightControlButton onClick={handleRightClick} />
       </div>
     </div>

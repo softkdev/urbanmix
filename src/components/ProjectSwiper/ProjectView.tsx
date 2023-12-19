@@ -1,16 +1,23 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState, MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { Typography } from '@mui/material';
+import {
+  Typography,
+  Card,
+  CardMedia,
+  Popover,
+  Stack,
+  Fade,
+} from '@mui/material';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import defaultBuildingCoverImage from '@/assets/images/default-building-cover-image.png';
-import { UnitStatus } from './mockData';
+import { LeaseLifecycle } from '@/shared/enums';
 
 type ProjectViewProps = {
   projectId: string;
   buildingId: string | null;
-  filter?: UnitStatus;
+  filter?: LeaseLifecycle;
   coverImagePath: string | null;
   name: string;
   address: string;
@@ -31,6 +38,7 @@ const ProjectView = ({
   detailInfo,
 }: ProjectViewProps) => {
   const navigate = useNavigate();
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const handleClick = () => {
     if (buildingId) {
@@ -40,78 +48,133 @@ const ProjectView = ({
     }
   };
 
+  const handlePopoverOpen = (event: MouseEvent<HTMLElement>) => {
+    console.log('handlePopoverOpen');
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handlePopoverClose = () => {
+    setAnchorEl(null);
+  };
+
+  const open = Boolean(anchorEl);
+
   return (
-    <div
-      className="border-b-none group relative top-[50px] h-[487px] w-[320px] flex-shrink-0 select-none  border border-transparent bg-neutral-900 hover:border-stroke"
+    <Stack
+      className="w-[320px]"
+      onMouseEnter={handlePopoverOpen}
+      onMouseLeave={handlePopoverClose}
       onClick={handleClick}
-      onKeyDown={() => {}}
-      role="button"
-      tabIndex={0}
     >
       {filter ? (
-        <div className="absolute flex w-full translate-y-[-100%] flex-row items-center justify-center gap-38 p-10">
-          <div className="flex flex-row items-center ">
-            <div className="opacity-50">
-              <AppIcon name="vacancy" />
-            </div>
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="center"
+          gap="32px"
+          className="p-10"
+        >
+          <Stack direction="row" gap="5px" alignItems="center">
+            <AppIcon name="vacancy" className="opacity-50" />
             <Typography
               variant="caption2"
               className="font-medium text-[#5C5B66]"
             >
               8 / 100 : 8 %
             </Typography>
-          </div>
-          <div className="flex flex-row items-center ">
-            <div className="opacity-50">
-              <AppIcon name="net" />
-            </div>
+          </Stack>
+          <Stack direction="row" gap="5px" alignItems="center">
+            <AppIcon name="net" className="opacity-50" />
             <Typography
               variant="caption2"
               className="font-medium text-[#5C5B66]"
             >
               5k / 5M : 1 %
             </Typography>
-          </div>
-        </div>
+          </Stack>
+        </Stack>
       ) : null}
-      <div className="box-content flex flex-col gap-16  p-20 transition-all ">
-        <img
-          className="h-[247px] w-[277px]"
-          src={coverImagePath || defaultBuildingCoverImage}
-          alt="Default cover"
-          draggable={false}
-        />
-        <div className="flex flex-row items-start justify-between gap-16 group-hover:flex-col-reverse group-hover:justify-start">
-          <div className="flex flex-col flex-wrap gap-8 group-hover:flex-row">
-            {statusList}
-          </div>
-          <div className="flex flex-col items-end gap-8 group-hover:w-full group-hover:flex-row group-hover:items-start group-hover:justify-between">
-            <div className="flex max-w-[180px] flex-col items-end justify-start group-hover:items-start">
-              <Typography
-                variant="h3"
-                className="text-end text-white group-hover:text-start"
+      <Card
+        className="group h-[480px] !rounded-none border-b-0 bg-neutral-900 p-20 hover:border-stroke"
+        variant="outlined"
+      >
+        <Stack gap="20px">
+          <CardMedia
+            className="h-[247px] w-[277px]"
+            image={coverImagePath || defaultBuildingCoverImage}
+            title="Default cover"
+          />
+          <Stack
+            gap="16px"
+            justifyContent="space-between"
+            alignItems="flex-start"
+            direction="row"
+            className="group-hover:flex-col-reverse group-hover:justify-start"
+          >
+            <Stack gap="8px" className="flex-wrap group-hover:flex-row">
+              {statusList}
+            </Stack>
+            <Stack
+              alignItems="end"
+              gap="8px"
+              className="group-hover:w-full group-hover:flex-row group-hover:items-start group-hover:justify-between"
+            >
+              <Stack
+                alignItems="flex-end"
+                className="max-w-[180px] group-hover:items-start"
               >
-                {name}
-              </Typography>
-              <div className="flex flex-row items-center justify-start group-hover:flex-row-reverse">
-                <AppIcon name="mapPin" className="scale-75" />
                 <Typography
-                  variant="captionMedium"
-                  className="text-white opacity-40"
+                  variant="h3"
+                  className="text-end text-white group-hover:text-start"
                 >
-                  {address}
+                  {name}
                 </Typography>
-              </div>
-            </div>
-            {circleChartComponent}
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-red absolute bottom-0 left-[-1px] w-[320px] translate-y-[100%] overflow-hidden bg-neutral-900 p-20 opacity-0 transition-all duration-500 group-hover:block group-hover:rounded-b-[20px] group-hover:border group-hover:border-stroke group-hover:opacity-100">
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  className="group-hover:flex-row-reverse "
+                >
+                  <AppIcon name="mapPin" className="scale-75" />
+                  <Typography
+                    variant="captionMedium"
+                    className="text-end text-white opacity-40 group-hover:text-start"
+                  >
+                    {address}
+                  </Typography>
+                </Stack>
+              </Stack>
+              {circleChartComponent}
+            </Stack>
+          </Stack>
+        </Stack>
+      </Card>
+      <Popover
+        className="pointer-events-none"
+        open={open}
+        anchorEl={anchorEl}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'center',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'center',
+        }}
+        onClose={handlePopoverClose}
+        TransitionComponent={Fade}
+        slotProps={{
+          paper: {
+            variant: 'outlined',
+            elevation: undefined,
+            className:
+              'w-[320px] bg-neutral-900 p-20 !border-stroke !rounded-b-[20px] !rounded-t-[0px]',
+          },
+        }}
+        disableRestoreFocus
+      >
         {detailInfo}
-      </div>
-    </div>
+      </Popover>
+    </Stack>
   );
 };
 

@@ -1,23 +1,26 @@
 import { useMemo } from 'react';
 
-import { Project, UnitStatus, UnitType } from './mockData';
+import { LeaseLifecycle } from '@/shared/enums';
+
+import { Project, UnitType } from './mockData';
 
 import BuildingInfo from './BuildingInfo';
+// import ProjectView from './ProjectView';
 import ProjectView from './ProjectView';
 import ProjectDoughnutChart from './ProjectDoughnutChart';
 import ProjectStatusList from './ProjectStatusList';
 
 export const filterColors = {
-  [UnitStatus.NOTICE]: '#D9D9D9',
-  [UnitStatus.INSPECT]: '#CD3185',
-  [UnitStatus.TURNOVER]: '#F8BE1C',
-  [UnitStatus.LEASE]: '#71DC6D',
-  [UnitStatus.DONE]: '#D9D9D9',
+  [LeaseLifecycle.NOTICE]: '#D9D9D9',
+  [LeaseLifecycle.INSPECT]: '#CD3185',
+  [LeaseLifecycle.TURNOVER]: '#F8BE1C',
+  [LeaseLifecycle.LEASE]: '#71DC6D',
+  [LeaseLifecycle.DONE]: '#D9D9D9',
 };
 
 type ProjectSlideProps = {
   project: Project;
-  filter?: UnitStatus;
+  filter?: LeaseLifecycle;
 };
 
 const ProjectSlide = ({ filter, project }: ProjectSlideProps) => {
@@ -31,11 +34,11 @@ const ProjectSlide = ({ filter, project }: ProjectSlideProps) => {
       UnitType.F,
     ];
     const statuses = [
-      UnitStatus.NOTICE,
-      UnitStatus.INSPECT,
-      UnitStatus.TURNOVER,
-      UnitStatus.LEASE,
-      UnitStatus.DONE,
+      LeaseLifecycle.NOTICE,
+      LeaseLifecycle.INSPECT,
+      LeaseLifecycle.TURNOVER,
+      LeaseLifecycle.LEASE,
+      LeaseLifecycle.DONE,
     ];
 
     if (filter) {
