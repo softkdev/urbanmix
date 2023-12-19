@@ -60,7 +60,6 @@ const ProjectView = ({
   };
 
   const handlePopoverOpen = (event: MouseEvent<HTMLElement>) => {
-    console.log('handlePopoverOpen');
     setAnchorEl(event.currentTarget);
   };
 
