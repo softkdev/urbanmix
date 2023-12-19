@@ -6,7 +6,7 @@ import ProjectSlide, { filterColors } from './ProjectSlide';
 
 import { generateMockProjects } from './mockData';
 
-const mockProjectData = generateMockProjects(20);
+const mockProjectData = generateMockProjects(10);
 
 function hexToRgb(hex: string) {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -39,12 +39,6 @@ const ProjectSwiper = ({ filter }: ProjectSwiperProps) => {
       {mockProjectData.map((project) => (
         <ProjectSlide key={project.id} project={project} filter={filter} />
       ))}
-      {filter ? (
-        <div
-          className="absolute left-1/2 top-[-20px] h-[560px] w-[calc(100%+40px)] -translate-x-1/2  opacity-30"
-          style={{ borderColor: filterColors[filter] }}
-        />
-      ) : null}
     </Swiper>
   );
 };

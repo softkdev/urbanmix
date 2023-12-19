@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Autocomplete, TextField } from '@mui/material';
+import { Autocomplete, TextField, Stack } from '@mui/material';
 import ProjectSwiper from '@/components/ProjectSwiper/ProjectSwiper';
 import { LeaseLifecycle } from '@/shared/enums';
 
@@ -18,21 +18,31 @@ const Portfolio = () => {
   } | null>(null);
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center border-red-500">
-      <Autocomplete
-        value={value}
-        onChange={(_e, newValue) => {
-          setValue(newValue);
-        }}
-        disablePortal
-        options={filterOptions}
-        sx={{ width: 300 }}
-        renderInput={(params) => <TextField {...params} />}
-        getOptionLabel={(option) => option.label}
-      />
-      <div className="w-[80%]">
+    <div className="-mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
+      <Stack gap="30px" className="w-[70%]">
+        <Autocomplete
+          value={value}
+          onChange={(_e, newValue) => {
+            setValue(newValue);
+          }}
+          disablePortal
+          options={filterOptions}
+          sx={{ width: 300 }}
+          renderInput={(params) => (
+            <TextField {...params} placeholder="Select filter" />
+          )}
+          getOptionLabel={(option) => option.label}
+          slotProps={{
+            paper: {
+              className: 'bg-transparent',
+            },
+            popper: {
+              className: 'bg-transparent',
+            },
+          }}
+        />
         <ProjectSwiper filter={value?.value || undefined} />
-      </div>
+      </Stack>
     </div>
   );
 };

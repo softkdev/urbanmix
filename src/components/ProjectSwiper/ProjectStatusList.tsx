@@ -20,7 +20,9 @@ const ProjectStatusList = ({
         <ProjectStatusItem
           key={item.label}
           points={item.points}
-          percentage={Math.ceil(+(item.points / totalPoints).toFixed(2))}
+          percentage={Math.ceil(
+            +((item.points * 100) / totalPoints).toFixed(2)
+          )}
           color={item.color}
           type={item.type}
         />
