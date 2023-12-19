@@ -1,8 +1,8 @@
 /* eslint-disable */
 import './styles.css';
 import * as THREE from 'three';
-import { useContext, useLayoutEffect, useRef, Suspense } from 'react';
-import { Canvas, useLoader } from '@react-three/fiber';
+import {useContext, useLayoutEffect, useRef, Suspense} from 'react';
+import {Canvas, useLoader} from '@react-three/fiber';
 
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { Environment, OrbitControls } from '@react-three/drei';
@@ -19,7 +19,7 @@ const lease = new THREE.MeshStandardMaterial({ color: '#54A455' });
 
 const Model = (props) => {
   const { apartmentData, setApartmentData } = useContext(AppContextProvider);
-  const object = useLoader(GLTFLoader, './centered.glb');
+  const object = useLoader(GLTFLoader, './green_house.glb');
   const modelRef = useRef();
   useLayoutEffect(() => {
     const stateMap = {};
@@ -35,39 +35,39 @@ const Model = (props) => {
         o.material = regular;
       }
     });
-  }, [object.scene, apartmentData]);
+  }, [apartmentData]);
 
   return (
     <primitive
       ref={modelRef}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        if (!meshMap[e.object.name]) return;
-        setApartmentData((prev) =>
-          prev.map((apt) => {
-            if (apt.name === meshMap[e.object.name]) {
-              return { ...apt, highlighted: true };
-            }
-            return apt;
-          })
-        );
-      }}
-      onPointerOut={(e) => {
-        e.stopPropagation();
-        if (!meshMap[e.object.name]) return;
-        setApartmentData((prev) =>
-          prev.map((apt) => {
-            if (apt.name === meshMap[e.object.name]) {
-              return { ...apt, highlighted: false };
-            }
-            return apt;
-          })
-        );
-      }}
-      onClick={(e) => {
-        if (!meshMap[e.object.name]) return;
-        e.stopPropagation();
-      }}
+      // onPointerOver={(e) => {
+      //   e.stopPropagation();
+      //   if (!meshMap[e.object.name]) return;
+      //   setApartmentData((prev) =>
+      //     prev.map((apt) => {
+      //       if (apt.name === meshMap[e.object.name]) {
+      //         return { ...apt, highlighted: true };
+      //       }
+      //       return apt;
+      //     })
+      //   );
+      // }}
+      // onPointerOut={(e) => {
+      //   e.stopPropagation();
+      //   if (!meshMap[e.object.name]) return;
+      //   setApartmentData((prev) =>
+      //     prev.map((apt) => {
+      //       if (apt.name === meshMap[e.object.name]) {
+      //         return { ...apt, highlighted: false };
+      //       }
+      //       return apt;
+      //     })
+      //   );
+      // }}
+      // onClick={(e) => {
+      //   if (!meshMap[e.object.name]) return;
+      //   e.stopPropagation();
+      // }}
       object={object.scene}
       {...props}
     />
@@ -85,9 +85,10 @@ export default function BuildingModel() {
         <Suspense fallback={null}>
           <Model />
           <OrbitControls
+            target={[7, 13, 1]}
+            minDistance={50}
+            maxDistance={50}
             enablePan={false}
-            minDistance={700}
-            maxDistance={700}
             minPolarAngle={Math.PI / 2.5}
             maxPolarAngle={Math.PI / 2.5}
           />
