@@ -12,7 +12,7 @@ const AuthLayout: FC<PropsWithChildren> = ({ children }) => {
         {children}
       </div>
       <img
-        src="/bg-bottom-auth.jpg"
+        src="/bg-bottom-auth.png"
         className="absolute left-0 bottom-0 w-full"
       />
     </div>
