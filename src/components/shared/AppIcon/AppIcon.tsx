@@ -7,6 +7,11 @@ import IconCalendar from '@/assets/images/icons/icon-calendar.svg?react';
 import IconActivity from '@/assets/images/icons/icon-activity.svg?react';
 import IconDocument from '@/assets/images/icons/icon-document.svg?react';
 import IconFolder from '@/assets/images/icons/icon-folder.svg?react';
+import IconMapPin from '@/assets/images/icons/icon-map-pin.svg?react';
+import IconNavArrowLeft from '@/assets/images/icons/icon-nav-arrow-left.svg?react';
+import IconNavArrowRight from '@/assets/images/icons/icon-nav-arrow-right.svg?react';
+import IconVacancy from '@/assets/images/icons/icon-vacancy.svg?react';
+import IconNet from '@/assets/images/icons/icon-net.svg?react';
 
 export const iconTypes = {
   loop: IconLoop,
@@ -17,6 +22,11 @@ export const iconTypes = {
   activity: IconActivity,
   document: IconDocument,
   folder: IconFolder,
+  mapPin: IconMapPin,
+  navArrowLeft: IconNavArrowLeft,
+  navArrowRight: IconNavArrowRight,
+  vacancy: IconVacancy,
+  net: IconNet,
 };
 
 type Props = {
