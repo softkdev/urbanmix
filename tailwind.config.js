@@ -67,6 +67,9 @@ export default {
         waterloo: '#7C818F',
         'kimberly-2': '#6F79A6',
         mirage: '#151623',
+        neutral: {
+          900: '#21212C',
+        },
       },
       backgroundImage: {
         'gray-gradient': 'linear-gradient(90deg, #02051B 10%, #38384A 90%)',

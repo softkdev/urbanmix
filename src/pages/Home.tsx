@@ -4,10 +4,10 @@ import BuildingModel from '@/components/BuildingModel/BuildingModel';
 
 const Home = () => {
   return (
-    <div className="relative w-full h-full border-red-500">
-      <div className="absolute inset-40 w-4/5 h-3/5">
-        <div className="w-full h-full flex flex-row">
-          <div className="w-1/2 h-full">
+    <div className="relative h-full w-full border-red-500">
+      <div className="absolute inset-40 h-3/5 w-4/5">
+        <div className="flex h-full w-full flex-row">
+          <div className="h-full w-1/2">
             <Paper
               elevation={3}
               sx={{ maxHeight: '100%', overflowY: 'scroll' }}
@@ -15,7 +15,7 @@ const Home = () => {
               <ApartmentTable />
             </Paper>
           </div>
-          <div className="w-1/2 h-full">
+          <div className="h-full w-1/2">
             <BuildingModel />
           </div>
         </div>

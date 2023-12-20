@@ -20,12 +20,7 @@
     "project": "./tsconfig.json",
     "tsconfigRootDir": "./"
   },
-  "plugins": [
-    "@typescript-eslint",
-    "react",
-    "import",
-    "prettier"
-  ],
+  "plugins": ["@typescript-eslint", "react", "import", "prettier"],
   "rules": {
     "prettier/prettier": [
       "error",
@@ -36,12 +31,7 @@
     "react/jsx-filename-extension": [
       "error",
       {
-        "extensions": [
-          ".tsx",
-          ".ts",
-          ".jsx",
-          ".js"
-        ]
+        "extensions": [".tsx", ".ts", ".jsx", ".js"]
       }
     ],
     "arrow-body-style": "off",
@@ -63,24 +53,26 @@
     "import/extensions": "off",
     "@typescript-eslint/no-empty-function": "off",
     "@typescript-eslint/ban-ts-comment": "off",
+    "max-len": "off",
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      {
+        "args": "all",
+        "argsIgnorePattern": "^_",
+        "ignoreRestSiblings": true
+      }
+    ],
     "@typescript-eslint/no-misused-promises": "off",
     "react-hooks/exhaustive-deps": "off",
     "no-promise-executor-return": "off",
     "@typescript-eslint/no-floating-promises": "off",
     "jsx-a11y/alt-text": "off",
-    "max-len": ["error", { "code": 120 }],
-    "@typescript-eslint/no-unused-vars": ["error", {
-      "args": "all",
-      "argsIgnorePattern": "^_",
-      "ignoreRestSiblings": true
-    }],
     "react/require-default-props": "off",
     "react/react-in-jsx-scope": "off"
   },
   "settings": {
     "import/resolver": {
-      "typescript": {
-      }
+      "typescript": {}
     }
   }
 }
