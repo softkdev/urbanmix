@@ -1,4 +1,5 @@
 import { FirebaseApp, initializeApp } from 'firebase/app';
+import { query, where } from 'firebase/firestore';
 import {
   getFirebaseCollectionRef,
   getFirebaseDocument,
@@ -121,4 +122,26 @@ export async function deleteUnitHistoryImp(
   await deleteFirebaseDocument(
     getDatabase().unitHistory(projectId, unitHistoryId)
   );
+}
+
+export async function getUnitsHistoryByUnitIdImp(
+  projectId: string,
+  unitId: string
+): Promise<UnitHistory[]> {
+  return getFirebaseDocuments(
+    query(getDatabase().unitsHistory(projectId), where('unitId', '==', unitId))
+  );
+}
+
+export async function deleteUnitsHistoryByUnitIdImp(
+  projectId: string,
+  unitId: string
+) {
+  const unitsHistory = await getUnitsHistoryByUnitIdImp(projectId, unitId);
+
+  const promises = unitsHistory.map(async (unitHistory) => {
+    await deleteUnitHistoryImp(projectId, unitHistory.id);
+  });
+
+  Promise.allSettled(promises);
 }

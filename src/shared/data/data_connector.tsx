@@ -9,6 +9,8 @@ import {
   getAllUnitsHistoryImp,
   saveUnitHistoryImp,
   deleteUnitHistoryImp,
+  getUnitsHistoryByUnitIdImp,
+  deleteUnitsHistoryByUnitIdImp,
 } from '@/shared/data/firebase/firebase';
 import { Project, UnitHistory } from '../interfaces/Project';
 
@@ -65,4 +67,18 @@ export const deleteUnitHistory = async (
   unitHistoryId: string
 ): Promise<void> => {
   await deleteUnitHistoryImp(projectId, unitHistoryId);
+};
+
+export const getUnitsHistoryByUnitId = async (
+  projectId: string,
+  unitId: string
+): Promise<UnitHistory[]> => {
+  return getUnitsHistoryByUnitIdImp(projectId, unitId);
+};
+
+export const deleteUnitsHistoryByUnitId = async (
+  projectId: string,
+  unitId: string
+) => {
+  return deleteUnitsHistoryByUnitIdImp(projectId, unitId);
 };
