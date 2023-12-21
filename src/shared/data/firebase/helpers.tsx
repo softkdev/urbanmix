@@ -93,6 +93,12 @@ export async function setFirebaseDocument<T>(
 
 export async function deleteFirebaseDocument<T>(
   docRef: DocumentReference<T>
-): Promise<void> {
-  await deleteDoc(docRef);
+): Promise<boolean> {
+  try {
+    await deleteDoc(docRef);
+    return true;
+  } catch (err) {
+    console.error('Error deleting document', err);
+    return false;
+  }
 }

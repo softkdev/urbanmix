@@ -86,8 +86,8 @@ export async function saveProjectImp(projectToSave: Project): Promise<string> {
   );
 }
 
-export async function deleteProjectImp(projectId: string) {
-  await deleteFirebaseDocument(getDatabase().project(projectId));
+export async function deleteProjectImp(projectId: string): Promise<boolean> {
+  return deleteFirebaseDocument(getDatabase().project(projectId));
 }
 
 export async function getUnitHistoryByIdImp(
@@ -118,8 +118,8 @@ export async function saveUnitHistoryImp(
 export async function deleteUnitHistoryImp(
   projectId: string,
   unitHistoryId: string
-) {
-  await deleteFirebaseDocument(
+): Promise<boolean> {
+  return deleteFirebaseDocument(
     getDatabase().unitHistory(projectId, unitHistoryId)
   );
 }
@@ -136,12 +136,20 @@ export async function getUnitsHistoryByUnitIdImp(
 export async function deleteUnitsHistoryByUnitIdImp(
   projectId: string,
   unitId: string
-) {
+): Promise<boolean> {
   const unitsHistory = await getUnitsHistoryByUnitIdImp(projectId, unitId);
 
   const promises = unitsHistory.map(async (unitHistory) => {
     await deleteUnitHistoryImp(projectId, unitHistory.id);
   });
 
-  Promise.allSettled(promises);
+  const results = await Promise.allSettled(promises);
+
+  const failed = results.filter((promise) => promise.status !== 'fulfilled');
+
+  if (failed.length > 0) {
+    return false;
+  }
+
+  return true;
 }

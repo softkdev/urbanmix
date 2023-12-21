@@ -38,8 +38,8 @@ export const saveProject = async (projectToSave: Project): Promise<string> => {
   return saveProjectImp(projectToSave);
 };
 
-export const deleteProject = async (projectId: string): Promise<void> => {
-  await deleteProjectImp(projectId);
+export const deleteProject = async (projectId: string): Promise<boolean> => {
+  return deleteProjectImp(projectId);
 };
 
 export const getUnitHistoryById = async (
@@ -65,8 +65,8 @@ export const saveUnitHistory = async (
 export const deleteUnitHistory = async (
   projectId: string,
   unitHistoryId: string
-): Promise<void> => {
-  await deleteUnitHistoryImp(projectId, unitHistoryId);
+): Promise<boolean> => {
+  return deleteUnitHistoryImp(projectId, unitHistoryId);
 };
 
 export const getUnitsHistoryByUnitId = async (
@@ -79,6 +79,6 @@ export const getUnitsHistoryByUnitId = async (
 export const deleteUnitsHistoryByUnitId = async (
   projectId: string,
   unitId: string
-) => {
+): Promise<boolean> => {
   return deleteUnitsHistoryByUnitIdImp(projectId, unitId);
 };
