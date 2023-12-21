@@ -140,12 +140,14 @@ export async function deleteUnitsHistoryByUnitIdImp(
   const unitsHistory = await getUnitsHistoryByUnitIdImp(projectId, unitId);
 
   const promises = unitsHistory.map(async (unitHistory) => {
-    await deleteUnitHistoryImp(projectId, unitHistory.id);
+    return deleteUnitHistoryImp(projectId, unitHistory.id);
   });
 
   const results = await Promise.allSettled(promises);
 
-  const failed = results.filter((promise) => promise.status !== 'fulfilled');
+  const failed = results.filter(
+    (promise) => promise.status === 'rejected' || promise.value === false
+  );
 
   if (failed.length > 0) {
     return false;
