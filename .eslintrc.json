@@ -63,7 +63,6 @@
       }
     ],
     "@typescript-eslint/no-misused-promises": "off",
-    "react-hooks/exhaustive-deps": "off",
     "no-promise-executor-return": "off",
     "@typescript-eslint/no-floating-promises": "off",
     "jsx-a11y/alt-text": "off",
