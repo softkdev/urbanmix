@@ -26,8 +26,15 @@ export type Unit = {
   floorPlanPath: string | null;
   coverImagePath: string | null;
   modelPath: string | null;
+  meshName: string;
   status: LeaseLifecycle;
   type: string;
+};
+
+export type CameraConfig = {
+  target: [number, number, number];
+  distance: number;
+  polarAngle: number;
 };
 
 export type Building = {
@@ -37,6 +44,7 @@ export type Building = {
   yearBuilt: number;
   coverImagePath: string | null;
   modelPath: string | null;
+  cameraConf: CameraConfig | null;
   units: Unit[];
 };
 
