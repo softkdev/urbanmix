@@ -31,7 +31,7 @@ const privateRoutes: RouteObject[] = [
         element: <PortfolioPage />,
       },
       {
-        path: 'projects/:project_id/:building_id',
+        path: 'projects/:projectId/:buildingId',
         element: <BuildingPage />,
       },
     ],

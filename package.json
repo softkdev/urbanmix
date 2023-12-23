@@ -23,6 +23,7 @@
     "@react-three/fiber": "^8.15.8",
     "@types/three": "^0.158.0",
     "chart.js": "^4.4.1",
+    "dayjs": "^1.11.10",
     "env-cmd": "^10.1.0",
     "faker-js": "^1.0.0",
     "firebase": "^10.5.2",
