@@ -24,7 +24,7 @@ const LeaseLifecycleBar = ({ onChange }: LeaseLifecycleBarProps) => {
   );
 
   return (
-    <div className="relative z-[1000] shadow-super-dark">
+    <div className="relative z-[1000]">
       <div className="absolute top-1 -z-[1] flex h-[99%] w-26 justify-center rounded-full bg-tuna">
         <div className="-ml-1 h-full w-3 bg-kimberly-2" />
       </div>
@@ -34,7 +34,7 @@ const LeaseLifecycleBar = ({ onChange }: LeaseLifecycleBarProps) => {
           <LeaseStatusItem
             key={v}
             onClick={handleSelectFilter}
-            selected={selectedFilter}
+            selected={selectedFilter === v}
             variant={v}
           />
         ))}

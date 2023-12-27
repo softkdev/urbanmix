@@ -12,7 +12,7 @@ import LeaseStatusItem from './LeaseStatusItem';
 
 type AccordionLeaseLifecycleBarProps = {
   details: Record<LeaseLifecycle, ReactNode>;
-  onChange?(value: LeaseLifecycle): void;
+  onChange?(value: LeaseLifecycle | null): void;
 };
 
 const AccordionLeaseLifecycleBar = ({
@@ -21,17 +21,27 @@ const AccordionLeaseLifecycleBar = ({
 }: AccordionLeaseLifecycleBarProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const [scrollbar, setScrollbar] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState<LeaseLifecycle>();
+  const [selectedFilters, setSelectedFilters] = useState<LeaseLifecycle[]>([]);
 
   const handleSelectFilter = useCallback(
     (selected: LeaseLifecycle) => {
-      setSelectedFilter(selected);
+      const exists = selectedFilters.find((item) => item === selected);
 
-      if (onChange) {
-        onChange(selected);
+      if (exists) {
+        setSelectedFilters((_prev) => [
+          ..._prev.filter((item) => item !== selected),
+        ]);
+        if (onChange) {
+          onChange(null);
+        }
+      } else {
+        setSelectedFilters((_prev) => [..._prev, selected]);
+        if (onChange) {
+          onChange(selected);
+        }
       }
     },
-    [onChange]
+    [onChange, selectedFilters]
   );
 
   useEffect(() => {
@@ -49,7 +59,7 @@ const AccordionLeaseLifecycleBar = ({
   }, []);
 
   return (
-    <div className="relative z-[1000] shadow-super-dark">
+    <div className="relative z-[1000]">
       <div className="absolute top-1 -z-[1] flex h-[99%] w-26 justify-center rounded-full bg-tuna">
         <div className="-ml-1 h-full w-3 bg-kimberly-2" />
       </div>
@@ -64,6 +74,7 @@ const AccordionLeaseLifecycleBar = ({
           <Accordion
             key={v}
             square
+            expanded={!!selectedFilters.find((item) => item === v)}
             elevation={0}
             className="relative !m-0 !mt-[20px] bg-transparent first:!mt-0"
           >
@@ -79,13 +90,15 @@ const AccordionLeaseLifecycleBar = ({
               <LeaseStatusItem
                 key={v}
                 onClick={handleSelectFilter}
-                selected={selectedFilter}
+                selected={!!selectedFilters.find((item) => item === v)}
                 variant={v}
               />
             </AccordionSummary>
-            <AccordionDetails className="-mb-[12px] -mt-[24px] p-0">
-              {details[v]}
-            </AccordionDetails>
+            {selectedFilters.find((item) => item === v) ? (
+              <AccordionDetails className="-mb-[12px] -mt-[24px] p-0">
+                {details[v]}
+              </AccordionDetails>
+            ) : null}
           </Accordion>
         ))}
       </Stack>
