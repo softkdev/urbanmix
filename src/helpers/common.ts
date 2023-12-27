@@ -23,3 +23,15 @@ export const convertFirebaseTimestamp = (timestamp: {
 
   return null;
 };
+
+export function isString(file: string | File | null): file is string {
+  return typeof file === 'string';
+}
+
+export function isFile(file: string | File | null): file is File {
+  if (file) {
+    return !isString(file);
+  }
+
+  return false;
+}

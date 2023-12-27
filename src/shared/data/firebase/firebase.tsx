@@ -162,14 +162,22 @@ export async function uploadGlbFileImp(
   file: File,
   projectId: string,
   buildingId: string
-) {
-  const storage = getStorage();
-  const storageRef = ref(
-    storage,
-    `projects/${projectId}/${buildingId}/model/${generateDateTimeString()}_${
-      file.name
-    }`
-  );
+): Promise<string | null> {
+  try {
+    const storage = getStorage();
+    const storageRef = ref(
+      storage,
+      `projects/${projectId}/${buildingId}/model/${generateDateTimeString()}_${
+        file.name
+      }`
+    );
 
-  return uploadBytes(storageRef, file).then(() => getDownloadURL(storageRef));
+    await uploadBytes(storageRef, file);
+
+    return await getDownloadURL(storageRef);
+  } catch (err) {
+    console.log(err);
+  }
+
+  return null;
 }

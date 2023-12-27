@@ -88,6 +88,6 @@ export const uploadGlbFile = (
   file: File,
   projectId: string,
   buildingId: string
-) => {
+): Promise<string | null> => {
   return uploadGlbFileImp(file, projectId, buildingId);
 };
