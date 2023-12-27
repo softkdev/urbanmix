@@ -6,6 +6,7 @@ import HomePage from '@/pages/Home';
 import PortfolioPage from '@/pages/Portfolio';
 import WelcomePage from '@/pages/Welcome';
 import BuildingPage from '@/pages/Building';
+import BuildingModelPage from '@/pages/BuildingModel';
 
 import NotFoundPage from '@/pages/NotFound';
 
@@ -32,7 +33,16 @@ const privateRoutes: RouteObject[] = [
       },
       {
         path: 'projects/:projectId/:buildingId',
-        element: <BuildingPage />,
+        children: [
+          {
+            index: true,
+            element: <BuildingPage />,
+          },
+          {
+            path: 'model',
+            element: <BuildingModelPage />,
+          },
+        ],
       },
     ],
   },
