@@ -10,7 +10,7 @@ type BuildingDetailsListProps = {
 
 const BuildingDetailsList = ({ variant, units }: BuildingDetailsListProps) => {
   return (
-    <Stack gap="5px" className="ml-[200px]">
+    <Stack gap="5px" className="pt-[3px]">
       {units.map((unit) => (
         <UnitDetails key={unit.id} variant={variant} unit={unit} />
       ))}

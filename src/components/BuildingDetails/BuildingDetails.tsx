@@ -34,7 +34,7 @@ const BuildingDetails = ({ variant, building }: BuildingDetailsProps) => {
   }, [variant, building]);
 
   return (
-    <Stack gap="5px" className="min-w-[500px]">
+    <Stack gap="5px" className="relative min-w-[500px]">
       <BuildingDetailsHeader variant={variant} />
       <BuildingDetailsList variant={variant} units={units} />
     </Stack>
