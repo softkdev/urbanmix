@@ -14,11 +14,30 @@ import {CircularProgress, Menu, MenuItem} from '@mui/material';
 const regular = new THREE.MeshStandardMaterial({ color: 'lightgray' });
 const inspect = new THREE.MeshStandardMaterial({ color: '#B52B76' });
 const construct = new THREE.MeshStandardMaterial({ color: '#B09838' });
-const lease = new THREE.MeshStandardMaterial({ color: '#54A455' });
-const hoveredColor = new THREE.MeshStandardMaterial({ color: '#5495a4' });
+const lease = new THREE.MeshStandardMaterial({ color: '#71DC6D' });
+const hoveredColor = new THREE.MeshStandardMaterial({ color: '#6bd1d1' });
+
+const regularTrans = new THREE.MeshStandardMaterial({
+  color: 'lightgray',
+  transparent: true,
+  opacity: 0.2,
+});
+const hoveredColorTrans = new THREE.MeshStandardMaterial({
+  color: '#6bd1d1',
+  transparent: true,
+  opacity: 0.8,
+});
+
+const transList = {
+  0: regular,
+  1: inspect,
+  2: construct,
+  3: lease,
+};
 
 const Model = (props) => {
-  const { apartmentData, setApartmentData } = useContext(AppContextProvider);
+  const { apartmentData, setApartmentData, inspectMode, selectionApartment } =
+    useContext(AppContextProvider);
   const { hovered, setHovered } = props;
   const object = useLoader(GLTFLoader, './green_house.glb');
   const modelRef = useRef();
@@ -29,18 +48,27 @@ const Model = (props) => {
     });
     object.scene.traverse((o) => {
       if (o.name === hovered) {
-        o.material = hoveredColor;
+        o.material =
+          inspectMode !== undefined ? hoveredColorTrans : hoveredColor;
         return;
       }
       if (meshMap[o.name] in stateMap) {
-        o.material =
-          { 1: inspect, 2: construct, 3: lease }[stateMap[meshMap[o.name]]] ||
-          regular;
+        if (inspectMode !== undefined) {
+          o.material =
+            stateMap[meshMap[o.name]] === inspectMode
+              ? transList[inspectMode]
+              : regularTrans;
+        } else {
+          o.material = transList[stateMap[meshMap[o.name]]] || regular;
+        }
       } else {
-        o.material = regular;
+        if (inspectMode !== undefined) {
+          o.material = regularTrans;
+        } else {
+          o.material = regular;
+        }
       }
     });
-  }, [apartmentData, hovered]);
 
   useEffect(() => {
     document.body.style.cursor = hovered ? 'pointer' : 'auto'
