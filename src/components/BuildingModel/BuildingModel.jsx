@@ -9,7 +9,7 @@ import { Environment, OrbitControls } from '@react-three/drei';
 
 import { meshMap } from '@/shared/data/firebase/fakeApartmentData';
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
-import {CircularProgress, Menu, MenuItem} from '@mui/material';
+import { CircularProgress, Menu, MenuItem } from '@mui/material';
 
 const regular = new THREE.MeshStandardMaterial({ color: 'lightgray' });
 const inspect = new THREE.MeshStandardMaterial({ color: '#B52B76' });
@@ -69,10 +69,11 @@ const Model = (props) => {
         }
       }
     });
+  }, [apartmentData, hovered, inspectMode, selectionApartment]);
 
   useEffect(() => {
-    document.body.style.cursor = hovered ? 'pointer' : 'auto'
-  }, [hovered])
+    document.body.style.cursor = hovered ? 'pointer' : 'auto';
+  }, [hovered]);
 
   return (
     <primitive
@@ -141,7 +142,7 @@ export default function BuildingModel() {
       <Canvas onClick={handleContextMenu(hovered)}>
         <color attach="background" args={['#15151a']} />
         <Suspense fallback={null}>
-          <Model setHovered={setHovered} hovered={hovered}/>
+          <Model setHovered={setHovered} hovered={hovered} />
           <OrbitControls
             target={[7, 13, 1]}
             minDistance={50}
