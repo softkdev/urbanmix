@@ -18,6 +18,7 @@ import {
   signOut as signOutFirebase,
 } from 'firebase/auth';
 // import LogRocket from 'logrocket';
+import LogRocket from 'logrocket';
 import { getUserDataById, saveUser } from '../data/data_connector';
 
 export interface AuthProviderProps {
@@ -64,7 +65,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
       email,
       password
     );
-    setUserData(await getUserDataById(userCredential.user.uid));
+    const fetchedUserData = await getUserDataById(userCredential.user.uid);
+    setUserData(userData);
+    LogRocket.identify(userCredential.user.uid, {
+      name: fetchedUserData?.fullName || '',
+      email: fetchedUserData?.email || '',
+      // isAdmin: `${userData?.isAdmin}`,
+      isDev: `${fetchedUserData?.isDev}`,
+    });
     setIsLoading(false);
     return userCredential;
   }

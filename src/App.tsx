@@ -12,8 +12,11 @@ import {
   AppContext,
   AppContextProvider,
 } from '@/shared/context/AppContextProvider';
+import { initReporting } from '@/shared/monitoring';
 import { AuthProvider } from '@/shared/context/AuthProvider';
-import { UIContextProvider } from './shared/context/UIContextProvider';
+import { UIContextProvider } from '@/shared/context/UIContextProvider';
+
+initReporting();
 
 const App = () => {
   const { value } = AppContext();
