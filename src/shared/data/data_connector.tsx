@@ -11,6 +11,7 @@ import {
   deleteUnitHistoryImp,
   getUnitsHistoryByUnitIdImp,
   deleteUnitsHistoryByUnitIdImp,
+  uploadGlbFileImp,
 } from '@/shared/data/firebase/firebase';
 import { Project, UnitHistory } from '../interfaces/Project';
 
@@ -81,4 +82,12 @@ export const deleteUnitsHistoryByUnitId = async (
   unitId: string
 ): Promise<boolean> => {
   return deleteUnitsHistoryByUnitIdImp(projectId, unitId);
+};
+
+export const uploadGlbFile = (
+  file: File,
+  projectId: string,
+  buildingId: string
+): Promise<string | null> => {
+  return uploadGlbFileImp(file, projectId, buildingId);
 };

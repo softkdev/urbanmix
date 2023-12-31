@@ -12,7 +12,7 @@ const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
     <div className="flex h-screen w-screen flex-col overflow-hidden">
       <MainAppHeader />
 
-      <div className="fixed left-30 top-1/2 -translate-y-1/2">
+      <div className="fixed left-30 top-1/2 z-50 -translate-y-1/2">
         {leaseLifecycleComponent || <LeaseLifecycleBar />}
       </div>
 

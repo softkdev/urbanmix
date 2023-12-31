@@ -11,8 +11,10 @@ import { LeaseLifecycle } from '@/shared/enums';
 
 function getFakeUnitHistory(): UnitHistory {
   return {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
     id: uuidv4(),
     created_at: new Date(),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
     unitId: uuidv4(),
     affordable: false,
     leaseStartDate: new Date(),
@@ -45,8 +47,9 @@ function generateFakeUnitsHistory(count: number): UnitHistory[] {
 
 export const fakeUnitsHistory = generateFakeUnitsHistory(10);
 
-function getFakeUnit() {
+function getFakeUnit(): Unit {
   return {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
     id: uuidv4(),
     line: 'Unit Line',
     floor: Math.ceil(Math.random() * 20),
@@ -63,6 +66,7 @@ function getFakeUnit() {
       LeaseLifecycle.LEASE,
       LeaseLifecycle.DONE,
     ][Math.floor(Math.random() * 5)],
+    meshName: 'Mesh name',
     type: ['A', 'B', 'C', 'D', 'E', 'F'][Math.floor(Math.random() * 6)],
   };
 }
@@ -85,12 +89,14 @@ function getFakeBuilding(): Building {
     yearBuilt: faker.date.anytime({ refDate: 'Date' }).getFullYear(),
     coverImagePath: null,
     modelPath: null,
+    cameraConf: null,
     units: generateFakeUnits(20),
   };
 }
 
 function getFakeProject(): Project {
   return {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
     id: uuidv4(),
     name: faker.commerce.productName(),
     address: faker.location.streetAddress(),

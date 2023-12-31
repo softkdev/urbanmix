@@ -23,7 +23,7 @@ export const bgColorsByLeaseLifecycle: Record<LeaseLifecycle, string> = {
 
 type LeaseStatusItemProps = {
   variant: LeaseLifecycle;
-  selected?: LeaseLifecycle;
+  selected?: boolean;
   onClick(selected: LeaseLifecycle): void;
 };
 
@@ -39,12 +39,10 @@ const LeaseStatusItem = ({
         onClick={() => onClick(variant)}
         className="!h-[20px] min-w-[187px] justify-start rounded-full pl-[40px] !leading-[20px] !outline-none"
         sx={{
-          color:
-            variant === selected ? 'white' : colorsByLeaseLifecycle[variant],
-          background:
-            variant === selected
-              ? `${bgColorsByLeaseLifecycle[variant]}!important`
-              : '',
+          color: selected ? 'white' : colorsByLeaseLifecycle[variant],
+          background: selected
+            ? `${bgColorsByLeaseLifecycle[variant]}!important`
+            : '',
           '&:hover': {
             background: bgColorsByLeaseLifecycle[variant],
             color: 'white',

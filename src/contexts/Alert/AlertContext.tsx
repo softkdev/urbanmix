@@ -2,6 +2,7 @@ import React, {
   createContext,
   useContext,
   useState,
+  useCallback,
   useMemo,
   ReactNode,
 } from 'react';
@@ -34,29 +35,36 @@ export const AlertProvider: React.FC<AlertProviderProps> = ({ children }) => {
   });
 
   // Function to show an alert
-  const showAlert = useMemo(() => {
-    return (message: string, severity: AlertProps['severity']) => {
+  const showAlert = useCallback(
+    (message: string, severity: AlertProps['severity']) => {
       setAlertData({
         isOpen: true,
         message,
         severity,
       });
-    };
-  }, [setAlertData]);
+    },
+    []
+  );
 
   // Function to hide the alert
-  const hideAlert = useMemo(() => {
-    return () => {
-      setAlertData({
-        isOpen: false,
-        message: '',
-        severity: 'info',
-      });
-    };
-  }, [setAlertData]);
+  const hideAlert = useCallback(() => {
+    setAlertData({
+      isOpen: false,
+      message: '',
+      severity: 'info',
+    });
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      showAlert,
+      hideAlert,
+    }),
+    [hideAlert, showAlert]
+  );
 
   return (
-    <AlertContext.Provider value={{ showAlert, hideAlert }}>
+    <AlertContext.Provider value={value}>
       {children}
       <Snackbar
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
