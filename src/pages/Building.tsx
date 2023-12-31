@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useParams } from 'react-router-dom';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
@@ -6,17 +6,12 @@ import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/Accordion
 import { useUIContext } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { LeaseLifecycle } from '@/shared/enums';
-
-import BuildingDetails from '@/components/BuildingDetails/BuildingDetails';
 import BuildingModel from '@/components/BuildingModel/BuildingModelV2';
 import { Loader } from '@/components/Loader/Loader';
 
-import { generateMockProjects } from '@/components/ProjectSwiper/mockData';
 import { Project } from '@/shared/interfaces/Project';
 import { getProjectById } from '@/shared/data/data_connector';
 
-const fakeProject = generateMockProjects(1)[0];
 // we will use this project Id for every building for temporarily
 const tempProjectId = '5bf16a9b-c56c-4f1b-84e2-c62ea03dcb85';
 // const tempProjectId = '004bb518-66fc-4a38-a102-6e82ff4e6a1b';
@@ -49,20 +44,7 @@ const Building = () => {
   }, [projectId, buildingId, showAlert]);
 
   useEffect(() => {
-    const details: Record<string, ReactNode> = {};
-
-    Object.values(LeaseLifecycle).forEach((variant) => {
-      details[variant] = (
-        <BuildingDetails
-          variant={variant}
-          building={fakeProject.buildings[0]}
-        />
-      );
-    });
-
-    setLeaseLifecycleComponent(
-      <AccordionLeaseLifecycleBar details={details} />
-    );
+    setLeaseLifecycleComponent(<AccordionLeaseLifecycleBar />);
 
     return () => {
       setLeaseLifecycleComponent(undefined);

@@ -39,7 +39,7 @@ export const widthsMap: Record<keyof BuildingDetailsViewUnit, number> = {
   sqft: 70,
   leaseEnd: 150,
   rent: 70,
-  status: 150,
+  status: 120,
 };
 
 export const columnOrder: (keyof BuildingDetailsViewUnit)[] = [

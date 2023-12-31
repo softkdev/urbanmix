@@ -24,7 +24,7 @@ const BuildingDetailsHeader = ({ variant }: BuildingDetailsHeaderProps) => {
   return (
     <Stack
       direction="row"
-      className="h-[24px] rounded-full pl-[210px]"
+      className="absolute -top-[23px] right-0 z-[-1] h-[24px] rounded-full pl-[228px]"
       alignItems="center"
       sx={{ background: bgColorsByLeaseLifecycle[variant] }}
     >
