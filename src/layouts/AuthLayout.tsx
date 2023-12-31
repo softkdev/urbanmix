@@ -1,19 +1,20 @@
 import { FC, PropsWithChildren } from 'react';
+import logo from '@/assets/images/logo/logo.svg';
 
 const AuthLayout: FC<PropsWithChildren> = ({ children }) => {
   return (
-    <div className="w-full h-screen flex">
-      <div className="flex flex-col z-10 m-auto justify-center items-center p-16 w-full">
+    <div className="flex h-screen w-full">
+      <div className="z-10 m-auto flex w-full flex-col items-center justify-center p-16">
         <img
-          src="/logo.svg"
+          src={logo}
           alt="Logo"
-          className="mb-32 w-[144px] h-40 md:w-auto md:h-auto"
+          className="mb-32 h-40 w-[144px] md:h-auto md:w-auto"
         />
         {children}
       </div>
       <img
         src="/bg-bottom-auth.png"
-        className="absolute left-0 bottom-0 w-full"
+        className="absolute bottom-0 left-0 w-full"
         alt="footer_image"
       />
     </div>
