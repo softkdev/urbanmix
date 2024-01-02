@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import { Stack } from '@mui/material';
 
 import { LeaseLifecycle } from '@/shared/enums';
-import { useContext } from 'react';
 
 import LeaseStatusItem from './LeaseStatusItem';
 

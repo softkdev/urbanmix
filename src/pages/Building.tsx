@@ -1,4 +1,4 @@
-import { useEffect, useState, Suspense } from 'react';
+import { useEffect, useState, Suspense, useCallback, useContext } from 'react';
 import { useParams } from 'react-router-dom';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
@@ -11,6 +11,8 @@ import { Loader } from '@/components/Loader/Loader';
 
 import { Project } from '@/shared/interfaces/Project';
 import { getProjectById } from '@/shared/data/data_connector';
+import { AppContextProvider } from '@/shared/context/AppContextProvider';
+import { LeaseLifecycle } from '@/shared/enums';
 
 // we will use this project Id for every building for temporarily
 const tempProjectId = '5bf16a9b-c56c-4f1b-84e2-c62ea03dcb85';
@@ -23,8 +25,13 @@ const Building = () => {
   }>();
   const { setLeaseLifecycleComponent } = useUIContext();
   const { showAlert } = useAlert();
+  const { setInspectMode } = useContext(AppContextProvider);
 
   const [project, setProject] = useState<Project | null>(null);
+
+  const handleChangeFilter = useCallback((selected: LeaseLifecycle) => {
+    setInspectMode(selected);
+  }, []);
 
   useEffect(() => {
     if (projectId) {
@@ -44,7 +51,9 @@ const Building = () => {
   }, [projectId, buildingId, showAlert]);
 
   useEffect(() => {
-    setLeaseLifecycleComponent(<AccordionLeaseLifecycleBar />);
+    setLeaseLifecycleComponent(
+      <AccordionLeaseLifecycleBar onClickMenu={handleChangeFilter} />
+    );
 
     return () => {
       setLeaseLifecycleComponent(undefined);

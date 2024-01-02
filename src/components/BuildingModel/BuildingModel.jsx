@@ -1,8 +1,16 @@
 /* eslint-disable */
 import './styles.css';
 import * as THREE from 'three';
-import {useContext, useLayoutEffect, useRef, Suspense, useState, useEffect} from 'react';
-import {Canvas, useLoader} from '@react-three/fiber';
+import {
+  useContext,
+  useLayoutEffect,
+  useRef,
+  Suspense,
+  useState,
+  useEffect,
+} from 'react';
+import { Canvas, useLoader } from '@react-three/fiber';
+import { LeaseLifecycle } from '@/shared/enums';
 
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { Environment, OrbitControls } from '@react-three/drei';
@@ -28,11 +36,18 @@ const hoveredColorTrans = new THREE.MeshStandardMaterial({
   opacity: 0.8,
 });
 
-const transList = {
+const colorList = {
   0: regular,
   1: inspect,
   2: construct,
   3: lease,
+};
+
+const transList = {
+  [LeaseLifecycle.DONE]: 0,
+  [LeaseLifecycle.INSPECT]: 1,
+  [LeaseLifecycle.TURNOVER]: 2,
+  [LeaseLifecycle.LEASE]: 3,
 };
 
 const Model = (props) => {
@@ -49,20 +64,22 @@ const Model = (props) => {
     object.scene.traverse((o) => {
       if (o.name === hovered) {
         o.material =
-          inspectMode !== undefined ? hoveredColorTrans : hoveredColor;
+          inspectMode !== LeaseLifecycle.NOTICE
+            ? hoveredColorTrans
+            : hoveredColor;
         return;
       }
       if (meshMap[o.name] in stateMap) {
-        if (inspectMode !== undefined) {
+        if (inspectMode !== LeaseLifecycle.NOTICE) {
           o.material =
-            stateMap[meshMap[o.name]] === inspectMode
-              ? transList[inspectMode]
+            stateMap[meshMap[o.name]] === transList[inspectMode]
+              ? colorList[transList[inspectMode]]
               : regularTrans;
         } else {
-          o.material = transList[stateMap[meshMap[o.name]]] || regular;
+          o.material = colorList[stateMap[meshMap[o.name]]] || regular;
         }
       } else {
-        if (inspectMode !== undefined) {
+        if (inspectMode !== LeaseLifecycle.NOTICE) {
           o.material = regularTrans;
         } else {
           o.material = regular;
@@ -126,7 +143,7 @@ export default function BuildingModel() {
     event.preventDefault();
     setMenuPosition({
       top: event.clientY,
-      left: event.clientX
+      left: event.clientX,
     });
   };
 
