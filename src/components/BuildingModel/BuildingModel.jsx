@@ -80,13 +80,7 @@ const Model = (props) => {
           o.material = colorList[stateMap[meshMap[o.name]]] || regular;
         }
         if (selectionApartment.includes(o.name)) {
-          console.log('O:', {
-            o,
-            name: o.name,
-            material: o.material,
-            selectionApartment,
-          });
-          if (inspectMode !== undefined) {
+          if (inspectMode !== LeaseLifecycle.DONE) {
             o.material =
               stateMap[meshMap[o.name]] === inspectMode
                 ? selectionColor
@@ -94,8 +88,6 @@ const Model = (props) => {
           } else {
             o.material = selectionColor;
           }
-          // o.material = basic;
-          // o.geometry = borderGeometry;
         }
       } else {
         if (inspectMode !== LeaseLifecycle.DONE) {
