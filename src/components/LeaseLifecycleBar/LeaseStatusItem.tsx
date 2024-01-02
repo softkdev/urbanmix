@@ -1,0 +1,74 @@
+import { Stack, Button } from '@mui/material';
+import { LeaseLifecycle } from '@/shared/enums';
+import {
+  NoticeSubMenu,
+  InspectSubMenu,
+  TurnoverSubMenu,
+  LeaseSubMenu,
+} from './config';
+
+export const colorsByLeaseLifecycle: Record<LeaseLifecycle, string> = {
+  NOTICE: '#D9D9D9',
+  INSPECT: '#CD3185',
+  TURNOVER: '#F8BE1C',
+  LEASE: '#71DC6D',
+  DONE: '#D9D9D9',
+};
+
+export const bgColorsByLeaseLifecycle: Record<LeaseLifecycle, string> = {
+  NOTICE:
+    'linear-gradient(90deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.2) 100%)',
+  INSPECT:
+    'linear-gradient(90deg, rgba(205, 49, 133, 0.8) 0%, rgba(205, 49, 133, 0.2) 100%)',
+  TURNOVER:
+    'linear-gradient(90deg, rgba(248, 190, 28, 0.8) 0%, rgba(248, 190, 28, 0.2) 100%)',
+  LEASE:
+    'linear-gradient(90deg, rgba(113, 220, 109, 0.8) 0%, rgba(113, 220, 109, 0.2) 100%)',
+  DONE: 'linear-gradient(90deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.2) 100%)',
+};
+
+type LeaseStatusItemProps = {
+  variant: LeaseLifecycle;
+  selected?: boolean;
+  onClick(
+    selected: LeaseLifecycle,
+    subMenu?: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu
+  ): void;
+};
+
+const LeaseStatusItem = ({
+  variant,
+  selected,
+  onClick,
+}: LeaseStatusItemProps) => {
+  return (
+    <Stack direction="row" alignItems="center" className="relative">
+      <Button
+        variant="text"
+        onClick={() => onClick(variant)}
+        className="!h-[20px] min-w-[220px] justify-start rounded-full pl-[40px] !leading-[20px] !outline-none"
+        sx={{
+          color: selected ? 'white' : colorsByLeaseLifecycle[variant],
+          background: selected
+            ? `${bgColorsByLeaseLifecycle[variant]}!important`
+            : '',
+          '&:hover': {
+            background: bgColorsByLeaseLifecycle[variant],
+            color: 'white',
+          },
+          '&:focus': {
+            color: 'white',
+          },
+        }}
+      >
+        {variant}
+      </Button>
+      <div
+        className="absolute h-25 w-25 rounded-full"
+        style={{ background: colorsByLeaseLifecycle[variant] }}
+      />
+    </Stack>
+  );
+};
+
+export default LeaseStatusItem;

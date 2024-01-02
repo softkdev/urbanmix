@@ -68,12 +68,14 @@ class MockUnit implements Unit {
   type: UnitType;
 
   constructor() {
-    this.id = faker.string.uuid();
+    this.id =
+      faker.string.alpha({ casing: 'upper' }) +
+      faker.string.numeric({ length: 2 });
     this.line = 'Unit Line';
     this.floor = +faker.string.numeric({ length: { min: 5, max: 100 } });
-    this.numBathrooms = 1;
-    this.numBedrooms = 1;
-    this.sqft = 1;
+    this.numBathrooms = Math.floor(Math.random() * 10);
+    this.numBedrooms = Math.floor(Math.random() * 10);
+    this.sqft = Math.floor(Math.random() * 3000);
     this.floorPlanPath = null;
     this.coverImagePath = null;
     this.modelPath = null;

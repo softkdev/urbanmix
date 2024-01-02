@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import {
   FirestoreDataConverter,
   WithFieldValue,
@@ -71,6 +72,7 @@ export async function getFirebaseDocument<T>(
 
 // FUCK TYPESCRIPT
 function replaceUndefinedWithNull<T>(obj: T): { [K in keyof T]: T[K] | null } {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-explicit-any
   return Object.keys(obj as any).reduce(
     (acc, key) => {
       const k = key as keyof T;
@@ -102,3 +104,15 @@ export async function deleteFirebaseDocument<T>(
     return false;
   }
 }
+
+export const generateDateTimeString = () => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+  const currentDateTimeString = dayjs().format('YYYY-MM-DD-HH-mm');
+  let guid = '';
+  // eslint-disable-next-line no-plusplus
+  for (let i = 0; i < 8; i++) {
+    guid += `${Math.floor(Math.random() * 10)}`;
+  }
+
+  return `${currentDateTimeString}-${guid}`;
+};

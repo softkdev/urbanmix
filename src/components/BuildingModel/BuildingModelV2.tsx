@@ -1,0 +1,168 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable react-hooks/exhaustive-deps */
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import * as THREE from 'three';
+
+import { Canvas, useLoader } from '@react-three/fiber';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { Environment, OrbitControls } from '@react-three/drei';
+import { meshMap } from '@/shared/data/firebase/fakeApartmentData';
+
+import { useAlert } from '@/contexts/Alert/AlertContext';
+
+import { Building } from '@/shared/interfaces/Project';
+import { AppContextProvider } from '@/shared/context/AppContextProvider';
+import { LeaseLifecycle } from '@/shared/enums';
+
+interface ModelProps {
+  url: string;
+  [key: string]: any;
+}
+
+const regular = new THREE.MeshStandardMaterial({ color: 'lightgray' });
+const inspect = new THREE.MeshStandardMaterial({ color: '#B52B76' });
+const construct = new THREE.MeshStandardMaterial({ color: '#B09838' });
+const lease = new THREE.MeshStandardMaterial({ color: '#71DC6D' });
+const hoveredColor = new THREE.MeshStandardMaterial({ color: '#6bd1d1' });
+
+const regularTrans = new THREE.MeshStandardMaterial({
+  color: 'lightgray',
+  transparent: true,
+  opacity: 0.2,
+});
+const hoveredColorTrans = new THREE.MeshStandardMaterial({
+  color: '#6bd1d1',
+  transparent: true,
+  opacity: 0.8,
+});
+
+const colorList = {
+  0: regular,
+  1: inspect,
+  2: construct,
+  3: lease,
+};
+
+const transList = {
+  [LeaseLifecycle.NOTICE]: 0,
+  [LeaseLifecycle.INSPECT]: 1,
+  [LeaseLifecycle.TURNOVER]: 2,
+  [LeaseLifecycle.LEASE]: 3,
+  [LeaseLifecycle.DONE]: undefined,
+};
+
+export const Model = ({ url, ...props }: ModelProps) => {
+  const [hovered, setHovered] = useState(null);
+  const { apartmentData, inspectMode, selectionApartment } =
+    useContext(AppContextProvider);
+  const object = useLoader(GLTFLoader, url || './green_house.glb');
+  const modelRef = useRef();
+  useLayoutEffect(() => {
+    const stateMap: { [key: string]: number | undefined } = {};
+    apartmentData.forEach((apt) => {
+      stateMap[apt.name] = apt.state;
+    });
+    object.scene.traverse((o) => {
+      const oMesh = o as THREE.Mesh;
+      const nameMesh = o.name as keyof typeof meshMap;
+      if (nameMesh === hovered) {
+        oMesh.material =
+          inspectMode !== LeaseLifecycle.DONE
+            ? hoveredColorTrans
+            : hoveredColor;
+        return;
+      }
+      if (meshMap[nameMesh] in stateMap) {
+        const stateMapItem =
+          stateMap[meshMap[nameMesh] as keyof typeof stateMap];
+        if (inspectMode !== LeaseLifecycle.DONE) {
+          oMesh.material =
+            stateMapItem === transList[inspectMode]
+              ? colorList[transList[inspectMode] as keyof typeof colorList]
+              : regularTrans;
+        } else {
+          oMesh.material =
+            colorList[stateMapItem as keyof typeof colorList] || regular;
+        }
+      } else if (inspectMode !== LeaseLifecycle.DONE) {
+        oMesh.material = regularTrans;
+      } else {
+        oMesh.material = regular;
+      }
+    });
+  }, [apartmentData, hovered, inspectMode, selectionApartment]);
+
+  useEffect(() => {
+    document.body.style.cursor = hovered ? 'pointer' : 'auto';
+  }, [hovered]);
+
+  return (
+    <primitive
+      ref={modelRef}
+      onPointerOver={(event: any) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        event.stopPropagation();
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        if (!meshMap[event.object.name as keyof typeof meshMap]) return;
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
+        setHovered(event.object.name);
+      }}
+      onPointerOut={(event: any) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        event.stopPropagation();
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        if (!meshMap[event.object.name as keyof typeof meshMap]) return;
+        setHovered(null);
+      }}
+      onClick={(event: any) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        if (!meshMap[event.object.name as keyof typeof meshMap]) return;
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        event.stopPropagation();
+      }}
+      // eslint-disable-next-line react/no-unknown-property
+      object={object.scene}
+      {...props}
+    />
+  );
+};
+
+type BuildingModelProps = {
+  building: Building;
+};
+
+export default function BuildingModel({ building }: BuildingModelProps) {
+  const { showAlert } = useAlert();
+  useEffect(() => {
+    if (!building.modelPath) {
+      showAlert('Not exists building model', 'error');
+    }
+  }, [building.modelPath, showAlert]);
+  return (
+    building.modelPath !== null && (
+      <Canvas>
+        <Model url={building.modelPath} />
+        <OrbitControls
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+          target={building.cameraConf?.target}
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+          minDistance={building.cameraConf?.distance || undefined}
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+          maxDistance={building.cameraConf?.distance || undefined}
+          enablePan={false}
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+          minPolarAngle={building.cameraConf?.polarAngle || undefined}
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+          maxPolarAngle={building.cameraConf?.polarAngle || undefined}
+        />
+        <Environment preset="sunset" />
+      </Canvas>
+    )
+  );
+}

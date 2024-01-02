@@ -4,6 +4,7 @@ import { doc, setDoc, getDoc, getFirestore } from 'firebase/firestore';
 import { ApartmentData } from '@/shared/data/firebase/fakeApartmentData';
 
 import '@/shared/data/firebase/firebase.tsx';
+import { LeaseLifecycle } from '../enums';
 
 export const AppContextProvider = createContext({
   apartmentData: [] as ApartmentData[],
@@ -11,9 +12,9 @@ export const AppContextProvider = createContext({
     React.SetStateAction<ApartmentData[]>
   >,
   updateApartmentsDB: (() => {}) as (newData: ApartmentData[]) => void,
-  inspectMode: undefined as number | undefined,
+  inspectMode: LeaseLifecycle.DONE as LeaseLifecycle,
   setInspectMode: (() => {}) as React.Dispatch<
-    React.SetStateAction<number | undefined>
+    React.SetStateAction<LeaseLifecycle>
   >,
   selectionApartment: [] as string[],
   setSelectionApartment: (() => {}) as React.Dispatch<
@@ -23,7 +24,9 @@ export const AppContextProvider = createContext({
 
 export const AppContext = () => {
   const [apartmentData, setApartmentData] = useState<ApartmentData[]>([]);
-  const [inspectMode, setInspectMode] = useState<undefined | number>(undefined);
+  const [inspectMode, setInspectMode] = useState<LeaseLifecycle>(
+    LeaseLifecycle.DONE
+  );
   const [selectionApartment, setSelectionApartment] = useState<string[]>([]);
 
   const docRef = doc(getFirestore(), 'data', 'building1');

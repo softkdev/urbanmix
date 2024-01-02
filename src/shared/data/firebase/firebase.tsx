@@ -1,5 +1,6 @@
 import { FirebaseApp, initializeApp } from 'firebase/app';
 import { query, where } from 'firebase/firestore';
+import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import {
   getFirebaseCollectionRef,
   getFirebaseDocument,
@@ -7,6 +8,7 @@ import {
   getFirebaseDocumentRef,
   setFirebaseDocument,
   deleteFirebaseDocument,
+  generateDateTimeString,
 } from '@/shared/data/firebase/helpers';
 import { Project, UnitHistory } from '@/shared/interfaces/Project';
 
@@ -154,4 +156,28 @@ export async function deleteUnitsHistoryByUnitIdImp(
   }
 
   return true;
+}
+
+export async function uploadGlbFileImp(
+  file: File,
+  projectId: string,
+  buildingId: string
+): Promise<string | null> {
+  try {
+    const storage = getStorage();
+    const storageRef = ref(
+      storage,
+      `projects/${projectId}/${buildingId}/model/${generateDateTimeString()}_${
+        file.name
+      }`
+    );
+
+    await uploadBytes(storageRef, file);
+
+    return await getDownloadURL(storageRef);
+  } catch (err) {
+    console.log(err);
+  }
+
+  return null;
 }

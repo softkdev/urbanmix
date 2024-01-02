@@ -10,6 +10,7 @@ import {
   useEffect,
 } from 'react';
 import { Canvas, useLoader } from '@react-three/fiber';
+import { LeaseLifecycle } from '@/shared/enums';
 
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { Environment, OrbitControls } from '@react-three/drei';
@@ -36,11 +37,18 @@ const hoveredColorTrans = new THREE.MeshStandardMaterial({
   opacity: 0.8,
 });
 
-const transList = {
+const colorList = {
   0: regular,
   1: inspect,
   2: construct,
   3: lease,
+};
+
+const transList = {
+  [LeaseLifecycle.NOTICE]: 0,
+  [LeaseLifecycle.INSPECT]: 1,
+  [LeaseLifecycle.TURNOVER]: 2,
+  [LeaseLifecycle.LEASE]: 3,
 };
 
 const Model = (props) => {
@@ -57,17 +65,19 @@ const Model = (props) => {
     object.scene.traverse((o) => {
       if (o.name === hovered) {
         o.material =
-          inspectMode !== undefined ? hoveredColorTrans : hoveredColor;
+          inspectMode !== LeaseLifecycle.DONE
+            ? hoveredColorTrans
+            : hoveredColor;
         return;
       }
       if (meshMap[o.name] in stateMap) {
-        if (inspectMode !== undefined) {
+        if (inspectMode !== LeaseLifecycle.DONE) {
           o.material =
-            stateMap[meshMap[o.name]] === inspectMode
-              ? transList[inspectMode]
+            stateMap[meshMap[o.name]] === transList[inspectMode]
+              ? colorList[transList[inspectMode]]
               : regularTrans;
         } else {
-          o.material = transList[stateMap[meshMap[o.name]]] || regular;
+          o.material = colorList[stateMap[meshMap[o.name]]] || regular;
         }
         if (selectionApartment.includes(o.name)) {
           console.log('O:', {
@@ -88,7 +98,7 @@ const Model = (props) => {
           // o.geometry = borderGeometry;
         }
       } else {
-        if (inspectMode !== undefined) {
+        if (inspectMode !== LeaseLifecycle.DONE) {
           o.material = regularTrans;
         } else {
           o.material = regular;
@@ -104,35 +114,19 @@ const Model = (props) => {
   return (
     <primitive
       ref={modelRef}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        if (!meshMap[e.object.name]) return;
-        setHovered(e.object.name);
-        // setApartmentData((prev) =>
-        //   prev.map((apt) => {
-        //     if (apt.name === meshMap[e.object.name]) {
-        //       return { ...apt, highlighted: true };
-        //     }
-        //     return apt;
-        //   })
-        // );
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        if (!meshMap[event.object.name]) return;
+        setHovered(event.object.name);
       }}
-      onPointerOut={(e) => {
-        e.stopPropagation();
-        if (!meshMap[e.object.name]) return;
+      onPointerOut={(event) => {
+        event.stopPropagation();
+        if (!meshMap[event.object.name]) return;
         setHovered(null);
-        // setApartmentData((prev) =>
-        //   prev.map((apt) => {
-        //     if (apt.name === meshMap[e.object.name]) {
-        //       return { ...apt, highlighted: false };
-        //     }
-        //     return apt;
-        //   })
-        // );
       }}
-      onClick={(e) => {
-        if (!meshMap[e.object.name]) return;
-        e.stopPropagation();
+      onClick={(event) => {
+        if (!meshMap[event.object.name]) return;
+        event.stopPropagation();
       }}
       object={object.scene}
       {...props}

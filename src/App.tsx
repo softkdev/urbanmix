@@ -12,7 +12,11 @@ import {
   AppContext,
   AppContextProvider,
 } from '@/shared/context/AppContextProvider';
+import { initReporting } from '@/shared/monitoring';
 import { AuthProvider } from '@/shared/context/AuthProvider';
+import { UIContextProvider } from '@/shared/context/UIContextProvider';
+
+initReporting();
 
 const App = () => {
   const { value } = AppContext();
@@ -24,8 +28,10 @@ const App = () => {
           <AlertProvider>
             <AuthProvider>
               <AppContextProvider.Provider value={value}>
-                <CssBaseline />
-                <RouterProvider router={router} />
+                <UIContextProvider>
+                  <CssBaseline />
+                  <RouterProvider router={router} />
+                </UIContextProvider>
               </AppContextProvider.Provider>
             </AuthProvider>
           </AlertProvider>
