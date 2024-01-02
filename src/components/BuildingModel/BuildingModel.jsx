@@ -95,35 +95,19 @@ const Model = (props) => {
   return (
     <primitive
       ref={modelRef}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        if (!meshMap[e.object.name]) return;
-        setHovered(e.object.name);
-        // setApartmentData((prev) =>
-        //   prev.map((apt) => {
-        //     if (apt.name === meshMap[e.object.name]) {
-        //       return { ...apt, highlighted: true };
-        //     }
-        //     return apt;
-        //   })
-        // );
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        if (!meshMap[event.object.name]) return;
+        setHovered(event.object.name);
       }}
-      onPointerOut={(e) => {
-        e.stopPropagation();
-        if (!meshMap[e.object.name]) return;
+      onPointerOut={(event) => {
+        event.stopPropagation();
+        if (!meshMap[event.object.name]) return;
         setHovered(null);
-        // setApartmentData((prev) =>
-        //   prev.map((apt) => {
-        //     if (apt.name === meshMap[e.object.name]) {
-        //       return { ...apt, highlighted: false };
-        //     }
-        //     return apt;
-        //   })
-        // );
       }}
-      onClick={(e) => {
-        if (!meshMap[e.object.name]) return;
-        e.stopPropagation();
+      onClick={(event) => {
+        if (!meshMap[event.object.name]) return;
+        event.stopPropagation();
       }}
       object={object.scene}
       {...props}

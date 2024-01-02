@@ -105,26 +105,26 @@ export const Model = ({ url, ...props }: ModelProps) => {
   return (
     <primitive
       ref={modelRef}
-      onPointerOver={(e: any) => {
+      onPointerOver={(event: any) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        e.stopPropagation();
+        event.stopPropagation();
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        if (!meshMap[e.object.name as keyof typeof meshMap]) return;
+        if (!meshMap[event.object.name as keyof typeof meshMap]) return;
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
-        setHovered(e.object.name);
+        setHovered(event.object.name);
       }}
-      onPointerOut={(e: any) => {
+      onPointerOut={(event: any) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        e.stopPropagation();
+        event.stopPropagation();
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        if (!meshMap[e.object.name as keyof typeof meshMap]) return;
+        if (!meshMap[event.object.name as keyof typeof meshMap]) return;
         setHovered(null);
       }}
-      onClick={(e: any) => {
+      onClick={(event: any) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        if (!meshMap[e.object.name as keyof typeof meshMap]) return;
+        if (!meshMap[event.object.name as keyof typeof meshMap]) return;
         // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        e.stopPropagation();
+        event.stopPropagation();
       }}
       // eslint-disable-next-line react/no-unknown-property
       object={object.scene}
