@@ -50,11 +50,11 @@ const colorList = {
 };
 
 const transList = {
-  [LeaseLifecycle.NOTICE]: undefined,
-  [LeaseLifecycle.DONE]: 0,
+  [LeaseLifecycle.NOTICE]: 0,
   [LeaseLifecycle.INSPECT]: 1,
   [LeaseLifecycle.TURNOVER]: 2,
   [LeaseLifecycle.LEASE]: 3,
+  [LeaseLifecycle.DONE]: undefined,
 };
 
 export const Model = ({ url, ...props }: ModelProps) => {
@@ -73,7 +73,7 @@ export const Model = ({ url, ...props }: ModelProps) => {
       const nameMesh = o.name as keyof typeof meshMap;
       if (nameMesh === hovered) {
         oMesh.material =
-          inspectMode !== LeaseLifecycle.NOTICE
+          inspectMode !== LeaseLifecycle.DONE
             ? hoveredColorTrans
             : hoveredColor;
         return;
@@ -81,7 +81,7 @@ export const Model = ({ url, ...props }: ModelProps) => {
       if (meshMap[nameMesh] in stateMap) {
         const stateMapItem =
           stateMap[meshMap[nameMesh] as keyof typeof stateMap];
-        if (inspectMode !== LeaseLifecycle.NOTICE) {
+        if (inspectMode !== LeaseLifecycle.DONE) {
           oMesh.material =
             stateMapItem === transList[inspectMode]
               ? colorList[transList[inspectMode] as keyof typeof colorList]
@@ -90,7 +90,7 @@ export const Model = ({ url, ...props }: ModelProps) => {
           oMesh.material =
             colorList[stateMapItem as keyof typeof colorList] || regular;
         }
-      } else if (inspectMode !== LeaseLifecycle.NOTICE) {
+      } else if (inspectMode !== LeaseLifecycle.DONE) {
         oMesh.material = regularTrans;
       } else {
         oMesh.material = regular;

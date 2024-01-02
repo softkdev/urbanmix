@@ -44,7 +44,7 @@ const colorList = {
 };
 
 const transList = {
-  [LeaseLifecycle.DONE]: 0,
+  [LeaseLifecycle.NOTICE]: 0,
   [LeaseLifecycle.INSPECT]: 1,
   [LeaseLifecycle.TURNOVER]: 2,
   [LeaseLifecycle.LEASE]: 3,
@@ -64,13 +64,13 @@ const Model = (props) => {
     object.scene.traverse((o) => {
       if (o.name === hovered) {
         o.material =
-          inspectMode !== LeaseLifecycle.NOTICE
+          inspectMode !== LeaseLifecycle.DONE
             ? hoveredColorTrans
             : hoveredColor;
         return;
       }
       if (meshMap[o.name] in stateMap) {
-        if (inspectMode !== LeaseLifecycle.NOTICE) {
+        if (inspectMode !== LeaseLifecycle.DONE) {
           o.material =
             stateMap[meshMap[o.name]] === transList[inspectMode]
               ? colorList[transList[inspectMode]]
@@ -79,7 +79,7 @@ const Model = (props) => {
           o.material = colorList[stateMap[meshMap[o.name]]] || regular;
         }
       } else {
-        if (inspectMode !== LeaseLifecycle.NOTICE) {
+        if (inspectMode !== LeaseLifecycle.DONE) {
           o.material = regularTrans;
         } else {
           o.material = regular;
