@@ -30,12 +30,12 @@ const LeaseLifecycleBar = ({ onChange }: LeaseLifecycleBarProps) => {
       </div>
 
       <Stack gap="18px">
-        {...Object.values(LeaseLifecycle).map((v) => (
+        {...Object.values(LeaseLifecycle).map((lifecycleItem) => (
           <LeaseStatusItem
-            key={v}
+            key={lifecycleItem}
             onClick={handleSelectFilter}
-            selected={selectedFilter === v}
-            variant={v}
+            selected={selectedFilter === lifecycleItem}
+            variant={lifecycleItem}
           />
         ))}
       </Stack>

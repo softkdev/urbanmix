@@ -1,4 +1,11 @@
-import { ReactNode, useEffect, useCallback, useState, Suspense } from 'react';
+import {
+  ReactNode,
+  useEffect,
+  useCallback,
+  useState,
+  Suspense,
+  useContext,
+} from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
@@ -21,6 +28,7 @@ import {
   uploadGlbFile,
   saveProject,
 } from '@/shared/data/data_connector';
+import { AppContextProvider } from '@/shared/context/AppContextProvider';
 
 const fakeProject = generateMockProjects(1)[0];
 // we will use this project Id for every building for temporarily
@@ -35,9 +43,14 @@ const BuildingModelUpload = () => {
   }>();
   const { setLeaseLifecycleComponent } = useUIContext();
   const { showAlert } = useAlert();
+  const { setInspectMode } = useContext(AppContextProvider);
 
   const [project, setProject] = useState<Project | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  const handleChangeFilter = useCallback((selected: LeaseLifecycle) => {
+    setInspectMode(selected);
+  }, []);
 
   useEffect(() => {
     if (projectId) {
@@ -69,7 +82,10 @@ const BuildingModelUpload = () => {
     });
 
     setLeaseLifecycleComponent(
-      <AccordionLeaseLifecycleBar details={details} />
+      <AccordionLeaseLifecycleBar
+        onClickMenu={handleChangeFilter}
+        details={details}
+      />
     );
 
     return () => {

@@ -4,6 +4,7 @@ import { doc, setDoc, getDoc, getFirestore } from 'firebase/firestore';
 import { ApartmentData } from '@/shared/data/firebase/fakeApartmentData';
 
 import '@/shared/data/firebase/firebase.tsx';
+import { LeaseLifecycle } from '../enums';
 
 export const AppContextProvider = createContext({
   apartmentData: [] as ApartmentData[],
@@ -11,10 +12,23 @@ export const AppContextProvider = createContext({
     React.SetStateAction<ApartmentData[]>
   >,
   updateApartmentsDB: (() => {}) as (newData: ApartmentData[]) => void,
+  inspectMode: LeaseLifecycle.DONE as LeaseLifecycle,
+  setInspectMode: (() => {}) as React.Dispatch<
+    React.SetStateAction<LeaseLifecycle>
+  >,
+  selectionApartment: [] as string[],
+  setSelectionApartment: (() => {}) as React.Dispatch<
+    React.SetStateAction<string[]>
+  >,
 });
 
 export const AppContext = () => {
   const [apartmentData, setApartmentData] = useState<ApartmentData[]>([]);
+  const [inspectMode, setInspectMode] = useState<LeaseLifecycle>(
+    LeaseLifecycle.DONE
+  );
+  const [selectionApartment, setSelectionApartment] = useState<string[]>([]);
+
   const docRef = doc(getFirestore(), 'data', 'building1');
   useEffect(() => {
     getDoc(docRef)
@@ -40,5 +54,15 @@ export const AppContext = () => {
     await setDoc(docRef, { data: dataToUpdate });
   };
 
-  return { value: { apartmentData, setApartmentData, updateApartmentsDB } };
+  return {
+    value: {
+      apartmentData,
+      setApartmentData,
+      updateApartmentsDB,
+      inspectMode,
+      setInspectMode,
+      selectionApartment,
+      setSelectionApartment,
+    },
+  };
 };
