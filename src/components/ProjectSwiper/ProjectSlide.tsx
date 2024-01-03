@@ -19,11 +19,12 @@ export const filterColors = {
 };
 
 type ProjectSlideProps = {
+  isMoving?: boolean;
   project: Project;
   filter?: LeaseLifecycle;
 };
 
-const ProjectSlide = ({ filter, project }: ProjectSlideProps) => {
+const ProjectSlide = ({ filter, project, isMoving }: ProjectSlideProps) => {
   const unitsStatisticData = useMemo(() => {
     const types = [
       UnitType.A,
@@ -96,6 +97,7 @@ const ProjectSlide = ({ filter, project }: ProjectSlideProps) => {
           statuses={unitsStatisticData}
         />
       }
+      isMoving={isMoving}
     />
   );
 };

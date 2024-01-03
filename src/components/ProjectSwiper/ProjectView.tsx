@@ -29,6 +29,7 @@ type ProjectViewProps = {
   circleChartComponent: ReactNode;
   statusList: ReactNode;
   detailInfo?: ReactNode;
+  isMoving?: boolean;
 };
 
 const ProjectView = ({
@@ -40,6 +41,7 @@ const ProjectView = ({
   circleChartComponent,
   statusList,
   detailInfo,
+  isMoving,
 }: ProjectViewProps) => {
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -71,7 +73,7 @@ const ProjectView = ({
     setAnchorEl(null);
   };
 
-  const open = Boolean(anchorEl);
+  const open = Boolean(anchorEl) && !isMoving;
   const smViewClass = smView ? 'scale-75 -my-[52px] -mx-[36px]' : '';
 
   return (
@@ -110,7 +112,7 @@ const ProjectView = ({
         </Stack>
       ) : null}
       <Card
-        className="group h-[450px] !rounded-none border-b-0 bg-neutral-900 p-20 hover:border-stroke"
+        className="group h-[480px] !rounded-none bg-neutral-900 p-20 hover:border-stroke"
         variant="outlined"
       >
         <Stack gap="20px">
@@ -183,7 +185,7 @@ const ProjectView = ({
             elevation: undefined,
             className: `w-[320px] ${
               smView ? 'scale-75' : ''
-            } bg-neutral-900 p-20 !border-stroke !rounded-b-[20px] !rounded-t-[0px]`,
+            } bg-neutral-900 p-20 !border-stroke !rounded-b-[20px] -mt-[1px] !rounded-t-[0px]`,
           },
         }}
         disableRestoreFocus
