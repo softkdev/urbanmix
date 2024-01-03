@@ -23,15 +23,18 @@ const Building = () => {
     projectId: string;
     buildingId: string;
   }>();
-  const { setLeaseLifecycleComponent } = useUIContext();
+  const { setLeaseLifecycle } = useUIContext();
   const { showAlert } = useAlert();
   const { setInspectMode } = useContext(AppContextProvider);
 
   const [project, setProject] = useState<Project | null>(null);
 
-  const handleChangeFilter = useCallback((selected: LeaseLifecycle) => {
-    setInspectMode(selected);
-  }, []);
+  const handleChangeFilter = useCallback(
+    (selected: LeaseLifecycle) => {
+      setInspectMode(selected);
+    },
+    [setInspectMode]
+  );
 
   useEffect(() => {
     if (projectId) {
@@ -51,14 +54,17 @@ const Building = () => {
   }, [projectId, buildingId, showAlert]);
 
   useEffect(() => {
-    setLeaseLifecycleComponent(
-      <AccordionLeaseLifecycleBar onClickMenu={handleChangeFilter} />
-    );
+    setLeaseLifecycle({
+      mode: 'component',
+      component: (
+        <AccordionLeaseLifecycleBar onClickMenu={handleChangeFilter} />
+      ),
+    });
 
     return () => {
-      setLeaseLifecycleComponent(undefined);
+      setLeaseLifecycle({ mode: 'standard' });
     };
-  }, [setLeaseLifecycleComponent]);
+  }, [handleChangeFilter, setLeaseLifecycle]);
 
   return (
     <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">

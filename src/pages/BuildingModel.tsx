@@ -1,36 +1,22 @@
-import {
-  ReactNode,
-  useEffect,
-  useCallback,
-  useState,
-  Suspense,
-  useContext,
-} from 'react';
+import { useEffect, useCallback, useState, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-
-import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 
 import { useUIContext } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { LeaseLifecycle } from '@/shared/enums';
 import { isFile, isString } from '@/helpers/common';
 
-import BuildingDetails from '@/components/BuildingDetails/BuildingDetails';
 import BuildingModelEdit from '@/components/BuildingModel/BuildingModelEdit';
 import type { Parameters } from '@/components/BuildingModel/BuildingModelEdit';
 import { Loader } from '@/components/Loader/Loader';
 
-import { generateMockProjects } from '@/components/ProjectSwiper/mockData';
 import { Project } from '@/shared/interfaces/Project';
 import {
   getProjectById,
   uploadGlbFile,
   saveProject,
 } from '@/shared/data/data_connector';
-import { AppContextProvider } from '@/shared/context/AppContextProvider';
 
-const fakeProject = generateMockProjects(1)[0];
 // we will use this project Id for every building for temporarily
 const tempProjectId = '5bf16a9b-c56c-4f1b-84e2-c62ea03dcb85';
 // const tempProjectId = '004bb518-66fc-4a38-a102-6e82ff4e6a1b';
@@ -41,16 +27,11 @@ const BuildingModelUpload = () => {
     projectId: string;
     buildingId: string;
   }>();
-  const { setLeaseLifecycleComponent } = useUIContext();
+  const { setLeaseLifecycle } = useUIContext();
   const { showAlert } = useAlert();
-  const { setInspectMode } = useContext(AppContextProvider);
 
   const [project, setProject] = useState<Project | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-
-  const handleChangeFilter = useCallback((selected: LeaseLifecycle) => {
-    setInspectMode(selected);
-  }, []);
 
   useEffect(() => {
     if (projectId) {
@@ -70,28 +51,16 @@ const BuildingModelUpload = () => {
   }, [projectId, buildingId, showAlert]);
 
   useEffect(() => {
-    const details: Record<string, ReactNode> = {};
-
-    Object.values(LeaseLifecycle).forEach((variant) => {
-      details[variant] = (
-        <BuildingDetails
-          variant={variant}
-          building={fakeProject.buildings[0]}
-        />
-      );
+    setLeaseLifecycle({
+      mode: 'none',
     });
 
-    setLeaseLifecycleComponent(
-      <AccordionLeaseLifecycleBar
-        onClickMenu={handleChangeFilter}
-        details={details}
-      />
-    );
-
     return () => {
-      setLeaseLifecycleComponent(undefined);
+      setLeaseLifecycle({
+        mode: 'standard',
+      });
     };
-  }, [setLeaseLifecycleComponent]);
+  }, [setLeaseLifecycle]);
 
   const handleChangeParameters = useCallback(
     async (parameters: Parameters) => {
