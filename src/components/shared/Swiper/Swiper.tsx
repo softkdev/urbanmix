@@ -9,7 +9,7 @@ type SwiperProps = {
   children: ReactNode[];
   className?: string;
   style?: CSSProperties;
-  onScroll(value: boolean): void;
+  onScroll(value: boolean, scrollLeft: number, scrollRight: number): void;
 };
 
 const Swiper = ({
@@ -73,10 +73,18 @@ const Swiper = ({
           clearTimeout(timer);
         }
 
-        onScroll(true);
+        onScroll(
+          true,
+          scrollable.scrollLeft,
+          scrollable.scrollLeft + scrollable.offsetWidth
+        );
 
         timer = setTimeout(() => {
-          onScroll(false);
+          onScroll(
+            false,
+            scrollable.scrollLeft,
+            scrollable.scrollLeft + scrollable.offsetWidth
+          );
         }, 300);
       });
     }
