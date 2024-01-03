@@ -82,7 +82,7 @@ const Model = (props) => {
         if (selectionApartment.includes(o.name)) {
           if (inspectMode !== LeaseLifecycle.DONE) {
             o.material =
-              stateMap[meshMap[o.name]] === inspectMode
+              stateMap[meshMap[o.name]] === transList[inspectMode]
                 ? selectionColor
                 : regularTrans;
           } else {
