@@ -1,0 +1,88 @@
+import { RouteObject } from 'react-router-dom';
+
+import AuthLayout from '@/layouts/AuthLayout';
+
+import HomePage from '@/pages/Home';
+import PortfolioPage from '@/pages/Portfolio';
+import WelcomePage from '@/pages/Welcome';
+import BuildingPage from '@/pages/Building';
+import BuildingModelPage from '@/pages/BuildingModel';
+
+import NotFoundPage from '@/pages/NotFound';
+
+import Login from '@/containers/Auth/Login/Login';
+import Register from '@/containers/Auth/Register/Register';
+
+import PublicRoutes from '@/containers/PublicRoutes';
+import PrivateRoutes from '@/containers/PrivateRoutes';
+
+const privateRoutes: RouteObject[] = [
+  {
+    path: '/',
+    element: <PrivateRoutes />,
+    errorElement: <NotFoundPage />,
+
+    children: [
+      {
+        index: true,
+        element: <PortfolioPage />,
+      },
+      {
+        path: 'portfolio',
+        element: <PortfolioPage />,
+      },
+      {
+        path: 'old_home',
+        element: <HomePage />,
+      },
+      {
+        path: 'projects/:projectId/:buildingId',
+        children: [
+          {
+            index: true,
+            element: <BuildingPage />,
+          },
+          {
+            path: 'model',
+            element: <BuildingModelPage />,
+          },
+        ],
+      },
+    ],
+  },
+];
+
+const publicRoutes: RouteObject[] = [
+  {
+    path: '/',
+    element: <PublicRoutes />,
+    errorElement: <NotFoundPage />,
+
+    children: [
+      {
+        path: 'welcome',
+        element: <WelcomePage />,
+      },
+      {
+        path: 'login',
+        element: (
+          <AuthLayout>
+            <Login />
+          </AuthLayout>
+        ),
+      },
+      {
+        path: 'register',
+        element: (
+          <AuthLayout>
+            <Register />
+          </AuthLayout>
+        ),
+      },
+    ],
+  },
+];
+
+const routes: RouteObject[] = [...privateRoutes, ...publicRoutes];
+
+export default routes;
