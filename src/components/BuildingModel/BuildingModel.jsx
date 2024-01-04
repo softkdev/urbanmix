@@ -23,8 +23,15 @@ const regular = new THREE.MeshStandardMaterial({ color: 'lightgray' });
 const inspect = new THREE.MeshStandardMaterial({ color: '#B52B76' });
 const construct = new THREE.MeshStandardMaterial({ color: '#B09838' });
 const lease = new THREE.MeshStandardMaterial({ color: '#71DC6D' });
-const hoveredColor = new THREE.MeshStandardMaterial({ color: '#6bd1d1' });
+
+const hoveredColor = new THREE.MeshStandardMaterial({ color: '#95f5f5' });
+
 const selectionColor = new THREE.MeshStandardMaterial({ color: '#A7C7E7' });
+
+const selectedRegular = new THREE.MeshStandardMaterial({ color: '#e3e3e3' });
+const selectedInspect = new THREE.MeshStandardMaterial({ color: '#f70288' });
+const selectedConstruct = new THREE.MeshStandardMaterial({ color: '#ad8d0a' });
+const selectedLease = new THREE.MeshStandardMaterial({ color: '#16f50f' });
 
 const regularTrans = new THREE.MeshStandardMaterial({
   color: 'lightgray',
@@ -42,6 +49,12 @@ const colorList = {
   1: inspect,
   2: construct,
   3: lease,
+};
+const colorListSelected = {
+  0: selectedRegular,
+  1: selectedInspect,
+  2: selectedConstruct,
+  3: selectedLease,
 };
 
 const transList = {
@@ -83,10 +96,10 @@ const Model = (props) => {
           if (inspectMode !== LeaseLifecycle.DONE) {
             o.material =
               stateMap[meshMap[o.name]] === transList[inspectMode]
-                ? selectionColor
+                ? colorListSelected[transList[inspectMode]]
                 : regularTrans;
           } else {
-            o.material = selectionColor;
+            o.material = colorListSelected[stateMap[meshMap[o.name]]] || selectionColor;
           }
         }
       } else {
@@ -141,20 +154,20 @@ export default function BuildingModel() {
     if (!item) return;
     setItemContext(item);
     event.preventDefault();
-    if (event.metaKey) {
-      if (selectionApartment.includes(item)) {
-        setSelectionApartment(
-          selectionApartment.filter((selection) => selection !== item)
-        );
-      } else {
-        setSelectionApartment([...selectionApartment, item]);
-      }
+    // if (event.metaKey) {
+    if (selectionApartment.includes(item)) {
+      setSelectionApartment(
+        selectionApartment.filter((selection) => selection !== item)
+      );
     } else {
-      setMenuPosition({
-        top: event.clientY,
-        left: event.clientX,
-      });
+      setSelectionApartment([...selectionApartment, item]);
     }
+    // } else {
+    // setMenuPosition({
+    //   top: event.clientY,
+    //   left: event.clientX,
+    // });
+    // }
   };
 
   const handleClose = () => {
