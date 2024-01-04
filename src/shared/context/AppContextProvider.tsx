@@ -2,6 +2,7 @@ import React, { createContext, useEffect, useState } from 'react';
 
 import { doc, setDoc, getDoc, getFirestore } from 'firebase/firestore';
 import { ApartmentData } from '@/shared/data/firebase/fakeApartmentData';
+import { reportAppError } from '@/shared/monitoring';
 
 import '@/shared/data/firebase/firebase';
 import { LeaseLifecycle } from '../enums';
@@ -41,7 +42,7 @@ export const AppContext = () => {
         }
       })
       .catch((err) => {
-        console.log(err);
+        reportAppError(err as Error);
       });
     return () => {};
     // eslint-disable-next-line react-hooks/exhaustive-deps

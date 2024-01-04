@@ -10,9 +10,14 @@ import {
 import { AuthErrorCodes } from 'firebase/auth';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/shared/context/AuthProvider';
+import { reportAppError } from '@/shared/monitoring';
 
 import { UserRole } from '@/types/enums';
 import AnimationLogo from '@/components/AnimationLogo/AnimationLogo';
+
+interface RegisterError extends Error {
+  code: string;
+}
 
 export default function Register() {
   const [loading, setLoading] = useState(false);
@@ -47,26 +52,28 @@ export default function Register() {
       } else {
         setError('Invalid registration details');
       }
-    } catch (err: any) {
-      console.log(err);
-      if (err.code) {
-        switch (err.code) {
+    } catch (err) {
+      let errMessage = 'Invalid registration';
+
+      if ((err as RegisterError).code) {
+        switch ((err as RegisterError).code) {
           case AuthErrorCodes.EMAIL_EXISTS:
-            setError('Email address already exists');
+            errMessage = 'Email address already exists';
             break;
           case AuthErrorCodes.INVALID_EMAIL:
-            setError('Invalid email address');
+            errMessage = 'Invalid email address';
             break;
           case AuthErrorCodes.WEAK_PASSWORD:
-            setError('Weak password (at least 6 characters)');
+            errMessage = 'Weak password (at least 6 characters)';
             break;
           default:
-            setError('Invalid registration');
+            errMessage = 'Invalid registration';
             break;
         }
-      } else {
-        setError('Invalid registration');
       }
+
+      setError(errMessage);
+      reportAppError(err as RegisterError, errMessage);
     } finally {
       setLoading(false);
     }

@@ -1,4 +1,4 @@
-import { useCallback, useState, useMemo } from 'react';
+import { useCallback, useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { Stack, Button, Typography } from '@mui/material';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
@@ -36,10 +36,61 @@ export default function BuildingModel({
     Omit<Parameters, 'file'> & { file: string | File | null }
   >({
     file: building.modelPath || null,
-    distance: 0,
-    polarAngle: 0,
-    target: [0, 0, 0],
+    distance: building.cameraConf ? building.cameraConf.distance : 0,
+    polarAngle: building.cameraConf ? building.cameraConf.polarAngle : 0,
+    target: building.cameraConf ? building.cameraConf.target : [0, 0, 0],
   });
+
+  const orbitRef = useRef<OrbitControlsImpl>(null);
+  const initialized = useRef(false);
+
+  const modelUrl = useMemo(() => {
+    if (!parameters.file) {
+      return null;
+    }
+
+    if (isFile(parameters.file)) {
+      return URL.createObjectURL(parameters.file);
+    }
+
+    return parameters.file;
+  }, [parameters.file]);
+
+  useLayoutEffect(() => {
+    if (orbitRef.current) {
+      const cameraPosition = orbitRef.current.object.position;
+      const target = {
+        x: building.cameraConf?.target[0] || 0,
+        y: building.cameraConf?.target[1] || 0,
+        z: building.cameraConf?.target[2] || 0,
+      };
+
+      const deltaX = cameraPosition.x - target.x;
+      const deltaY = cameraPosition.y - target.y;
+      const deltaZ = cameraPosition.z - target.z;
+
+      const d = building.cameraConf?.distance || 0;
+      const distance = orbitRef.current.getDistance();
+
+      const newPosition = {
+        x: target.x + (d / distance) * deltaX,
+        y: target.y + (d / distance) * deltaY,
+        z: target.z + (d / distance) * deltaZ,
+      };
+
+      orbitRef.current.object.position.set(
+        newPosition.x,
+        newPosition.y,
+        newPosition.z
+      );
+
+      orbitRef.current.setPolarAngle(building.cameraConf?.polarAngle || 0);
+
+      setTimeout(() => {
+        initialized.current = true;
+      }, 2000);
+    }
+  }, [building]);
 
   const handleChangeTarget = useCallback(
     (target: [number, number, number]) =>
@@ -60,9 +111,13 @@ export default function BuildingModel({
   );
 
   const handleChangeOrbit = useCallback((controls: OrbitControlsImpl) => {
-    const distance = controls.getDistance();
+    if (!initialized.current) {
+      return;
+    }
+
     const polarAngle = controls.getPolarAngle();
     const tempTarget = controls.target;
+    const distance = controls.getDistance();
 
     setParameters((prev) => ({
       ...prev,
@@ -85,23 +140,11 @@ export default function BuildingModel({
   const handleInit = () => {
     setParameters({
       file: building.modelPath || null,
-      distance: 0,
-      polarAngle: 0,
-      target: [0, 0, 0],
+      distance: building.cameraConf?.distance || 0,
+      polarAngle: building.cameraConf?.polarAngle || 0,
+      target: building.cameraConf?.target || [0, 0, 0],
     });
   };
-
-  const modelUrl = useMemo(() => {
-    if (!parameters.file) {
-      return null;
-    }
-
-    if (isFile(parameters.file)) {
-      return URL.createObjectURL(parameters.file);
-    }
-
-    return parameters.file;
-  }, [parameters.file]);
 
   return (
     <Stack
@@ -154,6 +197,7 @@ export default function BuildingModel({
           />
           <OrbitControls
             target={parameters.target}
+            ref={orbitRef}
             onChange={(e) => {
               if (e) {
                 handleChangeOrbit(e.target as unknown as OrbitControlsImpl);
