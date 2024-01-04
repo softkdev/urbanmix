@@ -75,16 +75,16 @@ export default function Register() {
   return !loading ? (
     <Box
       component="form"
-      className="flex flex-col items-center w-full"
+      className="flex w-full flex-col items-center sm:min-w-[550px]"
       onSubmit={handleSubmit}
     >
       <Typography
         variant="h4"
-        className="text-white text-lg sm:text-[25px] font-semibold mb-[40px] sm:mb-[64px]"
+        className="mb-[40px] text-lg font-semibold text-white sm:mb-[64px] sm:text-[25px]"
       >
         Create an account
       </Typography>
-      <div className="flex flex-col w-full max-w-[476px] gap-16">
+      <div className="flex w-full max-w-[476px] flex-col gap-16">
         <TextField
           className="py-16"
           label="Full Name"
@@ -177,9 +177,9 @@ export default function Register() {
     <Stack direction="column" alignItems="center" gap={1}>
       <Typography
         variant="h4"
-        className="text-white text-[25px] font-semibold mb-[96px]"
+        className="mb-[96px] text-[25px] font-semibold text-white"
       >
-        Launching Aulder Capital Workspace...
+        Launching Your Workspace...
       </Typography>
       <AnimationLogo />
     </Stack>

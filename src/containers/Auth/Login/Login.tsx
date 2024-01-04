@@ -45,16 +45,16 @@ export default function Login() {
   return !loading ? (
     <Box
       component="form"
-      className="flex flex-col w-full items-center"
+      className="flex w-full flex-col items-center"
       onSubmit={handleSubmit}
     >
       <Typography
         variant="h4"
-        className="text-white text-base sm:text-[25px] font-semibold mb-[40px] sm:mb-[96px]"
+        className="mb-[40px] text-base font-semibold text-white sm:mb-[96px] sm:text-[25px]"
       >
         Welcome Back! Login to your workspace
       </Typography>
-      <div className="flex flex-col w-full max-w-[476px] gap-16">
+      <div className="flex w-full max-w-[476px] flex-col gap-16">
         <TextField
           className="py-16"
           label="Email"
@@ -81,7 +81,12 @@ export default function Login() {
             Invalid login details
           </Typography>
         )}
-        <Button variant="contained" className="bg-primary" fullWidth type="submit">
+        <Button
+          variant="contained"
+          className="bg-primary"
+          fullWidth
+          type="submit"
+        >
           Login
         </Button>
       </div>
@@ -93,7 +98,7 @@ export default function Login() {
       <Stack direction="row" gap={1} marginTop={1}>
         <Typography
           variant="subtitle2"
-          className="text-info-400 cursor-pointer underline hover:no-underline"
+          className="cursor-pointer text-info-400 underline hover:no-underline"
           onClick={() => setOpenResetDialog(true)}
         >
           Forgot Password?
@@ -114,9 +119,9 @@ export default function Login() {
     <Stack direction="column" alignItems="center" gap={1}>
       <Typography
         variant="h4"
-        className="text-white text-[25px] font-semibold mb-[96px]"
+        className="mb-[96px] text-[25px] font-semibold text-white"
       >
-        Launching Aulder Capital Workspace...
+        Launching Your Workspace...
       </Typography>
       <AnimationLogo />
     </Stack>

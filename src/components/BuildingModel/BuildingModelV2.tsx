@@ -23,6 +23,8 @@ import { LeaseLifecycle } from '@/shared/enums';
 interface ModelProps {
   url: string;
   [key: string]: any;
+  hovered?: string | null;
+  setHovered?: (item: string | null) => void;
 }
 
 const regular = new THREE.MeshStandardMaterial({ color: 'lightgray' });
@@ -30,6 +32,7 @@ const inspect = new THREE.MeshStandardMaterial({ color: '#B52B76' });
 const construct = new THREE.MeshStandardMaterial({ color: '#B09838' });
 const lease = new THREE.MeshStandardMaterial({ color: '#71DC6D' });
 const hoveredColor = new THREE.MeshStandardMaterial({ color: '#6bd1d1' });
+const selectionColor = new THREE.MeshStandardMaterial({ color: '#A7C7E7' });
 
 const regularTrans = new THREE.MeshStandardMaterial({
   color: 'lightgray',
@@ -57,8 +60,7 @@ const transList = {
   [LeaseLifecycle.DONE]: undefined,
 };
 
-export const Model = ({ url, ...props }: ModelProps) => {
-  const [hovered, setHovered] = useState(null);
+export const Model = ({ url, hovered, setHovered, ...props }: ModelProps) => {
   const { apartmentData, inspectMode, selectionApartment } =
     useContext(AppContextProvider);
   const object = useLoader(GLTFLoader, url || './green_house.glb');
@@ -94,6 +96,16 @@ export const Model = ({ url, ...props }: ModelProps) => {
           oMesh.material =
             colorList[stateMapItem as keyof typeof colorList] || regular;
         }
+        if (selectionApartment.includes(o.name)) {
+          if (inspectMode !== LeaseLifecycle.DONE) {
+            oMesh.material =
+              stateMapItem === transList[inspectMode]
+                ? selectionColor
+                : regularTrans;
+          } else {
+            oMesh.material = selectionColor;
+          }
+        }
       } else if (inspectMode !== LeaseLifecycle.DONE) {
         oMesh.material = regularTrans;
       } else {
@@ -114,15 +126,15 @@ export const Model = ({ url, ...props }: ModelProps) => {
         event.stopPropagation();
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         if (!meshMap[event.object.name as keyof typeof meshMap]) return;
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
-        setHovered(event.object.name);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        setHovered?.(event.object.name as string);
       }}
       onPointerOut={(event: any) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
         event.stopPropagation();
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         if (!meshMap[event.object.name as keyof typeof meshMap]) return;
-        setHovered(null);
+        setHovered?.(null);
       }}
       onClick={(event: any) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
@@ -142,16 +154,41 @@ type BuildingModelProps = {
 };
 
 export default function BuildingModel({ building }: BuildingModelProps) {
+  const [hovered, setHovered] = useState<string | null>(null);
+
   const { showAlert } = useAlert();
+  const { selectionApartment, setSelectionApartment } =
+    useContext(AppContextProvider);
   useEffect(() => {
     if (!building.modelPath) {
       showAlert('Not exists building model', 'error');
     }
   }, [building.modelPath, showAlert]);
+
+  const handleContextMenu =
+    (item: string | null) =>
+    (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+      if (!item) {
+        return;
+      }
+      if (event.metaKey) {
+        if (selectionApartment.includes(item)) {
+          setSelectionApartment(
+            selectionApartment.filter((selection) => selection !== item)
+          );
+        } else {
+          setSelectionApartment([...selectionApartment, item]);
+        }
+      }
+    };
   return (
     building.modelPath !== null && (
-      <Canvas>
-        <Model url={building.modelPath} />
+      <Canvas onClick={handleContextMenu(hovered)}>
+        <Model
+          url={building.modelPath}
+          setHovered={setHovered}
+          hovered={hovered}
+        />
         <OrbitControls
           // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
           target={building.cameraConf?.target}
