@@ -17,10 +17,6 @@ import {
   saveProject,
 } from '@/shared/data/data_connector';
 
-// we will use this project Id for every building for temporarily
-const tempProjectId = '5bf16a9b-c56c-4f1b-84e2-c62ea03dcb85';
-// const tempProjectId = '004bb518-66fc-4a38-a102-6e82ff4e6a1b';
-
 const BuildingModelUpload = () => {
   const navigator = useNavigate();
   const { projectId, buildingId } = useParams<{
@@ -35,7 +31,7 @@ const BuildingModelUpload = () => {
 
   useEffect(() => {
     if (projectId) {
-      getProjectById(tempProjectId).then((value) => {
+      getProjectById(projectId).then((value) => {
         if (value && value.buildings.length > 0) {
           setProject(value);
         } else {
