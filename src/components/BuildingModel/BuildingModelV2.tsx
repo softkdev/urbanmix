@@ -83,8 +83,12 @@ export const Model = ({ url, ...props }: ModelProps) => {
           stateMap[meshMap[nameMesh] as keyof typeof stateMap];
         if (inspectMode !== LeaseLifecycle.DONE) {
           oMesh.material =
-            stateMapItem === transList[inspectMode]
-              ? colorList[transList[inspectMode] as keyof typeof colorList]
+            stateMapItem === transList[inspectMode || LeaseLifecycle.DONE]
+              ? colorList[
+                  transList[
+                    inspectMode || LeaseLifecycle.DONE
+                  ] as keyof typeof colorList
+                ]
               : regularTrans;
         } else {
           oMesh.material =

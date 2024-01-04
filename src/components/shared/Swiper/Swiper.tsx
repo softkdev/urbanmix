@@ -51,6 +51,12 @@ const Swiper = ({
 
       let timer: NodeJS.Timeout | null = null;
 
+      onScroll(
+        false,
+        scrollable.scrollLeft,
+        scrollable.scrollLeft + scrollable.offsetWidth
+      );
+
       scrollable.addEventListener('scroll', () => {
         if (scrollable.scrollLeft < 30) {
           setDisabledLeftControl(true);

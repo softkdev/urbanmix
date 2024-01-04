@@ -3,7 +3,7 @@ import React, { createContext, useEffect, useState } from 'react';
 import { doc, setDoc, getDoc, getFirestore } from 'firebase/firestore';
 import { ApartmentData } from '@/shared/data/firebase/fakeApartmentData';
 
-import '@/shared/data/firebase/firebase.tsx';
+import '@/shared/data/firebase/firebase';
 import { LeaseLifecycle } from '../enums';
 
 export const AppContextProvider = createContext({
@@ -12,9 +12,9 @@ export const AppContextProvider = createContext({
     React.SetStateAction<ApartmentData[]>
   >,
   updateApartmentsDB: (() => {}) as (newData: ApartmentData[]) => void,
-  inspectMode: LeaseLifecycle.DONE as LeaseLifecycle,
+  inspectMode: undefined as LeaseLifecycle | undefined,
   setInspectMode: (() => {}) as React.Dispatch<
-    React.SetStateAction<LeaseLifecycle>
+    React.SetStateAction<LeaseLifecycle | undefined>
   >,
   selectionApartment: [] as string[],
   setSelectionApartment: (() => {}) as React.Dispatch<
@@ -24,8 +24,8 @@ export const AppContextProvider = createContext({
 
 export const AppContext = () => {
   const [apartmentData, setApartmentData] = useState<ApartmentData[]>([]);
-  const [inspectMode, setInspectMode] = useState<LeaseLifecycle>(
-    LeaseLifecycle.DONE
+  const [inspectMode, setInspectMode] = useState<LeaseLifecycle | undefined>(
+    undefined
   );
   const [selectionApartment, setSelectionApartment] = useState<string[]>([]);
 
