@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
-// import { useParams } from 'react-router-dom';
 
 import {
   Accordion,
@@ -11,7 +10,6 @@ import {
 import { LeaseLifecycle } from '@/shared/enums';
 
 import LeaseLifecycleTable from './LeaseLifecycleTable/LeaseLifecycleTable';
-import { rowsByMenu } from './LeaseLifecycleTable/mockData';
 import LeaseStatusItem, {
   bgColorsByLeaseLifecycle,
   colorsByLeaseLifecycle,
@@ -48,16 +46,20 @@ type AccordionLeaseLifecycleBarProps = {
     menu: LeaseLifecycle,
     subMenu?: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu
   ): void;
+  rowsByMenu: Record<
+    | NoticeSubMenu
+    | InspectSubMenu
+    | TurnoverSubMenu
+    | LeaseSubMenu
+    | LeaseLifecycle,
+    Record<string, string | string[] | boolean | number | Date>[]
+  >;
 };
 
 const AccordionLeaseLifecycleBar = ({
   onClickMenu,
+  rowsByMenu,
 }: AccordionLeaseLifecycleBarProps) => {
-  // const { projectId, buildingId } = useParams<{`1
-  //   projectId: string;
-  //   buildingId: string;
-  // }>();
-
   const ref = useRef<HTMLDivElement>(null);
 
   const [scrollbar, setScrollbar] = useState(false);
@@ -133,7 +135,7 @@ const AccordionLeaseLifecycleBar = ({
 
       <Stack
         ref={ref}
-        className={`max-h-[calc(100vh-600px)] ${
+        className={`max-h-[calc(100vh-400px)] ${
           scrollbar ? 'overflow-y-auto overflow-x-hidden' : 'overflow-hidden'
         }`}
       >
@@ -162,7 +164,7 @@ const AccordionLeaseLifecycleBar = ({
             </AccordionSummary>
 
             <AccordionDetails className="relative flex items-start justify-start p-0">
-              <Stack>
+              <Stack className="min-w-[220px]">
                 {step.subStep.map((subStep) => (
                   <Accordion
                     key={subStep.id}

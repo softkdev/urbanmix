@@ -32,7 +32,6 @@
     "logrocket": "^7.0.0",
     "logrocket-react": "^6.0.3",
     "mixpanel-browser": "^2.48.1",
-    "moment": "^2.29.4",
     "nanoid": "^5.0.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
