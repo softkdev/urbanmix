@@ -10,7 +10,7 @@ const Portfolio = () => {
 
   return (
     <div className="-mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
-      <Stack gap="30px" className="w-[70%]">
+      <Stack gap="30px" className="w-[calc(100%-600px)]">
         <ProjectSwiper filter={inspectMode} />
       </Stack>
     </div>
