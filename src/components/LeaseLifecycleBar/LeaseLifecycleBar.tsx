@@ -6,7 +6,7 @@ import { LeaseLifecycle } from '@/shared/enums';
 import LeaseStatusItem from './LeaseStatusItem';
 
 type LeaseLifecycleBarProps = {
-  onChange?(value: LeaseLifecycle): void;
+  onChange?(value: LeaseLifecycle | undefined): void;
 };
 
 const LeaseLifecycleBar = ({ onChange }: LeaseLifecycleBarProps) => {
@@ -14,13 +14,20 @@ const LeaseLifecycleBar = ({ onChange }: LeaseLifecycleBarProps) => {
 
   const handleSelectFilter = useCallback(
     (selected: LeaseLifecycle) => {
-      setSelectedFilter(selected);
+      let value: LeaseLifecycle | undefined = selected;
+      if (selected === selectedFilter) {
+        value = undefined;
+      } else {
+        value = selected;
+      }
+
+      setSelectedFilter(value);
 
       if (onChange) {
-        onChange(selected);
+        onChange(value);
       }
     },
-    [onChange]
+    [onChange, selectedFilter]
   );
 
   return (
