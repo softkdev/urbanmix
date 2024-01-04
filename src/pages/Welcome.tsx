@@ -8,12 +8,16 @@ import animationData from '../assets/city.json';
 
 const Welcome: FC = () => {
   return (
-    <div className="relative h-screen w-full">
+    <div className="relative flex h-screen w-full items-center justify-center">
       <Lottie
         style={{
           height: '100vh',
-          minWidth: '100vw',
+          width: '100vw',
           cursor: 'auto',
+          position: 'absolute',
+          left: '0',
+          top: '50%',
+          transform: 'translateY(-50%)',
         }}
         options={{
           loop: true,
@@ -24,17 +28,11 @@ const Welcome: FC = () => {
           },
         }}
       />
-      <div className="absolute bottom-[40%] left-1/2 -translate-x-1/2">
-        {/* <img src="/bg_welcome.jfif" className="h-[700px] min-w-[1188px]" /> */}
-        <Stack
-          justifyContent="center"
-          alignItems="center"
-          gap="20px"
-          className="absolute bottom-[20px] left-1/2 min-w-[450px] -translate-x-1/2 rounded-3xl bg-black bg-opacity-70 p-20"
-        >
+      <div className="relative flex flex-col items-center rounded-3xl bg-black bg-opacity-70 p-20">
+        <Stack justifyContent="center" alignItems="center" gap="20px" mb="70px">
           <Typography
             variant="h1"
-            className="align-middle text-[70px] text-white"
+            className="align-middle text-white sm:text-[70px]"
             sx={{ textShadow: '2px 2px 10px rgba(255,255,255,0.5)' }}
           >
             URBAN
@@ -65,29 +63,25 @@ const Welcome: FC = () => {
             Digital Twin for Real Estate
           </Typography>
         </Stack>
+        <Stack
+          direction="row"
+          alignItems="center"
+          className=" min-w-[calc(100vw_-_60px)] rounded-full bg-primary p-3 sm:min-w-[600px] md:min-w-[700px]"
+        >
+          <Link
+            to="/login"
+            className="grow border-0 border-r border-solid border-white pr-16 text-center text-white"
+          >
+            Login
+          </Link>
+          <Link
+            to="/register"
+            className="grow border-0 border-l border-solid border-white pl-16 text-center text-white"
+          >
+            Sign Up
+          </Link>
+        </Stack>
       </div>
-      {/* <img
-        src="/bg-bottom-auth.png"
-        className="absolute bottom-0 left-0 h-2/5 w-full"
-      /> */}
-      <Stack
-        direction="row"
-        alignItems="center"
-        className="absolute bottom-[30%] left-1/2 w-[40%] -translate-x-1/2 rounded-full bg-primary p-3"
-      >
-        <Link
-          to="/login"
-          className="grow border-0 border-r border-solid border-white pr-16 text-center text-white"
-        >
-          Login
-        </Link>
-        <Link
-          to="/register"
-          className="grow border-0 border-l border-solid border-white pl-16 text-center text-white"
-        >
-          Sign Up
-        </Link>
-      </Stack>
     </div>
   );
 };
