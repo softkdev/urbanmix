@@ -11,6 +11,7 @@ import {
   generateDateTimeString,
 } from '@/shared/data/firebase/helpers';
 import { Project, UnitHistory } from '@/shared/interfaces/Project';
+import { reportAppError } from '@/shared/monitoring';
 
 const {
   VITE_FIREBASE_APIKEY,
@@ -20,10 +21,8 @@ const {
   VITE_FIREBASE_MESSAGINGSENDERID,
   VITE_FIREBASE_APPID,
   VITE_FIREBASE_MEASUREMENTID,
-  VITE_ENV,
 } = import.meta.env;
 
-console.log(VITE_ENV);
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 const firebaseConfig = {
   apiKey: VITE_FIREBASE_APIKEY,
@@ -37,8 +36,6 @@ const firebaseConfig = {
 /* eslint-enable @typescript-eslint/no-unsafe-assignment */
 
 const app: FirebaseApp = initializeApp(firebaseConfig);
-
-console.log('Firebase is initiated', app);
 
 function getDatabase() {
   if (!app) {
@@ -176,7 +173,7 @@ export async function uploadGlbFileImp(
 
     return await getDownloadURL(storageRef);
   } catch (err) {
-    console.log(err);
+    reportAppError(err as Error);
   }
 
   return null;
