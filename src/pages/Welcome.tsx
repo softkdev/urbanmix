@@ -3,17 +3,34 @@ import { Link } from 'react-router-dom';
 import { Stack, Typography } from '@mui/material';
 import { Vacancy } from '@/components/shared/Icons/Vancy';
 import { Net } from '@/components/shared/Icons/Net';
+import Lottie from 'react-lottie';
+import animationData from '../assets/city.json';
 
 const Welcome: FC = () => {
   return (
     <div className="relative h-screen w-full">
+      <Lottie
+        style={{
+          height: '100vh',
+          minWidth: '100vw',
+          cursor: 'auto',
+        }}
+        options={{
+          loop: true,
+          autoplay: true,
+          animationData,
+          rendererSettings: {
+            preserveAspectRatio: 'xMidYMid slice',
+          },
+        }}
+      />
       <div className="absolute bottom-[40%] left-1/2 -translate-x-1/2">
-        <img src="/bg_welcome.jfif" className="h-[700px] min-w-[1188px]" />
+        {/* <img src="/bg_welcome.jfif" className="h-[700px] min-w-[1188px]" /> */}
         <Stack
           justifyContent="center"
           alignItems="center"
           gap="20px"
-          className="absolute bottom-[20px] left-1/2 -translate-x-1/2"
+          className="absolute bottom-[20px] left-1/2 min-w-[450px] -translate-x-1/2 rounded-3xl bg-black bg-opacity-70 p-20"
         >
           <Typography
             variant="h1"
@@ -49,10 +66,10 @@ const Welcome: FC = () => {
           </Typography>
         </Stack>
       </div>
-      <img
+      {/* <img
         src="/bg-bottom-auth.png"
         className="absolute bottom-0 left-0 h-2/5 w-full"
-      />
+      /> */}
       <Stack
         direction="row"
         alignItems="center"

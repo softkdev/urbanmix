@@ -75,7 +75,7 @@ export default function Register() {
   return !loading ? (
     <Box
       component="form"
-      className="flex flex-col items-center w-full"
+      className="flex flex-col items-center w-full sm:min-w-[550px]"
       onSubmit={handleSubmit}
     >
       <Typography
