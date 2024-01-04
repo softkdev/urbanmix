@@ -25,11 +25,15 @@ const privateRoutes: RouteObject[] = [
     children: [
       {
         index: true,
-        element: <HomePage />,
+        element: <PortfolioPage />,
       },
       {
         path: 'portfolio',
         element: <PortfolioPage />,
+      },
+      {
+        path: 'old_home',
+        element: <HomePage />,
       },
       {
         path: 'projects/:projectId/:buildingId',
