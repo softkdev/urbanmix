@@ -43,7 +43,7 @@ const bgColors: Record<LeaseLifecycle, string> = {
 
 type AccordionLeaseLifecycleBarProps = {
   onClickMenu?(
-    menu: LeaseLifecycle,
+    menu: LeaseLifecycle | undefined,
     subMenu?: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu
   ): void;
   rowsByMenu: Record<
@@ -84,13 +84,17 @@ const AccordionLeaseLifecycleBar = ({
           setSelectedFilters((_prev) => [
             ..._prev.filter((item) => item !== menu),
           ]);
+
+          if (onClickMenu) {
+            onClickMenu(undefined);
+          }
         } else {
           setSelectedFilters((_prev) => [..._prev, menu]);
-        }
-      }
 
-      if (onClickMenu) {
-        onClickMenu(menu, subMenu);
+          if (onClickMenu) {
+            onClickMenu(menu);
+          }
+        }
       }
     },
     [onClickMenu, selectedFilters]
