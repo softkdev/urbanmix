@@ -98,15 +98,19 @@ export const Model = ({ url, hovered, setHovered, ...props }: ModelProps) => {
           stateMap[meshMap[nameMesh] as keyof typeof stateMap];
         if (inspectMode !== LeaseLifecycle.DONE) {
           oMesh.material =
-            stateMapItem === transList[inspectMode]
-              ? colorList[transList[inspectMode] as keyof typeof colorList]
+            stateMapItem === transList[inspectMode || LeaseLifecycle.DONE]
+              ? colorList[
+                  transList[
+                    inspectMode || LeaseLifecycle.DONE
+                  ] as keyof typeof colorList
+                ]
               : regularTrans;
         } else {
           oMesh.material =
             colorList[stateMapItem as keyof typeof colorList] || regular;
         }
         if (selectionApartment.includes(o.name)) {
-          if (inspectMode !== LeaseLifecycle.DONE) {
+          if (inspectMode && inspectMode !== LeaseLifecycle.DONE) {
             oMesh.material =
               stateMapItem === transList[inspectMode]
                 ? colorListSelected[

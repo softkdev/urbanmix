@@ -14,7 +14,7 @@ import {
   setDoc,
   deleteDoc,
 } from 'firebase/firestore';
-// import { reportAppError } from '@/shared/tools/errorReporting.ts';
+import { reportAppError } from '@/shared/monitoring';
 
 const converter = function converter<T>(): FirestoreDataConverter<T> {
   return {
@@ -48,7 +48,7 @@ export async function getFirebaseDocuments<T>(
       ...docSnap.data(),
     }));
   } catch (error) {
-    // reportAppError(error, 'Error getting documents');
+    reportAppError(error as Error, 'Error getting documents');
     return [];
   }
 }
@@ -65,7 +65,7 @@ export async function getFirebaseDocument<T>(
         }
       : null;
   } catch (error) {
-    console.error('Error getting document', error);
+    reportAppError(error as Error, 'Error getting document');
     return null;
   }
 }
@@ -100,7 +100,7 @@ export async function deleteFirebaseDocument<T>(
     await deleteDoc(docRef);
     return true;
   } catch (err) {
-    console.error('Error deleting document', err);
+    reportAppError(err as Error, 'Error deleting document');
     return false;
   }
 }

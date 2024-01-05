@@ -11,13 +11,21 @@ export interface UIContextProviderProps {
   children: ReactNode | null;
 }
 
+type LeaseLifecycleMode = {
+  mode: 'standard' | 'none' | 'component';
+  component?: ReactNode;
+};
+
 export interface UIContextModel {
-  leaseLifecycleComponent?: ReactNode;
-  setLeaseLifecycleComponent: (component?: ReactNode) => void;
+  leaseLifecycle: LeaseLifecycleMode;
+  setLeaseLifecycle: (component: LeaseLifecycleMode) => void;
 }
 
 export const UIContext = createContext<UIContextModel>({
-  setLeaseLifecycleComponent: () => {},
+  setLeaseLifecycle: () => {},
+  leaseLifecycle: {
+    mode: 'standard',
+  },
 });
 
 export function useUIContext(): UIContextModel {
@@ -31,22 +39,23 @@ export function useUIContext(): UIContextModel {
 }
 
 export function UIContextProvider({ children }: UIContextProviderProps) {
-  const [leaseLifecycleComponent, setLeaseLifecycleComponent] =
-    useState<ReactNode | null>();
+  const [leaseLifecycle, setLeaseLifecycle] = useState<LeaseLifecycleMode>({
+    mode: 'standard',
+  });
 
-  const handleSetLeaseLifecycleComponent = useCallback(
-    (component?: ReactNode) => {
-      setLeaseLifecycleComponent(component);
+  const handleSetLeaseLifecycle = useCallback(
+    (component: LeaseLifecycleMode) => {
+      setLeaseLifecycle(component);
     },
     []
   );
 
   const values = useMemo(() => {
     return {
-      leaseLifecycleComponent,
-      setLeaseLifecycleComponent: handleSetLeaseLifecycleComponent,
+      leaseLifecycle,
+      setLeaseLifecycle: handleSetLeaseLifecycle,
     };
-  }, [handleSetLeaseLifecycleComponent, leaseLifecycleComponent]);
+  }, [handleSetLeaseLifecycle, leaseLifecycle]);
 
   return <UIContext.Provider value={values}>{children}</UIContext.Provider>;
 }

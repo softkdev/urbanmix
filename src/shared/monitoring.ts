@@ -26,18 +26,18 @@ export const initReporting = () => {
     LogRocket.init('urbanmix/urbanmix');
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call
     setupLogRocketReact(LogRocket);
+    Sentry.init({
+      dsn: 'https://62fbca2c932f2ba0d602d4da0fb033a7@o4506352483434496.ingest.sentry.io/4506488075059200',
+      integrations: [new Sentry.Replay()],
+      // Performance Monitoring
+      tracesSampleRate: 1.0, // Capture 100% of the transactions
+      // Session Replay
+      replaysSessionSampleRate: 1,
+      replaysOnErrorSampleRate: 1.0,
+      enabled: import.meta.env.VITE_ENV === 'production',
+    });
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access,@typescript-eslint/no-unsafe-call
   }
-  Sentry.init({
-    dsn: 'https://62fbca2c932f2ba0d602d4da0fb033a7@o4506352483434496.ingest.sentry.io/4506488075059200',
-    integrations: [new Sentry.Replay()],
-    // Performance Monitoring
-    tracesSampleRate: 1.0, // Capture 100% of the transactions
-    // Session Replay
-    replaysSessionSampleRate: 1,
-    replaysOnErrorSampleRate: 1.0,
-    enabled: import.meta.env.VITE_ENV === 'production',
-  });
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access,@typescript-eslint/no-unsafe-call
   mixpanel.init('458672b797c0b254332bdf232e5a4373', {
     track_pageview: true,
     persistence: 'localStorage',

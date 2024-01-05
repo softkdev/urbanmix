@@ -66,7 +66,6 @@ const LeaseLifecycleTableStandardRow = ({
             };
           }
           case 'names': {
-            console.log('names', column.id, row);
             return {
               id: column.id,
               component: (

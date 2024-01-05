@@ -10,9 +10,14 @@ import {
 import { AuthErrorCodes } from 'firebase/auth';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/shared/context/AuthProvider';
+import { reportAppError } from '@/shared/monitoring';
 
 import { UserRole } from '@/types/enums';
 import AnimationLogo from '@/components/AnimationLogo/AnimationLogo';
+
+interface RegisterError extends Error {
+  code: string;
+}
 
 export default function Register() {
   const [loading, setLoading] = useState(false);
@@ -47,26 +52,28 @@ export default function Register() {
       } else {
         setError('Invalid registration details');
       }
-    } catch (err: any) {
-      console.log(err);
-      if (err.code) {
-        switch (err.code) {
+    } catch (err) {
+      let errMessage = 'Invalid registration';
+
+      if ((err as RegisterError).code) {
+        switch ((err as RegisterError).code) {
           case AuthErrorCodes.EMAIL_EXISTS:
-            setError('Email address already exists');
+            errMessage = 'Email address already exists';
             break;
           case AuthErrorCodes.INVALID_EMAIL:
-            setError('Invalid email address');
+            errMessage = 'Invalid email address';
             break;
           case AuthErrorCodes.WEAK_PASSWORD:
-            setError('Weak password (at least 6 characters)');
+            errMessage = 'Weak password (at least 6 characters)';
             break;
           default:
-            setError('Invalid registration');
+            errMessage = 'Invalid registration';
             break;
         }
-      } else {
-        setError('Invalid registration');
       }
+
+      setError(errMessage);
+      reportAppError(err as RegisterError, errMessage);
     } finally {
       setLoading(false);
     }
@@ -75,16 +82,16 @@ export default function Register() {
   return !loading ? (
     <Box
       component="form"
-      className="flex flex-col items-center w-full"
+      className="flex w-full flex-col items-center sm:min-w-[550px]"
       onSubmit={handleSubmit}
     >
       <Typography
         variant="h4"
-        className="text-white text-lg sm:text-[25px] font-semibold mb-[40px] sm:mb-[64px]"
+        className="mb-[40px] text-lg font-semibold text-white sm:mb-[64px] sm:text-[25px]"
       >
         Create an account
       </Typography>
-      <div className="flex flex-col w-full max-w-[476px] gap-16">
+      <div className="flex w-full max-w-[476px] flex-col gap-16">
         <TextField
           className="py-16"
           label="Full Name"
@@ -177,9 +184,9 @@ export default function Register() {
     <Stack direction="column" alignItems="center" gap={1}>
       <Typography
         variant="h4"
-        className="text-white text-[25px] font-semibold mb-[96px]"
+        className="mb-[96px] text-[25px] font-semibold text-white"
       >
-        Launching Aulder Capital Workspace...
+        Launching Your Workspace...
       </Typography>
       <AnimationLogo />
     </Stack>

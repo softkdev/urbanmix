@@ -9,9 +9,16 @@ type SwiperProps = {
   children: ReactNode[];
   className?: string;
   style?: CSSProperties;
+  onScroll(value: boolean, scrollLeft: number, scrollRight: number): void;
 };
 
-const Swiper = ({ slideWidth, children, className, style }: SwiperProps) => {
+const Swiper = ({
+  slideWidth,
+  children,
+  className,
+  style,
+  onScroll,
+}: SwiperProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollableRef = useRef<HTMLDivElement>(null);
   const [disabledLeftControl, setDisabledLeftControl] = useState(true);
@@ -42,6 +49,14 @@ const Swiper = ({ slideWidth, children, className, style }: SwiperProps) => {
         }
       });
 
+      let timer: NodeJS.Timeout | null = null;
+
+      onScroll(
+        false,
+        scrollable.scrollLeft,
+        scrollable.scrollLeft + scrollable.offsetWidth
+      );
+
       scrollable.addEventListener('scroll', () => {
         if (scrollable.scrollLeft < 30) {
           setDisabledLeftControl(true);
@@ -59,9 +74,27 @@ const Swiper = ({ slideWidth, children, className, style }: SwiperProps) => {
         } else {
           setDisabledRightControl(false);
         }
+
+        if (timer !== null) {
+          clearTimeout(timer);
+        }
+
+        onScroll(
+          true,
+          scrollable.scrollLeft,
+          scrollable.scrollLeft + scrollable.offsetWidth
+        );
+
+        timer = setTimeout(() => {
+          onScroll(
+            false,
+            scrollable.scrollLeft,
+            scrollable.scrollLeft + scrollable.offsetWidth
+          );
+        }, 300);
       });
     }
-  }, []);
+  }, [onScroll]);
 
   const handleLeftClick = () => {
     const scrollable = scrollableRef.current;

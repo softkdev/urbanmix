@@ -2,6 +2,7 @@ import { useEffect, useState, Suspense, useCallback, useContext } from 'react';
 import { useParams } from 'react-router-dom';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
+import { rowsByMenu } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/mockData';
 
 import { useUIContext } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
@@ -13,29 +14,37 @@ import { Project } from '@/shared/interfaces/Project';
 import { getProjectById } from '@/shared/data/data_connector';
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { LeaseLifecycle } from '@/shared/enums';
-
-// we will use this project Id for every building for temporarily
-const tempProjectId = '5bf16a9b-c56c-4f1b-84e2-c62ea03dcb85';
-// const tempProjectId = '004bb518-66fc-4a38-a102-6e82ff4e6a1b';
+import {
+  bathroomsColumn,
+  bedroomsColumn,
+  leaseEndColumn,
+  rentColumn,
+  sqftColumn,
+  statusColumn,
+  unitIdColumn,
+} from '@/components/LeaseLifecycleBar/config';
 
 const Building = () => {
   const { projectId, buildingId } = useParams<{
     projectId: string;
     buildingId: string;
   }>();
-  const { setLeaseLifecycleComponent } = useUIContext();
+  const { setLeaseLifecycle } = useUIContext();
   const { showAlert } = useAlert();
   const { setInspectMode } = useContext(AppContextProvider);
 
   const [project, setProject] = useState<Project | null>(null);
 
-  const handleChangeFilter = useCallback((selected: LeaseLifecycle) => {
-    setInspectMode(selected);
-  }, []);
+  const handleChangeFilter = useCallback(
+    (selected: LeaseLifecycle) => {
+      setInspectMode(selected);
+    },
+    [setInspectMode]
+  );
 
   useEffect(() => {
     if (projectId) {
-      getProjectById(tempProjectId).then((value) => {
+      getProjectById(projectId).then((value) => {
         if (value && value.buildings.length > 0) {
           setProject(value);
         } else {
@@ -51,14 +60,36 @@ const Building = () => {
   }, [projectId, buildingId, showAlert]);
 
   useEffect(() => {
-    setLeaseLifecycleComponent(
-      <AccordionLeaseLifecycleBar onClickMenu={handleChangeFilter} />
-    );
+    if (project && project.buildings.length > 0) {
+      Object.values(LeaseLifecycle).forEach((v) => {
+        rowsByMenu[v] = project.buildings[0].units
+          .filter((unit) => unit.status === v)
+          .map((unit) => ({
+            [unitIdColumn.id]: unit.id,
+            [bedroomsColumn.id]: unit.numBedrooms,
+            [bathroomsColumn.id]: unit.numBathrooms,
+            [sqftColumn.id]: unit.sqft,
+            [leaseEndColumn.id]: new Date(),
+            [rentColumn.id]: 3200,
+            [statusColumn.id]: Math.floor(Math.random() * 100),
+          }));
+      });
+
+      setLeaseLifecycle({
+        mode: 'component',
+        component: (
+          <AccordionLeaseLifecycleBar
+            rowsByMenu={rowsByMenu}
+            onClickMenu={handleChangeFilter}
+          />
+        ),
+      });
+    }
 
     return () => {
-      setLeaseLifecycleComponent(undefined);
+      setLeaseLifecycle({ mode: 'standard' });
     };
-  }, [setLeaseLifecycleComponent]);
+  }, [handleChangeFilter, project, setLeaseLifecycle]);
 
   return (
     <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">

@@ -14,7 +14,35 @@ import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import defaultBuildingCoverImage from '@/assets/images/default-building-cover-image.png';
 import { LeaseLifecycle } from '@/shared/enums';
 
+// we will use this project Id for every building for temporarily
+const tempProjectId = '5bf16a9b-c56c-4f1b-84e2-c62ea03dcb85';
+// const tempProjectId = '004bb518-66fc-4a38-a102-6e82ff4e6a1b';
+
+function isScrolledIntoView(
+  el: HTMLElement | null,
+  scrollLeft: number,
+  scrollRight: number
+) {
+  if (el === null) {
+    return false;
+  }
+
+  const elemLeft = el.offsetLeft;
+  const elemRight = el.offsetLeft + el.offsetWidth;
+
+  if (scrollLeft > elemLeft) {
+    return false;
+  }
+
+  if (scrollRight < elemRight) {
+    return false;
+  }
+
+  return true;
+}
+
 type ProjectViewProps = {
+  // eslint-disable-next-line react/no-unused-prop-types
   projectId: string;
   buildingId: string | null;
   filter?: LeaseLifecycle;
@@ -24,10 +52,12 @@ type ProjectViewProps = {
   circleChartComponent: ReactNode;
   statusList: ReactNode;
   detailInfo?: ReactNode;
+  isMoving?: boolean;
+  scrollLeft: number;
+  scrollRight: number;
 };
 
 const ProjectView = ({
-  projectId,
   buildingId,
   filter,
   coverImagePath,
@@ -36,6 +66,9 @@ const ProjectView = ({
   circleChartComponent,
   statusList,
   detailInfo,
+  isMoving,
+  scrollLeft,
+  scrollRight,
 }: ProjectViewProps) => {
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -53,9 +86,9 @@ const ProjectView = ({
 
   const handleClick = () => {
     if (buildingId) {
-      navigate(`/projects/${projectId}/${buildingId}`);
+      navigate(`/projects/${tempProjectId}/${buildingId}`);
     } else {
-      navigate(`/projects/${projectId}`);
+      navigate(`/projects/${tempProjectId}`);
     }
   };
 
@@ -67,7 +100,8 @@ const ProjectView = ({
     setAnchorEl(null);
   };
 
-  const open = Boolean(anchorEl);
+  const open =
+    isScrolledIntoView(anchorEl, scrollLeft, scrollRight) && !isMoving;
   const smViewClass = smView ? 'scale-75 -my-[52px] -mx-[36px]' : '';
 
   return (
@@ -106,7 +140,7 @@ const ProjectView = ({
         </Stack>
       ) : null}
       <Card
-        className="group h-[450px] !rounded-none border-b-0 bg-neutral-900 p-20 hover:border-stroke"
+        className="group h-[480px] !rounded-none bg-neutral-900 p-20 hover:border-stroke"
         variant="outlined"
       >
         <Stack gap="20px">
@@ -179,7 +213,7 @@ const ProjectView = ({
             elevation: undefined,
             className: `w-[320px] ${
               smView ? 'scale-75' : ''
-            } bg-neutral-900 p-20 !border-stroke !rounded-b-[20px] !rounded-t-[0px]`,
+            } bg-neutral-900 p-20 !border-stroke !rounded-b-[20px] -mt-[1px] !rounded-t-[0px]`,
           },
         }}
         disableRestoreFocus
