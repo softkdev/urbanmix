@@ -11,7 +11,7 @@ export type StepFormWrapperProps = {
   onNext?(): void;
   onFinish?(): void;
   onClickToProject?(): void;
-  onClickToPortflio?(): void;
+  onClickToPortfolio?(): void;
   children?: ReactNode;
 };
 
@@ -24,7 +24,7 @@ export function StepFormWrapper({
   onNext,
   onFinish,
   onClickToProject,
-  onClickToPortflio,
+  onClickToPortfolio,
 }: StepFormWrapperProps) {
   const prevControlButton =
     step !== 0 && step !== totalStep ? (
@@ -72,7 +72,7 @@ export function StepFormWrapper({
         onClick={onClickToProject}
         color="secondary"
         className="rounded bg-[#F528A9] px-24 py-8 text-base  font-semibold leading-5 tracking-[.4px]"
-        startIcon={<ArrowRight />}
+        endIcon={<ArrowRight />}
       >
         Go to Project
       </Button>
@@ -82,10 +82,10 @@ export function StepFormWrapper({
     step === totalStep ? (
       <Button
         variant="contained"
-        onClick={onClickToPortflio}
+        onClick={onClickToPortfolio}
         color="secondary"
         className="rounded bg-[#F528A9] px-24 py-8 text-base  font-semibold leading-5 tracking-[.4px]"
-        startIcon={<ArrowRight />}
+        endIcon={<ArrowRight />}
       >
         Go to Portflio
       </Button>

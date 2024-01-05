@@ -1,5 +1,5 @@
 import { Typography } from '@mui/material';
-import done from '@/assets/done.png';
+import done from '@/assets/images/done.jpg';
 
 import { StepFormWrapper } from './StepFormWrapper';
 
@@ -17,7 +17,7 @@ export function FinalForm({
       step={3}
       totalStep={3}
       title="You're all Done!"
-      onClickToPortflio={onClickPortfolio}
+      onClickToPortfolio={onClickPortfolio}
       onClickToProject={onClickProject}
     >
       <div className="flex w-full flex-col items-center gap-5">
