@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useContext, useEffect } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { Typography } from '@mui/material';
 
 import { ProjectStepper } from '@/components/ProjectStepper';
@@ -7,8 +7,6 @@ import { UnitMixFormData } from './UnitMixForm';
 import { FloorPlansForm, VerifyUnitMixTypeItem } from './FloorPlansForm';
 import { FinalForm } from './FinalForm';
 
-// import { ProjectContext } from '@/shared/context/ProjectContext';
-
 const steps = ['Building ID', 'Unit Mix', 'Floor Plans'];
 
 export type NewProjectFormProps = {
@@ -16,7 +14,7 @@ export type NewProjectFormProps = {
 };
 
 export function NewProjectForm({ onClose }: NewProjectFormProps) {
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
   const [buildingData, setBuildingData] = useState<BuildingIDFormData | null>(
     null
   );

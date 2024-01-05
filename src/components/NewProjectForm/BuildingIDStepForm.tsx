@@ -61,7 +61,7 @@ export function BuildingIDStepForm({
           cover: null,
           csv: null,
           name: '',
-          type: BuildingType.Commercial,
+          type: BuildingType.Residential,
         },
     validationSchema,
     onSubmit(values) {
