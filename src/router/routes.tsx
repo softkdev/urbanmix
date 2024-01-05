@@ -8,6 +8,7 @@ import WelcomePage from '@/pages/Welcome';
 import BuildingPage from '@/pages/Building';
 import BuildingModelPage from '@/pages/BuildingModel';
 
+import BlockMobileUsagePage from '@/pages/BlockMobileUsage';
 import NotFoundPage from '@/pages/NotFound';
 
 import Login from '@/containers/Auth/Login/Login';
@@ -62,6 +63,10 @@ const publicRoutes: RouteObject[] = [
       {
         path: 'welcome',
         element: <WelcomePage />,
+      },
+      {
+        path: 'block-mobile-usage',
+        element: <BlockMobileUsagePage />,
       },
       {
         path: 'login',

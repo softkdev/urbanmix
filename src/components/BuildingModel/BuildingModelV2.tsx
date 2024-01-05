@@ -97,7 +97,7 @@ export const Model = ({ url, hovered, setHovered, ...props }: ModelProps) => {
             colorList[stateMapItem as keyof typeof colorList] || regular;
         }
         if (selectionApartment.includes(o.name)) {
-          if (inspectMode !== LeaseLifecycle.DONE) {
+          if (inspectMode && inspectMode !== LeaseLifecycle.DONE) {
             oMesh.material =
               stateMapItem === transList[inspectMode]
                 ? selectionColor
