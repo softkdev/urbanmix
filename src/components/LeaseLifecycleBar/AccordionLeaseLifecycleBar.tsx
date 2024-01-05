@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
+import { useEffect, useMemo, useState, useRef, useContext } from 'react';
 
 import {
   Accordion,
@@ -8,6 +8,7 @@ import {
 } from '@mui/material';
 
 import { LeaseLifecycle } from '@/shared/enums';
+import { AppContextProvider } from '@/shared/context/AppContextProvider';
 
 import LeaseLifecycleTable from './LeaseLifecycleTable/LeaseLifecycleTable';
 import LeaseStatusItem, {
@@ -42,10 +43,6 @@ const bgColors: Record<LeaseLifecycle, string> = {
 };
 
 type AccordionLeaseLifecycleBarProps = {
-  onClickMenu?(
-    menu: LeaseLifecycle | undefined,
-    subMenu?: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu
-  ): void;
   rowsByMenu: Record<
     | NoticeSubMenu
     | InspectSubMenu
@@ -57,48 +54,13 @@ type AccordionLeaseLifecycleBarProps = {
 };
 
 const AccordionLeaseLifecycleBar = ({
-  onClickMenu,
   rowsByMenu,
 }: AccordionLeaseLifecycleBarProps) => {
   const ref = useRef<HTMLDivElement>(null);
 
+  const { checklist } = useContext(AppContextProvider);
+
   const [scrollbar, setScrollbar] = useState(false);
-  const [selectedFilters, setSelectedFilters] = useState<LeaseLifecycle[]>([]);
-  const [selectedSubMenu, setSelectedSubMenu] = useState<
-    NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu | null
-  >(null);
-
-  const handleSelectFilter = useCallback(
-    (
-      menu: LeaseLifecycle,
-      subMenu?: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu
-    ) => {
-      if (subMenu) {
-        setSelectedSubMenu((prev) => (prev === subMenu ? null : subMenu));
-      } else {
-        setSelectedSubMenu(null);
-
-        const exists = selectedFilters.find((item) => item === menu);
-
-        if (exists) {
-          setSelectedFilters((_prev) => [
-            ..._prev.filter((item) => item !== menu),
-          ]);
-
-          if (onClickMenu) {
-            onClickMenu(undefined);
-          }
-        } else {
-          setSelectedFilters((_prev) => [..._prev, menu]);
-
-          if (onClickMenu) {
-            onClickMenu(menu);
-          }
-        }
-      }
-    },
-    [onClickMenu, selectedFilters]
-  );
 
   useEffect(() => {
     const elem = ref.current;
@@ -147,7 +109,9 @@ const AccordionLeaseLifecycleBar = ({
           <Accordion
             key={step.id}
             square
-            expanded={!!selectedFilters.find((item) => item === step.id)}
+            expanded={
+              !!checklist.state.expandedStatus.find((item) => item === step.id)
+            }
             elevation={0}
             className="relative !m-0 !mt-[20px] bg-transparent first:!mt-0"
           >
@@ -161,8 +125,12 @@ const AccordionLeaseLifecycleBar = ({
               }}
             >
               <LeaseStatusItem
-                onClick={handleSelectFilter}
-                selected={!!selectedFilters.find((item) => item === step.id)}
+                onClick={checklist.clickChecklistMenu}
+                selected={
+                  !!checklist.state.expandedStatus.find(
+                    (item) => item === step.id
+                  )
+                }
                 variant={step.id}
               />
             </AccordionSummary>
@@ -173,7 +141,7 @@ const AccordionLeaseLifecycleBar = ({
                   <Accordion
                     key={subStep.id}
                     square
-                    expanded={selectedSubMenu === subStep.id}
+                    expanded={checklist.state.subMenu === subStep.id}
                     elevation={0}
                     className="!m-0 !mt-[12px] bg-transparent first:!mt-0"
                   >
@@ -187,19 +155,20 @@ const AccordionLeaseLifecycleBar = ({
                       }}
                     >
                       <SubMenuItem
-                        onClick={handleSelectFilter}
+                        onClick={checklist.clickChecklistSubMenu}
                         value={subStep.id}
                         variant={step.id}
                       />
                     </AccordionSummary>
 
                     <AccordionDetails className="flex items-start justify-start p-0 pl-[220px]">
-                      {selectedSubMenu ? (
+                      {checklist.state.subMenu ? (
                         <LeaseLifecycleTable
                           colors={colorsMap[step.id]}
                           columns={subStep.columns}
                           actionColumnIds={subStep.actionColumnIds}
                           rows={rowsByMenu[subStep.id]}
+                          onClickRow={checklist.clickChecklistUnit}
                           emphasizeAction
                         />
                       ) : null}
@@ -207,7 +176,7 @@ const AccordionLeaseLifecycleBar = ({
                   </Accordion>
                 ))}
               </Stack>
-              {!selectedSubMenu && (
+              {!checklist.state.subMenu && (
                 <LeaseLifecycleTable
                   colors={{
                     ...colorsMap[step.id],
@@ -215,6 +184,7 @@ const AccordionLeaseLifecycleBar = ({
                   }}
                   columns={config.columns}
                   actionColumnIds={config.actionColumnIds}
+                  onClickRow={checklist.clickChecklistUnit}
                   rows={rowsByMenu[step.id]}
                 />
               )}
