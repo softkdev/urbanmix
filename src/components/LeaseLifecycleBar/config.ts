@@ -1,30 +1,10 @@
-import { LeaseLifecycle } from '@/shared/enums';
-
-export enum NoticeSubMenu {
-  SendRenewalOffer = 'Send Renewal Offer',
-  ScheduleMoveOut = 'Schedule Move-out',
-}
-
-export enum InspectSubMenu {
-  ScheduleInspection = 'Schedule Inspection',
-  ConditionReport = 'Condition Report',
-  AssignGC = 'Assign GC',
-  ScheduleTurnoverStart = 'Schedule TURNOVER Start',
-}
-
-export enum TurnoverSubMenu {
-  Start = 'Start',
-  Complete = 'Complete',
-  Pay = 'Pay',
-  CompleteSignOff = 'Complete Sign Off',
-}
-
-export enum LeaseSubMenu {
-  Publish = 'Publish',
-  Show = 'Show',
-  SignContract = 'Sign Contract',
-  ScheduleMoveIn = 'Schedule Move-in',
-}
+import {
+  LeaseLifecycle,
+  NoticeSubState,
+  InspectSubState,
+  TurnoverSubState,
+  LeaseSubState,
+} from '@/shared/enums';
 
 export type ColumnType =
   | 'percentage'
@@ -43,7 +23,7 @@ export type Column = {
 };
 
 export type SubMenuStep = {
-  id: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu;
+  id: NoticeSubState | InspectSubState | TurnoverSubState | LeaseSubState;
   columns: Column[];
   actionColumnIds: string[];
 };
@@ -88,6 +68,12 @@ export const bathroomsColumn: Column = columnGenerator(
 );
 export const bedroomsColumn: Column = columnGenerator('bedRooms', 'BR', 50);
 export const brokerColumn: Column = columnGenerator('broker', 'Broker', 100);
+export const completedAtColumn: Column = columnGenerator(
+  'completedAt',
+  'Date',
+  100,
+  'date'
+);
 export const dateSetColumn: Column = columnGenerator(
   'dateSet',
   'Date Set',
@@ -131,6 +117,12 @@ export const statusColumn: Column = columnGenerator(
   110,
   'percentage'
 );
+export const startedAtColumn: Column = columnGenerator(
+  'startedAt',
+  'Started At',
+  100,
+  'date'
+);
 export const teamColumn: Column = columnGenerator('team', 'Team', 100, 'names');
 export const totalColumn: Column = columnGenerator(
   'total',
@@ -139,6 +131,12 @@ export const totalColumn: Column = columnGenerator(
   'money'
 );
 export const unitIdColumn: Column = columnGenerator('unitId', 'Unit ID', 100);
+export const updatedAtColumn: Column = columnGenerator(
+  'updatedAt',
+  'Updated At',
+  100,
+  'date'
+);
 export const yesColumn: Column = columnGenerator('yes', 'Yes', 50, 'radio');
 
 export const config: LeaseLifecycleBarConfig = {
@@ -157,7 +155,7 @@ export const config: LeaseLifecycleBarConfig = {
       id: LeaseLifecycle.NOTICE,
       subStep: [
         {
-          id: NoticeSubMenu.SendRenewalOffer,
+          id: NoticeSubState.SendRenewalOffer,
           columns: [
             unitIdColumn,
             firstNoticeColumn,
@@ -168,7 +166,7 @@ export const config: LeaseLifecycleBarConfig = {
           actionColumnIds: ['accepted', 'rejected'],
         },
         {
-          id: NoticeSubMenu.ScheduleMoveOut,
+          id: NoticeSubState.ScheduleMoveOut,
           columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
           actionColumnIds: ['yes', 'no'],
         },
@@ -178,22 +176,22 @@ export const config: LeaseLifecycleBarConfig = {
       id: LeaseLifecycle.INSPECT,
       subStep: [
         {
-          id: InspectSubMenu.ScheduleInspection,
+          id: InspectSubState.ScheduleInspection,
           columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
           actionColumnIds: ['yes', 'no'],
         },
         {
-          id: InspectSubMenu.ConditionReport,
+          id: InspectSubState.ConditionReport,
           columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
           actionColumnIds: ['yes', 'no'],
         },
         {
-          id: InspectSubMenu.AssignGC,
+          id: InspectSubState.AssignGC,
           columns: [unitIdColumn, nameColumn, inColumn, outColumn],
           actionColumnIds: ['in', 'out'],
         },
         {
-          id: InspectSubMenu.ScheduleTurnoverStart,
+          id: InspectSubState.ScheduleTurnoverStart,
           columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
           actionColumnIds: ['yes', 'no'],
         },
@@ -203,22 +201,22 @@ export const config: LeaseLifecycleBarConfig = {
       id: LeaseLifecycle.TURNOVER,
       subStep: [
         {
-          id: TurnoverSubMenu.Start,
+          id: TurnoverSubState.Start,
           columns: [unitIdColumn, dateColumn, teamColumn, yesColumn, noColumn],
           actionColumnIds: ['yes', 'no'],
         },
         {
-          id: TurnoverSubMenu.Complete,
+          id: TurnoverSubState.Complete,
           columns: [unitIdColumn, dateColumn, teamColumn, yesColumn, noColumn],
           actionColumnIds: ['yes', 'no'],
         },
         {
-          id: TurnoverSubMenu.Pay,
+          id: TurnoverSubState.Pay,
           columns: [unitIdColumn, dateColumn, totalColumn, yesColumn, noColumn],
           actionColumnIds: ['yes', 'no'],
         },
         {
-          id: TurnoverSubMenu.CompleteSignOff,
+          id: TurnoverSubState.CompleteSignOff,
           columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
           actionColumnIds: ['yes', 'no'],
         },
@@ -228,7 +226,7 @@ export const config: LeaseLifecycleBarConfig = {
       id: LeaseLifecycle.LEASE,
       subStep: [
         {
-          id: LeaseSubMenu.Publish,
+          id: LeaseSubState.Publish,
           columns: [
             unitIdColumn,
             dateColumn,
@@ -239,7 +237,7 @@ export const config: LeaseLifecycleBarConfig = {
           actionColumnIds: ['yes', 'no'],
         },
         {
-          id: LeaseSubMenu.Show,
+          id: LeaseSubState.Show,
           columns: [
             unitIdColumn,
             dateColumn,
@@ -250,12 +248,12 @@ export const config: LeaseLifecycleBarConfig = {
           actionColumnIds: ['yes', 'no'],
         },
         {
-          id: LeaseSubMenu.SignContract,
+          id: LeaseSubState.SignContract,
           columns: [unitIdColumn, dateColumn, rentColumn, yesColumn, noColumn],
           actionColumnIds: ['yes', 'no'],
         },
         {
-          id: LeaseSubMenu.ScheduleMoveIn,
+          id: LeaseSubState.ScheduleMoveIn,
           columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
           actionColumnIds: ['yes', 'no'],
         },

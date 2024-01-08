@@ -7,7 +7,13 @@ import {
   Stack,
 } from '@mui/material';
 
-import { LeaseLifecycle } from '@/shared/enums';
+import {
+  LeaseLifecycle,
+  NoticeSubState,
+  InspectSubState,
+  TurnoverSubState,
+  LeaseSubState,
+} from '@/shared/enums';
 
 import LeaseLifecycleTable from './LeaseLifecycleTable/LeaseLifecycleTable';
 import LeaseStatusItem, {
@@ -16,13 +22,7 @@ import LeaseStatusItem, {
 } from './LeaseStatusItem';
 import SubMenuItem from './SubMenuItem';
 
-import {
-  config,
-  NoticeSubMenu,
-  InspectSubMenu,
-  TurnoverSubMenu,
-  LeaseSubMenu,
-} from './config';
+import { config } from './config';
 import { TableColors } from './LeaseLifecycleTable/types';
 
 const statusBgColors: Record<LeaseLifecycle, string> = {
@@ -44,13 +44,17 @@ const bgColors: Record<LeaseLifecycle, string> = {
 type AccordionLeaseLifecycleBarProps = {
   onClickMenu?(
     menu: LeaseLifecycle | undefined,
-    subMenu?: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu
+    subMenu?:
+      | NoticeSubState
+      | InspectSubState
+      | TurnoverSubState
+      | LeaseSubState
   ): void;
   rowsByMenu: Record<
-    | NoticeSubMenu
-    | InspectSubMenu
-    | TurnoverSubMenu
-    | LeaseSubMenu
+    | NoticeSubState
+    | InspectSubState
+    | TurnoverSubState
+    | LeaseSubState
     | LeaseLifecycle,
     Record<string, string | string[] | boolean | number | Date>[]
   >;
@@ -65,13 +69,17 @@ const AccordionLeaseLifecycleBar = ({
   const [scrollbar, setScrollbar] = useState(false);
   const [selectedFilters, setSelectedFilters] = useState<LeaseLifecycle[]>([]);
   const [selectedSubMenu, setSelectedSubMenu] = useState<
-    NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu | null
+    NoticeSubState | InspectSubState | TurnoverSubState | LeaseSubState | null
   >(null);
 
   const handleSelectFilter = useCallback(
     (
       menu: LeaseLifecycle,
-      subMenu?: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu
+      subMenu?:
+        | NoticeSubState
+        | InspectSubState
+        | TurnoverSubState
+        | LeaseSubState
     ) => {
       if (subMenu) {
         setSelectedSubMenu((prev) => (prev === subMenu ? null : subMenu));
