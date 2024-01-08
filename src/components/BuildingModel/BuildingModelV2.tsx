@@ -191,16 +191,16 @@ export default function BuildingModel({ building }: BuildingModelProps) {
         />
         <OrbitControls
           // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-          target={building.cameraConf?.target}
+          target={building['3dData'].cameraConf.target}
           // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-          minDistance={building.cameraConf?.distance || undefined}
+          minDistance={building['3dData'].cameraConf.distance}
           // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-          maxDistance={building.cameraConf?.distance || undefined}
+          maxDistance={building['3dData'].cameraConf.distance}
           enablePan={false}
           // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-          minPolarAngle={building.cameraConf?.polarAngle || undefined}
+          minPolarAngle={building['3dData'].cameraConf.polarAngle}
           // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-          maxPolarAngle={building.cameraConf?.polarAngle || undefined}
+          maxPolarAngle={building['3dData'].cameraConf.polarAngle}
         />
         <Environment preset="sunset" />
       </Canvas>

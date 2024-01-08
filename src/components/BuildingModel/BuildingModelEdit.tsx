@@ -36,9 +36,9 @@ export default function BuildingModel({
     Omit<Parameters, 'file'> & { file: string | File | null }
   >({
     file: building.modelPath || null,
-    distance: building.cameraConf ? building.cameraConf.distance : 0,
-    polarAngle: building.cameraConf ? building.cameraConf.polarAngle : 0,
-    target: building.cameraConf ? building.cameraConf.target : [0, 0, 0],
+    distance: building['3dData'].cameraConf.distance,
+    polarAngle: building['3dData'].cameraConf.polarAngle,
+    target: building['3dData'].cameraConf.target,
   });
 
   const orbitRef = useRef<OrbitControlsImpl>(null);
@@ -60,16 +60,16 @@ export default function BuildingModel({
     if (orbitRef.current) {
       const cameraPosition = orbitRef.current.object.position;
       const target = {
-        x: building.cameraConf?.target[0] || 0,
-        y: building.cameraConf?.target[1] || 0,
-        z: building.cameraConf?.target[2] || 0,
+        x: building['3dData'].cameraConf.target[0],
+        y: building['3dData'].cameraConf.target[1],
+        z: building['3dData'].cameraConf.target[2],
       };
 
       const deltaX = cameraPosition.x - target.x;
       const deltaY = cameraPosition.y - target.y;
       const deltaZ = cameraPosition.z - target.z;
 
-      const d = building.cameraConf?.distance || 0;
+      const d = building['3dData'].cameraConf.distance;
       const distance = orbitRef.current.getDistance();
 
       const newPosition = {
@@ -84,7 +84,7 @@ export default function BuildingModel({
         newPosition.z
       );
 
-      orbitRef.current.setPolarAngle(building.cameraConf?.polarAngle || 0);
+      orbitRef.current.setPolarAngle(building['3dData'].cameraConf.polarAngle);
 
       setTimeout(() => {
         initialized.current = true;
@@ -140,9 +140,9 @@ export default function BuildingModel({
   const handleInit = () => {
     setParameters({
       file: building.modelPath || null,
-      distance: building.cameraConf?.distance || 0,
-      polarAngle: building.cameraConf?.polarAngle || 0,
-      target: building.cameraConf?.target || [0, 0, 0],
+      distance: building['3dData'].cameraConf.distance,
+      polarAngle: building['3dData'].cameraConf.polarAngle,
+      target: building['3dData'].cameraConf.target,
     });
   };
 
