@@ -87,10 +87,15 @@ export async function setFirebaseDocument<T>(
   docRef: DocumentReference<T>,
   data: T
 ) {
-  const cleanData = replaceUndefinedWithNull(data);
-  // @ts-ignore
-  await setDoc(docRef, cleanData);
-  return docRef.id;
+  try {
+    const cleanData = replaceUndefinedWithNull(data);
+    // @ts-ignore
+    await setDoc(docRef, cleanData);
+    return docRef.id;
+  } catch (err) {
+    reportAppError(err as Error, 'Error saving document');
+    return null;
+  }
 }
 
 export async function deleteFirebaseDocument<T>(

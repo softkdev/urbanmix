@@ -12,10 +12,10 @@ import {
   getInspectionsByUnitIdImp,
   deleteInspectionsByUnitIdImp,
 } from '@/shared/data/firebase/firebase';
-import { Project } from '@/shared/interfaces/Project';
-import { Inspection } from '@/shared/interfaces/ProjectV2';
 
-export async function saveUser(userToSave: UserData): Promise<string> {
+import { Project, Inspection } from '@/shared/interfaces/Project';
+
+export async function saveUser(userToSave: UserData): Promise<string | null> {
   return saveUserImp(userToSave);
 }
 
@@ -31,11 +31,13 @@ export const getProjectById = async (
   return getProjectByIdImp(projectId);
 };
 
-export const getAllProjects = async (): Promise<Project[]> => {
+export const getAllProjects = async (): Promise<Project[] | null> => {
   return getAllProjectsImp();
 };
 
-export const saveProject = async (projectToSave: Project): Promise<string> => {
+export const saveProject = async (
+  projectToSave: Project
+): Promise<string | null> => {
   return saveProjectImp(projectToSave);
 };
 
@@ -53,7 +55,7 @@ export const getInspectionById = async (
 export const saveInspection = async (
   projectId: string,
   inspectionToSave: Inspection
-): Promise<string> => {
+): Promise<string | null> => {
   return saveInspectionImp(projectId, inspectionToSave);
 };
 
