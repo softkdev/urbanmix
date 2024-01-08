@@ -15,12 +15,12 @@ const MainAppLayoutPattern: FC<Props> = ({
     <>
       {cornerSlot && (
         <div
-          className="absolute left-0 bottom-0 w-[240px] h-[230px] 
-          rounded-tr-[80px] border-t-[25px] border-r-[25px] border-tuna bg-charade z-20"
+          className="absolute bottom-0 left-0 z-20 h-[230px] 
+          w-[240px] rounded-tr-[80px] border-r-[25px] border-t-[25px] border-tuna bg-charade"
         >
-          <div className="absolute bottom-0 -right-[25px] h-[70px] w-full bg-charade" />
+          <div className="absolute -right-[25px] bottom-0 h-[70px] w-full bg-charade" />
 
-          <div className="absolute w-full h-full z-[2]">{cornerSlot}</div>
+          <div className="absolute z-[2] h-full w-full">{cornerSlot}</div>
         </div>
       )}
 
@@ -29,16 +29,19 @@ const MainAppLayoutPattern: FC<Props> = ({
           cornerSlot && 'rotate-180'
         }`}
       >
-        <div className="flex flex-col w-[30%] relative">
+        <div className="relative flex w-[30%] flex-col">
           <div className="h-[60px] bg-charade" />
-          <div className="absolute flex items-center flex-1 bg-gray-gradient
-            rounded-tr-[30px] w-[101%] h-3/4 bottom-0 pl-25"
+          <div
+            className="absolute bottom-0 flex h-3/4 w-[101%]
+            flex-1 items-center rounded-tr-[30px] bg-gray-gradient pl-25"
           >
-            <div className={`w-full ${cornerSlot && 'rotate-180'}`}>{smallSlot}</div>
+            <div className={`w-full ${cornerSlot && 'rotate-180'}`}>
+              {smallSlot}
+            </div>
           </div>
         </div>
         <div
-          className={`flex items-center flex-1 h-3/4 pl-50 pr-25 bg-charade rounded-bl-[37px] ${
+          className={`flex h-3/4 flex-1 items-center rounded-bl-[37px] bg-charade pl-50 pr-25 ${
             cornerSlot && 'pr-[240px]'
           }`}
         >

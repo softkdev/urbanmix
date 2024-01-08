@@ -1,6 +1,6 @@
-import { Avatar, IconButton, Tooltip, Typography } from "@mui/material";
-import LogoutIcon from "@mui/icons-material/Logout";
-import { useAuth } from "@/shared/context/AuthProvider";
+import { Avatar, IconButton, Tooltip, Typography } from '@mui/material';
+import LogoutIcon from '@mui/icons-material/Logout';
+import { useAuth } from '@/shared/context/AuthProvider';
 
 const MainAppUserInfo = () => {
   const { userData, signOut } = useAuth();
@@ -8,7 +8,7 @@ const MainAppUserInfo = () => {
   return (
     <div className="flex items-center gap-10">
       <Avatar className="!bg-[#E1A0FF]" />
-      <div className="flex items-center justify-between top-0 right-0 p-4 z-10">
+      <div className="right-0 top-0 z-10 flex items-center justify-between p-4">
         <div className="flex flex-col">
           <Typography variant="h6" className="text-white">
             {userData?.fullName}

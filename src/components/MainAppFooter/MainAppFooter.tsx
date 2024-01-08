@@ -11,13 +11,13 @@ const MainAppFooter = () => {
   ];
 
   const largeSlot = (
-    <div className="flex items-center w-full overflow-auto gap-10">
+    <div className="flex w-full items-center gap-10 overflow-auto">
       {...avgData.map((i) => <AvgDataCard key={i.title} item={i} />)}
     </div>
   );
 
   return (
-    <div className="relative w-full h-[93px] shrink-0">
+    <div className="relative h-[93px] w-full shrink-0">
       <MainAppLayoutPattern
         largeSlot={largeSlot}
         smallSlot={<MainAppBottomNav />}

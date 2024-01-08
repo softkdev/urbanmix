@@ -10,14 +10,14 @@ const MainAppHeader = () => {
     </div>
   );
   const largeSlot = (
-    <div className="flex items-center justify-between w-full">
+    <div className="flex w-full items-center justify-between">
       <MainAppNav />
       <MainAppUserInfo />
     </div>
   );
 
   return (
-    <div className="relative w-full h-[93px] shrink-0">
+    <div className="relative h-[93px] w-full shrink-0">
       <MainAppLayoutPattern smallSlot={smallSlot} largeSlot={largeSlot} />
     </div>
   );
