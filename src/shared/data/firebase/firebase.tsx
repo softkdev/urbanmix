@@ -10,7 +10,10 @@ import {
   deleteFirebaseDocument,
   generateDateTimeString,
 } from '@/shared/data/firebase/helpers';
+
 import { Project, UnitHistory } from '@/shared/interfaces/Project';
+import { Inspection } from '@/shared/interfaces/ProjectV2';
+
 import { reportAppError } from '@/shared/monitoring';
 
 const {
@@ -54,6 +57,12 @@ function getDatabase() {
     unitHistory: (projectId: string, unitHistoryId: string) =>
       getFirebaseDocumentRef<UnitHistory>(
         `projects/${projectId}/units_history/${unitHistoryId}`
+      ),
+    inspections: (projectId: string) =>
+      getFirebaseCollectionRef<Inspection>(`projects/${projectId}/inspections`),
+    inspection: (projectId: string, inspectionId: string) =>
+      getFirebaseDocumentRef<Inspection>(
+        `projects/${projectId}/inspections/${inspectionId}`
       ),
   };
 }
@@ -177,4 +186,62 @@ export async function uploadGlbFileImp(
   }
 
   return null;
+}
+
+export async function getInspectionByIdImp(
+  projectId: string,
+  inspectionId: string
+): Promise<Inspection | null> {
+  return getFirebaseDocument(getDatabase().inspection(projectId, inspectionId));
+}
+
+export async function saveInspectionImp(
+  projectId: string,
+  inspectionToSave: Inspection
+): Promise<string> {
+  return setFirebaseDocument(
+    getDatabase().inspection(projectId, inspectionToSave.id),
+    inspectionToSave
+  );
+}
+
+export async function deleteInspectionImp(
+  projectId: string,
+  inspectionId: string
+): Promise<boolean> {
+  return deleteFirebaseDocument(
+    getDatabase().inspection(projectId, inspectionId)
+  );
+}
+
+export async function getInspectionsByUnitIdImp(
+  projectId: string,
+  unitId: string
+): Promise<Inspection[]> {
+  return getFirebaseDocuments(
+    query(getDatabase().inspections(projectId), where('unitId', '==', unitId))
+  );
+}
+
+export async function deleteInspectionsByUnitIdImp(
+  projectId: string,
+  unitId: string
+): Promise<boolean> {
+  const inspections = await getInspectionsByUnitIdImp(projectId, unitId);
+
+  const promises = inspections.map(async (inspection) => {
+    return deleteInspectionImp(projectId, inspection.id);
+  });
+
+  const results = await Promise.allSettled(promises);
+
+  const failed = results.filter(
+    (promise) => promise.status === 'rejected' || promise.value === false
+  );
+
+  if (failed.length > 0) {
+    return false;
+  }
+
+  return true;
 }

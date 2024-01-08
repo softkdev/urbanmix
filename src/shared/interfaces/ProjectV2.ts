@@ -27,6 +27,7 @@ export type ConditionReportItem = {
 };
 
 export type Inspection = {
+  id: string;
   unitId: string;
   buildingId: number;
   scheduledDate: Date;
