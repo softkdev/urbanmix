@@ -5,12 +5,6 @@ import {
   getAllProjectsImp,
   saveProjectImp,
   deleteProjectImp,
-  getUnitHistoryByIdImp,
-  getAllUnitsHistoryImp,
-  saveUnitHistoryImp,
-  deleteUnitHistoryImp,
-  getUnitsHistoryByUnitIdImp,
-  deleteUnitsHistoryByUnitIdImp,
   uploadGlbFileImp,
   getInspectionByIdImp,
   saveInspectionImp,
@@ -18,7 +12,7 @@ import {
   getInspectionsByUnitIdImp,
   deleteInspectionsByUnitIdImp,
 } from '@/shared/data/firebase/firebase';
-import { Project, UnitHistory } from '@/shared/interfaces/Project';
+import { Project } from '@/shared/interfaces/Project';
 import { Inspection } from '@/shared/interfaces/ProjectV2';
 
 export async function saveUser(userToSave: UserData): Promise<string> {
@@ -47,47 +41,6 @@ export const saveProject = async (projectToSave: Project): Promise<string> => {
 
 export const deleteProject = async (projectId: string): Promise<boolean> => {
   return deleteProjectImp(projectId);
-};
-
-export const getUnitHistoryById = async (
-  projectId: string,
-  unitHistoryId: string
-): Promise<UnitHistory | null> => {
-  return getUnitHistoryByIdImp(projectId, unitHistoryId);
-};
-
-export const getAllUnitsHistory = async (
-  projectId: string
-): Promise<UnitHistory[]> => {
-  return getAllUnitsHistoryImp(projectId);
-};
-
-export const saveUnitHistory = async (
-  projectId: string,
-  unitHistoryToSave: UnitHistory
-): Promise<string> => {
-  return saveUnitHistoryImp(projectId, unitHistoryToSave);
-};
-
-export const deleteUnitHistory = async (
-  projectId: string,
-  unitHistoryId: string
-): Promise<boolean> => {
-  return deleteUnitHistoryImp(projectId, unitHistoryId);
-};
-
-export const getUnitsHistoryByUnitId = async (
-  projectId: string,
-  unitId: string
-): Promise<UnitHistory[]> => {
-  return getUnitsHistoryByUnitIdImp(projectId, unitId);
-};
-
-export const deleteUnitsHistoryByUnitId = async (
-  projectId: string,
-  unitId: string
-): Promise<boolean> => {
-  return deleteUnitsHistoryByUnitIdImp(projectId, unitId);
 };
 
 export const getInspectionById = async (

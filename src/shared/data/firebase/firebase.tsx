@@ -11,7 +11,7 @@ import {
   generateDateTimeString,
 } from '@/shared/data/firebase/helpers';
 
-import { Project, UnitHistory } from '@/shared/interfaces/Project';
+import { Project } from '@/shared/interfaces/Project';
 import { Inspection } from '@/shared/interfaces/ProjectV2';
 
 import { reportAppError } from '@/shared/monitoring';
@@ -50,14 +50,6 @@ function getDatabase() {
     user: (id: string) => getFirebaseDocumentRef<UserData>(`users/${id}`),
     projects: getFirebaseCollectionRef<Project>('projects'),
     project: (id: string) => getFirebaseDocumentRef<Project>(`projects/${id}`),
-    unitsHistory: (projectId: string) =>
-      getFirebaseCollectionRef<UnitHistory>(
-        `projects/${projectId}/units_history`
-      ),
-    unitHistory: (projectId: string, unitHistoryId: string) =>
-      getFirebaseDocumentRef<UnitHistory>(
-        `projects/${projectId}/units_history/${unitHistoryId}`
-      ),
     inspections: (projectId: string) =>
       getFirebaseCollectionRef<Inspection>(`projects/${projectId}/inspections`),
     inspection: (projectId: string, inspectionId: string) =>
@@ -96,96 +88,6 @@ export async function saveProjectImp(projectToSave: Project): Promise<string> {
 
 export async function deleteProjectImp(projectId: string): Promise<boolean> {
   return deleteFirebaseDocument(getDatabase().project(projectId));
-}
-
-export async function getUnitHistoryByIdImp(
-  projectId: string,
-  unitHistoryId: string
-): Promise<UnitHistory | null> {
-  return getFirebaseDocument(
-    getDatabase().unitHistory(projectId, unitHistoryId)
-  );
-}
-
-export async function getAllUnitsHistoryImp(
-  projectId: string
-): Promise<UnitHistory[]> {
-  return getFirebaseDocuments(getDatabase().unitsHistory(projectId));
-}
-
-export async function saveUnitHistoryImp(
-  projectId: string,
-  unitHistoryToSave: UnitHistory
-): Promise<string> {
-  return setFirebaseDocument(
-    getDatabase().unitHistory(projectId, unitHistoryToSave.id),
-    unitHistoryToSave
-  );
-}
-
-export async function deleteUnitHistoryImp(
-  projectId: string,
-  unitHistoryId: string
-): Promise<boolean> {
-  return deleteFirebaseDocument(
-    getDatabase().unitHistory(projectId, unitHistoryId)
-  );
-}
-
-export async function getUnitsHistoryByUnitIdImp(
-  projectId: string,
-  unitId: string
-): Promise<UnitHistory[]> {
-  return getFirebaseDocuments(
-    query(getDatabase().unitsHistory(projectId), where('unitId', '==', unitId))
-  );
-}
-
-export async function deleteUnitsHistoryByUnitIdImp(
-  projectId: string,
-  unitId: string
-): Promise<boolean> {
-  const unitsHistory = await getUnitsHistoryByUnitIdImp(projectId, unitId);
-
-  const promises = unitsHistory.map(async (unitHistory) => {
-    return deleteUnitHistoryImp(projectId, unitHistory.id);
-  });
-
-  const results = await Promise.allSettled(promises);
-
-  const failed = results.filter(
-    (promise) => promise.status === 'rejected' || promise.value === false
-  );
-
-  if (failed.length > 0) {
-    return false;
-  }
-
-  return true;
-}
-
-export async function uploadGlbFileImp(
-  file: File,
-  projectId: string,
-  buildingId: string
-): Promise<string | null> {
-  try {
-    const storage = getStorage();
-    const storageRef = ref(
-      storage,
-      `projects/${projectId}/${buildingId}/model/${generateDateTimeString()}_${
-        file.name
-      }`
-    );
-
-    await uploadBytes(storageRef, file);
-
-    return await getDownloadURL(storageRef);
-  } catch (err) {
-    reportAppError(err as Error);
-  }
-
-  return null;
 }
 
 export async function getInspectionByIdImp(
@@ -244,4 +146,28 @@ export async function deleteInspectionsByUnitIdImp(
   }
 
   return true;
+}
+
+export async function uploadGlbFileImp(
+  file: File,
+  projectId: string,
+  buildingId: string
+): Promise<string | null> {
+  try {
+    const storage = getStorage();
+    const storageRef = ref(
+      storage,
+      `projects/${projectId}/${buildingId}/model/${generateDateTimeString()}_${
+        file.name
+      }`
+    );
+
+    await uploadBytes(storageRef, file);
+
+    return await getDownloadURL(storageRef);
+  } catch (err) {
+    reportAppError(err as Error);
+  }
+
+  return null;
 }

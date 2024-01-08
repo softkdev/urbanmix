@@ -1,21 +1,5 @@
 import { LeaseLifecycle } from '@/shared/enums';
 
-export type UnitHistory = {
-  id: string;
-  created_at: object;
-  unitId: string;
-  affordable: boolean;
-  leaseStartDate: object;
-  leaseEndDate: object;
-  moveInDate: object;
-  marketRent: number;
-  actualRent: number;
-  residentDeposit: number;
-  recurringCharges: number;
-  status: LeaseLifecycle;
-  subStatus: string;
-};
-
 export type Unit = {
   id: string;
   line: string;
