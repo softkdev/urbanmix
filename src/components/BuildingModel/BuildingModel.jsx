@@ -65,7 +65,7 @@ const transList = {
 };
 
 const Model = (props) => {
-  const { apartmentData, setApartmentData, inspectMode, selectionApartment } =
+  const { apartmentData, inspectMode, selectionApartment } =
     useContext(AppContextProvider);
   const { hovered, setHovered } = props;
   const object = useLoader(GLTFLoader, './green_house.glb');
@@ -144,7 +144,6 @@ export default function BuildingModel() {
     apartmentData,
     selectionApartment,
     setSelectionApartment,
-    inspectMode,
   } = useContext(AppContextProvider);
   const [hovered, setHovered] = useState(null);
   const [menuPosition, setMenuPosition] = useState(null);
@@ -154,7 +153,6 @@ export default function BuildingModel() {
     if (!item) return;
     setItemContext(item);
     event.preventDefault();
-    // if (event.metaKey) {
     if (selectionApartment.includes(item)) {
       setSelectionApartment(
         selectionApartment.filter((selection) => selection !== item)
@@ -162,12 +160,6 @@ export default function BuildingModel() {
     } else {
       setSelectionApartment([...selectionApartment, item]);
     }
-    // } else {
-    // setMenuPosition({
-    //   top: event.clientY,
-    //   left: event.clientX,
-    // });
-    // }
   };
 
   const handleClose = () => {

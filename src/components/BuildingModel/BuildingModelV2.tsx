@@ -188,7 +188,6 @@ export default function BuildingModel({ building }: BuildingModelProps) {
     if (!item) {
       return;
     }
-    // if (event.metaKey) {
     if (selectionApartment.includes(item)) {
       setSelectionApartment(
         selectionApartment.filter((selection) => selection !== item)
@@ -196,7 +195,6 @@ export default function BuildingModel({ building }: BuildingModelProps) {
     } else {
       setSelectionApartment([...selectionApartment, item]);
     }
-    // }
   };
   return (
     building.modelPath !== null && (
