@@ -1,5 +1,6 @@
 import { Link, Typography } from '@mui/material';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
+import { useLocation } from 'react-router-dom';
 
 const MainAppNav = () => {
   const items = [
@@ -8,8 +9,10 @@ const MainAppNav = () => {
     { title: 'Unit', link: '/unit' },
   ];
 
+  const location = useLocation();
+
   return (
-    <div className="flex items-center py-5 px-50 bg-black rounded-full">
+    <div className="flex items-center rounded-full bg-black px-50 py-5">
       <AppIcon name="loop" className="mr-40" />
 
       <div className="flex items-center gap-40">
@@ -19,7 +22,13 @@ const MainAppNav = () => {
             href={i.link}
             className="font-poppins no-underline"
           >
-            <Typography variant="body2" color="gray">
+            <Typography
+              variant="body2"
+              color={location.pathname.includes(i.link) ? 'white' : 'gray'}
+              fontWeight={
+                location.pathname.includes(i.link) ? 'bold' : undefined
+              }
+            >
               {i.title}
             </Typography>
           </Link>
