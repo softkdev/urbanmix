@@ -29,7 +29,7 @@ export const AppContextProvider = createContext({
     React.SetStateAction<ApartmentData[]>
   >,
   updateApartmentsDB: (() => {}) as (newData: ApartmentData[]) => void,
-  inspectMode: undefined as LeaseLifecycle | undefined,
+  inspectMode: LeaseLifecycle.DONE,
   setInspectMode: (() => {}) as React.Dispatch<
     React.SetStateAction<LeaseLifecycle | undefined>
   >,
@@ -49,8 +49,8 @@ export const AppContextProvider = createContext({
 
 export const AppContext = () => {
   const [apartmentData, setApartmentData] = useState<ApartmentData[]>([]);
-  const [inspectMode, setInspectMode] = useState<LeaseLifecycle | undefined>(
-    undefined
+  const [inspectMode, setInspectMode] = useState<LeaseLifecycle>(
+    LeaseLifecycle.DONE
   );
   const [selectionApartment, setSelectionApartment] = useState<string[]>([]);
   const [checklistState, setChecklistState] = useState<ChecklistState>(
