@@ -191,6 +191,29 @@ export default function BuildingModel({ building }: BuildingModelProps) {
     }
   }, [building.modelPath, showAlert]);
 
+  const handleContextMenu =
+    (item: string | null) =>
+    (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+      if (!item) {
+        return;
+      }
+      setItemContext(item);
+      if (event.metaKey) {
+        if (selectionApartment.includes(item)) {
+          setSelectionApartment(
+            selectionApartment.filter((selection) => selection !== item)
+          );
+        } else {
+          setSelectionApartment([...selectionApartment, item]);
+        }
+      }
+
+      setMenuPosition({
+        top: event.clientY,
+        left: event.clientX,
+      });
+    };
+
   const handleClose = () => {
     setMenuPosition(undefined);
     setItemContext(null);
@@ -209,19 +232,6 @@ export default function BuildingModel({ building }: BuildingModelProps) {
       return updatedApartment;
     });
     handleClose();
-  };
-  const handleContextMenu = (item: string | null) => () => {
-    // event: React.MouseEvent<HTMLDivElement, MouseEvent>
-    if (!item) {
-      return;
-    }
-    if (selectionApartment.includes(item)) {
-      setSelectionApartment(
-        selectionApartment.filter((selection) => selection !== item)
-      );
-    } else {
-      setSelectionApartment([...selectionApartment, item]);
-    }
   };
   return (
     <>
