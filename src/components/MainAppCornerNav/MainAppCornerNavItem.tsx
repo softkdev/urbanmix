@@ -10,9 +10,9 @@ type Props = {
 const MainAppAction: FC<Props> = ({ title, icon, isBig }) => {
   return (
     <div
-      className={`hover:opacity-80 flex flex-col justify-center items-center shrink-0 w-[65px] h-[65px]
-        border-[3px] border-tuna bg-mirage rounded-full cursor-pointer ${
-          isBig && 'w-[85px] h-[85px]'
+      className={`flex h-[65px] w-[65px] shrink-0 cursor-pointer flex-col items-center justify-center
+        rounded-full border-[3px] border-tuna bg-mirage hover:opacity-80 ${
+          isBig && 'h-[85px] w-[85px]'
         }`}
     >
       <AppIcon name={icon} />

@@ -12,7 +12,7 @@ type Props = {
 
 const AvgDataCard: FC<Props> = ({ item }) => {
   return (
-    <div className="flex items-center grow shrink-0 px-15 py-5 bg-black rounded-full">
+    <div className="flex shrink-0 grow items-center rounded-full bg-black px-15 py-5">
       {item.icon && <AppIcon name={item.icon} />}
       <Typography variant="body2Medium" className="text-waterloo">
         {item.title} Avg:

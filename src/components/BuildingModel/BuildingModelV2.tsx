@@ -243,12 +243,17 @@ export default function BuildingModel({ building }: BuildingModelProps) {
             hovered={hovered}
           />
           <OrbitControls
-            target={building.cameraConf?.target}
-            minDistance={building.cameraConf?.distance || undefined}
-            maxDistance={building.cameraConf?.distance || undefined}
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+            target={building['3dData'].cameraConf.target}
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+            minDistance={building['3dData'].cameraConf.distance}
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+            maxDistance={building['3dData'].cameraConf.distance}
             enablePan={false}
-            minPolarAngle={building.cameraConf?.polarAngle || undefined}
-            maxPolarAngle={building.cameraConf?.polarAngle || undefined}
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+            minPolarAngle={building['3dData'].cameraConf.polarAngle}
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+            maxPolarAngle={building['3dData'].cameraConf.polarAngle}
           />
           <Environment preset="sunset" />
         </Canvas>

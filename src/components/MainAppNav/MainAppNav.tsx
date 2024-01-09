@@ -9,7 +9,7 @@ const MainAppNav = () => {
   ];
 
   return (
-    <div className="flex items-center py-5 px-50 bg-black rounded-full">
+    <div className="flex items-center rounded-full bg-black px-50 py-5">
       <AppIcon name="loop" className="mr-40" />
 
       <div className="flex items-center gap-40">

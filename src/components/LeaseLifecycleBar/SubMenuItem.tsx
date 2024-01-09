@@ -1,23 +1,27 @@
 import { Stack, Button } from '@mui/material';
-import { LeaseLifecycle } from '@/shared/enums';
+import {
+  LeaseLifecycle,
+  NoticeSubState,
+  InspectSubState,
+  LeaseSubState,
+  TurnoverSubState,
+} from '@/shared/enums';
 import {
   bgColorsByLeaseLifecycle,
   colorsByLeaseLifecycle,
 } from './LeaseStatusItem';
-import {
-  NoticeSubMenu,
-  InspectSubMenu,
-  LeaseSubMenu,
-  TurnoverSubMenu,
-} from './config';
 
 type SubMenuItemProps = {
   variant: LeaseLifecycle;
-  value: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu;
+  value: NoticeSubState | InspectSubState | TurnoverSubState | LeaseSubState;
   colored?: boolean;
   onClick(
     selected: LeaseLifecycle,
-    subMenu?: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu
+    subMenu?:
+      | NoticeSubState
+      | InspectSubState
+      | TurnoverSubState
+      | LeaseSubState
   ): void;
 };
 

@@ -5,17 +5,17 @@ import {
   getAllProjectsImp,
   saveProjectImp,
   deleteProjectImp,
-  getUnitHistoryByIdImp,
-  getAllUnitsHistoryImp,
-  saveUnitHistoryImp,
-  deleteUnitHistoryImp,
-  getUnitsHistoryByUnitIdImp,
-  deleteUnitsHistoryByUnitIdImp,
   uploadGlbFileImp,
+  getInspectionByIdImp,
+  saveInspectionImp,
+  deleteInspectionImp,
+  getInspectionsByUnitIdImp,
+  deleteInspectionsByUnitIdImp,
 } from '@/shared/data/firebase/firebase';
-import { Project, UnitHistory } from '../interfaces/Project';
 
-export async function saveUser(userToSave: UserData): Promise<string> {
+import { Project, Inspection } from '@/shared/interfaces/Project';
+
+export async function saveUser(userToSave: UserData): Promise<string | null> {
   return saveUserImp(userToSave);
 }
 
@@ -31,11 +31,13 @@ export const getProjectById = async (
   return getProjectByIdImp(projectId);
 };
 
-export const getAllProjects = async (): Promise<Project[]> => {
+export const getAllProjects = async (): Promise<Project[] | null> => {
   return getAllProjectsImp();
 };
 
-export const saveProject = async (projectToSave: Project): Promise<string> => {
+export const saveProject = async (
+  projectToSave: Project
+): Promise<string | null> => {
   return saveProjectImp(projectToSave);
 };
 
@@ -43,45 +45,39 @@ export const deleteProject = async (projectId: string): Promise<boolean> => {
   return deleteProjectImp(projectId);
 };
 
-export const getUnitHistoryById = async (
+export const getInspectionById = async (
   projectId: string,
-  unitHistoryId: string
-): Promise<UnitHistory | null> => {
-  return getUnitHistoryByIdImp(projectId, unitHistoryId);
+  inspectionId: string
+): Promise<Inspection | null> => {
+  return getInspectionByIdImp(projectId, inspectionId);
 };
 
-export const getAllUnitsHistory = async (
-  projectId: string
-): Promise<UnitHistory[]> => {
-  return getAllUnitsHistoryImp(projectId);
+export const saveInspection = async (
+  projectId: string,
+  inspectionToSave: Inspection
+): Promise<string | null> => {
+  return saveInspectionImp(projectId, inspectionToSave);
 };
 
-export const saveUnitHistory = async (
+export const deleteInspection = async (
   projectId: string,
-  unitHistoryToSave: UnitHistory
-): Promise<string> => {
-  return saveUnitHistoryImp(projectId, unitHistoryToSave);
-};
-
-export const deleteUnitHistory = async (
-  projectId: string,
-  unitHistoryId: string
+  inspectionId: string
 ): Promise<boolean> => {
-  return deleteUnitHistoryImp(projectId, unitHistoryId);
+  return deleteInspectionImp(projectId, inspectionId);
 };
 
-export const getUnitsHistoryByUnitId = async (
+export const getInspectionsByUnitId = async (
   projectId: string,
   unitId: string
-): Promise<UnitHistory[]> => {
-  return getUnitsHistoryByUnitIdImp(projectId, unitId);
+): Promise<Inspection[]> => {
+  return getInspectionsByUnitIdImp(projectId, unitId);
 };
 
-export const deleteUnitsHistoryByUnitId = async (
+export const deleteInspectionsByUnitId = async (
   projectId: string,
   unitId: string
 ): Promise<boolean> => {
-  return deleteUnitsHistoryByUnitIdImp(projectId, unitId);
+  return deleteInspectionsByUnitIdImp(projectId, unitId);
 };
 
 export const uploadGlbFile = (

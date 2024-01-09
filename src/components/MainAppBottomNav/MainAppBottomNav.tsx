@@ -10,7 +10,7 @@ const MainAppBottomNav = () => {
   ];
 
   return (
-    <div className="flex items-center justify-between max-w-[400px] mx-auto gap-8 pl-20">
+    <div className="mx-auto flex max-w-[400px] items-center justify-between gap-8 pl-20">
       {...items.map((i) => <MainAppBottomNavItem icon={i.icon} />)}
     </div>
   );

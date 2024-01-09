@@ -63,7 +63,7 @@ const Building = () => {
     if (project && project.buildings.length > 0) {
       Object.values(LeaseLifecycle).forEach((v) => {
         rowsByMenu[v] = project.buildings[0].units
-          .filter((unit) => unit.status === v)
+          .filter((unit) => unit.currentState === v)
           .map((unit) => ({
             [unitIdColumn.id]: unit.id,
             [bedroomsColumn.id]: unit.numBedrooms,

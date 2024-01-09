@@ -95,10 +95,12 @@ const BuildingModelUpload = () => {
           {
             ...project.buildings[0],
             modelPath: fileUrl,
-            cameraConf: {
-              target: parameters.target,
-              distance: parameters.distance,
-              polarAngle: parameters.polarAngle,
+            '3dData': {
+              cameraConf: {
+                target: parameters.target,
+                distance: parameters.distance,
+                polarAngle: parameters.polarAngle,
+              },
             },
           },
         ],
