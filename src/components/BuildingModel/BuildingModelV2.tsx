@@ -31,8 +31,15 @@ const regular = new THREE.MeshStandardMaterial({ color: 'lightgray' });
 const inspect = new THREE.MeshStandardMaterial({ color: '#B52B76' });
 const construct = new THREE.MeshStandardMaterial({ color: '#B09838' });
 const lease = new THREE.MeshStandardMaterial({ color: '#71DC6D' });
-const hoveredColor = new THREE.MeshStandardMaterial({ color: '#6bd1d1' });
+
+const hoveredColor = new THREE.MeshStandardMaterial({ color: '#95f5f5' });
+
 const selectionColor = new THREE.MeshStandardMaterial({ color: '#A7C7E7' });
+
+const selectedRegular = new THREE.MeshStandardMaterial({ color: '#e3e3e3' });
+const selectedInspect = new THREE.MeshStandardMaterial({ color: '#f70288' });
+const selectedConstruct = new THREE.MeshStandardMaterial({ color: '#ad8d0a' });
+const selectedLease = new THREE.MeshStandardMaterial({ color: '#16f50f' });
 
 const regularTrans = new THREE.MeshStandardMaterial({
   color: 'lightgray',
@@ -50,6 +57,12 @@ const colorList = {
   1: inspect,
   2: construct,
   3: lease,
+};
+const colorListSelected = {
+  0: selectedRegular,
+  1: selectedInspect,
+  2: selectedConstruct,
+  3: selectedLease,
 };
 
 const transList = {
@@ -100,10 +113,15 @@ export const Model = ({ url, hovered, setHovered, ...props }: ModelProps) => {
           if (inspectMode && inspectMode !== LeaseLifecycle.DONE) {
             oMesh.material =
               stateMapItem === transList[inspectMode]
-                ? selectionColor
+                ? colorListSelected[
+                    transList[inspectMode] as keyof typeof colorList
+                  ]
                 : regularTrans;
           } else {
-            oMesh.material = selectionColor;
+            oMesh.material =
+              colorListSelected[
+                stateMapItem as keyof typeof colorListSelected
+              ] || selectionColor;
           }
         }
       } else if (inspectMode !== LeaseLifecycle.DONE) {
@@ -165,22 +183,19 @@ export default function BuildingModel({ building }: BuildingModelProps) {
     }
   }, [building.modelPath, showAlert]);
 
-  const handleContextMenu =
-    (item: string | null) =>
-    (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-      if (!item) {
-        return;
-      }
-      if (event.metaKey) {
-        if (selectionApartment.includes(item)) {
-          setSelectionApartment(
-            selectionApartment.filter((selection) => selection !== item)
-          );
-        } else {
-          setSelectionApartment([...selectionApartment, item]);
-        }
-      }
-    };
+  const handleContextMenu = (item: string | null) => () => {
+    // event: React.MouseEvent<HTMLDivElement, MouseEvent>
+    if (!item) {
+      return;
+    }
+    if (selectionApartment.includes(item)) {
+      setSelectionApartment(
+        selectionApartment.filter((selection) => selection !== item)
+      );
+    } else {
+      setSelectionApartment([...selectionApartment, item]);
+    }
+  };
   return (
     building.modelPath !== null && (
       <Canvas onClick={handleContextMenu(hovered)}>
