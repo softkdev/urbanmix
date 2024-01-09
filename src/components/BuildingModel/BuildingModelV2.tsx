@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable react-hooks/exhaustive-deps */
 import {
   useContext,
   useEffect,
@@ -23,6 +21,7 @@ import { Menu, MenuItem, PopoverPosition } from '@mui/material';
 
 interface ModelProps {
   url: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
   hovered?: string | null;
   setHovered?: (item: string | null) => void;
@@ -75,49 +74,56 @@ const transList = {
 };
 
 export const Model = ({ url, hovered, setHovered, ...props }: ModelProps) => {
-  const { apartmentData, inspectMode, selectionApartment } =
+  const { apartmentData, checklist, selectionApartment } =
     useContext(AppContextProvider);
   const object = useLoader(GLTFLoader, url || './green_house.glb');
   const modelRef = useRef();
+
   useLayoutEffect(() => {
     const stateMap: { [key: string]: number | undefined } = {};
+
     apartmentData.forEach((apt) => {
       stateMap[apt.name] = apt.state;
     });
+
+    const isChecklistEmpty = checklist.state.expandedStatus.length === 0;
+    const isChecklistIncludeDone = checklist.state.expandedStatus.find(
+      (item) => item === LeaseLifecycle.DONE
+    );
+    const expandedStatus = checklist.state.expandedStatus.map(
+      (item) => transList[item]
+    );
+
     object.scene.traverse((o) => {
       const oMesh = o as THREE.Mesh;
       const nameMesh = o.name as keyof typeof meshMap;
+
       if (nameMesh === hovered) {
         oMesh.material =
-          inspectMode !== LeaseLifecycle.DONE
-            ? hoveredColorTrans
-            : hoveredColor;
+          isChecklistEmpty || isChecklistIncludeDone
+            ? hoveredColor
+            : hoveredColorTrans;
         return;
       }
+
       if (meshMap[nameMesh] in stateMap) {
         const stateMapItem =
           stateMap[meshMap[nameMesh] as keyof typeof stateMap];
-        if (inspectMode !== LeaseLifecycle.DONE) {
-          oMesh.material =
-            stateMapItem === transList[inspectMode || LeaseLifecycle.DONE]
-              ? colorList[
-                  transList[
-                    inspectMode || LeaseLifecycle.DONE
-                  ] as keyof typeof colorList
-                ]
-              : regularTrans;
+
+        if (!isChecklistEmpty && !isChecklistIncludeDone) {
+          oMesh.material = expandedStatus.includes(stateMapItem)
+            ? colorList[stateMapItem as keyof typeof colorList]
+            : regularTrans;
         } else {
           oMesh.material =
             colorList[stateMapItem as keyof typeof colorList] || regular;
         }
+
         if (selectionApartment.includes(o.name)) {
-          if (inspectMode && inspectMode !== LeaseLifecycle.DONE) {
-            oMesh.material =
-              stateMapItem === transList[inspectMode]
-                ? colorListSelected[
-                    transList[inspectMode] as keyof typeof colorList
-                  ]
-                : regularTrans;
+          if (!isChecklistEmpty && !isChecklistIncludeDone) {
+            oMesh.material = expandedStatus.includes(stateMapItem)
+              ? selectionColor
+              : regularTrans;
           } else {
             oMesh.material =
               colorListSelected[
@@ -125,13 +131,13 @@ export const Model = ({ url, hovered, setHovered, ...props }: ModelProps) => {
               ] || selectionColor;
           }
         }
-      } else if (inspectMode !== LeaseLifecycle.DONE) {
+      } else if (!isChecklistEmpty && !isChecklistIncludeDone) {
         oMesh.material = regularTrans;
       } else {
         oMesh.material = regular;
       }
     });
-  }, [apartmentData, hovered, inspectMode, selectionApartment]);
+  }, [apartmentData, hovered, selectionApartment, checklist, object.scene]);
 
   useEffect(() => {
     document.body.style.cursor = hovered ? 'pointer' : 'auto';
@@ -140,7 +146,8 @@ export const Model = ({ url, hovered, setHovered, ...props }: ModelProps) => {
   return (
     <primitive
       ref={modelRef}
-      onPointerOver={(event: { [key: string]: any }) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onPointerOver={(event: any) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
         event.stopPropagation();
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
@@ -148,6 +155,7 @@ export const Model = ({ url, hovered, setHovered, ...props }: ModelProps) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument
         setHovered?.(event.object.name);
       }}
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       onPointerOut={(event: any) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
         event.stopPropagation();
@@ -155,6 +163,7 @@ export const Model = ({ url, hovered, setHovered, ...props }: ModelProps) => {
         if (!meshMap[event.object.name as keyof typeof meshMap]) return;
         setHovered?.(null);
       }}
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       onClick={(event: any) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         if (!meshMap[event.object.name as keyof typeof meshMap]) return;
@@ -244,11 +253,11 @@ export default function BuildingModel({ building }: BuildingModelProps) {
           />
           <OrbitControls
             target={building.cameraConf?.target}
-            minDistance={building.cameraConf?.distance || undefined}
-            maxDistance={building.cameraConf?.distance || undefined}
+            minDistance={building.cameraConf?.distance || 0}
+            maxDistance={building.cameraConf?.distance || 0}
             enablePan={false}
-            minPolarAngle={building.cameraConf?.polarAngle || undefined}
-            maxPolarAngle={building.cameraConf?.polarAngle || undefined}
+            minPolarAngle={building.cameraConf?.polarAngle || 0}
+            maxPolarAngle={building.cameraConf?.polarAngle || 0}
           />
           <Environment preset="sunset" />
         </Canvas>

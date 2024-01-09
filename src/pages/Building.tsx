@@ -1,4 +1,4 @@
-import { useEffect, useState, Suspense, useCallback, useContext } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useParams } from 'react-router-dom';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
@@ -12,7 +12,7 @@ import { Loader } from '@/components/Loader/Loader';
 
 import { Project } from '@/shared/interfaces/Project';
 import { getProjectById } from '@/shared/data/data_connector';
-import { AppContextProvider } from '@/shared/context/AppContextProvider';
+
 import { LeaseLifecycle } from '@/shared/enums';
 import {
   bathroomsColumn,
@@ -31,16 +31,8 @@ const Building = () => {
   }>();
   const { setLeaseLifecycle } = useUIContext();
   const { showAlert } = useAlert();
-  const { setInspectMode } = useContext(AppContextProvider);
 
   const [project, setProject] = useState<Project | null>(null);
-
-  const handleChangeFilter = useCallback(
-    (selected: LeaseLifecycle) => {
-      setInspectMode(selected);
-    },
-    [setInspectMode]
-  );
 
   useEffect(() => {
     if (projectId) {
@@ -77,19 +69,14 @@ const Building = () => {
 
       setLeaseLifecycle({
         mode: 'component',
-        component: (
-          <AccordionLeaseLifecycleBar
-            rowsByMenu={rowsByMenu}
-            onClickMenu={handleChangeFilter}
-          />
-        ),
+        component: <AccordionLeaseLifecycleBar rowsByMenu={rowsByMenu} />,
       });
     }
 
     return () => {
       setLeaseLifecycle({ mode: 'standard' });
     };
-  }, [handleChangeFilter, project, setLeaseLifecycle]);
+  }, [project, setLeaseLifecycle]);
 
   return (
     <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
