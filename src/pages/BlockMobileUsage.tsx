@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { Typography } from '@mui/material';
-import Lottie from 'react-lottie';
+import Lottie from 'lottie-react';
 import { Net } from '@/components/shared/Icons/Net';
 import { Vacancy } from '@/components/shared/Icons/Vancy';
 import animationData from '../assets/city.json';
@@ -11,21 +11,19 @@ const BlockMobileUsage: FC = () => {
       <Lottie
         style={{
           height: '100vh',
-          width: '100vw',
+          width: '100%',
           cursor: 'auto',
           position: 'absolute',
           left: '0',
           top: '50%',
           transform: 'translateY(-50%)',
         }}
-        options={{
-          loop: true,
-          autoplay: true,
-          animationData,
-          rendererSettings: {
-            preserveAspectRatio: 'xMidYMid slice',
-          },
+        animationData={animationData}
+        autoPlay
+        rendererSettings={{
+          preserveAspectRatio: 'xMidYMid slice',
         }}
+        loop
       />
       <div className="relative flex flex-col items-center rounded-3xl bg-black bg-opacity-70 p-20">
         <Typography

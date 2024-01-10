@@ -1,11 +1,5 @@
 import { Stack, Button } from '@mui/material';
-import {
-  LeaseLifecycle,
-  NoticeSubState,
-  InspectSubState,
-  TurnoverSubState,
-  LeaseSubState,
-} from '@/shared/enums';
+import { LeaseLifecycle } from '@/shared/enums';
 
 export const colorsByLeaseLifecycle: Record<LeaseLifecycle, string> = {
   NOTICE: '#D9D9D9',
@@ -30,14 +24,7 @@ export const bgColorsByLeaseLifecycle: Record<LeaseLifecycle, string> = {
 type LeaseStatusItemProps = {
   variant: LeaseLifecycle;
   selected?: boolean;
-  onClick(
-    selected: LeaseLifecycle,
-    subMenu?:
-      | NoticeSubState
-      | InspectSubState
-      | TurnoverSubState
-      | LeaseSubState
-  ): void;
+  onClick(selected: LeaseLifecycle): void;
 };
 
 const LeaseStatusItem = ({

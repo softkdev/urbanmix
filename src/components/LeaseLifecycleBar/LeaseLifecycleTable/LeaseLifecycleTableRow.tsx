@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Stack } from '@mui/material';
 
-import { Column } from '../config';
+import { Column, unitIdColumn } from '../config';
 import { TableColors } from './types';
 
 import RadioColumn from './RadioColumn';
@@ -15,6 +15,7 @@ type LeaseLifecycleTableStandardRowProps = {
   emphasizeAction?: boolean;
   actionColumnIds: string[];
   row: Record<string, string | string[] | boolean | number | Date>;
+  onClickRow(unitId: string): void;
 };
 
 const LeaseLifecycleTableStandardRow = ({
@@ -23,6 +24,7 @@ const LeaseLifecycleTableStandardRow = ({
   emphasizeAction,
   actionColumnIds,
   row,
+  onClickRow,
 }: LeaseLifecycleTableStandardRowProps) => {
   const allColumns = useMemo(
     () =>
@@ -124,12 +126,18 @@ const LeaseLifecycleTableStandardRow = ({
     [actionColumnIds, allColumns]
   );
 
+  const handleClick = useCallback(() => {
+    onClickRow(row[unitIdColumn.id] as string);
+  }, [onClickRow, row]);
+
   return (
     <Stack
       direction="row"
       alignItems="center"
-      className="h-[24px] rounded-full"
+      className="h-[24px] cursor-pointer rounded-full outline outline-1 hover:opacity-80 focus:outline-white"
       sx={{ background: emphasizeAction ? colors.background : colors.action }}
+      onClick={handleClick}
+      tabIndex={0}
     >
       <Stack
         direction="row"

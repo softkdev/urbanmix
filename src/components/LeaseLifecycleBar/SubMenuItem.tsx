@@ -1,41 +1,28 @@
 import { Stack, Button } from '@mui/material';
-import {
-  LeaseLifecycle,
-  NoticeSubState,
-  InspectSubState,
-  LeaseSubState,
-  TurnoverSubState,
-} from '@/shared/enums';
+import { LeaseLifecycle } from '@/shared/enums';
 import {
   bgColorsByLeaseLifecycle,
   colorsByLeaseLifecycle,
 } from './LeaseStatusItem';
 
-type SubMenuItemProps = {
+type SubMenuItemProps<T> = {
   variant: LeaseLifecycle;
-  value: NoticeSubState | InspectSubState | TurnoverSubState | LeaseSubState;
+  value: T;
   colored?: boolean;
-  onClick(
-    selected: LeaseLifecycle,
-    subMenu?:
-      | NoticeSubState
-      | InspectSubState
-      | TurnoverSubState
-      | LeaseSubState
-  ): void;
+  onClick(subMenu: T): void;
 };
 
-const SubMenuItem = ({
+const SubMenuItem = <T extends string>({
   variant,
   value,
   colored,
   onClick,
-}: SubMenuItemProps) => {
+}: SubMenuItemProps<T>) => {
   return (
     <Stack direction="row" alignItems="center" className="relative">
       <Button
         variant="text"
-        onClick={() => onClick(variant, value)}
+        onClick={() => onClick(value)}
         className="!h-[20px] min-w-[220px] justify-start rounded-full pl-[40px] text-[12px] !leading-[20px] text-white !outline-none"
         sx={{
           '&:hover': {
