@@ -4,28 +4,20 @@ import {
   bgColorsByLeaseLifecycle,
   colorsByLeaseLifecycle,
 } from './LeaseStatusItem';
-import {
-  NoticeSubMenu,
-  InspectSubMenu,
-  LeaseSubMenu,
-  TurnoverSubMenu,
-} from './config';
 
-type SubMenuItemProps = {
+type SubMenuItemProps<T> = {
   variant: LeaseLifecycle;
-  value: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu;
+  value: T;
   colored?: boolean;
-  onClick(
-    subMenu: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu
-  ): void;
+  onClick(subMenu: T): void;
 };
 
-const SubMenuItem = ({
+const SubMenuItem = <T extends string>({
   variant,
   value,
   colored,
   onClick,
-}: SubMenuItemProps) => {
+}: SubMenuItemProps<T>) => {
   return (
     <Stack direction="row" alignItems="center" className="relative">
       <Button

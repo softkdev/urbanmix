@@ -7,7 +7,13 @@ import {
   Stack,
 } from '@mui/material';
 
-import { LeaseLifecycle } from '@/shared/enums';
+import {
+  LeaseLifecycle,
+  NoticeSubState,
+  InspectSubState,
+  TurnoverSubState,
+  LeaseSubState,
+} from '@/shared/enums';
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 
 import LeaseLifecycleTable from './LeaseLifecycleTable/LeaseLifecycleTable';
@@ -17,13 +23,7 @@ import LeaseStatusItem, {
 } from './LeaseStatusItem';
 import SubMenuItem from './SubMenuItem';
 
-import {
-  config,
-  NoticeSubMenu,
-  InspectSubMenu,
-  TurnoverSubMenu,
-  LeaseSubMenu,
-} from './config';
+import { config } from './config';
 import { TableColors } from './LeaseLifecycleTable/types';
 
 const statusBgColors: Record<LeaseLifecycle, string> = {
@@ -44,10 +44,10 @@ const bgColors: Record<LeaseLifecycle, string> = {
 
 type AccordionLeaseLifecycleBarProps = {
   rowsByMenu: Record<
-    | NoticeSubMenu
-    | InspectSubMenu
-    | TurnoverSubMenu
-    | LeaseSubMenu
+    | NoticeSubState
+    | InspectSubState
+    | TurnoverSubState
+    | LeaseSubState
     | LeaseLifecycle,
     Record<string, string | string[] | boolean | number | Date>[]
   >;

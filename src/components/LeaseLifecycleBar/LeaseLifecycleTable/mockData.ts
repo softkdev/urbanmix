@@ -1,9 +1,11 @@
-import { LeaseLifecycle } from '@/shared/enums';
 import {
-  NoticeSubMenu,
-  InspectSubMenu,
-  TurnoverSubMenu,
-  LeaseSubMenu,
+  LeaseLifecycle,
+  NoticeSubState,
+  InspectSubState,
+  TurnoverSubState,
+  LeaseSubState,
+} from '@/shared/enums';
+import {
   unitIdColumn,
   bedroomsColumn,
   bathroomsColumn,
@@ -176,30 +178,30 @@ function generateSignContract(row: number) {
 }
 
 export const rowsByMenu: Record<
-  | NoticeSubMenu
-  | InspectSubMenu
-  | TurnoverSubMenu
-  | LeaseSubMenu
+  | NoticeSubState
+  | InspectSubState
+  | TurnoverSubState
+  | LeaseSubState
   | LeaseLifecycle,
   Record<string, string | string[] | boolean | number | Date>[]
 > = {
   [LeaseLifecycle.NOTICE]: generateLeaseLifecycleRows(4),
-  [NoticeSubMenu.SendRenewalOffer]: generateSendRenewalOffer(4),
-  [NoticeSubMenu.ScheduleMoveOut]: generateScheduleMoveOut(4),
+  [NoticeSubState.SendRenewalOffer]: generateSendRenewalOffer(4),
+  [NoticeSubState.ScheduleMoveOut]: generateScheduleMoveOut(4),
   [LeaseLifecycle.INSPECT]: generateLeaseLifecycleRows(4),
-  [InspectSubMenu.ScheduleInspection]: generateScheduleMoveOut(4),
-  [InspectSubMenu.ConditionReport]: generateScheduleMoveOut(4),
-  [InspectSubMenu.AssignGC]: generateAssignGC(4),
-  [InspectSubMenu.ScheduleTurnoverStart]: generateScheduleMoveOut(4),
+  [InspectSubState.ScheduleInspection]: generateScheduleMoveOut(4),
+  [InspectSubState.ConditionReport]: generateScheduleMoveOut(4),
+  [InspectSubState.AssignGC]: generateAssignGC(4),
+  [InspectSubState.ScheduleTurnoverStart]: generateScheduleMoveOut(4),
   [LeaseLifecycle.TURNOVER]: generateLeaseLifecycleRows(4),
-  [TurnoverSubMenu.Start]: generateStart(4),
-  [TurnoverSubMenu.Complete]: generateStart(4),
-  [TurnoverSubMenu.Pay]: generatePay(4),
-  [TurnoverSubMenu.CompleteSignOff]: generateScheduleMoveOut(4),
+  [TurnoverSubState.Start]: generateStart(4),
+  [TurnoverSubState.Complete]: generateStart(4),
+  [TurnoverSubState.Pay]: generatePay(4),
+  [TurnoverSubState.CompleteSignOff]: generateScheduleMoveOut(4),
   [LeaseLifecycle.LEASE]: generateLeaseLifecycleRows(4),
-  [LeaseSubMenu.Publish]: generatePublish(4),
-  [LeaseSubMenu.Show]: generatePublish(4),
-  [LeaseSubMenu.SignContract]: generateSignContract(4),
-  [LeaseSubMenu.ScheduleMoveIn]: generateScheduleMoveOut(4),
+  [LeaseSubState.Publish]: generatePublish(4),
+  [LeaseSubState.Show]: generatePublish(4),
+  [LeaseSubState.SignContract]: generateSignContract(4),
+  [LeaseSubState.ScheduleMoveIn]: generateScheduleMoveOut(4),
   [LeaseLifecycle.DONE]: generateLeaseLifecycleRows(4),
 };

@@ -110,7 +110,7 @@ export const Model = ({ url, hovered, setHovered, ...props }: ModelProps) => {
         const stateMapItem =
           stateMap[meshMap[nameMesh] as keyof typeof stateMap];
 
-        if (!isChecklistEmpty && !isChecklistIncludeDone) {
+        if (!isChecklistEmpty && !isChecklistIncludeDone && stateMapItem) {
           oMesh.material = expandedStatus.includes(stateMapItem)
             ? colorList[stateMapItem as keyof typeof colorList]
             : regularTrans;
@@ -120,7 +120,7 @@ export const Model = ({ url, hovered, setHovered, ...props }: ModelProps) => {
         }
 
         if (selectionApartment.includes(o.name)) {
-          if (!isChecklistEmpty && !isChecklistIncludeDone) {
+          if (!isChecklistEmpty && !isChecklistIncludeDone && stateMapItem) {
             oMesh.material = expandedStatus.includes(stateMapItem)
               ? selectionColor
               : regularTrans;
@@ -242,6 +242,7 @@ export default function BuildingModel({ building }: BuildingModelProps) {
     });
     handleClose();
   };
+
   return (
     <>
       {building.modelPath !== null && (
@@ -252,12 +253,12 @@ export default function BuildingModel({ building }: BuildingModelProps) {
             hovered={hovered}
           />
           <OrbitControls
-            target={building.cameraConf?.target}
-            minDistance={building.cameraConf?.distance || 0}
-            maxDistance={building.cameraConf?.distance || 0}
+            target={building['3dData'].cameraConf.target}
+            minDistance={building['3dData'].cameraConf.distance || 0}
+            maxDistance={building['3dData'].cameraConf.distance || 0}
             enablePan={false}
-            minPolarAngle={building.cameraConf?.polarAngle || 0}
-            maxPolarAngle={building.cameraConf?.polarAngle || 0}
+            minPolarAngle={building['3dData'].cameraConf.polarAngle || 0}
+            maxPolarAngle={building['3dData'].cameraConf.polarAngle || 0}
           />
           <Environment preset="sunset" />
         </Canvas>

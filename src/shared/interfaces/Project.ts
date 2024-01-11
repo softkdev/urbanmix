@@ -1,34 +1,103 @@
-import { LeaseLifecycle } from '@/shared/enums';
+import {
+  InspectSubState,
+  LeaseLifecycle,
+  LeaseSubState,
+  NoticeSubState,
+  TurnoverSubState,
+} from '@/shared/enums';
 
-export type UnitHistory = {
+export type StateCompletionStatus = {
+  startedAt: Date;
+  updatedAt: Date;
+  completedAt: Date;
+};
+
+export type Show = {
+  scheduledDate: Date;
+  actualDate: Date;
+};
+
+export type ConditionReportItem = {
+  name: string;
+  category: string;
+  condition: boolean;
+  quality: number;
+  notes: string;
+  images: string[];
+};
+
+export type Inspection = {
   id: string;
-  created_at: object;
   unitId: string;
-  affordable: boolean;
-  leaseStartDate: object;
-  leaseEndDate: object;
-  moveInDate: object;
-  marketRent: number;
-  actualRent: number;
-  residentDeposit: number;
-  recurringCharges: number;
-  status: LeaseLifecycle;
-  subStatus: string;
+  buildingId: number;
+  scheduledDate: Date;
+  actualDate: Date;
+  inspectorId: string;
+  conditionReport: ConditionReportItem[];
 };
 
 export type Unit = {
   id: string;
   line: string;
   floor: number;
-  numBedrooms: number;
-  numBathrooms: number;
-  sqft: number;
   floorPlanPath: string | null;
   coverImagePath: string | null;
   modelPath: string | null;
-  meshName: string;
-  status: LeaseLifecycle;
-  type: string;
+  updatedAt: Date;
+  currentState: LeaseLifecycle;
+  currentSubState:
+    | NoticeSubState
+    | InspectSubState
+    | TurnoverSubState
+    | LeaseLifecycle
+    | 'Occupied';
+  meshId: string;
+  numBedrooms: number;
+  numBathrooms: number;
+  sqft: number;
+  affordable: boolean;
+  marketRent: number | null;
+
+  contractSignedDate: Date | null;
+  leaseStartDate: Date | null;
+  scheduledMoveInDate: Date | null;
+  actualMoveInDate: Date | null;
+
+  actualRent: number | null;
+  residentDeposit: number | null;
+  recurringCharges: number | null;
+
+  leaseEndDate: Date | null;
+  scheduledMoveOutDate: Date | null;
+  actualMoveOutDate: Date | null;
+
+  renewalNotices: Date[];
+  renewalAccepted: boolean | null;
+
+  inspections: Inspection[];
+
+  turnoverGCId: string | null;
+  turnoverSignOffDate: Date | null;
+  scheduledTurnoverStartDate: Date | null;
+  actualTurnoverStartDate: Date | null;
+  scheduledTurnoverCompletionDate: Date | null;
+  actualTurnoverCompletionDate: Date | null;
+  turnoverCost: number | null;
+  turnoverPaymentDate: Date | null;
+
+  leasePublishDate: Date | null;
+  leaseOfficeId: string;
+  shows: Show[];
+
+  allStates: {
+    [LeaseLifecycle.NOTICE]: Record<NoticeSubState, StateCompletionStatus>;
+    [LeaseLifecycle.INSPECT]: Record<InspectSubState, StateCompletionStatus>;
+    [LeaseLifecycle.TURNOVER]: Record<TurnoverSubState, StateCompletionStatus>;
+    [LeaseLifecycle.LEASE]: Record<LeaseSubState, StateCompletionStatus>;
+    [LeaseLifecycle.DONE]: {
+      ['Occupied']: StateCompletionStatus;
+    };
+  };
 };
 
 export type CameraConfig = {
@@ -44,7 +113,9 @@ export type Building = {
   yearBuilt: number;
   coverImagePath: string | null;
   modelPath: string | null;
-  cameraConf: CameraConfig | null;
+  ['3dData']: {
+    cameraConf: CameraConfig;
+  };
   units: Unit[];
 };
 

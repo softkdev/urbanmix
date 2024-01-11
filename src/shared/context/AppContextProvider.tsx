@@ -6,16 +6,16 @@ import { reportAppError } from '@/shared/monitoring';
 
 import '@/shared/data/firebase/firebase';
 import {
-  InspectSubMenu,
-  LeaseSubMenu,
-  NoticeSubMenu,
-  TurnoverSubMenu,
-} from '@/components/LeaseLifecycleBar/config';
-import { LeaseLifecycle } from '@/shared/enums';
+  LeaseLifecycle,
+  NoticeSubState,
+  InspectSubState,
+  TurnoverSubState,
+  LeaseSubState,
+} from '@/shared/enums';
 
 export type ChecklistState = {
   expandedStatus: LeaseLifecycle[];
-  subMenu?: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu;
+  subMenu?: NoticeSubState | InspectSubState | TurnoverSubState | LeaseSubState;
   unitId?: string;
 };
 
@@ -29,7 +29,7 @@ export const AppContextProvider = createContext({
     React.SetStateAction<ApartmentData[]>
   >,
   updateApartmentsDB: (() => {}) as (newData: ApartmentData[]) => void,
-  inspectMode: LeaseLifecycle.DONE,
+  inspectMode: LeaseLifecycle.DONE as LeaseLifecycle | undefined,
   setInspectMode: (() => {}) as React.Dispatch<
     React.SetStateAction<LeaseLifecycle | undefined>
   >,
@@ -37,7 +37,11 @@ export const AppContextProvider = createContext({
     state: initialChecklistState,
     clickChecklistMenu: (_menu: LeaseLifecycle) => {},
     clickChecklistSubMenu: (
-      _subMenu: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu
+      _subMenu:
+        | NoticeSubState
+        | InspectSubState
+        | TurnoverSubState
+        | LeaseSubState
     ) => {},
     clickChecklistUnit: (_unitId: string) => {},
   },
@@ -49,7 +53,7 @@ export const AppContextProvider = createContext({
 
 export const AppContext = () => {
   const [apartmentData, setApartmentData] = useState<ApartmentData[]>([]);
-  const [inspectMode, setInspectMode] = useState<LeaseLifecycle>(
+  const [inspectMode, setInspectMode] = useState<LeaseLifecycle | undefined>(
     LeaseLifecycle.DONE
   );
   const [selectionApartment, setSelectionApartment] = useState<string[]>([]);
@@ -104,7 +108,11 @@ export const AppContext = () => {
 
   const handleClickChecklistSubMenu = useCallback(
     (
-      subMenu: NoticeSubMenu | InspectSubMenu | TurnoverSubMenu | LeaseSubMenu
+      subMenu:
+        | NoticeSubState
+        | InspectSubState
+        | TurnoverSubState
+        | LeaseSubState
     ) => {
       setChecklistState((prev) => ({
         ...prev,
