@@ -1,8 +1,23 @@
+import { useState } from 'react';
 import MainAppCornerNavItem from './MainAppCornerNavItem';
+import { NewProjectForm } from '../NewProjectForm';
+import { Modal } from '@mui/material';
 
 const MainAppCornerNav = () => {
+  const [openModal, setOpenModal] = useState(false);
+  const handleClickAddNewBuilding = () => {
+    setOpenModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setOpenModal(false);
+  };
+
   return (
     <div className="relative -mt-50 ml-20 h-full w-full pl-20">
+      <Modal open={openModal} onClose={handleCloseModal}>
+        <NewProjectForm onClose={handleCloseModal} />
+      </Modal>
       <div className="absolute left-10 top-0">
         <MainAppCornerNavItem icon="checklist" title="Checklist" />
       </div>
@@ -12,13 +27,14 @@ const MainAppCornerNav = () => {
       </div>
 
       <div className="absolute bottom-20 left-32 flex shrink-0 flex-col items-center text-waterloo">
-        <div
+        <button
           className="flex h-[55px] w-[55px] cursor-pointer flex-col items-center
           justify-center rounded-full border-[3px] border-tuna bg-mirage text-[40px]"
+          onClick={handleClickAddNewBuilding}
+          type="button"
         >
           +
-        </div>
-
+        </button>
         <span className="text-[10px]">Add New</span>
       </div>
 
