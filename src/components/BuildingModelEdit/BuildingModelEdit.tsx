@@ -13,7 +13,6 @@ import {
   Typography,
   Tab,
   Tabs,
-  Popover,
   Menu,
   PopoverPosition,
 } from '@mui/material';
@@ -26,11 +25,12 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isFile } from '@/helpers/common';
 
 import { Building, Unit } from '@/shared/interfaces/Project';
+import { getFakeUnit } from '@/shared/data/firebase/fakeProjectData';
+
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { Model } from '../BuildingModel/Model';
 import ModelParameters from './ModelParamers';
-import { UnitIdForm } from './UnitIdForm';
 import { IdAutocomplete } from './IdAutocomplete';
 import { UnitTable } from './UnitTable';
 import { ConfirmButttons } from './ConfirmButtons';
@@ -59,11 +59,6 @@ export default function BuildingModelEdit({
 
   const [tabValue, setTabValue] = useState<'camera' | 'unit'>('camera');
   const [initialized, setInitialized] = useState<boolean>(false);
-  const [popoverParameters, setPopoverParameters] = useState<{
-    anchorEl: HTMLElement;
-    unit: Unit;
-    column: 'unit' | 'mesh';
-  } | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [menuParameters, setMenuParameters] = useState<{
     position: PopoverPosition;
@@ -255,22 +250,6 @@ export default function BuildingModelEdit({
     [alignModel, parameters.distance, parameters.polarAngle, parameters.target]
   );
 
-  const handleClickCell = (
-    anchorEl: HTMLElement,
-    unit: Unit,
-    column: 'unit' | 'mesh'
-  ) => {
-    setPopoverParameters({
-      anchorEl,
-      unit,
-      column,
-    });
-  };
-
-  const handleClosePopover = () => {
-    setPopoverParameters(null);
-  };
-
   const handleContextMenu =
     (meshId: string | null) => (event: MouseEvent<HTMLDivElement>) => {
       if (!meshId) {
@@ -290,33 +269,35 @@ export default function BuildingModelEdit({
     setMenuParameters(null);
   };
 
-  const handleChangeUnitId = (changedUnitId: string) => {
-    if (!popoverParameters) {
-      return;
-    }
-
-    const exists = parameters.units.find((unit) => unit.id === changedUnitId);
+  const handleChangeUnitId = (
+    unitId: string,
+    newUnitId: string,
+    failCb?: () => void
+  ) => {
+    const exists = parameters.units.find((unit) => unit.id === newUnitId);
 
     if (exists) {
       showAlert('There is same unit Id!', 'error');
+
+      failCb?.();
       return;
     }
 
-    const meshId = unitIdsMapRef.current[popoverParameters.unit.id];
+    const meshId = unitIdsMapRef.current[unitId];
 
-    unitIdsMapRef.current[changedUnitId] = meshId;
+    unitIdsMapRef.current[newUnitId] = meshId;
 
     if (meshId) {
-      meshIdsMapRef.current[meshId] = changedUnitId;
+      meshIdsMapRef.current[meshId] = newUnitId;
     }
 
-    delete unitIdsMapRef.current[popoverParameters.unit.id];
+    delete unitIdsMapRef.current[unitId];
 
     const updatedUnits = parameters.units.map((unit) => {
-      if (unit.id === popoverParameters.unit.id) {
+      if (unit.id === unitId) {
         return {
           ...unit,
-          id: changedUnitId,
+          id: newUnitId,
         };
       }
 
@@ -327,16 +308,28 @@ export default function BuildingModelEdit({
       ...parameters,
       units: updatedUnits,
     });
-
-    handleClosePopover();
   };
 
-  const handleChangeMeshId = (changedMeshId: string | null) => {
-    setHovered(changedMeshId);
+  const handleChangeUnitName = (unitId: string, newName: string | null) => {
+    const updatedUnits = parameters.units.map((unit) => {
+      if (unit.id === unitId) {
+        return {
+          ...unit,
+          name: newName,
+        };
+      }
 
-    if (!popoverParameters) {
-      return;
-    }
+      return unit;
+    });
+
+    setParameters({
+      ...parameters,
+      units: updatedUnits,
+    });
+  };
+
+  const handleChangeMeshId = (unitId: string, changedMeshId: string | null) => {
+    setHovered(changedMeshId);
 
     const associatedUnitId = changedMeshId
       ? meshIdsMapRef.current[changedMeshId]
@@ -345,7 +338,7 @@ export default function BuildingModelEdit({
       ? unitIdsMapRef.current[associatedUnitId]
       : null;
 
-    if (associatedUnitId && associatedUnitId !== popoverParameters.unit.id) {
+    if (associatedUnitId && associatedUnitId !== unitId) {
       if (
         // eslint-disable-next-line no-alert
         !window.confirm(
@@ -356,14 +349,14 @@ export default function BuildingModelEdit({
       }
     }
 
-    unitIdsMapRef.current[popoverParameters.unit.id] = changedMeshId;
+    unitIdsMapRef.current[unitId] = changedMeshId;
 
     if (associatedUnitId) {
       unitIdsMapRef.current[associatedUnitId] = null;
     }
 
     if (changedMeshId) {
-      meshIdsMapRef.current[changedMeshId] = popoverParameters.unit.id;
+      meshIdsMapRef.current[changedMeshId] = unitId;
     }
 
     if (associatedMeshId) {
@@ -371,14 +364,14 @@ export default function BuildingModelEdit({
     }
 
     const updatedUnits = parameters.units.map((unit) => {
-      if (unit.id === popoverParameters.unit.id) {
+      if (unit.id === unitId) {
         return {
           ...unit,
           meshId: changedMeshId,
         };
       }
 
-      if (associatedUnitId && associatedUnitId !== popoverParameters.unit.id) {
+      if (associatedUnitId && associatedUnitId !== unitId) {
         return {
           ...unit,
           meshId: null,
@@ -392,8 +385,6 @@ export default function BuildingModelEdit({
       ...parameters,
       units: updatedUnits,
     });
-
-    handleClosePopover();
   };
 
   const handleAssignUnitId = (unitId: string | null) => {
@@ -455,7 +446,56 @@ export default function BuildingModelEdit({
     handleCloseMenu();
   };
 
-  const open = Boolean(popoverParameters);
+  const handleDelete = (unitId: string) => {
+    setParameters((prev) => ({
+      ...prev,
+      units: prev.units.filter((unit) => unit.id !== unitId),
+    }));
+  };
+
+  const handleAddMore = () => {
+    const newUnit = getFakeUnit('new_unit_id', 1);
+
+    unitIdsMapRef.current[newUnit.id] = newUnit.meshId;
+
+    setParameters((prev) => ({
+      ...prev,
+      units: [newUnit, ...prev.units.filter((unit) => unit.id !== newUnit.id)],
+    }));
+  };
+
+  const handleChangeCeil = (
+    unitId: string,
+    column: 'unitId' | 'unitName' | 'meshId',
+    newValue: string | null,
+    failCb?: () => void
+  ) => {
+    switch (column) {
+      case 'unitId': {
+        if (!newValue) {
+          failCb?.();
+          return;
+        }
+
+        handleChangeUnitId(unitId, newValue, failCb);
+        break;
+      }
+
+      case 'unitName': {
+        handleChangeUnitName(unitId, newValue);
+        break;
+      }
+
+      case 'meshId': {
+        handleChangeMeshId(unitId, newValue);
+        break;
+      }
+
+      default: {
+        break;
+      }
+    }
+  };
 
   return (
     <Stack
@@ -489,7 +529,13 @@ export default function BuildingModelEdit({
             />
           ) : null}
           {tabValue === 'unit' ? (
-            <UnitTable units={parameters.units} onClickCeil={handleClickCell} />
+            <UnitTable
+              units={parameters.units}
+              meshIds={meshIdsRef.current}
+              onChangeCeil={handleChangeCeil}
+              onDelete={handleDelete}
+              onAddMore={handleAddMore}
+            />
           ) : null}
         </Stack>
 
@@ -587,37 +633,6 @@ export default function BuildingModelEdit({
           label="Unit Id"
         />
       </Menu>
-
-      <Popover
-        open={open}
-        anchorEl={popoverParameters?.anchorEl}
-        onClose={handleClosePopover}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'left',
-        }}
-        slotProps={{
-          paper: {
-            className: 'p-[10px] bg-black',
-          },
-        }}
-      >
-        {popoverParameters &&
-          (popoverParameters.column === 'unit' ? (
-            <UnitIdForm
-              unitId={popoverParameters.unit.id}
-              onSave={handleChangeUnitId}
-              onCancel={handleClosePopover}
-            />
-          ) : (
-            <IdAutocomplete
-              id={popoverParameters.unit.meshId}
-              ids={meshIdsRef.current}
-              onSave={handleChangeMeshId}
-              label="Mesh Id"
-            />
-          ))}
-      </Popover>
     </Stack>
   );
 }

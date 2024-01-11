@@ -38,6 +38,7 @@ export type Inspection = {
 
 export type Unit = {
   id: string;
+  name: string | null;
   line: string;
   floor: number;
   floorPlanPath: string | null;

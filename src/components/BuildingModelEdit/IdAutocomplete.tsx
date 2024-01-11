@@ -43,7 +43,11 @@ export function IdAutocomplete({
         <TextField
           {...params}
           label={label}
-          sx={{ background: 'black', '& input': { background: 'black' } }}
+          sx={{
+            background: 'black',
+            border: 'none',
+            '& input': { background: 'black' },
+          }}
         />
       )}
     />
