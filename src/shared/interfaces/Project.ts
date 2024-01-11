@@ -51,7 +51,7 @@ export type Unit = {
     | TurnoverSubState
     | LeaseLifecycle
     | 'Occupied';
-  meshId: string;
+  meshId: string | null;
   numBedrooms: number;
   numBathrooms: number;
   sqft: number;
