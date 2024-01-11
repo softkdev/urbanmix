@@ -1,5 +1,6 @@
 import { useState, ChangeEvent } from 'react';
-import { Stack, TextField, Button } from '@mui/material';
+import { Stack, TextField } from '@mui/material';
+import { ConfirmButttons } from './ConfirmButtons';
 
 type UnitIdFormProps = {
   unitId: string;
@@ -23,32 +24,17 @@ export function UnitIdForm({ unitId, onSave, onCancel }: UnitIdFormProps) {
         }}
         sx={{ background: 'black', '& input': { background: 'black' } }}
       />
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        gap="16px"
-      >
-        <Button
-          variant="contained"
-          onClick={handleSave}
-          color="secondary"
-          className="min-w-[200px] rounded bg-[rgba(245,40,169,0.60)] px-5 py-3  text-base font-semibold leading-5 tracking-[.4px]"
-          fullWidth
-          disabled={value === unitId}
-        >
-          Save
-        </Button>
-        <Button
-          variant="outlined"
-          onClick={onCancel}
-          color="secondary"
-          className="min-w-[200px] rounded px-5 py-3  text-base font-semibold leading-5 tracking-[.4px]"
-          fullWidth
-        >
-          Cancel
-        </Button>
-      </Stack>
+      <ConfirmButttons
+        confirm={{
+          label: 'Save',
+          onClick: handleSave,
+          disabled: value === unitId,
+        }}
+        cancel={{
+          label: 'Cancel',
+          onClick: onCancel,
+        }}
+      />
     </Stack>
   );
 }

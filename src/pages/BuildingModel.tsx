@@ -102,6 +102,7 @@ const BuildingModelUpload = () => {
                 polarAngle: parameters.polarAngle,
               },
             },
+            units: parameters.units,
           },
         ],
       });
