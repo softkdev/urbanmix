@@ -18,6 +18,7 @@ const Welcome: FC = () => {
           left: '0',
           top: '50%',
           transform: 'translateY(-50%)',
+          opacity: '0.8',
         }}
         animationData={animationData}
         autoPlay
