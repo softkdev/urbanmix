@@ -41,6 +41,13 @@ const bgColors: Record<LeaseLifecycle, string> = {
   DONE: 'rgba(255, 255, 255, 0.80)',
 };
 
+export type SubMenuType =
+  | NoticeSubState
+  | InspectSubState
+  | TurnoverSubState
+  | LeaseSubState
+  | null;
+
 type AccordionLeaseLifecycleBarProps = {
   rowsByMenu: Record<
     | NoticeSubState
@@ -51,7 +58,7 @@ type AccordionLeaseLifecycleBarProps = {
     Record<string, string | string[] | boolean | number | Date>[]
   >;
   expandedStatus: LeaseLifecycle[];
-  subMenu?: NoticeSubState | InspectSubState | TurnoverSubState | LeaseSubState;
+  subMenu: SubMenuType;
   onClickStatus(menu: LeaseLifecycle): void;
   onClickSubStatus(
     subMenu: NoticeSubState | InspectSubState | TurnoverSubState | LeaseSubState

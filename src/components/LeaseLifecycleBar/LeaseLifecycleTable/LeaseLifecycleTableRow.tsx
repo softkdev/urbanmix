@@ -130,14 +130,15 @@ const LeaseLifecycleTableStandardRow = ({
     onClickRow(row[unitIdColumn.id] as string);
   }, [onClickRow, row]);
 
+  const selectedClasses = row.selected ? `outline outline-1 outline-white` : '';
+
   return (
     <Stack
       direction="row"
       alignItems="center"
-      className="h-[24px] cursor-pointer rounded-full outline outline-1 hover:opacity-80 focus:outline-white"
+      className={`h-[24px] cursor-pointer rounded-full hover:opacity-80 ${selectedClasses}`}
       sx={{ background: emphasizeAction ? colors.background : colors.action }}
       onClick={handleClick}
-      tabIndex={0}
     >
       <Stack
         direction="row"
