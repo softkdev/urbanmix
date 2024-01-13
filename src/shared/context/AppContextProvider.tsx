@@ -61,9 +61,9 @@ export const AppContext = () => {
     initialChecklistState
   );
 
-  const docRef = doc(getFirestore(), 'data', 'building1');
-
   useEffect(() => {
+    const docRef = doc(getFirestore(), 'data', 'building1');
+
     getDoc(docRef)
       .then((docSnap) => {
         if (docSnap.exists()) {
@@ -77,9 +77,11 @@ export const AppContext = () => {
         reportAppError(err as Error);
       });
     return () => {};
-  }, [docRef]);
+  }, []);
 
   const updateApartmentsDB = async (newData: ApartmentData[]) => {
+    const docRef = doc(getFirestore(), 'data', 'building1');
+
     const dataToUpdate = newData.map((apartment) => {
       return { name: apartment.name, state: apartment.state || 0 };
     });
