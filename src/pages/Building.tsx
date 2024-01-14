@@ -60,7 +60,8 @@ const Building = () => {
         rowsByMenu[v] = project.buildings[0].units
           .filter((unit) => unit.currentState === v)
           .map((unit) => ({
-            [unitIdColumn.id]: unit.id,
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+            [unitIdColumn.id]: unit.name || unit.id,
             [bedroomsColumn.id]: unit.numBedrooms,
             [bathroomsColumn.id]: unit.numBathrooms,
             [sqftColumn.id]: unit.sqft,
