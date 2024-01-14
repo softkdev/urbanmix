@@ -1,17 +1,19 @@
-import { useEffect, useState, Suspense } from 'react';
+import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
-import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
+import AccordionLeaseLifecycleBar, {
+  SubMenuType,
+} from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 import { rowsByMenu } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/mockData';
 
 import { useUIContext } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import BuildingModel from '@/components/BuildingModel/BuildingModelV2';
+import BuildingModel from '@/components/BuildingModel/BuildingModelV3';
 import { Loader } from '@/components/Loader/Loader';
 
 import { Project } from '@/shared/interfaces/Project';
-import { getProjectById } from '@/shared/data/data_connector';
+import { getProjectById, saveProject } from '@/shared/data/data_connector';
 
 import { LeaseLifecycle } from '@/shared/enums';
 import {
@@ -36,6 +38,11 @@ const Building = () => {
   const { userData } = useAuth();
 
   const [project, setProject] = useState<Project | null>(null);
+  const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
+  const [subMenu, setSubMenu] = useState<SubMenuType>(null);
+  const [selectedUnitIdsMap, setSelectedUnitIdsMap] = useState<
+    Record<string, boolean>
+  >({});
 
   useEffect(() => {
     if (projectId) {
@@ -54,8 +61,74 @@ const Building = () => {
     }
   }, [projectId, buildingId, showAlert]);
 
+  const handleClickStatus = useCallback((status: LeaseLifecycle) => {
+    setExpandedStatus((prev) => {
+      const exists = prev.find((item) => item === status);
+
+      if (exists) {
+        return prev.filter((item) => item !== status);
+      }
+
+      return [...prev, status];
+    });
+  }, []);
+
+  const handleClickSubMenu = useCallback((subMenuInput: SubMenuType) => {
+    setSubMenu(subMenuInput);
+  }, []);
+
+  const handleClickUnit = useCallback((unitId: string) => {
+    console.log(unitId);
+    setSelectedUnitIdsMap((prev) => {
+      if (prev[unitId]) {
+        return {
+          ...prev,
+          [unitId]: false,
+        };
+      }
+
+      return {
+        ...prev,
+        [unitId]: true,
+      };
+    });
+  }, []);
+
+  const handleChangeUnitStatus = useCallback(
+    (unitId: string, newState: LeaseLifecycle) => {
+      if (!project) {
+        return;
+      }
+
+      const newProject: Project = {
+        ...project,
+        buildings: [
+          {
+            ...project.buildings[0],
+            units: project.buildings[0].units.map((unit) => {
+              if (unit.id === unitId) {
+                return {
+                  ...unit,
+                  currentState: newState,
+                };
+              }
+
+              return unit;
+            }),
+          },
+        ],
+      };
+
+      setProject(newProject);
+      saveProject(newProject);
+    },
+    [project]
+  );
+
   useEffect(() => {
     if (project && project.buildings.length > 0) {
+      console.log(selectedUnitIdsMap);
+
       Object.values(LeaseLifecycle).forEach((v) => {
         rowsByMenu[v] = project.buildings[0].units
           .filter((unit) => unit.currentState === v)
@@ -68,26 +141,63 @@ const Building = () => {
             [leaseEndColumn.id]: new Date(),
             [rentColumn.id]: 3200,
             [statusColumn.id]: Math.floor(Math.random() * 100),
+            selected: selectedUnitIdsMap[unit.id],
           }));
       });
 
       setLeaseLifecycle({
         mode: 'component',
-        component: <AccordionLeaseLifecycleBar rowsByMenu={rowsByMenu} />,
+        component: (
+          <AccordionLeaseLifecycleBar
+            rowsByMenu={rowsByMenu}
+            expandedStatus={expandedStatus}
+            subMenu={subMenu}
+            onClickStatus={handleClickStatus}
+            onClickSubStatus={handleClickSubMenu}
+            onClickUnit={handleClickUnit}
+          />
+        ),
       });
     }
 
     return () => {
       setLeaseLifecycle({ mode: 'standard' });
     };
-  }, [project, setLeaseLifecycle]);
+  }, [
+    expandedStatus,
+    handleClickStatus,
+    handleClickSubMenu,
+    handleClickUnit,
+    project,
+    selectedUnitIdsMap,
+    setLeaseLifecycle,
+    subMenu,
+  ]);
+
+  const selectedUnitIds = useMemo(() => {
+    const tempIds: string[] = [];
+
+    Object.keys(selectedUnitIdsMap).forEach((key) => {
+      if (selectedUnitIdsMap[key]) {
+        tempIds.push(key);
+      }
+    });
+
+    return tempIds;
+  }, [selectedUnitIdsMap]);
 
   return (
     <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
       <div className=" absolute left-1/2 mt-[140px] flex h-full w-1/2 items-center justify-start">
         <Suspense fallback={<Loader message="Roading building data..." />}>
           {project && project.buildings.length > 0 ? (
-            <BuildingModel building={project?.buildings[0]} />
+            <BuildingModel
+              building={project?.buildings[0]}
+              expandedStatus={expandedStatus}
+              selectedUnitIds={selectedUnitIds}
+              onSelectUnit={handleClickUnit}
+              onChangeUnitStatus={handleChangeUnitStatus}
+            />
           ) : null}
         </Suspense>
         {userData?.isDev && (

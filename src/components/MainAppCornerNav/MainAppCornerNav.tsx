@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { Modal } from '@mui/material';
+
 import MainAppCornerNavItem from './MainAppCornerNavItem';
 import { NewProjectForm } from '../NewProjectForm';
-import { Modal } from '@mui/material';
 
 const MainAppCornerNav = () => {
   const [openModal, setOpenModal] = useState(false);
@@ -16,7 +17,9 @@ const MainAppCornerNav = () => {
   return (
     <div className="relative -mt-50 ml-20 h-full w-full pl-20">
       <Modal open={openModal} onClose={handleCloseModal}>
-        <NewProjectForm onClose={handleCloseModal} />
+        <div>
+          <NewProjectForm onClose={handleCloseModal} />
+        </div>
       </Modal>
       <div className="absolute left-10 top-0">
         <MainAppCornerNavItem icon="checklist" title="Checklist" />

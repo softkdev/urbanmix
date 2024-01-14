@@ -1,17 +1,19 @@
-import { useContext, useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useState, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
 
 import { useLoader } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-
-import { AppContextProvider } from '@/shared/context/AppContextProvider';
+import { EffectComposer, Outline } from '@react-three/postprocessing';
+import { BlendFunction } from 'postprocessing';
 import { LeaseLifecycle } from '@/shared/enums';
 
 interface ModelProps {
   url: string;
-  [key: string]: unknown;
-  hovered?: string | null;
-  setHovered?: (item: string | null) => void;
+  meshMap?: Record<string, LeaseLifecycle>;
+  hoveredMeshId?: string | null;
+  setHoveredMeshId?: (item: string | null) => void;
+  selectedMeshIds?: string[];
+  expandedStatus?: LeaseLifecycle[];
 }
 
 const regular = new THREE.MeshStandardMaterial({ color: 'lightgray' });
@@ -21,12 +23,12 @@ const lease = new THREE.MeshStandardMaterial({ color: '#71DC6D' });
 
 const hoveredColor = new THREE.MeshStandardMaterial({ color: '#95f5f5' });
 
-const selectionColor = new THREE.MeshStandardMaterial({ color: '#A7C7E7' });
+// const selectionColor = new THREE.MeshStandardMaterial({ color: '#A7C7E7' });
 
-const selectedRegular = new THREE.MeshStandardMaterial({ color: '#e3e3e3' });
-const selectedInspect = new THREE.MeshStandardMaterial({ color: '#f70288' });
-const selectedConstruct = new THREE.MeshStandardMaterial({ color: '#ad8d0a' });
-const selectedLease = new THREE.MeshStandardMaterial({ color: '#16f50f' });
+// const selectedRegular = new THREE.MeshStandardMaterial({ color: '#e3e3e3' });
+// const selectedInspect = new THREE.MeshStandardMaterial({ color: '#f70288' });
+// const selectedConstruct = new THREE.MeshStandardMaterial({ color: '#ad8d0a' });
+// const selectedLease = new THREE.MeshStandardMaterial({ color: '#16f50f' });
 
 const regularTrans = new THREE.MeshStandardMaterial({
   color: 'lightgray',
@@ -45,12 +47,12 @@ const colorList = {
   2: construct,
   3: lease,
 };
-const colorListSelected = {
-  0: selectedRegular,
-  1: selectedInspect,
-  2: selectedConstruct,
-  3: selectedLease,
-};
+// const colorListSelected = {
+//   0: selectedRegular,
+//   1: selectedInspect,
+//   2: selectedConstruct,
+//   3: selectedLease,
+// };
 
 export const transList = {
   [LeaseLifecycle.NOTICE]: 0,
@@ -60,99 +62,122 @@ export const transList = {
   [LeaseLifecycle.DONE]: 4,
 };
 
-export const Model = ({ url, hovered, setHovered, ...props }: ModelProps) => {
-  const { apartmentData, inspectMode, selectionApartment } =
-    useContext(AppContextProvider);
+export const Model = ({
+  url,
+  meshMap,
+  hoveredMeshId,
+  setHoveredMeshId,
+  selectedMeshIds,
+  expandedStatus,
+}: ModelProps) => {
   const object = useLoader(GLTFLoader, url || './green_house.glb');
 
-  const modelRef = useRef();
+  const modelRef = useRef(null);
+
+  const [selections, setSelections] = useState<THREE.Mesh[]>([]);
 
   useLayoutEffect(() => {
-    const stateMap: { [key: string]: number | undefined } = {};
+    const isChecklistEmpty = !expandedStatus || expandedStatus.length === 0;
+    const isChecklistIncludeDone =
+      expandedStatus &&
+      expandedStatus.find((item) => item === LeaseLifecycle.DONE);
 
-    apartmentData.forEach((apt) => {
-      stateMap[apt.name] = apt.state;
-    });
+    const expandedStatusList = expandedStatus
+      ? expandedStatus.map((item) => transList[item])
+      : [];
+
+    const selectedMeshIdsMap = new Map<string, boolean>();
+
+    selectedMeshIds?.forEach((meshId) => selectedMeshIdsMap.set(meshId, true));
+
+    const tempSelection: THREE.Mesh[] = [];
 
     object.scene.traverse((o) => {
       const oMesh = o as THREE.Mesh;
-      const nameMesh = o.name;
+      const meshId = o.name;
 
-      if (nameMesh === hovered) {
+      if (meshId === hoveredMeshId) {
         oMesh.material =
-          inspectMode !== LeaseLifecycle.DONE
-            ? hoveredColorTrans
-            : hoveredColor;
+          isChecklistEmpty || isChecklistIncludeDone
+            ? hoveredColor
+            : hoveredColorTrans;
         return;
       }
 
-      if (nameMesh in stateMap) {
-        const stateMapItem = stateMap[nameMesh];
+      if (meshMap && meshId in meshMap) {
+        const stateMapItem = transList[meshMap[meshId]];
 
-        if (inspectMode !== LeaseLifecycle.DONE) {
-          oMesh.material =
-            stateMapItem === transList[inspectMode || LeaseLifecycle.DONE]
-              ? colorList[
-                  transList[
-                    inspectMode || LeaseLifecycle.DONE
-                  ] as keyof typeof colorList
-                ]
-              : regularTrans;
+        if (!isChecklistEmpty && !isChecklistIncludeDone && stateMapItem) {
+          oMesh.material = expandedStatusList.includes(stateMapItem)
+            ? colorList[stateMapItem as keyof typeof colorList]
+            : regularTrans;
         } else {
           oMesh.material =
             colorList[stateMapItem as keyof typeof colorList] || regular;
         }
 
-        if (selectionApartment.includes(o.name)) {
-          if (inspectMode && inspectMode !== LeaseLifecycle.DONE) {
-            oMesh.material =
-              stateMapItem === transList[inspectMode]
-                ? colorListSelected[
-                    transList[inspectMode] as keyof typeof colorList
-                  ]
-                : regularTrans;
-          } else {
-            oMesh.material =
-              colorListSelected[
-                stateMapItem as keyof typeof colorListSelected
-              ] || selectionColor;
-          }
+        if (selectedMeshIdsMap.get(meshId)) {
+          // if (!isChecklistEmpty && !isChecklistIncludeDone && stateMapItem) {
+          //   oMesh.material = expandedStatusList.includes(stateMapItem)
+          //     ? selectionColor
+          //     : regularTrans;
+          // } else {
+          //   oMesh.material =
+          //     colorListSelected[
+          //       stateMapItem as keyof typeof colorListSelected
+          //     ] || selectionColor;
+          // }
+          tempSelection.push(oMesh);
         }
-      } else if (inspectMode !== LeaseLifecycle.DONE) {
+      } else if (!isChecklistEmpty && !isChecklistIncludeDone) {
         oMesh.material = regularTrans;
       } else {
         oMesh.material = regular;
       }
     });
-  }, [apartmentData, hovered, inspectMode, object.scene, selectionApartment]);
+
+    setSelections(tempSelection);
+  }, [expandedStatus, hoveredMeshId, meshMap, object.scene, selectedMeshIds]);
 
   useEffect(() => {
-    document.body.style.cursor = hovered ? 'pointer' : 'auto';
-  }, [hovered]);
+    document.body.style.cursor = hoveredMeshId ? 'pointer' : 'auto';
+  }, [hoveredMeshId]);
 
   return (
-    <primitive
-      ref={modelRef}
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      onPointerOver={(event: { [key: string]: any }) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument
-        setHovered?.(event.object.name);
-      }}
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      onPointerOut={(event: any) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        event.stopPropagation();
-        setHovered?.(null);
-      }}
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      onClick={(event: any) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        event.stopPropagation();
-      }}
-      // eslint-disable-next-line react/no-unknown-property
-      object={object.scene}
-      {...props}
-    />
+    <>
+      <primitive
+        ref={modelRef}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onPointerOver={(event: { [key: string]: any }) => {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument
+          setHoveredMeshId?.(event.object.name);
+        }}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onPointerOut={(event: any) => {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+          event.stopPropagation();
+          setHoveredMeshId?.(null);
+        }}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onClick={(event: any) => {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+          event.stopPropagation();
+        }}
+        // eslint-disable-next-line react/no-unknown-property
+        object={object.scene}
+      />
+      <EffectComposer autoClear={false}>
+        <Outline
+          selection={selections}
+          blendFunction={BlendFunction.SCREEN}
+          edgeStrength={2}
+          pulseSpeed={0.0}
+          width={1000}
+          visibleEdgeColor={0xffffff}
+          hiddenEdgeColor={0xffffff}
+        />
+      </EffectComposer>
+    </>
   );
 };

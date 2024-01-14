@@ -59,7 +59,7 @@ export default function BuildingModelEdit({
 
   const [tabValue, setTabValue] = useState<'camera' | 'unit'>('camera');
   const [initialized, setInitialized] = useState<boolean>(false);
-  const [hovered, setHovered] = useState<string | null>(null);
+  const [hoveredMeshId, setHoveredMeshId] = useState<string | null>(null);
   const [menuParameters, setMenuParameters] = useState<{
     position: PopoverPosition;
     meshId: string;
@@ -329,7 +329,7 @@ export default function BuildingModelEdit({
   };
 
   const handleChangeMeshId = (unitId: string, changedMeshId: string | null) => {
-    setHovered(changedMeshId);
+    setHoveredMeshId(changedMeshId);
 
     const associatedUnitId = changedMeshId
       ? meshIdsMapRef.current[changedMeshId]
@@ -574,8 +574,12 @@ export default function BuildingModelEdit({
             <Environment preset="sunset" />
           </Canvas>
         ) : (
-          <Canvas key={2} onClick={handleContextMenu(hovered)}>
-            <Model url={modelUrl} hovered={hovered} setHovered={setHovered} />
+          <Canvas key={2} onClick={handleContextMenu(hoveredMeshId)}>
+            <Model
+              url={modelUrl}
+              hoveredMeshId={hoveredMeshId}
+              setHoveredMeshId={setHoveredMeshId}
+            />
             <Sphere
               args={[1, 16, 16, 0, Math.PI * 2, 0, Math.PI * 2]}
               position={parameters.target}
