@@ -38,6 +38,7 @@ export type Inspection = {
 
 export type Unit = {
   id: string;
+  name: string | null;
   line: string;
   floor: number;
   floorPlanPath: string | null;
@@ -51,7 +52,7 @@ export type Unit = {
     | TurnoverSubState
     | LeaseLifecycle
     | 'Occupied';
-  meshId: string;
+  meshId: string | null;
   numBedrooms: number;
   numBathrooms: number;
   sqft: number;

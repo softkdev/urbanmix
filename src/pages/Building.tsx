@@ -1,5 +1,5 @@
 import { useEffect, useState, Suspense } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 import { rowsByMenu } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/mockData';
@@ -23,6 +23,8 @@ import {
   statusColumn,
   unitIdColumn,
 } from '@/components/LeaseLifecycleBar/config';
+import { Button } from '@mui/material';
+import { useAuth } from '@/shared/context/AuthProvider';
 
 const Building = () => {
   const { projectId, buildingId } = useParams<{
@@ -31,6 +33,7 @@ const Building = () => {
   }>();
   const { setLeaseLifecycle } = useUIContext();
   const { showAlert } = useAlert();
+  const { userData } = useAuth();
 
   const [project, setProject] = useState<Project | null>(null);
 
@@ -86,6 +89,13 @@ const Building = () => {
             <BuildingModel building={project?.buildings[0]} />
           ) : null}
         </Suspense>
+        {userData?.isDev && (
+          <Link to={`/projects/${projectId}/${buildingId}/model`}>
+            <Button variant="outlined" className="absolute right-4 top-0">
+              Edit Project
+            </Button>
+          </Link>
+        )}
       </div>
     </div>
   );

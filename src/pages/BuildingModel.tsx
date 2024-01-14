@@ -6,8 +6,8 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { isFile, isString } from '@/helpers/common';
 
-import BuildingModelEdit from '@/components/BuildingModel/BuildingModelEdit';
-import type { Parameters } from '@/components/BuildingModel/BuildingModelEdit';
+import BuildingModelEdit from '@/components/BuildingModelEdit/BuildingModelEdit';
+import type { Parameters } from '@/components/BuildingModelEdit/BuildingModelEdit';
 import { Loader } from '@/components/Loader/Loader';
 
 import { Project } from '@/shared/interfaces/Project';
@@ -102,6 +102,7 @@ const BuildingModelUpload = () => {
                 polarAngle: parameters.polarAngle,
               },
             },
+            units: parameters.units,
           },
         ],
       });

@@ -79,7 +79,7 @@ export function generateFakeInspections(
   return FakeData;
 }
 
-function getFakeUnit(unitId: string, buildingId: number): Unit {
+export function getFakeUnit(unitId: string, buildingId: number): Unit {
   const states = Object.values(LeaseLifecycle);
   const subStates = [
     Object.values(NoticeSubState),
@@ -96,6 +96,7 @@ function getFakeUnit(unitId: string, buildingId: number): Unit {
 
   return {
     id: unitId,
+    name: null,
     line: 'Unit Line',
     floor: Math.ceil(Math.random() * 20),
     floorPlanPath: null,

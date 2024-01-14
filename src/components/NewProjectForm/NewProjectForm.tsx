@@ -3,7 +3,7 @@ import { Typography } from '@mui/material';
 
 import { ProjectStepper } from '@/components/ProjectStepper';
 import { BuildingIDStepForm, BuildingIDFormData } from './BuildingIDStepForm';
-import { UnitMixFormData } from './UnitMixForm';
+// import { UnitMixFormData } from './UnitMixForm';
 import { FloorPlansForm, VerifyUnitMixTypeItem } from './FloorPlansForm';
 import { FinalForm } from './FinalForm';
 
@@ -18,12 +18,14 @@ export function NewProjectForm({ onClose }: NewProjectFormProps) {
   const [buildingData, setBuildingData] = useState<BuildingIDFormData | null>(
     null
   );
-  const [unitMixFormData, setUnitMixData] = useState<UnitMixFormData | null>(
-    null
-  );
-  const [floorPlansData, setFloorPlansData] = useState<VerifyUnitMixTypeItem[]>(
-    []
-  );
+  // const [unitMixFormData, setUnitMixData] = useState<UnitMixFormData | null>(
+  //   null
+  // );
+
+  // const [floorPlansData, setFloorPlansData] = useState<VerifyUnitMixTypeItem[]>(
+  //   []
+  // );
+  const [, setFloorPlansData] = useState<VerifyUnitMixTypeItem[]>([]);
 
   // eslint-disable-next-line @typescript-eslint/unbound-method
   // const { addNewProject } = useContext(ProjectContext);

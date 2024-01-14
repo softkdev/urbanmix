@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Typography } from '@mui/material';
+import { Button } from '@mui/material';
 
 import { StepFormWrapper } from './StepFormWrapper';
 // import { OutlinedInput } from '@/common/inputs';
@@ -66,7 +66,9 @@ export function FloorPlansForm({
   const [data, setData] = useState<VerifyUnitMixTypeItem[]>(
     generateData(floors)
   );
-  const [isCheckValidation, setIsCheckValidation] = useState(false);
+
+  // const [isCheckValidation, setIsCheckValidation] = useState(false);
+  const [, setIsCheckValidation] = useState(false);
 
   const handleAddUnit = () => {
     setData([

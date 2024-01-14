@@ -274,8 +274,6 @@ export default function BuildingModel({ building }: BuildingModelProps) {
             {item}
           </MenuItem>
         ))}
-        {/* <MenuItem onClick={handleClose}>Very good apartment</MenuItem> */}
-        {/* Add more menu items here */}
       </Menu>
     </>
   );
