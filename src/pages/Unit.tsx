@@ -1,7 +1,5 @@
-import { useEffect, useCallback, useState, useMemo } from 'react';
+import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
 import { useParams } from 'react-router-dom';
-import { Typography } from '@mui/material';
-
 import AccordionLeaseLifecycleBar, {
   SubMenuType,
 } from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
@@ -35,6 +33,9 @@ import {
   useSendRenewalOfferRows,
   useScheduleTurnoverRows,
 } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/ComponentRows';
+
+import { UnitD3Model } from '@/components/UnitD3Model/UnitD3Model';
+import { Loader } from '@/components/Loader/Loader';
 
 export const config: LeaseLifecycleBarConfig = {
   columns: [],
@@ -338,11 +339,11 @@ const UnitPage = () => {
   ]);
 
   return (
-    <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
-      <div className=" absolute left-1/2 mt-[140px] flex h-full w-1/2 items-center justify-start">
-        <Typography fontSize="50px" fontWeight={700} color="white">
-          Unit 5A
-        </Typography>
+    <div className="relative flex h-full w-full flex-col items-center justify-center border-red-500">
+      <div className="absolute left-[460px] flex h-full w-[calc(100%-460px)] items-center justify-start">
+        <Suspense fallback={<Loader message="Roading building data..." />}>
+          {unit ? <UnitD3Model unit={unit} /> : null}
+        </Suspense>
       </div>
     </div>
   );

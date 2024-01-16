@@ -46,6 +46,7 @@ import {
   teamColumn,
   totalColumn,
   yesColumn,
+  RowDataType,
 } from '@/components/LeaseLifecycleBar/config';
 import { useAuth } from '@/shared/context/AuthProvider';
 
@@ -292,17 +293,20 @@ const Building = () => {
       Object.values(LeaseLifecycle).forEach((v) => {
         rowsByMenu[v] = project.buildings[0].units
           .filter((unit) => unit.currentState === v)
-          .map((unit) => ({
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-            [unitIdColumn.id]: unit.name || unit.id,
-            [bedroomsColumn.id]: unit.numBedrooms,
-            [bathroomsColumn.id]: unit.numBathrooms,
-            [sqftColumn.id]: unit.sqft,
-            [leaseEndColumn.id]: new Date(),
-            [rentColumn.id]: 3200,
-            [statusColumn.id]: Math.floor(Math.random() * 100),
-            selected: selectedUnitIdsMap[unit.id],
-          }));
+          .map(
+            (unit) =>
+              ({
+                key: unit.id || unit.name,
+                [unitIdColumn.id]: unit.name || unit.id,
+                [bedroomsColumn.id]: unit.numBedrooms,
+                [bathroomsColumn.id]: unit.numBathrooms,
+                [sqftColumn.id]: unit.sqft,
+                [leaseEndColumn.id]: new Date(),
+                [rentColumn.id]: 3200,
+                [statusColumn.id]: Math.floor(Math.random() * 100),
+                selected: selectedUnitIdsMap[unit.id],
+              }) as RowDataType
+          );
       });
 
       setLeaseLifecycle({
