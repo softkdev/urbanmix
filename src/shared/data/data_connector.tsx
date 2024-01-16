@@ -186,8 +186,14 @@ export const deleteInspection = async (
 export const getInspectionsByUnitId = async (
   projectId: string,
   unitId: string
-): Promise<Inspection[]> => {
-  return getInspectionsByUnitIdImp(projectId, unitId);
+): Promise<Inspection | null> => {
+  const inspections = await getInspectionsByUnitIdImp(projectId, unitId);
+
+  if (inspections.length > 0) {
+    return inspections[0];
+  }
+
+  return null;
 };
 
 export const deleteInspectionsByUnitId = async (
