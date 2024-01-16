@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
+import * as THREE from 'three';
 
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls } from '@react-three/drei';
@@ -9,7 +10,16 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 import { Building } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
 
-import { Model } from './Model';
+import { D3Model } from '../D3Model/D3Model';
+import { materials } from '../D3Model/materials';
+
+export const leaseLifecycleStateToColor = {
+  [LeaseLifecycle.NOTICE]: materials.regular,
+  [LeaseLifecycle.INSPECT]: materials.inspect,
+  [LeaseLifecycle.TURNOVER]: materials.construct,
+  [LeaseLifecycle.LEASE]: materials.lease,
+  [LeaseLifecycle.DONE]: materials.regular,
+};
 
 type BuildingModelProps = {
   building: Building;
@@ -40,19 +50,39 @@ export default function BuildingModel({
     }
   }, [building.modelPath, showAlert]);
 
-  const { meshIdsMap, meshMap } = useMemo(() => {
+  const { meshIdsMap, meshMaterialMap, d3ModelMode } = useMemo(() => {
     const tempMap = new Map<string, string>();
-    const tempMeshMap: Record<string, LeaseLifecycle> = {};
+    const tempMeshMaterialMap: Record<string, THREE.Material> = {};
+
+    const isChecklistEmpty = !expandedStatus || expandedStatus.length === 0;
+    const isChecklistIncludeDone =
+      expandedStatus &&
+      expandedStatus.find((item) => item === LeaseLifecycle.DONE);
+
+    const tempD3ModelMode: 'standard' | 'transparent' =
+      isChecklistEmpty || isChecklistIncludeDone ? 'standard' : 'transparent';
 
     building.units.forEach((unit) => {
-      if (unit.meshId) {
-        tempMap.set(unit.meshId, unit.id);
-        tempMeshMap[unit.meshId] = unit.currentState;
+      if (!unit.meshId) {
+        return;
       }
+
+      tempMap.set(unit.meshId, unit.id);
+
+      if (!expandedStatus.includes(unit.currentState)) {
+        return;
+      }
+
+      tempMeshMaterialMap[unit.meshId] =
+        leaseLifecycleStateToColor[unit.currentState];
     });
 
-    return { meshIdsMap: tempMap, meshMap: tempMeshMap };
-  }, [building.units]);
+    return {
+      meshIdsMap: tempMap,
+      meshMaterialMap: tempMeshMaterialMap,
+      d3ModelMode: tempD3ModelMode,
+    };
+  }, [building.units, expandedStatus]);
 
   const selectedMeshIds = useMemo(() => {
     const tempMap = new Map<string, boolean>();
@@ -109,13 +139,13 @@ export default function BuildingModel({
     <>
       {building.modelPath !== null && (
         <Canvas onClick={handleContextMenu(hoveredMeshId)}>
-          <Model
+          <D3Model
             url={building.modelPath}
-            meshMap={meshMap}
+            meshMaterialMap={meshMaterialMap}
             setHoveredMeshId={setHoveredMeshId}
             hoveredMeshId={hoveredMeshId}
             selectedMeshIds={selectedMeshIds}
-            expandedStatus={expandedStatus}
+            mode={d3ModelMode}
           />
 
           <OrbitControls
