@@ -69,7 +69,10 @@ export default function BuildingModel({
 
       tempMap.set(unit.meshId, unit.id);
 
-      if (!expandedStatus.includes(unit.currentState)) {
+      if (
+        tempD3ModelMode !== 'standard' &&
+        !expandedStatus.includes(unit.currentState)
+      ) {
         return;
       }
 

@@ -22,7 +22,7 @@ import { UIContextProvider } from '@/shared/context/UIContextProvider';
 initReporting();
 
 // (async () => {
-//   const projects = generateFakeProjects(3);
+//   const projects = generateFakeProjects(1);
 
 //   for (let i = 0; i < projects.length; i += 1) {
 //     const project = projects[i];
