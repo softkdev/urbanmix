@@ -121,7 +121,7 @@ const BuildingModelUpload = () => {
 
   return (
     <div className="relative flex h-full w-full items-center justify-center border-red-500">
-      <Suspense fallback={<Loader message="Roading building data..." />}>
+      <Suspense fallback={<Loader message="Loading building data..." />}>
         {project && project.buildings.length > 0 ? (
           <BuildingModelEdit
             building={project?.buildings[0]}
