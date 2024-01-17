@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import * as THREE from 'three';
 
 import { Canvas } from '@react-three/fiber';
@@ -138,6 +138,14 @@ export default function BuildingModel({
     }
   };
 
+  const handleHoveredMeshId = useCallback((meshId: string | null) => {
+    if (meshId && meshId.includes('apt_')) {
+      setHoveredMeshId(meshId);
+    } else {
+      setHoveredMeshId(null);
+    }
+  }, []);
+
   return (
     <>
       {building.modelPath !== null && (
@@ -145,7 +153,7 @@ export default function BuildingModel({
           <D3Model
             url={building.modelPath}
             meshMaterialMap={meshMaterialMap}
-            setHoveredMeshId={setHoveredMeshId}
+            setHoveredMeshId={handleHoveredMeshId}
             hoveredMeshId={hoveredMeshId}
             selectedMeshIds={selectedMeshIds}
             mode={d3ModelMode}
