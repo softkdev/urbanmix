@@ -15,7 +15,7 @@ import defaultBuildingCoverImage from '@/assets/images/default-building-cover-im
 import { LeaseLifecycle } from '@/shared/enums';
 
 // we will use this project Id for every building for temporarily
-const tempProjectId = '0dd5bb39-688f-4cb4-9473-942f9de0b1c1';
+const tempProjectId = '923bd397-f935-421a-9d22-fc0fa596a2b6';
 // const tempProjectId = '52cc2ce5-cf5c-4daa-8f3b-fc256a6da001';
 
 function isScrolledIntoView(
