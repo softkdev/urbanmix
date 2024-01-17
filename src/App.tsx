@@ -16,7 +16,20 @@ import { initReporting } from '@/shared/monitoring';
 import { AuthProvider } from '@/shared/context/AuthProvider';
 import { UIContextProvider } from '@/shared/context/UIContextProvider';
 
+// import { generateFakeProjects } from '@/shared/data/firebase/fakeProjectData';
+// import { saveProject } from '@/shared/data/data_connector';
+
 initReporting();
+
+// (async () => {
+//   const projects = generateFakeProjects(5);
+
+//   for (let i = 0; i < projects.length; i += 1) {
+//     const project = projects[i];
+//     // eslint-disable-next-line no-await-in-loop
+//     await saveProject(project);
+//   }
+// })();
 
 const App = () => {
   const { value } = AppContext();

@@ -6,8 +6,8 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { isFile, isString } from '@/helpers/common';
 
-import BuildingModelEdit from '@/components/BuildingModel/BuildingModelEdit';
-import type { Parameters } from '@/components/BuildingModel/BuildingModelEdit';
+import BuildingModelEdit from '@/components/BuildingModelEdit/BuildingModelEdit';
+import type { Parameters } from '@/components/BuildingModelEdit/BuildingModelEdit';
 import { Loader } from '@/components/Loader/Loader';
 
 import { Project } from '@/shared/interfaces/Project';
@@ -16,10 +16,6 @@ import {
   uploadGlbFile,
   saveProject,
 } from '@/shared/data/data_connector';
-
-// we will use this project Id for every building for temporarily
-const tempProjectId = '5bf16a9b-c56c-4f1b-84e2-c62ea03dcb85';
-// const tempProjectId = '004bb518-66fc-4a38-a102-6e82ff4e6a1b';
 
 const BuildingModelUpload = () => {
   const navigator = useNavigate();
@@ -35,7 +31,7 @@ const BuildingModelUpload = () => {
 
   useEffect(() => {
     if (projectId) {
-      getProjectById(tempProjectId).then((value) => {
+      getProjectById(projectId).then((value) => {
         if (value && value.buildings.length > 0) {
           setProject(value);
         } else {
@@ -99,11 +95,14 @@ const BuildingModelUpload = () => {
           {
             ...project.buildings[0],
             modelPath: fileUrl,
-            cameraConf: {
-              target: parameters.target,
-              distance: parameters.distance,
-              polarAngle: parameters.polarAngle,
+            '3dData': {
+              cameraConf: {
+                target: parameters.target,
+                distance: parameters.distance,
+                polarAngle: parameters.polarAngle,
+              },
             },
+            units: parameters.units,
           },
         ],
       });

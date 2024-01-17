@@ -11,6 +11,7 @@ type LeaseLifecycleTableBodyProps = {
   emphasizeAction?: boolean;
   actionColumnIds: string[];
   rows: Record<string, string | string[] | boolean | number | Date>[];
+  onClickRow(unitId: string): void;
 };
 
 const LeaseLifecycleTableBody = ({
@@ -19,6 +20,7 @@ const LeaseLifecycleTableBody = ({
   actionColumnIds,
   emphasizeAction,
   rows,
+  onClickRow,
 }: LeaseLifecycleTableBodyProps) => {
   return (
     <Stack gap="5px" className="pt-[3px]">
@@ -30,6 +32,7 @@ const LeaseLifecycleTableBody = ({
           row={row}
           columns={columns}
           actionColumnIds={actionColumnIds}
+          onClickRow={onClickRow}
         />
       ))}
     </Stack>

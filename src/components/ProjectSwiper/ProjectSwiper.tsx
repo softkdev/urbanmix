@@ -1,3 +1,5 @@
+import { useCallback, useState } from 'react';
+
 import Swiper from '@/components/shared/Swiper/Swiper';
 
 import { LeaseLifecycle } from '@/shared/enums';
@@ -24,6 +26,23 @@ type ProjectSwiperProps = {
 };
 
 const ProjectSwiper = ({ filter }: ProjectSwiperProps) => {
+  const [isMoving, setIsMoving] = useState(false);
+  const [scroll, setScroll] = useState<{ left: number; right: number }>({
+    left: 0,
+    right: 0,
+  });
+
+  const handleScroll = useCallback(
+    (value: boolean, scrollLeft: number, scrollRight: number) => {
+      setIsMoving(value);
+      setScroll({
+        left: scrollLeft,
+        right: scrollRight,
+      });
+    },
+    []
+  );
+
   const borderClasses = filter ? 'rounded-[30px] border-[7px] p-20' : '';
   const rgb = filter ? hexToRgb(filterColors[filter]) : null;
   const borderColor = rgb
@@ -34,10 +53,18 @@ const ProjectSwiper = ({ filter }: ProjectSwiperProps) => {
     <Swiper
       slideWidth={317}
       className={`${borderClasses} relative`}
+      onScroll={handleScroll}
       style={{ borderColor }}
     >
       {mockProjectData.map((project) => (
-        <ProjectSlide key={project.id} project={project} filter={filter} />
+        <ProjectSlide
+          key={project.id}
+          project={project}
+          filter={filter}
+          isMoving={isMoving}
+          scrollLeft={scroll.left}
+          scrollRight={scroll.right}
+        />
       ))}
     </Swiper>
   );

@@ -493,7 +493,7 @@ const theme = createTheme({
     MuiTableHead: {
       styleOverrides: {
         root: {
-          backgroundColor: '#F2F4F7',
+          // backgroundColor: '#F2F4F7',
         },
       },
     },
@@ -501,7 +501,7 @@ const theme = createTheme({
     MuiTableBody: {
       styleOverrides: {
         root: {
-          backgroundColor: '#fff',
+          // backgroundColor: '#fff',
         },
       },
     },
@@ -510,11 +510,13 @@ const theme = createTheme({
       styleOverrides: {
         head: {
           fontSize: '12px !important',
+          backgroundColor: 'transparent',
         },
 
         root: {
           padding: '16px 6px',
           borderColor: colors.stroke,
+          color: 'white',
 
           ':first-of-type': {
             paddingLeft: '16px',

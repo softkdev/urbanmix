@@ -1,8 +1,26 @@
+import { useState } from 'react';
+import { Modal } from '@mui/material';
+
 import MainAppCornerNavItem from './MainAppCornerNavItem';
+import { NewProjectForm } from '../NewProjectForm';
 
 const MainAppCornerNav = () => {
+  const [openModal, setOpenModal] = useState(false);
+  const handleClickAddNewBuilding = () => {
+    setOpenModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setOpenModal(false);
+  };
+
   return (
-    <div className="relative w-full h-full pl-20 -mt-50 ml-20">
+    <div className="relative -mt-50 ml-20 h-full w-full pl-20">
+      <Modal open={openModal} onClose={handleCloseModal}>
+        <div>
+          <NewProjectForm onClose={handleCloseModal} />
+        </div>
+      </Modal>
       <div className="absolute left-10 top-0">
         <MainAppCornerNavItem icon="checklist" title="Checklist" />
       </div>
@@ -11,14 +29,15 @@ const MainAppCornerNav = () => {
         <MainAppCornerNavItem icon="project" title="Project" isBig />
       </div>
 
-      <div className="absolute bottom-20 left-32 flex flex-col items-center shrink-0 text-waterloo">
-        <div
-          className="flex flex-col items-center justify-center w-[55px] h-[55px]
-          border-[3px] border-tuna bg-mirage rounded-full text-[40px] cursor-pointer"
+      <div className="absolute bottom-20 left-32 flex shrink-0 flex-col items-center text-waterloo">
+        <button
+          className="flex h-[55px] w-[55px] cursor-pointer flex-col items-center
+          justify-center rounded-full border-[3px] border-tuna bg-mirage text-[40px]"
+          onClick={handleClickAddNewBuilding}
+          type="button"
         >
           +
-        </div>
-
+        </button>
         <span className="text-[10px]">Add New</span>
       </div>
 

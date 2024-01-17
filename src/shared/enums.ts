@@ -5,3 +5,29 @@ export enum LeaseLifecycle {
   LEASE = 'LEASE',
   DONE = 'DONE',
 }
+
+export enum NoticeSubState {
+  SendRenewalOffer = 'Send Renewal Offer',
+  ScheduleMoveOut = 'Schedule Move-out',
+}
+
+export enum InspectSubState {
+  ScheduleInspection = 'Schedule Inspection',
+  ConditionReport = 'Condition Report',
+  AssignGC = 'Assign GC',
+  ScheduleTurnoverStart = 'Schedule TURNOVER Start',
+}
+
+export enum TurnoverSubState {
+  Start = 'Start',
+  Complete = 'Complete',
+  Pay = 'Pay',
+  CompleteSignOff = 'Complete Sign Off',
+}
+
+export enum LeaseSubState {
+  Publish = 'Publish',
+  Show = 'Show',
+  SignContract = 'Sign Contract',
+  ScheduleMoveIn = 'Schedule Move-in',
+}

@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Stack } from '@mui/material';
 
-import { Column } from '../config';
+import { Column, unitIdColumn } from '../config';
 import { TableColors } from './types';
 
 import RadioColumn from './RadioColumn';
@@ -15,6 +15,7 @@ type LeaseLifecycleTableStandardRowProps = {
   emphasizeAction?: boolean;
   actionColumnIds: string[];
   row: Record<string, string | string[] | boolean | number | Date>;
+  onClickRow(unitId: string): void;
 };
 
 const LeaseLifecycleTableStandardRow = ({
@@ -23,6 +24,7 @@ const LeaseLifecycleTableStandardRow = ({
   emphasizeAction,
   actionColumnIds,
   row,
+  onClickRow,
 }: LeaseLifecycleTableStandardRowProps) => {
   const allColumns = useMemo(
     () =>
@@ -66,7 +68,6 @@ const LeaseLifecycleTableStandardRow = ({
             };
           }
           case 'names': {
-            console.log('names', column.id, row);
             return {
               id: column.id,
               component: (
@@ -125,12 +126,19 @@ const LeaseLifecycleTableStandardRow = ({
     [actionColumnIds, allColumns]
   );
 
+  const handleClick = useCallback(() => {
+    onClickRow(row[unitIdColumn.id] as string);
+  }, [onClickRow, row]);
+
+  const selectedClasses = row.selected ? `outline outline-1 outline-white` : '';
+
   return (
     <Stack
       direction="row"
       alignItems="center"
-      className="h-[24px] rounded-full"
+      className={`h-[24px] cursor-pointer rounded-full hover:opacity-80 ${selectedClasses}`}
       sx={{ background: emphasizeAction ? colors.background : colors.action }}
+      onClick={handleClick}
     >
       <Stack
         direction="row"

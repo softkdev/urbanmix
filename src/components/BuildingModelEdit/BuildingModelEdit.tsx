@@ -1,0 +1,642 @@
+import {
+  useCallback,
+  useState,
+  useMemo,
+  useRef,
+  useLayoutEffect,
+  SyntheticEvent,
+  useEffect,
+  MouseEvent,
+} from 'react';
+import {
+  Stack,
+  Typography,
+  Tab,
+  Tabs,
+  Menu,
+  PopoverPosition,
+} from '@mui/material';
+import * as THREE from 'three';
+import { Canvas, useLoader } from '@react-three/fiber';
+import { Environment, OrbitControls, Sphere } from '@react-three/drei';
+import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+import { isFile } from '@/helpers/common';
+
+import { Building, Unit } from '@/shared/interfaces/Project';
+import { getFakeUnit } from '@/shared/data/firebase/fakeProjectData';
+
+import { useAlert } from '@/contexts/Alert/AlertContext';
+
+import { Model } from '../BuildingModel/Model';
+import ModelParameters from './ModelParamers';
+import { IdAutocomplete } from './IdAutocomplete';
+import { UnitTable } from './UnitTable';
+import { ConfirmButttons } from './ConfirmButtons';
+
+const redColor = new THREE.MeshStandardMaterial({ color: '#f87171' });
+
+export type Parameters = {
+  file: string | File;
+  target: [number, number, number];
+  distance: number;
+  polarAngle: number;
+  units: Unit[];
+};
+
+type BuildingModelEditProps = {
+  building: Building;
+  onChangeParameters(parameters: Parameters): void;
+};
+
+export default function BuildingModelEdit({
+  building,
+  onChangeParameters,
+}: BuildingModelEditProps) {
+  const { showAlert } = useAlert();
+  const object = useLoader(GLTFLoader, building.modelPath || '');
+
+  const [tabValue, setTabValue] = useState<'camera' | 'unit'>('camera');
+  const [initialized, setInitialized] = useState<boolean>(false);
+  const [hoveredMeshId, setHoveredMeshId] = useState<string | null>(null);
+  const [menuParameters, setMenuParameters] = useState<{
+    position: PopoverPosition;
+    meshId: string;
+  } | null>(null);
+
+  const [parameters, setParameters] = useState<
+    Omit<Parameters, 'file'> & { file: string | File | null }
+  >({
+    file: building.modelPath || null,
+    distance: building['3dData'].cameraConf.distance,
+    polarAngle: building['3dData'].cameraConf.polarAngle,
+    target: building['3dData'].cameraConf.target,
+    units: building.units,
+  });
+
+  const orbitRef = useRef<OrbitControlsImpl>(null);
+  const meshIdsRef = useRef<string[]>([]);
+  const meshIdsMapRef = useRef<Record<string, string | null | undefined>>({});
+  const unitIdsMapRef = useRef<Record<string, string | null | undefined>>({});
+
+  const modelUrl = useMemo(() => {
+    if (!parameters.file) {
+      return null;
+    }
+
+    if (isFile(parameters.file)) {
+      return URL.createObjectURL(parameters.file);
+    }
+
+    return parameters.file;
+  }, [parameters.file]);
+
+  useEffect(() => {
+    const tempMeshIdsMap: Record<string, string | null> = {};
+    const tempUnitIdsMap: Record<string, string | null> = {};
+
+    building.units.forEach((unit) => {
+      tempUnitIdsMap[unit.id] = unit.meshId;
+
+      if (unit.meshId) {
+        tempMeshIdsMap[unit.meshId] = unit.id;
+      }
+    });
+
+    meshIdsMapRef.current = tempMeshIdsMap;
+    unitIdsMapRef.current = tempUnitIdsMap;
+  }, [building]);
+
+  const alignModel = useCallback(
+    (cameraConfig: {
+      target: [number, number, number];
+      distance: number;
+      polarAngle: number;
+    }) => {
+      if (orbitRef.current) {
+        const cameraPosition = orbitRef.current.object.position;
+        const target = {
+          x: cameraConfig.target[0],
+          y: cameraConfig.target[1],
+          z: cameraConfig.target[2],
+        };
+
+        const deltaX = cameraPosition.x - target.x;
+        const deltaY = cameraPosition.y - target.y;
+        const deltaZ = cameraPosition.z - target.z;
+
+        const d = cameraConfig.distance;
+        const distance = orbitRef.current.getDistance();
+
+        const newPosition = {
+          x: target.x + (d / distance) * deltaX,
+          y: target.y + (d / distance) * deltaY,
+          z: target.z + (d / distance) * deltaZ,
+        };
+
+        orbitRef.current.object.position.set(
+          newPosition.x,
+          newPosition.y,
+          newPosition.z
+        );
+
+        orbitRef.current.setPolarAngle(cameraConfig.polarAngle);
+
+        setTimeout(() => {
+          setInitialized(true);
+        }, 2000);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (!building.modelPath) {
+      showAlert('Not exists building model', 'error');
+    }
+  }, [building.modelPath, showAlert]);
+
+  useEffect(() => {
+    if (object) {
+      meshIdsRef.current = [];
+      object.scene.traverse((o) => meshIdsRef.current.push(o.name));
+    }
+  }, [object]);
+
+  useLayoutEffect(() => {
+    setTimeout(() => {
+      alignModel(building['3dData'].cameraConf);
+    }, 500);
+  }, [alignModel, building]);
+
+  const handleChangeTarget = useCallback(
+    (target: [number, number, number]) =>
+      setParameters((_prev) => ({
+        ..._prev,
+        target,
+      })),
+    []
+  );
+
+  const handleChangeFile = useCallback(
+    (file: File) =>
+      setParameters((_prev) => ({
+        ..._prev,
+        file,
+      })),
+    []
+  );
+
+  const handleChangeOrbit = useCallback(
+    (controls: OrbitControlsImpl) => {
+      if (!initialized) {
+        return;
+      }
+
+      if (tabValue === 'unit') {
+        return;
+      }
+
+      const polarAngle = controls.getPolarAngle();
+      const tempTarget = controls.target;
+      const distance = controls.getDistance();
+
+      setParameters((prev) => ({
+        ...prev,
+        distance,
+        polarAngle,
+        target: [tempTarget.x, tempTarget.y, tempTarget.z],
+      }));
+    },
+    [initialized, tabValue]
+  );
+
+  const handleSave = () => {
+    if (!parameters.file) {
+      showAlert('Please select model', 'error');
+
+      return;
+    }
+
+    onChangeParameters(parameters as Parameters);
+  };
+
+  const handleInit = () => {
+    setParameters({
+      file: building.modelPath || null,
+      distance: building['3dData'].cameraConf.distance,
+      polarAngle: building['3dData'].cameraConf.polarAngle,
+      target: building['3dData'].cameraConf.target,
+      units: building.units,
+    });
+  };
+
+  const handleChangeTab = useCallback(
+    (_event: SyntheticEvent, newValue: 'camera' | 'unit') => {
+      setTabValue(newValue);
+
+      if (newValue === 'camera') {
+        setInitialized(false);
+        setTimeout(() => {
+          alignModel({
+            target: parameters.target,
+            distance: parameters.distance,
+            polarAngle: parameters.polarAngle,
+          });
+        }, 500);
+      }
+    },
+    [alignModel, parameters.distance, parameters.polarAngle, parameters.target]
+  );
+
+  const handleContextMenu =
+    (meshId: string | null) => (event: MouseEvent<HTMLDivElement>) => {
+      if (!meshId) {
+        return;
+      }
+
+      setMenuParameters({
+        position: {
+          top: event.clientY,
+          left: event.clientX,
+        },
+        meshId,
+      });
+    };
+
+  const handleCloseMenu = () => {
+    setMenuParameters(null);
+  };
+
+  const handleChangeUnitId = (
+    unitId: string,
+    newUnitId: string,
+    failCb?: () => void
+  ) => {
+    const exists = parameters.units.find((unit) => unit.id === newUnitId);
+
+    if (exists) {
+      showAlert('There is same unit Id!', 'error');
+
+      failCb?.();
+      return;
+    }
+
+    const meshId = unitIdsMapRef.current[unitId];
+
+    unitIdsMapRef.current[newUnitId] = meshId;
+
+    if (meshId) {
+      meshIdsMapRef.current[meshId] = newUnitId;
+    }
+
+    delete unitIdsMapRef.current[unitId];
+
+    const updatedUnits = parameters.units.map((unit) => {
+      if (unit.id === unitId) {
+        return {
+          ...unit,
+          id: newUnitId,
+        };
+      }
+
+      return unit;
+    });
+
+    setParameters({
+      ...parameters,
+      units: updatedUnits,
+    });
+  };
+
+  const handleChangeUnitName = (unitId: string, newName: string | null) => {
+    const updatedUnits = parameters.units.map((unit) => {
+      if (unit.id === unitId) {
+        return {
+          ...unit,
+          name: newName,
+        };
+      }
+
+      return unit;
+    });
+
+    setParameters({
+      ...parameters,
+      units: updatedUnits,
+    });
+  };
+
+  const handleChangeMeshId = (unitId: string, changedMeshId: string | null) => {
+    setHoveredMeshId(changedMeshId);
+
+    const associatedUnitId = changedMeshId
+      ? meshIdsMapRef.current[changedMeshId]
+      : null;
+    const associatedMeshId = associatedUnitId
+      ? unitIdsMapRef.current[associatedUnitId]
+      : null;
+
+    if (associatedUnitId && associatedUnitId !== unitId) {
+      if (
+        // eslint-disable-next-line no-alert
+        !window.confirm(
+          `${changedMeshId} used in Unit(${associatedUnitId}, Are you sure to change?`
+        )
+      ) {
+        return;
+      }
+    }
+
+    unitIdsMapRef.current[unitId] = changedMeshId;
+
+    if (associatedUnitId) {
+      unitIdsMapRef.current[associatedUnitId] = null;
+    }
+
+    if (changedMeshId) {
+      meshIdsMapRef.current[changedMeshId] = unitId;
+    }
+
+    if (associatedMeshId) {
+      meshIdsMapRef.current[associatedMeshId] = null;
+    }
+
+    const updatedUnits = parameters.units.map((unit) => {
+      if (unit.id === unitId) {
+        return {
+          ...unit,
+          meshId: changedMeshId,
+        };
+      }
+
+      if (associatedUnitId && associatedUnitId !== unitId) {
+        return {
+          ...unit,
+          meshId: null,
+        };
+      }
+
+      return unit;
+    });
+
+    setParameters({
+      ...parameters,
+      units: updatedUnits,
+    });
+  };
+
+  const handleAssignUnitId = (unitId: string | null) => {
+    if (!menuParameters) {
+      return;
+    }
+
+    const associatedUnitId = meshIdsMapRef.current[menuParameters.meshId];
+    const associatedMeshId = unitId ? unitIdsMapRef.current[unitId] : null;
+
+    if (associatedMeshId && associatedMeshId !== menuParameters.meshId) {
+      if (
+        // eslint-disable-next-line no-alert
+        !window.confirm(
+          `${unitId} associated with Mesh(${associatedMeshId}, Are you sure to change?`
+        )
+      ) {
+        return;
+      }
+    }
+
+    if (unitId) {
+      unitIdsMapRef.current[unitId] = menuParameters.meshId;
+    }
+
+    if (associatedUnitId) {
+      unitIdsMapRef.current[associatedUnitId] = null;
+    }
+
+    if (associatedMeshId) {
+      meshIdsMapRef.current[associatedMeshId] = null;
+    }
+
+    meshIdsMapRef.current[menuParameters.meshId] = unitId;
+
+    const updatedUnits = parameters.units.map((unit) => {
+      if (unit.id === unitId) {
+        return {
+          ...unit,
+          meshId: menuParameters.meshId,
+        };
+      }
+
+      if (associatedUnitId && unit.id === associatedUnitId) {
+        return {
+          ...unit,
+          meshId: null,
+        };
+      }
+
+      return unit;
+    });
+
+    setParameters({
+      ...parameters,
+      units: updatedUnits,
+    });
+
+    handleCloseMenu();
+  };
+
+  const handleDelete = (unitId: string) => {
+    setParameters((prev) => ({
+      ...prev,
+      units: prev.units.filter((unit) => unit.id !== unitId),
+    }));
+  };
+
+  const handleAddMore = () => {
+    const newUnit = getFakeUnit('new_unit_id', 1);
+
+    unitIdsMapRef.current[newUnit.id] = newUnit.meshId;
+
+    setParameters((prev) => ({
+      ...prev,
+      units: [newUnit, ...prev.units.filter((unit) => unit.id !== newUnit.id)],
+    }));
+  };
+
+  const handleChangeCeil = (
+    unitId: string,
+    column: 'unitId' | 'unitName' | 'meshId',
+    newValue: string | null,
+    failCb?: () => void
+  ) => {
+    switch (column) {
+      case 'unitId': {
+        if (!newValue) {
+          failCb?.();
+          return;
+        }
+
+        handleChangeUnitId(unitId, newValue, failCb);
+        break;
+      }
+
+      case 'unitName': {
+        handleChangeUnitName(unitId, newValue);
+        break;
+      }
+
+      case 'meshId': {
+        handleChangeMeshId(unitId, newValue);
+        break;
+      }
+
+      default: {
+        break;
+      }
+    }
+  };
+
+  return (
+    <Stack
+      justifyContent="space-between"
+      direction="row"
+      alignItems="flex-start"
+      className="h-[600px] w-full px-[200px]"
+      gap="30px"
+    >
+      <Stack gap="20px">
+        <Stack sx={{ borderBottom: '1px solid #333' }}>
+          <Tabs value={tabValue} onChange={handleChangeTab}>
+            <Tab
+              label="Camera Setting"
+              value="camera"
+              sx={{ color: 'white' }}
+            />
+            <Tab label="Unit Names" value="unit" sx={{ color: 'white' }} />
+          </Tabs>
+        </Stack>
+
+        <Stack>
+          {tabValue === 'camera' ? (
+            <ModelParameters
+              file={parameters.file}
+              target={parameters.target}
+              distance={parameters.distance}
+              polarAngle={parameters.polarAngle}
+              onChangeTarget={handleChangeTarget}
+              onChangeFile={handleChangeFile}
+            />
+          ) : null}
+          {tabValue === 'unit' ? (
+            <UnitTable
+              units={parameters.units}
+              meshIds={meshIdsRef.current}
+              onChangeCeil={handleChangeCeil}
+              onDelete={handleDelete}
+              onAddMore={handleAddMore}
+            />
+          ) : null}
+        </Stack>
+
+        <ConfirmButttons
+          confirm={{
+            label: 'Save',
+            onClick: handleSave,
+          }}
+          cancel={{
+            label: 'Cancel',
+            onClick: handleInit,
+          }}
+        />
+      </Stack>
+      {modelUrl !== null ? (
+        tabValue === 'camera' ? (
+          <Canvas
+            key={1}
+            style={{ visibility: initialized ? 'visible' : 'hidden' }}
+          >
+            <Model url={modelUrl} />
+            <Sphere
+              args={[1, 16, 16, 0, Math.PI * 2, 0, Math.PI * 2]}
+              position={parameters.target}
+              material={redColor}
+            />
+            <OrbitControls
+              target={parameters.target}
+              ref={orbitRef}
+              onChange={(e) => {
+                if (e) {
+                  handleChangeOrbit(e.target as unknown as OrbitControlsImpl);
+                }
+              }}
+            />
+            <Environment preset="sunset" />
+          </Canvas>
+        ) : (
+          <Canvas key={2} onClick={handleContextMenu(hoveredMeshId)}>
+            <Model
+              url={modelUrl}
+              hoveredMeshId={hoveredMeshId}
+              setHoveredMeshId={setHoveredMeshId}
+            />
+            <Sphere
+              args={[1, 16, 16, 0, Math.PI * 2, 0, Math.PI * 2]}
+              position={parameters.target}
+              material={redColor}
+            />
+            <OrbitControls
+              target={parameters.target}
+              minDistance={
+                tabValue === 'unit' ? parameters.distance : undefined
+              }
+              maxDistance={
+                tabValue === 'unit' ? parameters.distance : undefined
+              }
+              enablePan={false}
+              minPolarAngle={
+                tabValue === 'unit' ? parameters.polarAngle : undefined
+              }
+              maxPolarAngle={
+                tabValue === 'unit' ? parameters.polarAngle : undefined
+              }
+              onChange={(e) => {
+                if (e) {
+                  handleChangeOrbit(e.target as unknown as OrbitControlsImpl);
+                }
+              }}
+            />
+            <Environment preset="sunset" />
+          </Canvas>
+        )
+      ) : (
+        <Typography variant="h1" className="text-red-500">
+          There is no Model. Please upload a new model
+        </Typography>
+      )}
+
+      <Menu
+        open={Boolean(menuParameters)}
+        onClose={handleCloseMenu}
+        anchorReference="anchorPosition"
+        anchorPosition={menuParameters?.position}
+        slotProps={{
+          paper: {
+            className: 'bg-black',
+          },
+        }}
+      >
+        <IdAutocomplete
+          id={
+            menuParameters
+              ? meshIdsMapRef.current[menuParameters.meshId] || null
+              : null
+          }
+          ids={Object.keys(unitIdsMapRef.current)}
+          onSave={handleAssignUnitId}
+          label="Unit Id"
+        />
+      </Menu>
+    </Stack>
+  );
+}

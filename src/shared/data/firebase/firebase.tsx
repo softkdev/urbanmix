@@ -10,7 +10,10 @@ import {
   deleteFirebaseDocument,
   generateDateTimeString,
 } from '@/shared/data/firebase/helpers';
-import { Project, UnitHistory } from '@/shared/interfaces/Project';
+
+import { Project, Inspection } from '@/shared/interfaces/Project';
+
+import { reportAppError } from '@/shared/monitoring';
 
 const {
   VITE_FIREBASE_APIKEY,
@@ -20,10 +23,8 @@ const {
   VITE_FIREBASE_MESSAGINGSENDERID,
   VITE_FIREBASE_APPID,
   VITE_FIREBASE_MEASUREMENTID,
-  VITE_ENV,
 } = import.meta.env;
 
-console.log(VITE_ENV);
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 const firebaseConfig = {
   apiKey: VITE_FIREBASE_APIKEY,
@@ -38,8 +39,6 @@ const firebaseConfig = {
 
 const app: FirebaseApp = initializeApp(firebaseConfig);
 
-console.log('Firebase is initiated', app);
-
 function getDatabase() {
   if (!app) {
     throw Error('Firebase not initiated');
@@ -50,13 +49,11 @@ function getDatabase() {
     user: (id: string) => getFirebaseDocumentRef<UserData>(`users/${id}`),
     projects: getFirebaseCollectionRef<Project>('projects'),
     project: (id: string) => getFirebaseDocumentRef<Project>(`projects/${id}`),
-    unitsHistory: (projectId: string) =>
-      getFirebaseCollectionRef<UnitHistory>(
-        `projects/${projectId}/units_history`
-      ),
-    unitHistory: (projectId: string, unitHistoryId: string) =>
-      getFirebaseDocumentRef<UnitHistory>(
-        `projects/${projectId}/units_history/${unitHistoryId}`
+    inspections: (projectId: string) =>
+      getFirebaseCollectionRef<Inspection>(`projects/${projectId}/inspections`),
+    inspection: (projectId: string, inspectionId: string) =>
+      getFirebaseDocumentRef<Inspection>(
+        `projects/${projectId}/inspections/${inspectionId}`
       ),
   };
 }
@@ -67,82 +64,84 @@ export async function getUserDataByIdImp(
   return getFirebaseDocument(getDatabase().user(userId));
 }
 
-export async function saveUserImp(userToSave: UserData): Promise<string> {
+export async function saveUserImp(
+  userToSave: UserData
+): Promise<string | null> {
   return setFirebaseDocument(getDatabase().user(userToSave.id), userToSave);
 }
 
-export async function getProjectByIdImp(
-  projectId: string
-): Promise<Project | null> {
-  return getFirebaseDocument(getDatabase().project(projectId));
+export async function getInspectionByIdImp(
+  projectId: string,
+  inspectionId: string
+): Promise<Inspection | null> {
+  return getFirebaseDocument(getDatabase().inspection(projectId, inspectionId));
 }
 
-export async function getAllProjectsImp(): Promise<Project[]> {
-  return getFirebaseDocuments(getDatabase().projects);
-}
-
-export async function saveProjectImp(projectToSave: Project): Promise<string> {
+export async function saveInspectionImp(
+  projectId: string,
+  inspectionToSave: Inspection
+): Promise<string | null> {
   return setFirebaseDocument(
-    getDatabase().project(projectToSave.id),
-    projectToSave
+    getDatabase().inspection(projectId, inspectionToSave.id),
+    inspectionToSave
   );
 }
 
-export async function deleteProjectImp(projectId: string): Promise<boolean> {
-  return deleteFirebaseDocument(getDatabase().project(projectId));
-}
-
-export async function getUnitHistoryByIdImp(
+export async function saveInspectionsImp(
   projectId: string,
-  unitHistoryId: string
-): Promise<UnitHistory | null> {
-  return getFirebaseDocument(
-    getDatabase().unitHistory(projectId, unitHistoryId)
-  );
+  inspectionToSaves: Inspection[]
+): Promise<string[] | null> {
+  const promises = inspectionToSaves.map(async (inspection) => {
+    return saveInspectionImp(projectId, inspection);
+  });
+
+  const results = await Promise.allSettled(promises);
+
+  const inspectionIds: string[] = [];
+
+  const failed = results.filter((promise) => {
+    if (promise.status === 'rejected' || promise.value === null) {
+      return true;
+    }
+
+    inspectionIds.push(promise.value);
+
+    return false;
+  });
+
+  if (failed.length > 0) {
+    return null;
+  }
+
+  return inspectionIds;
 }
 
-export async function getAllUnitsHistoryImp(
-  projectId: string
-): Promise<UnitHistory[]> {
-  return getFirebaseDocuments(getDatabase().unitsHistory(projectId));
-}
-
-export async function saveUnitHistoryImp(
+export async function deleteInspectionImp(
   projectId: string,
-  unitHistoryToSave: UnitHistory
-): Promise<string> {
-  return setFirebaseDocument(
-    getDatabase().unitHistory(projectId, unitHistoryToSave.id),
-    unitHistoryToSave
-  );
-}
-
-export async function deleteUnitHistoryImp(
-  projectId: string,
-  unitHistoryId: string
+  inspectionId: string
 ): Promise<boolean> {
   return deleteFirebaseDocument(
-    getDatabase().unitHistory(projectId, unitHistoryId)
+    getDatabase().inspection(projectId, inspectionId)
   );
 }
 
-export async function getUnitsHistoryByUnitIdImp(
+export async function getInspectionsByUnitIdImp(
   projectId: string,
   unitId: string
-): Promise<UnitHistory[]> {
+): Promise<Inspection[]> {
   return getFirebaseDocuments(
-    query(getDatabase().unitsHistory(projectId), where('unitId', '==', unitId))
+    query(getDatabase().inspections(projectId), where('unitId', '==', unitId))
   );
 }
 
-export async function deleteUnitsHistoryByUnitIdImp(
+export async function deleteInspectionsByUnitIdImp(
   projectId: string,
   unitId: string
 ): Promise<boolean> {
-  const unitsHistory = await getUnitsHistoryByUnitIdImp(projectId, unitId);
+  const inspections = await getInspectionsByUnitIdImp(projectId, unitId);
 
-  const promises = unitsHistory.map(async (unitHistory) => {
-    return deleteUnitHistoryImp(projectId, unitHistory.id);
+  const promises = inspections.map(async (inspection) => {
+    return deleteInspectionImp(projectId, inspection.id);
   });
 
   const results = await Promise.allSettled(promises);
@@ -156,6 +155,29 @@ export async function deleteUnitsHistoryByUnitIdImp(
   }
 
   return true;
+}
+
+export async function getProjectByIdImp(
+  projectId: string
+): Promise<Project | null> {
+  return getFirebaseDocument(getDatabase().project(projectId));
+}
+
+export async function getAllProjectsImp(): Promise<Project[] | null> {
+  return getFirebaseDocuments(getDatabase().projects);
+}
+
+export async function saveProjectImp(
+  projectToSave: Project
+): Promise<string | null> {
+  return setFirebaseDocument(
+    getDatabase().project(projectToSave.id),
+    projectToSave
+  );
+}
+
+export async function deleteProjectImp(projectId: string): Promise<boolean> {
+  return deleteFirebaseDocument(getDatabase().project(projectId));
 }
 
 export async function uploadGlbFileImp(
@@ -176,7 +198,7 @@ export async function uploadGlbFileImp(
 
     return await getDownloadURL(storageRef);
   } catch (err) {
-    console.log(err);
+    reportAppError(err as Error);
   }
 
   return null;

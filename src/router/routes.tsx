@@ -7,7 +7,9 @@ import PortfolioPage from '@/pages/Portfolio';
 import WelcomePage from '@/pages/Welcome';
 import BuildingPage from '@/pages/Building';
 import BuildingModelPage from '@/pages/BuildingModel';
+import Unit from '@/pages/Unit';
 
+import BlockMobileUsagePage from '@/pages/BlockMobileUsage';
 import NotFoundPage from '@/pages/NotFound';
 
 import Login from '@/containers/Auth/Login/Login';
@@ -30,6 +32,10 @@ const privateRoutes: RouteObject[] = [
       {
         path: 'portfolio',
         element: <PortfolioPage />,
+      },
+      {
+        path: 'unit',
+        element: <Unit />,
       },
       {
         path: 'old_home',
@@ -62,6 +68,10 @@ const publicRoutes: RouteObject[] = [
       {
         path: 'welcome',
         element: <WelcomePage />,
+      },
+      {
+        path: 'block-mobile-usage',
+        element: <BlockMobileUsagePage />,
       },
       {
         path: 'login',
