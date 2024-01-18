@@ -6,6 +6,10 @@ import {
   useMemo,
   useCallback,
 } from 'react';
+import { Backdrop } from '@mui/material';
+import { v4 as uuidv4 } from 'uuid';
+
+import { Loader } from '@/components/Loader/Loader';
 
 export interface UIContextProviderProps {
   children: ReactNode | null;
@@ -16,9 +20,19 @@ type LeaseLifecycleMode = {
   component?: ReactNode;
 };
 
+type LoadingStack = {
+  id: string;
+  title?: string;
+  description?: string;
+  loader?: ReactNode;
+  onCancel?: () => void;
+};
+
 export interface UIContextModel {
   leaseLifecycle: LeaseLifecycleMode;
   setLeaseLifecycle: (component: LeaseLifecycleMode) => void;
+  createLoading: (props: LoadingStack) => void;
+  removeLoading: (id: string) => void;
 }
 
 export const UIContext = createContext<UIContextModel>({
@@ -26,6 +40,8 @@ export const UIContext = createContext<UIContextModel>({
   leaseLifecycle: {
     mode: 'standard',
   },
+  createLoading: (_props: LoadingStack) => {},
+  removeLoading: (_id: string) => {},
 });
 
 export function useUIContext(): UIContextModel {
@@ -38,10 +54,30 @@ export function useUIContext(): UIContextModel {
   return context;
 }
 
+export function useLoading() {
+  const { createLoading, removeLoading } = useUIContext();
+
+  const create = useCallback(() => {
+    const id = uuidv4();
+
+    return {
+      startLoading: (props: Omit<LoadingStack, 'id'>) => {
+        createLoading({ id, ...props });
+      },
+      stopLoading: () => {
+        removeLoading(id);
+      },
+    };
+  }, [createLoading, removeLoading]);
+
+  return { createLoading: create };
+}
+
 export function UIContextProvider({ children }: UIContextProviderProps) {
   const [leaseLifecycle, setLeaseLifecycle] = useState<LeaseLifecycleMode>({
     mode: 'standard',
   });
+  const [loadingStack, setLoadingStack] = useState<LoadingStack[]>([]);
 
   const handleSetLeaseLifecycle = useCallback(
     (component: LeaseLifecycleMode) => {
@@ -50,12 +86,35 @@ export function UIContextProvider({ children }: UIContextProviderProps) {
     []
   );
 
+  const createLoading = useCallback((loading: LoadingStack) => {
+    setLoadingStack((prevStack) => [
+      ...prevStack.filter((item) => item.id !== loading.id),
+      loading,
+    ]);
+  }, []);
+
+  const removeLoading = useCallback((id: string) => {
+    setLoadingStack((prevStack) => [
+      ...prevStack.filter((item) => item.id !== id),
+    ]);
+  }, []);
+
   const values = useMemo(() => {
     return {
       leaseLifecycle,
       setLeaseLifecycle: handleSetLeaseLifecycle,
+      createLoading,
+      removeLoading,
     };
-  }, [handleSetLeaseLifecycle, leaseLifecycle]);
+  }, [createLoading, handleSetLeaseLifecycle, leaseLifecycle, removeLoading]);
 
-  return <UIContext.Provider value={values}>{children}</UIContext.Provider>;
+  return (
+    <UIContext.Provider value={values}>
+      {children}
+
+      <Backdrop sx={{ zIndex: 1000 }} open={loadingStack.length > 0}>
+        <Loader {...loadingStack[loadingStack.length - 1]} center />
+      </Backdrop>
+    </UIContext.Provider>
+  );
 }
