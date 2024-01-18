@@ -13,14 +13,14 @@ import { useAuth } from '@/shared/context/AuthProvider';
 import { reportAppError } from '@/shared/monitoring';
 
 import { UserRole } from '@/types/enums';
-import AnimationLogo from '@/components/AnimationLogo/AnimationLogo';
+import { useLoading } from '@/shared/context/UIContextProvider';
 
 interface RegisterError extends Error {
   code: string;
 }
 
 export default function Register() {
-  const [loading, setLoading] = useState(false);
+  const { createLoading } = useLoading();
 
   const { signUp } = useAuth();
   const navigate = useNavigate();
@@ -41,8 +41,11 @@ export default function Register() {
       setError('Passwords do not match!');
       return;
     }
+
+    const loader = createLoading();
+
     try {
-      setLoading(true);
+      loader.startLoading({ title: 'Launching Your Workspace...' });
       // For demonstration, we'll use a setTimeout to show loading animation at least 2s
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
@@ -74,12 +77,12 @@ export default function Register() {
 
       setError(errMessage);
       reportAppError(err as RegisterError, errMessage);
-    } finally {
-      setLoading(false);
     }
+
+    loader.stopLoading();
   };
 
-  return !loading ? (
+  return (
     <Box
       component="form"
       className="flex w-full flex-col items-center sm:min-w-[550px]"
@@ -180,15 +183,5 @@ export default function Register() {
         </Typography>
       </Stack>
     </Box>
-  ) : (
-    <Stack direction="column" alignItems="center" gap={1}>
-      <Typography
-        variant="h4"
-        className="mb-[96px] text-[25px] font-semibold text-white"
-      >
-        Launching Your Workspace...
-      </Typography>
-      <AnimationLogo />
-    </Stack>
   );
 }

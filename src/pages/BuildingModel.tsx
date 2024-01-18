@@ -1,14 +1,13 @@
-import { useEffect, useCallback, useState, Suspense } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
-import { useUIContext } from '@/shared/context/UIContextProvider';
+import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { isFile, isString } from '@/helpers/common';
 
 import BuildingModelEdit from '@/components/BuildingModelEdit/BuildingModelEdit';
 import type { Parameters } from '@/components/BuildingModelEdit/BuildingModelEdit';
-import { Loader } from '@/components/Loader/Loader';
 
 import { Project } from '@/shared/interfaces/Project';
 import {
@@ -24,14 +23,18 @@ const BuildingModelUpload = () => {
     buildingId: string;
   }>();
   const { setLeaseLifecycle } = useUIContext();
+  const { createLoading } = useLoading();
   const { showAlert } = useAlert();
 
   const [project, setProject] = useState<Project | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (projectId) {
+      const loader = createLoading();
+
+      loader.startLoading({ title: 'Loading Project...' });
       getProjectById(projectId).then((value) => {
+        loader.stopLoading();
         if (value && value.buildings.length > 0) {
           setProject(value);
         } else {
@@ -44,7 +47,7 @@ const BuildingModelUpload = () => {
         'error'
       );
     }
-  }, [projectId, buildingId, showAlert]);
+  }, [projectId, buildingId, showAlert, createLoading]);
 
   useEffect(() => {
     setLeaseLifecycle({
@@ -65,8 +68,6 @@ const BuildingModelUpload = () => {
         return;
       }
 
-      setIsSaving(true);
-
       let fileUrl: string = '';
 
       if (isString(parameters.file)) {
@@ -82,12 +83,14 @@ const BuildingModelUpload = () => {
 
         if (result === null) {
           showAlert('Model uploading is failed', 'error');
-          setIsSaving(false);
           return;
         }
 
         fileUrl = result;
       }
+
+      const loader = createLoading();
+      loader.startLoading({ title: 'Saving building parameters...' });
 
       const result = await saveProject({
         ...project,
@@ -107,7 +110,7 @@ const BuildingModelUpload = () => {
         ],
       });
 
-      setIsSaving(false);
+      loader.stopLoading();
 
       if (!result) {
         showAlert('Project updating is failed', 'error');
@@ -116,23 +119,16 @@ const BuildingModelUpload = () => {
         navigator(`/projects/${projectId}/${buildingId}`);
       }
     },
-    [buildingId, navigator, project, projectId, showAlert]
+    [buildingId, createLoading, navigator, project, projectId, showAlert]
   );
 
   return (
     <div className="relative flex h-full w-full items-center justify-center border-red-500">
-      <Suspense fallback={<Loader message="Loading building data..." />}>
-        {project && project.buildings.length > 0 ? (
-          <BuildingModelEdit
-            building={project?.buildings[0]}
-            onChangeParameters={handleChangeParameters}
-          />
-        ) : null}
-      </Suspense>
-      {isSaving ? (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-          <Loader message="Saving building parameters..." />
-        </div>
+      {project && project.buildings.length > 0 ? (
+        <BuildingModelEdit
+          building={project?.buildings[0]}
+          onChangeParameters={handleChangeParameters}
+        />
       ) : null}
     </div>
   );

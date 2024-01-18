@@ -1,12 +1,13 @@
 import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Button } from '@mui/material';
 
 import AccordionLeaseLifecycleBar, {
   SubMenuType,
 } from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 import { rowsByMenu } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/mockData';
 
-import { useUIContext } from '@/shared/context/UIContextProvider';
+import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import BuildingModel from '@/components/BuildingModel/BuildingModelV3';
@@ -25,7 +26,7 @@ import {
   statusColumn,
   unitIdColumn,
 } from '@/components/LeaseLifecycleBar/config';
-import { Button } from '@mui/material';
+
 import { useAuth } from '@/shared/context/AuthProvider';
 
 const Building = () => {
@@ -34,6 +35,7 @@ const Building = () => {
     buildingId: string;
   }>();
   const { setLeaseLifecycle } = useUIContext();
+  const { createLoading } = useLoading();
   const { showAlert } = useAlert();
   const { userData } = useAuth();
 
@@ -46,12 +48,18 @@ const Building = () => {
 
   useEffect(() => {
     if (projectId) {
+      const loader = createLoading();
+
+      loader.startLoading({ title: 'Loading Project from db...' });
+
       getProjectById(projectId).then((value) => {
         if (value && value.buildings.length > 0) {
           setProject(value);
         } else {
           showAlert('Building not exists!', 'error');
         }
+
+        loader.stopLoading();
       });
     } else {
       showAlert(
@@ -59,7 +67,7 @@ const Building = () => {
         'error'
       );
     }
-  }, [projectId, buildingId, showAlert]);
+  }, [projectId, buildingId, showAlert, createLoading]);
 
   const handleClickStatus = useCallback((status: LeaseLifecycle) => {
     setExpandedStatus((prev) => {
@@ -189,7 +197,7 @@ const Building = () => {
   return (
     <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
       <div className=" absolute left-1/2 mt-[140px] flex h-full w-1/2 items-center justify-start">
-        <Suspense fallback={<Loader message="Loading building data..." />}>
+        <Suspense fallback={<Loader title="Rendering building..." center />}>
           {project && project.buildings.length > 0 ? (
             <BuildingModel
               building={project?.buildings[0]}

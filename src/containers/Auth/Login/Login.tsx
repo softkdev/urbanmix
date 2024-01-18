@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/shared/context/AuthProvider';
 import ResetPasswordDialog from '@/containers/Auth/Login/ResetPasswordDialog';
 import { useAlert } from '@/contexts/Alert/AlertContext';
-import AnimationLogo from '@/components/AnimationLogo/AnimationLogo';
+import { useLoading } from '@/shared/context/UIContextProvider';
 
 export default function Login() {
   const { signIn, resetPassword } = useAuth();
@@ -13,27 +13,30 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [openResetDialog, setOpenResetDialog] = useState(false);
   const { showAlert } = useAlert();
   const location = useLocation();
+  const { createLoading } = useLoading();
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
   const from = location.state?.from || '/';
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    const loader = createLoading();
     try {
-      setLoading(true);
+      loader.startLoading({ title: 'Launching Your Workspace...' });
       // For demonstration, we'll use a setTimeout to show loading animation at least 2s
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
       await signIn(email, password);
-      navigate(from, { replace: true });
+      navigate(from as string, { replace: true });
     } catch (err) {
       setError(true);
-    } finally {
-      setLoading(false);
     }
+
+    loader.stopLoading();
   };
 
   const handleResetPassword = (emailToReset: string) => {
@@ -42,7 +45,7 @@ export default function Login() {
     });
   };
 
-  return !loading ? (
+  return (
     <Box
       component="form"
       className="flex w-full flex-col items-center"
@@ -115,15 +118,5 @@ export default function Login() {
         </Typography>
       </Stack>
     </Box>
-  ) : (
-    <Stack direction="column" alignItems="center" gap={1}>
-      <Typography
-        variant="h4"
-        className="mb-[96px] text-[25px] font-semibold text-white"
-      >
-        Launching Your Workspace...
-      </Typography>
-      <AnimationLogo />
-    </Stack>
   );
 }
