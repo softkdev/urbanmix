@@ -3,7 +3,7 @@ import { Stack } from '@mui/material';
 import LeaseLifecycleTableHeader from './LeaseLifecycleTableHeader';
 import LeaseLifecycleTableBody from './LeaseLifecycleTableBody';
 
-import { Column } from '../config';
+import { Column, RowDataType } from '../config';
 import { TableColors } from './types';
 
 type LeaseLifecycleTableProps = {
@@ -11,8 +11,9 @@ type LeaseLifecycleTableProps = {
   emphasizeAction?: boolean;
   columns: Column[];
   actionColumnIds: string[];
-  rows: Record<string, string | string[] | boolean | number | Date>[];
-  onClickRow(unitId: string): void;
+  rows: RowDataType[];
+  onClickRow?(rowId: string): void;
+  tableMode: 'standard' | 'headless';
 };
 
 const LeaseLifecycleTable = ({
@@ -21,17 +22,21 @@ const LeaseLifecycleTable = ({
   columns,
   actionColumnIds,
   rows,
+  tableMode,
   onClickRow,
 }: LeaseLifecycleTableProps) => {
   return (
     <Stack gap="5px" className="relative">
-      <LeaseLifecycleTableHeader colors={colors} columns={columns} />
+      {tableMode === 'standard' ? (
+        <LeaseLifecycleTableHeader colors={colors} columns={columns} />
+      ) : null}
       <LeaseLifecycleTableBody
         emphasizeAction={emphasizeAction}
         colors={colors}
         columns={columns}
         actionColumnIds={actionColumnIds}
         rows={rows}
+        tableMode={tableMode}
         onClickRow={onClickRow}
       />
     </Stack>

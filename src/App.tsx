@@ -22,12 +22,13 @@ import { UIContextProvider } from '@/shared/context/UIContextProvider';
 initReporting();
 
 // (async () => {
-//   const projects = generateFakeProjects(5);
+//   const projects = generateFakeProjects(1);
 
 //   for (let i = 0; i < projects.length; i += 1) {
 //     const project = projects[i];
 //     // eslint-disable-next-line no-await-in-loop
-//     await saveProject(project);
+//     const savedId = await saveProject(project);
+//     console.log(savedId);
 //   }
 // })();
 

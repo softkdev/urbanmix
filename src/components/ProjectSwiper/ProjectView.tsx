@@ -14,9 +14,7 @@ import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import defaultBuildingCoverImage from '@/assets/images/default-building-cover-image.png';
 import { LeaseLifecycle } from '@/shared/enums';
 
-// we will use this project Id for every building for temporarily
-const tempProjectId = '923bd397-f935-421a-9d22-fc0fa596a2b6';
-// const tempProjectId = '52cc2ce5-cf5c-4daa-8f3b-fc256a6da001';
+import { tempProjectId } from '@/components/MainAppNav/MainAppNav';
 
 function isScrolledIntoView(
   el: HTMLElement | null,

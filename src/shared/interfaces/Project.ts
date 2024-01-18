@@ -7,9 +7,9 @@ import {
 } from '@/shared/enums';
 
 export type StateCompletionStatus = {
-  startedAt: Date;
-  updatedAt: Date;
-  completedAt: Date;
+  startedAt: Date | null;
+  updatedAt: Date | null;
+  completedAt: Date | null;
 };
 
 export type Show = {
@@ -31,8 +31,8 @@ export type Inspection = {
   unitId: string;
   buildingId: number;
   scheduledDate: Date;
-  actualDate: Date;
-  inspectorId: string;
+  actualDate: Date | null;
+  inspectorId: string | null;
   conditionReport: ConditionReportItem[];
 };
 
@@ -50,8 +50,8 @@ export type Unit = {
     | NoticeSubState
     | InspectSubState
     | TurnoverSubState
-    | LeaseLifecycle
-    | 'Occupied';
+    | LeaseSubState
+    | null;
   meshId: string | null;
   numBedrooms: number;
   numBathrooms: number;

@@ -11,7 +11,7 @@ export const getSelectedOptions = (options: string[], id: string) => {
 export const convertFirebaseTimestamp = (timestamp: {
   seconds: number;
   nanoseconds: number;
-}) => {
+}): Date | null => {
   if (timestamp) {
     const seconds = timestamp.seconds || 0;
     const nanoseconds = timestamp.nanoseconds || 0;
@@ -22,6 +22,25 @@ export const convertFirebaseTimestamp = (timestamp: {
   }
 
   return null;
+};
+
+export const convertPseudoDateToRealDate = (
+  date?: Date | null
+): Date | null => {
+  if (!date) {
+    return null;
+  }
+
+  const timestamp = date as unknown as {
+    seconds: number;
+    nanoseconds: number;
+  };
+
+  if (timestamp.seconds !== undefined && timestamp.nanoseconds !== undefined) {
+    return convertFirebaseTimestamp(timestamp);
+  }
+
+  return date;
 };
 
 export function isString(file: string | File | null): file is string {

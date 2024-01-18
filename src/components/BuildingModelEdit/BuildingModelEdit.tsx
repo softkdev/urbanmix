@@ -16,7 +16,6 @@ import {
   Menu,
   PopoverPosition,
 } from '@mui/material';
-import * as THREE from 'three';
 import { Canvas, useLoader } from '@react-three/fiber';
 import { Environment, OrbitControls, Sphere } from '@react-three/drei';
 import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -29,13 +28,13 @@ import { getFakeUnit } from '@/shared/data/firebase/fakeProjectData';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { Model } from '../BuildingModel/Model';
+import { D3Model } from '../D3Model/D3Model';
 import ModelParameters from './ModelParamers';
 import { IdAutocomplete } from './IdAutocomplete';
 import { UnitTable } from './UnitTable';
 import { ConfirmButttons } from './ConfirmButtons';
 
-const redColor = new THREE.MeshStandardMaterial({ color: '#f87171' });
+import { materials } from '../D3Model/materials';
 
 export type Parameters = {
   file: string | File;
@@ -556,11 +555,11 @@ export default function BuildingModelEdit({
             key={1}
             style={{ visibility: initialized ? 'visible' : 'hidden' }}
           >
-            <Model url={modelUrl} />
+            <D3Model url={modelUrl} mode="standard" />
             <Sphere
               args={[1, 16, 16, 0, Math.PI * 2, 0, Math.PI * 2]}
               position={parameters.target}
-              material={redColor}
+              material={materials.redColor}
             />
             <OrbitControls
               target={parameters.target}
@@ -575,15 +574,16 @@ export default function BuildingModelEdit({
           </Canvas>
         ) : (
           <Canvas key={2} onClick={handleContextMenu(hoveredMeshId)}>
-            <Model
+            <D3Model
               url={modelUrl}
               hoveredMeshId={hoveredMeshId}
               setHoveredMeshId={setHoveredMeshId}
+              mode="standard"
             />
             <Sphere
               args={[1, 16, 16, 0, Math.PI * 2, 0, Math.PI * 2]}
               position={parameters.target}
-              material={redColor}
+              material={materials.redColor}
             />
             <OrbitControls
               target={parameters.target}
