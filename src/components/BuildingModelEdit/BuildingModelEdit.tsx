@@ -223,11 +223,9 @@ export default function BuildingModelEdit({
   const handleBulkUnitInserting = (
     bulk: { unitId: string; unitName: string; meshId: string }[]
   ) => {
-    console.log(bulk);
-
     const newUnits: Unit[] = [];
     bulk.forEach((data) => {
-      const newUnit = getFakeUnit(data.unitId, 1);
+      const newUnit = getFakeUnit(data.unitId, null, 1);
 
       newUnit.name = data.unitName;
       newUnit.meshId = data.meshId;
@@ -248,6 +246,10 @@ export default function BuildingModelEdit({
     }));
   };
 
+  const handleCloseModal = () => {
+    setOpenModal(false);
+  };
+
   const handleBulkInsertFromText = () => {
     const csvText = textareaRef.current?.value || '';
 
@@ -262,6 +264,8 @@ export default function BuildingModelEdit({
             meshId: item[2],
           }))
       );
+
+      handleCloseModal();
     } catch (err) {
       reportAppError(err as Error);
       showAlert('Failed at parsing csv file', 'error');
@@ -543,7 +547,7 @@ export default function BuildingModelEdit({
   };
 
   const handleAddMore = () => {
-    const newUnit = getFakeUnit('new_unit_id', 1);
+    const newUnit = getFakeUnit('new_unit_id', null, 1);
 
     unitIdsMapRef.current[newUnit.id] = newUnit.meshId;
 
@@ -555,10 +559,6 @@ export default function BuildingModelEdit({
 
   const handleClickFromText = () => {
     setOpenModal(true);
-  };
-
-  const handleCloseModal = () => {
-    setOpenModal(false);
   };
 
   const handleChangeCeil = (
@@ -665,7 +665,7 @@ export default function BuildingModelEdit({
             onClick: handleSave,
           }}
           cancel={{
-            label: 'Cancel',
+            label: 'Rollback',
             onClick: handleInit,
           }}
         />
