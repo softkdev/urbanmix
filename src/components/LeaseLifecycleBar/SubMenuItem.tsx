@@ -9,6 +9,7 @@ type SubMenuItemProps<T> = {
   variant: LeaseLifecycle;
   value: T;
   colored?: boolean;
+  selected?: boolean;
   onClick(subMenu: T): void;
 };
 
@@ -16,6 +17,7 @@ const SubMenuItem = <T extends string>({
   variant,
   value,
   colored,
+  selected,
   onClick,
 }: SubMenuItemProps<T>) => {
   return (
@@ -25,6 +27,9 @@ const SubMenuItem = <T extends string>({
         onClick={() => onClick(value)}
         className="!h-[20px] min-w-[220px] justify-start rounded-full pl-[40px] text-[12px] !leading-[20px] text-white !outline-none"
         sx={{
+          background: selected
+            ? `${bgColorsByLeaseLifecycle[variant]}!important`
+            : '',
           '&:hover': {
             background: bgColorsByLeaseLifecycle[variant],
             color: 'white',
