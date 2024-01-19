@@ -185,23 +185,13 @@ export function DateRow({
       sx={{ background: color }}
       className="w-[100px] rounded-[16px]"
     >
-      {date ? (
-        <Typography
-          variant="captionMedium"
-          className="h-[24px] w-[100px] rounded-[16px] text-center leading-[24px] text-white"
-        >
-          {getDateStr(date)}
-        </Typography>
-      ) : (
-        <Button
-          variant="contained"
-          onClick={handleOpenCalendar}
-          className="h-[24px] w-[100px] rounded-[16px] p-[4px]"
-        >
-          <CalendarMonth />
-        </Button>
-      )}
-
+      <Button
+        variant="contained"
+        onClick={handleOpenCalendar}
+        className="leading[24px] h-[24px] w-[100px] rounded-[16px] p-[4px] text-center text-white"
+      >
+        {date ? getDateStr(date) : <CalendarMonth />}
+      </Button>
       <Popover
         open={open}
         anchorEl={anchorEl}
