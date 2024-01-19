@@ -391,6 +391,9 @@ const UnitPage = () => {
     unit,
   ]);
 
+  const currentState = unit ? unit.currentState : LeaseLifecycle.NOTICE;
+  const subStateList = Object.values(subStateMap[currentState]);
+
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-center border-red-500">
       <div className="absolute left-[460px] h-full w-[calc(100%-460px)] items-center justify-center">
@@ -423,7 +426,7 @@ const UnitPage = () => {
             variant="outlined"
             className="bg-[rgba(255,255,255,0.2)] text-white"
             size="small"
-            value={unit ? unit.currentState : undefined}
+            value={currentState}
             onChange={handleChangeCurrentState}
           >
             {Object.keys(LeaseLifecycle).map((item) => (
@@ -433,34 +436,37 @@ const UnitPage = () => {
             ))}
           </Select>
         </FormControl>
-        <FormControl fullWidth>
-          <InputLabel
-            sx={{
-              fontSize: '14px',
-              fontWeight: 400,
-            }}
-            id="currentStateSelectLabel"
-          >
-            Current SubState
-          </InputLabel>
-          <Select
-            labelId="currentStateSelectLabel"
-            variant="outlined"
-            className="bg-[rgba(255,255,255,0.2)] text-white"
-            size="small"
-            value={unit ? (unit.currentSubState as string) : undefined}
-            onChange={handleChangeCurrentSubState}
-          >
-            {unit &&
-              Object.values(subStateMap[unit.currentState]).map(
-                (item: string) => (
-                  <MenuItem value={item} key={item}>
-                    {item}
-                  </MenuItem>
-                )
-              )}
-          </Select>
-        </FormControl>
+        {subStateList.length > 0 && (
+          <FormControl fullWidth>
+            <InputLabel
+              sx={{
+                fontSize: '14px',
+                fontWeight: 400,
+              }}
+              id="currentStateSelectLabel"
+            >
+              Current SubState
+            </InputLabel>
+            <Select
+              labelId="currentStateSelectLabel"
+              variant="outlined"
+              className="bg-[rgba(255,255,255,0.2)] text-white"
+              size="small"
+              value={
+                unit?.currentSubState
+                  ? unit?.currentSubState
+                  : (Object.values(subStateMap[currentState])[0] as string)
+              }
+              onChange={handleChangeCurrentSubState}
+            >
+              {subStateList.map((item: string) => (
+                <MenuItem value={item} key={item}>
+                  {item}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        )}
       </Stack>
     </div>
   );
