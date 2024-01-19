@@ -22,9 +22,9 @@ function generateStateCompletionStatus(keys: string[]) {
     keys.map((key) => [
       key,
       {
-        startedAt: new Date(),
-        updatedAt: new Date(),
-        completedAt: new Date(),
+        startedAt: null,
+        updatedAt: null,
+        completedAt: null,
       } as StateCompletionStatus,
     ])
   );
@@ -59,7 +59,7 @@ function getFakeInspection(unitId: string, buildingId: number): Inspection {
     unitId,
     buildingId,
     scheduledDate: faker.date.anytime(),
-    actualDate: new Date(),
+    actualDate: null,
     inspectorId: 'inspectorId',
     conditionReport: generateFakeConditionReportItems(5),
   };
@@ -89,10 +89,13 @@ export function getFakeUnit(unitId: string, buildingId: number): Unit {
     ['Occupied'],
   ];
 
-  const currentStateIndex = Math.floor(Math.random() * states.length);
-  const currentSubStateIndex = Math.floor(
-    Math.random() * subStates[currentStateIndex].length
-  );
+  // const currentStateIndex = Math.floor(Math.random() * states.length);
+  // const currentSubStateIndex = Math.floor(
+  //   Math.random() * subStates[currentStateIndex].length
+  // );
+
+  const currentStateIndex = 0;
+  const currentSubStateIndex = 0;
 
   return {
     id: unitId,
@@ -108,27 +111,27 @@ export function getFakeUnit(unitId: string, buildingId: number): Unit {
       | NoticeSubState
       | InspectSubState
       | TurnoverSubState
-      | LeaseLifecycle
-      | 'Occupied',
-    meshId: 'mesh Id',
+      | LeaseSubState
+      | null,
+    meshId: null,
     numBathrooms: Math.floor(Math.random() * 5),
     numBedrooms: Math.floor(Math.random() * 3),
     sqft: Math.floor(Math.random() * 5000),
     affordable: Math.random() > 0.5,
     marketRent: Math.floor(Math.random() * 3200),
 
-    contractSignedDate: faker.date.anytime(),
-    leaseStartDate: faker.date.anytime(),
-    scheduledMoveInDate: faker.date.anytime(),
-    actualMoveInDate: faker.date.anytime(),
+    contractSignedDate: null,
+    leaseStartDate: null,
+    scheduledMoveInDate: null,
+    actualMoveInDate: null,
 
     actualRent: Math.floor(Math.random() * 3200),
     residentDeposit: Math.floor(Math.random() * 3200),
     recurringCharges: Math.floor(Math.random() * 3200),
 
-    leaseEndDate: faker.date.anytime(),
-    scheduledMoveOutDate: faker.date.anytime(),
-    actualMoveOutDate: faker.date.anytime(),
+    leaseEndDate: null,
+    scheduledMoveOutDate: null,
+    actualMoveOutDate: null,
 
     renewalNotices: [],
     renewalAccepted: Math.random() > 0.5,
@@ -136,15 +139,15 @@ export function getFakeUnit(unitId: string, buildingId: number): Unit {
     inspections: generateFakeInspections(unitId, buildingId, 5),
 
     turnoverGCId: 'turnoverGCId',
-    turnoverSignOffDate: faker.date.anytime(),
-    scheduledTurnoverStartDate: faker.date.anytime(),
-    actualTurnoverStartDate: faker.date.anytime(),
-    scheduledTurnoverCompletionDate: faker.date.anytime(),
-    actualTurnoverCompletionDate: faker.date.anytime(),
+    turnoverSignOffDate: null,
+    scheduledTurnoverStartDate: null,
+    actualTurnoverStartDate: null,
+    scheduledTurnoverCompletionDate: null,
+    actualTurnoverCompletionDate: null,
     turnoverCost: Math.floor(Math.random() * 3200),
-    turnoverPaymentDate: faker.date.anytime(),
+    turnoverPaymentDate: null,
 
-    leasePublishDate: faker.date.anytime(),
+    leasePublishDate: null,
     leaseOfficeId: 'leaseOfficeId',
     shows: [],
 
@@ -163,9 +166,9 @@ export function getFakeUnit(unitId: string, buildingId: number): Unit {
       ) as Record<LeaseSubState, StateCompletionStatus>,
       [LeaseLifecycle.DONE]: {
         Occupied: {
-          startedAt: new Date(),
-          updatedAt: new Date(),
-          completedAt: new Date(),
+          startedAt: null,
+          updatedAt: null,
+          completedAt: null,
         },
       },
     },

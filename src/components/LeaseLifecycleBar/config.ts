@@ -1,3 +1,5 @@
+import { ReactNode } from 'react';
+
 import {
   LeaseLifecycle,
   NoticeSubState,
@@ -12,7 +14,11 @@ export type ColumnType =
   | 'item'
   | 'money'
   | 'date'
-  | 'radio';
+  | 'radio'
+  | 'component';
+
+export type ColumnDataType = string[] | Date | ReactNode | JSX.Element;
+export type RowDataType = Record<string, ColumnDataType> & { key: string };
 
 export type Column = {
   id: string;
@@ -26,16 +32,18 @@ export type SubMenuStep = {
   id: NoticeSubState | InspectSubState | TurnoverSubState | LeaseSubState;
   columns: Column[];
   actionColumnIds: string[];
+  tableMode: 'standard' | 'headless';
 };
 
 export type MenuStep = {
   id: LeaseLifecycle;
-  subStep: SubMenuStep[];
+  subSteps: SubMenuStep[];
 };
 
 export type LeaseLifecycleBarConfig = {
   columns: Column[];
   actionColumnIds: string[];
+  tableMode: 'standard' | 'headless';
   steps: MenuStep[];
 };
 
@@ -139,129 +147,9 @@ export const updatedAtColumn: Column = columnGenerator(
 );
 export const yesColumn: Column = columnGenerator('yes', 'Yes', 50, 'radio');
 
-export const config: LeaseLifecycleBarConfig = {
-  columns: [
-    unitIdColumn,
-    bedroomsColumn,
-    bathroomsColumn,
-    sqftColumn,
-    leaseEndColumn,
-    rentColumn,
-    statusColumn,
-  ],
-  actionColumnIds: ['status'],
-  steps: [
-    {
-      id: LeaseLifecycle.NOTICE,
-      subStep: [
-        {
-          id: NoticeSubState.SendRenewalOffer,
-          columns: [
-            unitIdColumn,
-            firstNoticeColumn,
-            secondNoticeColumn,
-            acceptedColumn,
-            rejectedColumn,
-          ],
-          actionColumnIds: ['accepted', 'rejected'],
-        },
-        {
-          id: NoticeSubState.ScheduleMoveOut,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: ['yes', 'no'],
-        },
-      ],
-    },
-    {
-      id: LeaseLifecycle.INSPECT,
-      subStep: [
-        {
-          id: InspectSubState.ScheduleInspection,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: ['yes', 'no'],
-        },
-        {
-          id: InspectSubState.ConditionReport,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: ['yes', 'no'],
-        },
-        {
-          id: InspectSubState.AssignGC,
-          columns: [unitIdColumn, nameColumn, inColumn, outColumn],
-          actionColumnIds: ['in', 'out'],
-        },
-        {
-          id: InspectSubState.ScheduleTurnoverStart,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: ['yes', 'no'],
-        },
-      ],
-    },
-    {
-      id: LeaseLifecycle.TURNOVER,
-      subStep: [
-        {
-          id: TurnoverSubState.Start,
-          columns: [unitIdColumn, dateColumn, teamColumn, yesColumn, noColumn],
-          actionColumnIds: ['yes', 'no'],
-        },
-        {
-          id: TurnoverSubState.Complete,
-          columns: [unitIdColumn, dateColumn, teamColumn, yesColumn, noColumn],
-          actionColumnIds: ['yes', 'no'],
-        },
-        {
-          id: TurnoverSubState.Pay,
-          columns: [unitIdColumn, dateColumn, totalColumn, yesColumn, noColumn],
-          actionColumnIds: ['yes', 'no'],
-        },
-        {
-          id: TurnoverSubState.CompleteSignOff,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: ['yes', 'no'],
-        },
-      ],
-    },
-    {
-      id: LeaseLifecycle.LEASE,
-      subStep: [
-        {
-          id: LeaseSubState.Publish,
-          columns: [
-            unitIdColumn,
-            dateColumn,
-            brokerColumn,
-            yesColumn,
-            noColumn,
-          ],
-          actionColumnIds: ['yes', 'no'],
-        },
-        {
-          id: LeaseSubState.Show,
-          columns: [
-            unitIdColumn,
-            dateColumn,
-            brokerColumn,
-            yesColumn,
-            noColumn,
-          ],
-          actionColumnIds: ['yes', 'no'],
-        },
-        {
-          id: LeaseSubState.SignContract,
-          columns: [unitIdColumn, dateColumn, rentColumn, yesColumn, noColumn],
-          actionColumnIds: ['yes', 'no'],
-        },
-        {
-          id: LeaseSubState.ScheduleMoveIn,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: ['yes', 'no'],
-        },
-      ],
-    },
-    {
-      id: LeaseLifecycle.DONE,
-      subStep: [],
-    },
-  ],
-};
+export const headlessColumn: Column = columnGenerator(
+  'headlessColumn',
+  '',
+  100,
+  'component'
+);
