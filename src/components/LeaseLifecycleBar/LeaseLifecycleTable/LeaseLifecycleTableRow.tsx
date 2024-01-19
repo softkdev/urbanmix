@@ -1,7 +1,7 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, ReactNode } from 'react';
 import { Stack } from '@mui/material';
 
-import { Column, unitIdColumn } from '../config';
+import { Column, RowDataType, unitIdColumn } from '../config';
 import { TableColors } from './types';
 
 import RadioColumn from './RadioColumn';
@@ -14,8 +14,8 @@ type LeaseLifecycleTableStandardRowProps = {
   columns: Column[];
   emphasizeAction?: boolean;
   actionColumnIds: string[];
-  row: Record<string, string | string[] | boolean | number | Date>;
-  onClickRow(unitId: string): void;
+  row: RowDataType;
+  onClickRow?(rowId: string): void;
 };
 
 const LeaseLifecycleTableStandardRow = ({
@@ -103,6 +103,12 @@ const LeaseLifecycleTableStandardRow = ({
               ),
             };
           }
+          case 'component': {
+            return {
+              id: column.id,
+              component: row[column.id] as ReactNode,
+            };
+          }
           default: {
             return {
               id: column.id,
@@ -127,7 +133,9 @@ const LeaseLifecycleTableStandardRow = ({
   );
 
   const handleClick = useCallback(() => {
-    onClickRow(row[unitIdColumn.id] as string);
+    if (onClickRow) {
+      onClickRow(row[unitIdColumn.id] as string);
+    }
   }, [onClickRow, row]);
 
   const selectedClasses = row.selected ? `outline outline-1 outline-white` : '';

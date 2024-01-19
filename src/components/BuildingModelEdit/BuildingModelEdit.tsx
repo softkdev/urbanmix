@@ -17,7 +17,6 @@ import {
   Menu,
   PopoverPosition,
 } from '@mui/material';
-import * as THREE from 'three';
 import { Canvas, useLoader } from '@react-three/fiber';
 import { Environment, OrbitControls, Sphere } from '@react-three/drei';
 import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -30,14 +29,14 @@ import { getFakeUnit } from '@/shared/data/firebase/fakeProjectData';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { Model } from '../BuildingModel/Model';
+import { D3Model } from '../D3Model/D3Model';
 import ModelParameters from './ModelParamers';
 import { IdAutocomplete } from './IdAutocomplete';
 import { UnitTable } from './UnitTable';
 import { ConfirmButttons } from './ConfirmButtons';
 import { Loader } from '../Loader/Loader';
 
-const redColor = new THREE.MeshStandardMaterial({ color: '#f87171' });
+import { materials } from '../D3Model/materials';
 
 export type Parameters = {
   file: string | File;
@@ -458,7 +457,7 @@ export default function BuildingModelEdit({
   };
 
   const handleAddMore = () => {
-    const newUnit = getFakeUnit('new_unit_id', 1);
+    const newUnit = getFakeUnit('new_unit_id', null, 1);
 
     unitIdsMapRef.current[newUnit.id] = newUnit.meshId;
 
@@ -554,15 +553,19 @@ export default function BuildingModelEdit({
           }}
         />
       </Stack>
-      <Suspense fallback={<Loader title="Rendering Model..." center />}>
-        {modelUrl !== null ? (
-          tabValue === 'camera' ? (
-            <Canvas key={1}>
-              <Model url={modelUrl} />
+
+      {modelUrl !== null ? (
+        <Suspense fallback={<Loader title="Rendering Model..." center />}>
+          {tabValue === 'camera' ? (
+            <Canvas
+              key={1}
+              style={{ visibility: initialized ? 'visible' : 'hidden' }}
+            >
+              <D3Model url={modelUrl} mode="standard" />
               <Sphere
                 args={[1, 16, 16, 0, Math.PI * 2, 0, Math.PI * 2]}
                 position={parameters.target}
-                material={redColor}
+                material={materials.redColor}
               />
               <OrbitControls
                 target={parameters.target}
@@ -577,15 +580,16 @@ export default function BuildingModelEdit({
             </Canvas>
           ) : (
             <Canvas key={2} onClick={handleContextMenu(hoveredMeshId)}>
-              <Model
+              <D3Model
                 url={modelUrl}
                 hoveredMeshId={hoveredMeshId}
                 setHoveredMeshId={setHoveredMeshId}
+                mode="standard"
               />
               <Sphere
                 args={[1, 16, 16, 0, Math.PI * 2, 0, Math.PI * 2]}
                 position={parameters.target}
-                material={redColor}
+                material={materials.redColor}
               />
               <OrbitControls
                 target={parameters.target}
@@ -610,13 +614,13 @@ export default function BuildingModelEdit({
               />
               <Environment preset="sunset" />
             </Canvas>
-          )
-        ) : (
-          <Typography variant="h1" className="text-red-500">
-            There is no Model. Please upload a new model
-          </Typography>
-        )}
-      </Suspense>
+          )}
+        </Suspense>
+      ) : (
+        <Typography variant="h1" className="text-red-500">
+          There is no Model. Please upload a new model
+        </Typography>
+      )}
 
       <Menu
         open={Boolean(menuParameters)}

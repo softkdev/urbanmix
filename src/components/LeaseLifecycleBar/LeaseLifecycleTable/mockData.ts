@@ -25,14 +25,15 @@ import {
   totalColumn,
   brokerColumn,
   teamColumn,
+  RowDataType,
 } from '../config';
 
 function generateLeaseLifecycleRows(row: number) {
-  const rows: Record<string, string | string[] | boolean | number | Date>[] =
-    [];
+  const rows: RowDataType[] = [];
 
   for (let i = 0; i < row; i += 1) {
     rows.push({
+      key: `2A_${i}`,
       [unitIdColumn.id]: `2A_${i}`,
       [bedroomsColumn.id]: 3,
       [bathroomsColumn.id]: 2,
@@ -47,13 +48,13 @@ function generateLeaseLifecycleRows(row: number) {
 }
 
 function generateSendRenewalOffer(row: number) {
-  const rows: Record<string, string | string[] | boolean | number | Date>[] =
-    [];
+  const rows: RowDataType[] = [];
 
   for (let i = 0; i < row; i += 1) {
     const accpeted = Math.floor(Math.random() * 2) > 1;
 
     rows.push({
+      key: `2A_${i}`,
       [unitIdColumn.id]: `2A_${i}`,
       [firstNoticeColumn.id]: new Date(),
       [secondNoticeColumn.id]: new Date(),
@@ -66,13 +67,13 @@ function generateSendRenewalOffer(row: number) {
 }
 
 function generateScheduleMoveOut(row: number) {
-  const rows: Record<string, string | string[] | boolean | number | Date>[] =
-    [];
+  const rows: RowDataType[] = [];
 
   for (let i = 0; i < row; i += 1) {
     const yes = Math.floor(Math.random() * 2) > 1;
 
     rows.push({
+      key: `2A_${i}`,
       [unitIdColumn.id]: `2A_${i}`,
       [dateSetColumn.id]: new Date(),
       [yesColumn.id]: yes,
@@ -84,13 +85,13 @@ function generateScheduleMoveOut(row: number) {
 }
 
 function generateAssignGC(row: number) {
-  const rows: Record<string, string | string[] | boolean | number | Date>[] =
-    [];
+  const rows: RowDataType[] = [];
 
   for (let i = 0; i < row; i += 1) {
     const yes = Math.floor(Math.random() * 2) > 1;
 
     rows.push({
+      key: `2A_${i}`,
       [unitIdColumn.id]: `2A_${i}`,
       [nameColumn.id]: ['K', 'D', 'S'],
       [yesColumn.id]: yes,
@@ -102,13 +103,13 @@ function generateAssignGC(row: number) {
 }
 
 function generateStart(row: number) {
-  const rows: Record<string, string | string[] | boolean | number | Date>[] =
-    [];
+  const rows: RowDataType[] = [];
 
   for (let i = 0; i < row; i += 1) {
     const yes = Math.floor(Math.random() * 2) > 1;
 
     rows.push({
+      key: `2A_${i}`,
       [unitIdColumn.id]: `2A_${i}`,
       [dateColumn.id]: new Date(),
       [teamColumn.id]: ['K', 'D', 'S'],
@@ -121,13 +122,13 @@ function generateStart(row: number) {
 }
 
 function generatePay(row: number) {
-  const rows: Record<string, string | string[] | boolean | number | Date>[] =
-    [];
+  const rows: RowDataType[] = [];
 
   for (let i = 0; i < row; i += 1) {
     const yes = Math.floor(Math.random() * 2) > 1;
 
     rows.push({
+      key: `2A_${i}`,
       [unitIdColumn.id]: `2A_${i}`,
       [dateColumn.id]: new Date(),
       [totalColumn.id]: '$10000',
@@ -140,13 +141,13 @@ function generatePay(row: number) {
 }
 
 function generatePublish(row: number) {
-  const rows: Record<string, string | string[] | boolean | number | Date>[] =
-    [];
+  const rows: RowDataType[] = [];
 
   for (let i = 0; i < row; i += 1) {
     const yes = Math.floor(Math.random() * 2) > 1;
 
     rows.push({
+      key: `2A_${i}`,
       [unitIdColumn.id]: `2A_${i}`,
       [dateColumn.id]: new Date(),
       [brokerColumn.id]: 'StreetEasy',
@@ -159,13 +160,13 @@ function generatePublish(row: number) {
 }
 
 function generateSignContract(row: number) {
-  const rows: Record<string, string | string[] | boolean | number | Date>[] =
-    [];
+  const rows: RowDataType[] = [];
 
   for (let i = 0; i < row; i += 1) {
     const yes = Math.floor(Math.random() * 2) > 1;
 
     rows.push({
+      key: `2A_${i}`,
       [unitIdColumn.id]: `2A_${i}`,
       [dateColumn.id]: new Date(),
       [rentColumn.id]: '$5,500',
@@ -183,7 +184,7 @@ export const rowsByMenu: Record<
   | TurnoverSubState
   | LeaseSubState
   | LeaseLifecycle,
-  Record<string, string | string[] | boolean | number | Date>[]
+  RowDataType[]
 > = {
   [LeaseLifecycle.NOTICE]: generateLeaseLifecycleRows(4),
   [NoticeSubState.SendRenewalOffer]: generateSendRenewalOffer(4),

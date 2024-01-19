@@ -22,7 +22,7 @@ const PrivateRoutes = () => {
     );
   }
 
-  return user ? (
+  return !user ? (
     <PrivateLayout>
       <Outlet />
     </PrivateLayout>

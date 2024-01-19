@@ -1,0 +1,45 @@
+import * as THREE from 'three';
+
+const regular = new THREE.MeshStandardMaterial({ color: 'lightgray' });
+const inspect = new THREE.MeshStandardMaterial({ color: '#B52B76' });
+const construct = new THREE.MeshStandardMaterial({ color: '#B09838' });
+const lease = new THREE.MeshStandardMaterial({ color: '#71DC6D' });
+
+const hoveredColor = new THREE.MeshStandardMaterial({ color: '#95f5f5' });
+
+const selectionColor = new THREE.MeshStandardMaterial({ color: '#A7C7E7' });
+
+const selectedRegular = new THREE.MeshStandardMaterial({ color: '#e3e3e3' });
+const selectedInspect = new THREE.MeshStandardMaterial({ color: '#f70288' });
+const selectedConstruct = new THREE.MeshStandardMaterial({ color: '#ad8d0a' });
+const selectedLease = new THREE.MeshStandardMaterial({ color: '#16f50f' });
+
+const regularTrans = new THREE.MeshStandardMaterial({
+  color: 'lightgray',
+  transparent: true,
+  opacity: 0.1,
+});
+
+const hoveredColorTrans = new THREE.MeshStandardMaterial({
+  color: '#6bd1d1',
+  transparent: true,
+  opacity: 0.5,
+});
+
+const redColor = new THREE.MeshStandardMaterial({ color: '#ff0000' });
+
+export const materials = {
+  regular,
+  inspect,
+  construct,
+  lease,
+  hoveredColor,
+  regularTrans,
+  hoveredColorTrans,
+  selectionColor,
+  selectedInspect,
+  selectedConstruct,
+  selectedLease,
+  selectedRegular,
+  redColor,
+};

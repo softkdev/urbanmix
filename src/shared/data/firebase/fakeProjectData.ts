@@ -17,14 +17,64 @@ import {
   TurnoverSubState,
 } from '@/shared/enums';
 
+const mockMeshIds = [
+  'apt_8b',
+  'apt_7b',
+  'apt_6b',
+  'apt_5b',
+  'apt_4b',
+  'apt_8a',
+  'apt_7a',
+  'apt_6a',
+  'apt_5a',
+  'apt_4a',
+  'apt_10a',
+  'apt_11a',
+  'apt_9a',
+  'apt_11b',
+  'apt_10b',
+  'apt_9b',
+  'apt_4c',
+  'apt_8c',
+  'apt_7c',
+  'apt_6c',
+  'apt_5c',
+  'apt_8d',
+  'apt_7d',
+  'apt_6d',
+  'apt_5d',
+  'apt_8e',
+  'apt_7e',
+  'apt_6e',
+  'apt_5e',
+  'apt_4e',
+  'apt_8f',
+  'apt_7f',
+  'apt_6f',
+  'apt_5f',
+  'apt_4f',
+  'apt_8g',
+  'apt_7g',
+  'apt_6g',
+  'apt_5g',
+  'apt_4g',
+  'apt_11c',
+  'apt_10c',
+  'apt_9c',
+  'apt_10d',
+  'apt_9d',
+  'apt_11_pha_1',
+  'apt_11_pha_2',
+];
+
 function generateStateCompletionStatus(keys: string[]) {
   return Object.fromEntries(
     keys.map((key) => [
       key,
       {
-        startedAt: new Date(),
-        updatedAt: new Date(),
-        completedAt: new Date(),
+        startedAt: null,
+        updatedAt: null,
+        completedAt: null,
       } as StateCompletionStatus,
     ])
   );
@@ -59,7 +109,7 @@ function getFakeInspection(unitId: string, buildingId: number): Inspection {
     unitId,
     buildingId,
     scheduledDate: faker.date.anytime(),
-    actualDate: new Date(),
+    actualDate: null,
     inspectorId: 'inspectorId',
     conditionReport: generateFakeConditionReportItems(5),
   };
@@ -79,20 +129,26 @@ export function generateFakeInspections(
   return FakeData;
 }
 
-export function getFakeUnit(unitId: string, buildingId: number): Unit {
+export function getFakeUnit(
+  unitId: string,
+  meshId: string | null,
+  buildingId: number
+): Unit {
   const states = Object.values(LeaseLifecycle);
-  const subStates = [
-    Object.values(NoticeSubState),
-    Object.values(InspectSubState),
-    Object.values(TurnoverSubState),
-    Object.values(LeaseSubState),
-    ['Occupied'],
-  ];
+  const subStates = {
+    [LeaseLifecycle.NOTICE]: Object.values(NoticeSubState),
+    [LeaseLifecycle.INSPECT]: Object.values(InspectSubState),
+    [LeaseLifecycle.TURNOVER]: Object.values(TurnoverSubState),
+    [LeaseLifecycle.LEASE]: Object.values(LeaseSubState),
+    [LeaseLifecycle.DONE]: ['Occupied'],
+  };
 
-  const currentStateIndex = Math.floor(Math.random() * states.length);
-  const currentSubStateIndex = Math.floor(
-    Math.random() * subStates[currentStateIndex].length
-  );
+  const currentStateIndex =
+    unitId !== 'unitId_1' ? Math.floor(Math.random() * states.length) : 0;
+  const currentSubStateIndex =
+    unitId !== 'unitId_1'
+      ? Math.floor(Math.random() * subStates[states[currentStateIndex]].length)
+      : 0;
 
   return {
     id: unitId,
@@ -104,31 +160,33 @@ export function getFakeUnit(unitId: string, buildingId: number): Unit {
     modelPath: null,
     updatedAt: faker.date.anytime(),
     currentState: states[currentStateIndex],
-    currentSubState: subStates[currentStateIndex][currentSubStateIndex] as
+    currentSubState: subStates[states[currentStateIndex]][
+      currentSubStateIndex
+    ] as
       | NoticeSubState
       | InspectSubState
       | TurnoverSubState
-      | LeaseLifecycle
-      | 'Occupied',
-    meshId: 'mesh Id',
+      | LeaseSubState
+      | null,
+    meshId,
     numBathrooms: Math.floor(Math.random() * 5),
     numBedrooms: Math.floor(Math.random() * 3),
     sqft: Math.floor(Math.random() * 5000),
     affordable: Math.random() > 0.5,
     marketRent: Math.floor(Math.random() * 3200),
 
-    contractSignedDate: faker.date.anytime(),
-    leaseStartDate: faker.date.anytime(),
-    scheduledMoveInDate: faker.date.anytime(),
-    actualMoveInDate: faker.date.anytime(),
+    contractSignedDate: null,
+    leaseStartDate: null,
+    scheduledMoveInDate: null,
+    actualMoveInDate: null,
 
     actualRent: Math.floor(Math.random() * 3200),
     residentDeposit: Math.floor(Math.random() * 3200),
     recurringCharges: Math.floor(Math.random() * 3200),
 
-    leaseEndDate: faker.date.anytime(),
-    scheduledMoveOutDate: faker.date.anytime(),
-    actualMoveOutDate: faker.date.anytime(),
+    leaseEndDate: null,
+    scheduledMoveOutDate: null,
+    actualMoveOutDate: null,
 
     renewalNotices: [],
     renewalAccepted: Math.random() > 0.5,
@@ -136,15 +194,15 @@ export function getFakeUnit(unitId: string, buildingId: number): Unit {
     inspections: generateFakeInspections(unitId, buildingId, 5),
 
     turnoverGCId: 'turnoverGCId',
-    turnoverSignOffDate: faker.date.anytime(),
-    scheduledTurnoverStartDate: faker.date.anytime(),
-    actualTurnoverStartDate: faker.date.anytime(),
-    scheduledTurnoverCompletionDate: faker.date.anytime(),
-    actualTurnoverCompletionDate: faker.date.anytime(),
+    turnoverSignOffDate: null,
+    scheduledTurnoverStartDate: null,
+    actualTurnoverStartDate: null,
+    scheduledTurnoverCompletionDate: null,
+    actualTurnoverCompletionDate: null,
     turnoverCost: Math.floor(Math.random() * 3200),
-    turnoverPaymentDate: faker.date.anytime(),
+    turnoverPaymentDate: null,
 
-    leasePublishDate: faker.date.anytime(),
+    leasePublishDate: null,
     leaseOfficeId: 'leaseOfficeId',
     shows: [],
 
@@ -163,20 +221,20 @@ export function getFakeUnit(unitId: string, buildingId: number): Unit {
       ) as Record<LeaseSubState, StateCompletionStatus>,
       [LeaseLifecycle.DONE]: {
         Occupied: {
-          startedAt: new Date(),
-          updatedAt: new Date(),
-          completedAt: new Date(),
+          startedAt: null,
+          updatedAt: null,
+          completedAt: null,
         },
       },
     },
   };
 }
 
-function generateFakeUnits(buildingId: number, count: number): Unit[] {
+function generateFakeUnits(buildingId: number): Unit[] {
   const FakeData: Unit[] = [];
 
-  for (let i = 0; i < count; i += 1) {
-    FakeData.push(getFakeUnit(`unitId_${i}`, buildingId));
+  for (let i = 0; i < mockMeshIds.length; i += 1) {
+    FakeData.push(getFakeUnit(`unitId_${i}`, mockMeshIds[i], buildingId));
   }
 
   return FakeData;
@@ -202,7 +260,7 @@ function getFakeBuilding(): Building {
         polarAngle: 0,
       },
     },
-    units: generateFakeUnits(1, 20),
+    units: generateFakeUnits(1),
   };
 }
 
