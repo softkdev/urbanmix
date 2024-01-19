@@ -391,9 +391,6 @@ const UnitPage = () => {
     unit,
   ]);
 
-  console.log(unit ? (unit.currentSubState as string) : undefined);
-  console.log(unit ? unit.currentState : undefined);
-
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-center border-red-500">
       <div className="absolute left-[460px] h-full w-[calc(100%-460px)] items-center justify-center">
