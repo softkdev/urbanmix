@@ -1,6 +1,14 @@
 import { useEffect, useCallback, useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { Typography } from '@mui/material';
+import {
+  Typography,
+  InputLabel,
+  Select,
+  MenuItem,
+  FormControl,
+  Stack,
+} from '@mui/material';
+import { SelectChangeEvent } from '@mui/material/Select';
 
 import AccordionLeaseLifecycleBar, {
   SubMenuType,
@@ -35,6 +43,14 @@ import {
   useSendRenewalOfferRows,
   useScheduleTurnoverRows,
 } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/ComponentRows';
+
+const subStateMap = {
+  [LeaseLifecycle.NOTICE]: NoticeSubState,
+  [LeaseLifecycle.INSPECT]: InspectSubState,
+  [LeaseLifecycle.TURNOVER]: TurnoverSubState,
+  [LeaseLifecycle.LEASE]: LeaseSubState,
+  [LeaseLifecycle.DONE]: [],
+};
 
 export const config: LeaseLifecycleBarConfig = {
   columns: [],
@@ -307,6 +323,41 @@ const UnitPage = () => {
     setSubMenu(subMenuInput);
   }, []);
 
+  const handleChangeCurrentState = (e: SelectChangeEvent) => {
+    const value = e.target.value as LeaseLifecycle | null;
+
+    if (value === null || unit === null) {
+      return;
+    }
+
+    const newUnit = {
+      ...unit,
+      currentState: value,
+    };
+
+    handleChangeUnit(newUnit);
+  };
+
+  const handleChangeCurrentSubState = (e: SelectChangeEvent) => {
+    const value = e.target.value as
+      | NoticeSubState
+      | InspectSubState
+      | TurnoverSubState
+      | LeaseSubState
+      | null;
+
+    if (value === null || unit === null) {
+      return;
+    }
+
+    const newUnit: Unit = {
+      ...unit,
+      currentSubState: value,
+    };
+
+    handleChangeUnit(newUnit);
+  };
+
   useEffect(() => {
     if (unit) {
       setLeaseLifecycle({
@@ -340,9 +391,61 @@ const UnitPage = () => {
   return (
     <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
       <div className=" absolute left-1/2 mt-[140px] flex h-full w-1/2 items-center justify-start">
-        <Typography fontSize="50px" fontWeight={700} color="white">
-          Unit 5A
-        </Typography>
+        <Stack gap="16px" className="w-[300px]">
+          <Typography fontSize="50px" fontWeight={700} color="white">
+            Unit 5A
+          </Typography>
+          <FormControl fullWidth>
+            <InputLabel
+              sx={{
+                fontSize: '14px',
+                fontWeight: 400,
+              }}
+            >
+              Current State
+            </InputLabel>
+
+            <Select
+              variant="outlined"
+              className="bg-[rgba(255,255,255,0.2)] text-white"
+              size="small"
+              value={unit ? unit.currentState : undefined}
+              onChange={handleChangeCurrentState}
+            >
+              {Object.keys(LeaseLifecycle).map((item) => (
+                <MenuItem value={item} key={item}>
+                  {item}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <FormControl fullWidth>
+            <InputLabel
+              sx={{
+                fontSize: '14px',
+                fontWeight: 400,
+              }}
+            >
+              Current SubState
+            </InputLabel>
+            <Select
+              variant="outlined"
+              className="bg-[rgba(255,255,255,0.2)] text-white"
+              size="small"
+              value={unit ? (unit.currentSubState as string) : undefined}
+              onChange={handleChangeCurrentSubState}
+            >
+              {unit &&
+                Object.values(subStateMap[unit.currentState]).map(
+                  (item: string) => (
+                    <MenuItem value={item} key={item}>
+                      {item}
+                    </MenuItem>
+                  )
+                )}
+            </Select>
+          </FormControl>
+        </Stack>
       </div>
     </div>
   );
