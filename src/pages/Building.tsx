@@ -350,7 +350,7 @@ const Building = () => {
   return (
     <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
       <div className=" absolute left-1/2 mt-[140px] flex h-full w-1/2 items-center justify-start">
-        <Suspense fallback={<Loader message="Roading building data..." />}>
+        <Suspense fallback={<Loader message="Loading building data..." />}>
           {project && project.buildings.length > 0 ? (
             <BuildingModel
               building={project?.buildings[0]}
