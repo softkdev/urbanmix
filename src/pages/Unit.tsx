@@ -390,8 +390,13 @@ const UnitPage = () => {
 
   return (
     <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
-      <div className=" absolute left-1/2 mt-[140px] flex h-full w-1/2 items-center justify-start">
-        <Stack gap="16px" className="w-[300px]">
+      <div className="absolute right-[20px] top-[20px] mt-[50px]">
+        <Stack
+          gap="16px"
+          alignItems="center"
+          justifyContent="flex-start"
+          className="rounded-lg bg-[rgba(255,255,255,0.1)] p-[16px]"
+        >
           <Typography fontSize="50px" fontWeight={700} color="white">
             Unit 5A
           </Typography>
