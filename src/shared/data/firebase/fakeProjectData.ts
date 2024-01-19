@@ -131,7 +131,7 @@ export function generateFakeInspections(
 
 export function getFakeUnit(
   unitId: string,
-  meshId: string,
+  meshId: string | null,
   buildingId: number
 ): Unit {
   const states = Object.values(LeaseLifecycle);

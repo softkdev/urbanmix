@@ -453,7 +453,7 @@ export default function BuildingModelEdit({
   };
 
   const handleAddMore = () => {
-    const newUnit = getFakeUnit('new_unit_id', 1);
+    const newUnit = getFakeUnit('new_unit_id', null, 1);
 
     unitIdsMapRef.current[newUnit.id] = newUnit.meshId;
 

@@ -323,7 +323,7 @@ const UnitPage = () => {
   }, []);
 
   const handleClickSubMenu = useCallback((subMenuInput: SubMenuType) => {
-    setSubMenu(subMenuInput);
+    setSubMenu((prev) => (prev !== subMenuInput ? subMenuInput : null));
   }, []);
 
   const handleChangeCurrentState = (e: SelectChangeEvent) => {
