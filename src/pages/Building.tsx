@@ -10,7 +10,7 @@ import { rowsByMenu } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/m
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import BuildingModel from '@/components/BuildingModel/BuildingModelV3';
+import BuildingModel from '@/components/BuildingModel/BuildingModel';
 import { Loader } from '@/components/Loader/Loader';
 
 import { Project } from '@/shared/interfaces/Project';
