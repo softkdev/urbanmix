@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { CircularProgress } from '@mui/material';
 import { isMobile } from 'react-device-detect';
+
+import { Loader } from '@/components/Loader/Loader';
 
 import { useAuth } from '@/shared/context/AuthProvider';
 import PrivateLayout from '@/layouts/PrivateLayout';
@@ -16,12 +17,12 @@ const PrivateRoutes = () => {
   if (user === undefined) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
-        <CircularProgress />
+        <Loader title="Launching Your Workspace..." center />
       </div>
     );
   }
 
-  return user ? (
+  return !user ? (
     <PrivateLayout>
       <Outlet />
     </PrivateLayout>

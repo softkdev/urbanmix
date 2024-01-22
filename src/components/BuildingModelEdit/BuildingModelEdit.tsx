@@ -7,6 +7,7 @@ import {
   SyntheticEvent,
   useEffect,
   MouseEvent,
+  Suspense,
 } from 'react';
 import {
   Stack,
@@ -33,6 +34,7 @@ import ModelParameters from './ModelParamers';
 import { IdAutocomplete } from './IdAutocomplete';
 import { UnitTable } from './UnitTable';
 import { ConfirmButttons } from './ConfirmButtons';
+import { Loader } from '../Loader/Loader';
 
 import { materials } from '../D3Model/materials';
 
@@ -144,7 +146,9 @@ export default function BuildingModelEdit({
 
         setTimeout(() => {
           setInitialized(true);
-        }, 2000);
+        }, 0);
+      } else {
+        setTimeout(() => alignModel(cameraConfig), 0);
       }
     },
     []
@@ -166,7 +170,7 @@ export default function BuildingModelEdit({
   useLayoutEffect(() => {
     setTimeout(() => {
       alignModel(building['3dData'].cameraConf);
-    }, 500);
+    }, 0);
   }, [alignModel, building]);
 
   const handleChangeTarget = useCallback(
@@ -453,7 +457,7 @@ export default function BuildingModelEdit({
   };
 
   const handleAddMore = () => {
-    const newUnit = getFakeUnit('new_unit_id', 1);
+    const newUnit = getFakeUnit('new_unit_id', null, 1);
 
     unitIdsMapRef.current[newUnit.id] = newUnit.meshId;
 
@@ -549,66 +553,69 @@ export default function BuildingModelEdit({
           }}
         />
       </Stack>
+
       {modelUrl !== null ? (
-        tabValue === 'camera' ? (
-          <Canvas
-            key={1}
-            style={{ visibility: initialized ? 'visible' : 'hidden' }}
-          >
-            <D3Model url={modelUrl} mode="standard" />
-            <Sphere
-              args={[1, 16, 16, 0, Math.PI * 2, 0, Math.PI * 2]}
-              position={parameters.target}
-              material={materials.redColor}
-            />
-            <OrbitControls
-              target={parameters.target}
-              ref={orbitRef}
-              onChange={(e) => {
-                if (e) {
-                  handleChangeOrbit(e.target as unknown as OrbitControlsImpl);
+        <Suspense fallback={<Loader title="Rendering Model..." center />}>
+          {tabValue === 'camera' ? (
+            <Canvas
+              key={1}
+              style={{ visibility: initialized ? 'visible' : 'hidden' }}
+            >
+              <D3Model url={modelUrl} mode="standard" />
+              <Sphere
+                args={[1, 16, 16, 0, Math.PI * 2, 0, Math.PI * 2]}
+                position={parameters.target}
+                material={materials.redColor}
+              />
+              <OrbitControls
+                target={parameters.target}
+                ref={orbitRef}
+                onChange={(e) => {
+                  if (e) {
+                    handleChangeOrbit(e.target as unknown as OrbitControlsImpl);
+                  }
+                }}
+              />
+              <Environment preset="sunset" />
+            </Canvas>
+          ) : (
+            <Canvas key={2} onClick={handleContextMenu(hoveredMeshId)}>
+              <D3Model
+                url={modelUrl}
+                hoveredMeshId={hoveredMeshId}
+                setHoveredMeshId={setHoveredMeshId}
+                mode="standard"
+              />
+              <Sphere
+                args={[1, 16, 16, 0, Math.PI * 2, 0, Math.PI * 2]}
+                position={parameters.target}
+                material={materials.redColor}
+              />
+              <OrbitControls
+                target={parameters.target}
+                minDistance={
+                  tabValue === 'unit' ? parameters.distance : undefined
                 }
-              }}
-            />
-            <Environment preset="sunset" />
-          </Canvas>
-        ) : (
-          <Canvas key={2} onClick={handleContextMenu(hoveredMeshId)}>
-            <D3Model
-              url={modelUrl}
-              hoveredMeshId={hoveredMeshId}
-              setHoveredMeshId={setHoveredMeshId}
-              mode="standard"
-            />
-            <Sphere
-              args={[1, 16, 16, 0, Math.PI * 2, 0, Math.PI * 2]}
-              position={parameters.target}
-              material={materials.redColor}
-            />
-            <OrbitControls
-              target={parameters.target}
-              minDistance={
-                tabValue === 'unit' ? parameters.distance : undefined
-              }
-              maxDistance={
-                tabValue === 'unit' ? parameters.distance : undefined
-              }
-              enablePan={false}
-              minPolarAngle={
-                tabValue === 'unit' ? parameters.polarAngle : undefined
-              }
-              maxPolarAngle={
-                tabValue === 'unit' ? parameters.polarAngle : undefined
-              }
-              onChange={(e) => {
-                if (e) {
-                  handleChangeOrbit(e.target as unknown as OrbitControlsImpl);
+                maxDistance={
+                  tabValue === 'unit' ? parameters.distance : undefined
                 }
-              }}
-            />
-            <Environment preset="sunset" />
-          </Canvas>
-        )
+                enablePan={false}
+                minPolarAngle={
+                  tabValue === 'unit' ? parameters.polarAngle : undefined
+                }
+                maxPolarAngle={
+                  tabValue === 'unit' ? parameters.polarAngle : undefined
+                }
+                onChange={(e) => {
+                  if (e) {
+                    handleChangeOrbit(e.target as unknown as OrbitControlsImpl);
+                  }
+                }}
+              />
+              <Environment preset="sunset" />
+            </Canvas>
+          )}
+        </Suspense>
       ) : (
         <Typography variant="h1" className="text-red-500">
           There is no Model. Please upload a new model

@@ -14,7 +14,7 @@ import AccordionLeaseLifecycleBar, {
   SubMenuType,
 } from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 
-import { useUIContext } from '@/shared/context/UIContextProvider';
+import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { Unit, Inspection } from '@/shared/interfaces/Project';
@@ -180,6 +180,7 @@ const UnitPage = () => {
 
   const { setLeaseLifecycle } = useUIContext();
   const { showAlert } = useAlert();
+  const { createLoading } = useLoading();
 
   const [unit, setUnit] = useState<Unit | null>(null);
   const [inspection, setInspection] = useState<Inspection | null>(null);
@@ -200,14 +201,19 @@ const UnitPage = () => {
         return newUnit;
       });
 
+      const loader = createLoading();
+
+      loader.startLoading({ title: 'Saving Unit...' });
+
       const savedUnitId = await saveUnit(projectId, +buildingId, newUnit);
 
+      loader.stopLoading();
       if (!savedUnitId) {
         setUnit(prevState);
         showAlert('Error at Updating Unit', 'error');
       }
     },
-    [buildingId, projectId, showAlert, unitId]
+    [buildingId, createLoading, projectId, showAlert, unitId]
   );
 
   const handleChangeInspection = useCallback(
@@ -223,7 +229,13 @@ const UnitPage = () => {
         return newInspection;
       });
 
+      const loader = createLoading();
+
+      loader.startLoading({ title: 'Saving Inspection...' });
+
       const saveInspectionId = await saveInspection(projectId, newInspection);
+
+      loader.stopLoading();
 
       if (!saveInspectionId) {
         setInspection(prevState);
@@ -282,14 +294,26 @@ const UnitPage = () => {
 
   useEffect(() => {
     if (projectId && buildingId && unitId) {
+      const loader = createLoading();
+
+      loader.startLoading({ title: 'Loading Unit...' });
+
       getUnitById(projectId, +buildingId, unitId).then((value) => {
+        loader.stopLoading();
+
         if (value) {
           setUnit(value);
         } else {
           showAlert('Unit not exists!', 'error');
         }
       });
+
+      const loader1 = createLoading();
+
+      loader1.startLoading({ title: 'Loading Inspection...' });
+
       getInspectionsByUnitId(projectId, unitId).then((value) => {
+        loader1.stopLoading();
         setInspection(value);
       });
     } else {
@@ -298,7 +322,7 @@ const UnitPage = () => {
         'error'
       );
     }
-  }, [projectId, buildingId, showAlert, unitId]);
+  }, [projectId, buildingId, showAlert, unitId, createLoading]);
 
   useEffect(() => {
     if (unit) {
@@ -393,8 +417,8 @@ const UnitPage = () => {
 
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-center border-red-500">
-      <div className="absolute left-[460px] h-full w-[calc(100%-460px)] items-center justify-center">
-        <Suspense fallback={<Loader message="Roading building data..." />}>
+      <div className="absolute left-[460px] flex h-full w-[calc(100%-460px)] items-center justify-center">
+        <Suspense fallback={<Loader title="Rendering Unit Modal..." center />}>
           {unit ? <UnitD3Model unit={unit} /> : null}
         </Suspense>
       </div>
