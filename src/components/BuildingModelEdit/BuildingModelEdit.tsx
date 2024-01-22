@@ -16,18 +16,25 @@ import {
   Tabs,
   Menu,
   PopoverPosition,
+  Button,
+  Modal,
+  Paper,
 } from '@mui/material';
 import { Canvas, useLoader } from '@react-three/fiber';
 import { Environment, OrbitControls, Sphere } from '@react-three/drei';
 import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { parse } from 'csv-parse/sync';
 
 import { isFile } from '@/helpers/common';
 
 import { Building, Unit } from '@/shared/interfaces/Project';
 import { getFakeUnit } from '@/shared/data/firebase/fakeProjectData';
+import { reportAppError } from '@/shared/monitoring';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
+
+import { FileUploadButton } from '@/components/FileUploadButton/FileUploadButton';
 
 import { D3Model } from '../D3Model/D3Model';
 import ModelParameters from './ModelParamers';
@@ -65,6 +72,7 @@ export default function BuildingModelEdit({
     position: PopoverPosition;
     meshId: string;
   } | null>(null);
+  const [openModal, setOpenModal] = useState<boolean>(false);
 
   const [parameters, setParameters] = useState<
     Omit<Parameters, 'file'> & { file: string | File | null }
@@ -80,6 +88,7 @@ export default function BuildingModelEdit({
   const meshIdsRef = useRef<string[]>([]);
   const meshIdsMapRef = useRef<Record<string, string | null | undefined>>({});
   const unitIdsMapRef = useRef<Record<string, string | null | undefined>>({});
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const modelUrl = useMemo(() => {
     if (!parameters.file) {
@@ -213,6 +222,91 @@ export default function BuildingModelEdit({
       }));
     },
     [initialized, tabValue]
+  );
+
+  const handleBulkUnitInserting = (
+    bulk: { unitId: string; unitName: string; meshId: string }[]
+  ) => {
+    const newUnits: Unit[] = [];
+    bulk.forEach((data) => {
+      const newUnit = getFakeUnit(data.unitId, null, 1);
+
+      newUnit.name = data.unitName;
+      newUnit.meshId = data.meshId;
+
+      unitIdsMapRef.current[newUnit.id] = newUnit.meshId;
+
+      newUnits.push(newUnit);
+    });
+
+    setParameters((prev) => ({
+      ...prev,
+      units: [
+        ...newUnits,
+        ...prev.units.filter(
+          (unit) => !newUnits.find((item) => item.id === unit.id)
+        ),
+      ],
+    }));
+  };
+
+  const handleCloseModal = () => {
+    setOpenModal(false);
+  };
+
+  const handleBulkInsertFromText = () => {
+    const csvText = textareaRef.current?.value || '';
+
+    try {
+      const rawRecords = parse(csvText) as string[][];
+      handleBulkUnitInserting(
+        rawRecords
+          .filter((item) => item.length === 3)
+          .map((item) => ({
+            unitId: item[0],
+            unitName: item[1],
+            meshId: item[2],
+          }))
+      );
+
+      handleCloseModal();
+    } catch (err) {
+      reportAppError(err as Error);
+      showAlert('Failed at parsing csv file', 'error');
+    }
+  };
+
+  const handleSelectCsvFile = useCallback(
+    (file: File) => {
+      const reader = new FileReader();
+
+      reader.readAsText(file);
+
+      reader.onload = () => {
+        try {
+          const rawRecords = parse(reader.result as string) as string[][];
+          handleBulkUnitInserting(
+            rawRecords
+              .filter((item) => item.length === 3)
+              .map((item) => ({
+                unitId: item[0],
+                unitName: item[1],
+                meshId: item[2],
+              }))
+          );
+        } catch (err) {
+          reportAppError(err as Error);
+          showAlert('Failed at parsing csv file', 'error');
+        }
+      };
+
+      reader.onerror = () => {
+        if (reader.error) {
+          reportAppError(reader.error);
+        }
+      };
+    },
+    [showAlert]
   );
 
   const handleSave = () => {
@@ -467,6 +561,10 @@ export default function BuildingModelEdit({
     }));
   };
 
+  const handleClickFromText = () => {
+    setOpenModal(true);
+  };
+
   const handleChangeCeil = (
     unitId: string,
     column: 'unitId' | 'unitName' | 'meshId',
@@ -532,13 +630,36 @@ export default function BuildingModelEdit({
             />
           ) : null}
           {tabValue === 'unit' ? (
-            <UnitTable
-              units={parameters.units}
-              meshIds={meshIdsRef.current}
-              onChangeCeil={handleChangeCeil}
-              onDelete={handleDelete}
-              onAddMore={handleAddMore}
-            />
+            <Stack gap="24px">
+              <Typography variant="caption" className="text-white">
+                Bulk inserting of units
+              </Typography>
+
+              <Stack direction="row" gap="24px" alignItems="center">
+                <FileUploadButton
+                  accept=".csv"
+                  filename="From File"
+                  onSelect={handleSelectCsvFile}
+                />
+                <Button
+                  variant="contained"
+                  onClick={handleClickFromText}
+                  color="secondary"
+                  className=" bg-[rgba(245,40,169,0.60)]"
+                  fullWidth
+                >
+                  From Text
+                </Button>
+              </Stack>
+
+              <UnitTable
+                units={parameters.units}
+                meshIds={meshIdsRef.current}
+                onChangeCeil={handleChangeCeil}
+                onDelete={handleDelete}
+                onAddMore={handleAddMore}
+              />
+            </Stack>
           ) : null}
         </Stack>
 
@@ -548,7 +669,7 @@ export default function BuildingModelEdit({
             onClick: handleSave,
           }}
           cancel={{
-            label: 'Cancel',
+            label: 'Rollback',
             onClick: handleInit,
           }}
         />
@@ -644,6 +765,27 @@ export default function BuildingModelEdit({
           label="Unit Id"
         />
       </Menu>
+
+      <Modal open={openModal} onClose={handleCloseModal}>
+        <Paper className="fixed left-1/2 top-1/2 w-[400px] -translate-x-1/2 -translate-y-1/2 bg-black p-[16px]">
+          <textarea
+            ref={textareaRef}
+            className="w-full bg-transparent text-white"
+            rows={5}
+            placeholder="Paste csv..."
+          />
+
+          <Button
+            variant="contained"
+            onClick={handleBulkInsertFromText}
+            color="secondary"
+            className=" bg-[rgba(245,40,169,0.60)]"
+            fullWidth
+          >
+            Save
+          </Button>
+        </Paper>
+      </Modal>
     </Stack>
   );
 }

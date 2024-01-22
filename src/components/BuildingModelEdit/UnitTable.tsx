@@ -73,7 +73,7 @@ export function UnitTable({
   return (
     <TableContainer
       component={Paper}
-      sx={{ maxHeight: 440, background: 'transparent' }}
+      sx={{ maxHeight: 300, background: 'transparent' }}
     >
       <Table stickyHeader sx={{ minWidth: 600 }}>
         <TableHead>
@@ -81,7 +81,7 @@ export function UnitTable({
             <TableCell>Unit ID</TableCell>
             <TableCell>Unit Name</TableCell>
             <TableCell>Mesh ID</TableCell>
-            <TableCell>
+            <TableCell className="w-[160px]">
               <Button
                 variant="contained"
                 onClick={onAddMore}
@@ -89,7 +89,7 @@ export function UnitTable({
                 className=" bg-[rgba(245,40,169,0.60)]"
                 fullWidth
               >
-                +Add
+                +Add More
               </Button>
             </TableCell>
           </TableRow>
@@ -120,6 +120,7 @@ export function UnitTable({
                   variant="outlined"
                   onClick={handleDelete(unit.id)}
                   startIcon={<Delete />}
+                  fullWidth
                 >
                   Delete
                 </Button>
