@@ -233,6 +233,7 @@ const Building = () => {
   }, [projectId, buildingId, showAlert, createLoading]);
 
   const handleClickStatus = useCallback((status: LeaseLifecycle) => {
+    setSubMenu(null);
     setExpandedStatus((prev) => {
       const exists = prev.find((item) => item === status);
 
@@ -245,7 +246,7 @@ const Building = () => {
   }, []);
 
   const handleClickSubMenu = useCallback((subMenuInput: SubMenuType) => {
-    setSubMenu(subMenuInput);
+    setSubMenu((prev) => (prev !== subMenuInput ? subMenuInput : null));
   }, []);
 
   const handleClickUnit = useCallback((unitId: string) => {

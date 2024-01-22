@@ -335,6 +335,7 @@ const UnitPage = () => {
   }, [unit]);
 
   const handleClickStatus = useCallback((status: LeaseLifecycle) => {
+    setSubMenu(null);
     setExpandedStatus((prev) => {
       const exists = prev.find((item) => item === status);
 
@@ -347,7 +348,7 @@ const UnitPage = () => {
   }, []);
 
   const handleClickSubMenu = useCallback((subMenuInput: SubMenuType) => {
-    setSubMenu(subMenuInput);
+    setSubMenu((prev) => (prev !== subMenuInput ? subMenuInput : null));
   }, []);
 
   const handleChangeCurrentState = (e: SelectChangeEvent) => {
