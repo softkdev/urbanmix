@@ -1,4 +1,4 @@
-import { sentryVitePlugin } from '@sentry/vite-plugin';
+// import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
@@ -12,10 +12,10 @@ export default defineConfig({
     nodePolyfills(),
     react(),
     svgr(),
-    sentryVitePlugin({
-      org: 'beshi-f7',
-      project: 'urbanmix',
-    }),
+    // sentryVitePlugin({
+    //   org: 'beshi-f7',
+    //   project: 'urbanmix',
+    // }),
   ],
 
   resolve: {
