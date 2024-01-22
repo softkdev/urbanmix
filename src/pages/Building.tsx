@@ -226,6 +226,7 @@ const Building = () => {
   }, [projectId, buildingId, showAlert]);
 
   const handleClickStatus = useCallback((status: LeaseLifecycle) => {
+    setSubMenu(null);
     setExpandedStatus((prev) => {
       const exists = prev.find((item) => item === status);
 

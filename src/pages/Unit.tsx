@@ -311,6 +311,7 @@ const UnitPage = () => {
   }, [unit]);
 
   const handleClickStatus = useCallback((status: LeaseLifecycle) => {
+    setSubMenu(null);
     setExpandedStatus((prev) => {
       const exists = prev.find((item) => item === status);
 
