@@ -2,7 +2,6 @@ import { RouteObject } from 'react-router-dom';
 
 import AuthLayout from '@/layouts/AuthLayout';
 
-import HomePage from '@/pages/Home';
 import PortfolioPage from '@/pages/Portfolio';
 import WelcomePage from '@/pages/Welcome';
 import BuildingPage from '@/pages/Building';
@@ -32,10 +31,6 @@ const privateRoutes: RouteObject[] = [
       {
         path: 'portfolio',
         element: <PortfolioPage />,
-      },
-      {
-        path: 'old_home',
-        element: <HomePage />,
       },
       {
         path: 'projects/:projectId/:buildingId',
