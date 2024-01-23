@@ -4,10 +4,8 @@ import { useLocation } from 'react-router-dom';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 // we will use this project Id for every building for temporarily
-export const tempProjectId = '923bd397-f935-421a-9d22-fc0fa596a2b6';
-export const tempProjectIdForUnit = '923bd397-f935-421a-9d22-fc0fa596a2b6';
-// export const tempProjectId = '52cc2ce5-cf5c-4daa-8f3b-fc256a6da001';
-// export const tempProjectIdForUnit = '117bb681-cf45-4be6-a708-a9471d1439cf';
+export const tempProjectId = '52cc2ce5-cf5c-4daa-8f3b-fc256a6da001';
+export const tempProjectIdForUnit = '117bb681-cf45-4be6-a708-a9471d1439cf';
 export const tempUnitId = 'unitId_1';
 
 const MainAppNav = () => {

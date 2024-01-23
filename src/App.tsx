@@ -16,20 +16,17 @@ import { initReporting } from '@/shared/monitoring';
 import { AuthProvider } from '@/shared/context/AuthProvider';
 import { UIContextProvider } from '@/shared/context/UIContextProvider';
 
-// import { generateFakeProjects } from '@/shared/data/firebase/fakeProjectData';
+// import greenHouseJSON from '@/shared/data/firebase/GreenHouse.json';
+// import { parseJSONProject } from '@/shared/data/firebase/fakeProjectData';
 // import { saveProject } from '@/shared/data/data_connector';
 
 initReporting();
 
 // (async () => {
-//   const projects = generateFakeProjects(1);
-
-//   for (let i = 0; i < projects.length; i += 1) {
-//     const project = projects[i];
-//     // eslint-disable-next-line no-await-in-loop
-//     const savedId = await saveProject(project);
-//     console.log(savedId);
-//   }
+//   const project = parseJSONProject(greenHouseJSON);
+//   // eslint-disable-next-line no-await-in-loop
+//   const savedId = await saveProject(project);
+//   console.log(savedId);
 // })();
 
 const App = () => {
