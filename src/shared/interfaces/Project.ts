@@ -4,6 +4,7 @@ import {
   LeaseSubState,
   NoticeSubState,
   TurnoverSubState,
+  DoneSubState,
 } from '@/shared/enums';
 
 export type StateCompletionStatus = {
@@ -51,12 +52,12 @@ export type Unit = {
     | InspectSubState
     | TurnoverSubState
     | LeaseSubState
-    | null;
+    | DoneSubState;
   meshId: string | null;
   numBedrooms: number;
   numBathrooms: number;
   sqft: number;
-  affordable: boolean;
+  affordable: 'Affordable' | 'Market';
   marketRent: number | null;
 
   contractSignedDate: Date | null;
@@ -124,6 +125,7 @@ export type Project = {
   id: string;
   name: string;
   address: string;
+  clientName: string;
   coverImagePath: string | null;
   buildings: Building[];
 };
