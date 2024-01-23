@@ -13,6 +13,7 @@ import {
   InspectSubState,
   TurnoverSubState,
   LeaseSubState,
+  DoneSubState,
 } from '@/shared/enums';
 
 import { LeaseLifecycleBarConfig, RowDataType } from './config';
@@ -46,7 +47,7 @@ export type SubMenuType =
   | InspectSubState
   | TurnoverSubState
   | LeaseSubState
-  | null;
+  | DoneSubState;
 
 type AccordionLeaseLifecycleBarProps = {
   config: LeaseLifecycleBarConfig;
@@ -59,7 +60,7 @@ type AccordionLeaseLifecycleBarProps = {
     RowDataType[]
   >;
   expandedStatus: LeaseLifecycle[];
-  subMenu: SubMenuType;
+  subMenu: SubMenuType | null;
   onClickStatus(menu: LeaseLifecycle): void;
   onClickSubStatus(
     subMenu: NoticeSubState | InspectSubState | TurnoverSubState | LeaseSubState
