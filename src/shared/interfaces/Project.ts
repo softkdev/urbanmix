@@ -37,10 +37,20 @@ export type Inspection = {
   conditionReport: ConditionReportItem[];
 };
 
+export enum UnitType {
+  A = 'A',
+  B = 'B',
+  C = 'C',
+  D = 'D',
+  E = 'E',
+  F = 'F',
+}
+
 export type Unit = {
   id: string;
   name: string | null;
   line: string;
+  type: UnitType;
   floor: number;
   floorPlanPath: string | null;
   coverImagePath: string | null;

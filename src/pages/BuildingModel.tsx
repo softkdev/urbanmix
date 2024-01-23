@@ -75,11 +75,19 @@ const BuildingModelUpload = () => {
       }
 
       if (isFile(parameters.file)) {
+        const loader = createLoading();
+
+        loader.startLoading({
+          title: 'Saving Building Model to the Storage...',
+        });
+
         const result = await uploadGlbFile(
           parameters.file,
           project.id,
           `${project.buildings[0].id}`
         );
+
+        loader.stopLoading();
 
         if (result === null) {
           showAlert('Model uploading is failed', 'error');
