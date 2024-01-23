@@ -14,8 +14,6 @@ import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import defaultBuildingCoverImage from '@/assets/images/default-building-cover-image.png';
 import { LeaseLifecycle } from '@/shared/enums';
 
-import { tempProjectId } from '@/components/MainAppNav/MainAppNav';
-
 function isScrolledIntoView(
   el: HTMLElement | null,
   scrollLeft: number,
@@ -40,9 +38,8 @@ function isScrolledIntoView(
 }
 
 type ProjectViewProps = {
-  // eslint-disable-next-line react/no-unused-prop-types
   projectId: string;
-  buildingId: string | null;
+  buildingId: number | null;
   filter?: LeaseLifecycle;
   coverImagePath: string | null;
   name: string;
@@ -56,6 +53,7 @@ type ProjectViewProps = {
 };
 
 const ProjectView = ({
+  projectId,
   buildingId,
   filter,
   coverImagePath,
@@ -84,9 +82,9 @@ const ProjectView = ({
 
   const handleClick = () => {
     if (buildingId) {
-      navigate(`/projects/${tempProjectId}/${buildingId}`);
+      navigate(`/projects/${projectId}/${buildingId}`);
     } else {
-      navigate(`/projects/${tempProjectId}`);
+      navigate(`/projects/${projectId}`);
     }
   };
 

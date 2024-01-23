@@ -1,11 +1,9 @@
 import { useMemo } from 'react';
 
 import { LeaseLifecycle } from '@/shared/enums';
-
-import { Project, UnitType } from './mockData';
+import { Project, UnitType } from '@/shared/interfaces/Project';
 
 import BuildingInfo from './BuildingInfo';
-// import ProjectView from './ProjectView';
 import ProjectView from './ProjectView';
 import ProjectDoughnutChart from './ProjectDoughnutChart';
 import ProjectStatusList from './ProjectStatusList';
@@ -55,7 +53,11 @@ const ProjectSlide = ({
         label: `${filter} ${unitType} type`,
         type: `${unitType}`,
         points: project.buildings[0].units
-          .filter((item) => item.status === filter)
+          // This is temp solution we need to fix it
+          .map((item) =>
+            item.type === undefined ? { ...item, type: UnitType.A } : item
+          )
+          .filter((item) => item.currentState === filter)
           .filter((item) => item.type === unitType).length,
         color: filterColors[filter],
       }));
@@ -65,7 +67,7 @@ const ProjectSlide = ({
       label: `${status}`,
       type: '',
       points: project.buildings[0].units.filter(
-        (item) => item.status === status
+        (item) => item.currentState === status
       ).length,
       color: filterColors[status],
     }));
@@ -88,7 +90,7 @@ const ProjectSlide = ({
           yearBuilt={project.buildings[0].yearBuilt}
           avgSFUnits={1046}
           buildings={project.buildings.length}
-          floors={project.buildings[0].floors}
+          floors={10}
         />
       }
       circleChartComponent={
