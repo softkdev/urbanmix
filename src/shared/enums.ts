@@ -31,3 +31,7 @@ export enum LeaseSubState {
   SignContract = 'Sign Contract',
   ScheduleMoveIn = 'Schedule Move-in',
 }
+
+export enum DoneSubState {
+  Occupied = 'Occupied',
+}

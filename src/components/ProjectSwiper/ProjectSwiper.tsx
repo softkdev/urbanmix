@@ -1,14 +1,15 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 
 import Swiper from '@/components/shared/Swiper/Swiper';
 
+import { useLoading } from '@/shared/context/UIContextProvider';
+import { useAlert } from '@/contexts/Alert/AlertContext';
+
 import { LeaseLifecycle } from '@/shared/enums';
+import { Project } from '@/shared/interfaces/Project';
+import { getAllProjects } from '@/shared/data/data_connector';
 
 import ProjectSlide, { filterColors } from './ProjectSlide';
-
-import { generateMockProjects } from './mockData';
-
-const mockProjectData = generateMockProjects(10);
 
 function hexToRgb(hex: string) {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -26,11 +27,33 @@ type ProjectSwiperProps = {
 };
 
 const ProjectSwiper = ({ filter }: ProjectSwiperProps) => {
+  const { createLoading } = useLoading();
+  const { showAlert } = useAlert();
+
   const [isMoving, setIsMoving] = useState(false);
   const [scroll, setScroll] = useState<{ left: number; right: number }>({
     left: 0,
     right: 0,
   });
+
+  const [projects, setProjects] = useState<Project[]>([]);
+
+  useEffect(() => {
+    const loader = createLoading();
+
+    loader.startLoading({ title: 'Loading Projects...' });
+
+    getAllProjects().then((value) => {
+      if (value && value.length > 0) {
+        console.log(value);
+        setProjects(value);
+      } else {
+        showAlert('Building not exists!', 'error');
+      }
+
+      loader.stopLoading();
+    });
+  }, [showAlert, createLoading]);
 
   const handleScroll = useCallback(
     (value: boolean, scrollLeft: number, scrollRight: number) => {
@@ -56,7 +79,7 @@ const ProjectSwiper = ({ filter }: ProjectSwiperProps) => {
       onScroll={handleScroll}
       style={{ borderColor }}
     >
-      {mockProjectData.map((project) => (
+      {projects.map((project) => (
         <ProjectSlide
           key={project.id}
           project={project}

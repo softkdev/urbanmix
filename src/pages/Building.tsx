@@ -204,7 +204,7 @@ const Building = () => {
 
   const [project, setProject] = useState<Project | null>(null);
   const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
-  const [subMenu, setSubMenu] = useState<SubMenuType>(null);
+  const [subMenu, setSubMenu] = useState<SubMenuType | null>(null);
   const [selectedUnitIdsMap, setSelectedUnitIdsMap] = useState<
     Record<string, boolean>
   >({});

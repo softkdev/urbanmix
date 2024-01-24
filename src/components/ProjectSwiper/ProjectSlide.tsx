@@ -1,11 +1,9 @@
 import { useMemo } from 'react';
 
 import { LeaseLifecycle } from '@/shared/enums';
-
-import { Project, UnitType } from './mockData';
+import { Project } from '@/shared/interfaces/Project';
 
 import BuildingInfo from './BuildingInfo';
-// import ProjectView from './ProjectView';
 import ProjectView from './ProjectView';
 import ProjectDoughnutChart from './ProjectDoughnutChart';
 import ProjectStatusList from './ProjectStatusList';
@@ -34,14 +32,8 @@ const ProjectSlide = ({
   scrollRight,
 }: ProjectSlideProps) => {
   const unitsStatisticData = useMemo(() => {
-    const types = [
-      UnitType.A,
-      UnitType.B,
-      UnitType.C,
-      UnitType.D,
-      UnitType.E,
-      UnitType.F,
-    ];
+    const types: Record<string, { type: string; points: number }> = {};
+
     const statuses = [
       LeaseLifecycle.NOTICE,
       LeaseLifecycle.INSPECT,
@@ -51,25 +43,40 @@ const ProjectSlide = ({
     ];
 
     if (filter) {
-      return types.map((unitType) => ({
-        label: `${filter} ${unitType} type`,
-        type: `${unitType}`,
-        points: project.buildings[0].units
-          .filter((item) => item.status === filter)
-          .filter((item) => item.type === unitType).length,
+      project.buildings[0].units
+        .filter((item) => item.currentState === filter)
+        .forEach((item) => {
+          const prev = types[item.type || ''];
+
+          if (prev) {
+            prev.points += 1;
+          } else {
+            types[item.type || ''] = {
+              type: item.type || '',
+              points: 1,
+            };
+          }
+        });
+
+      return Object.values(types).map((item) => ({
+        label: `${item.type} type`,
+        type: `${item.type}`,
+        points: item.points,
         color: filterColors[filter],
       }));
     }
 
-    return statuses.map((status) => ({
-      label: `${status}`,
+    return statuses.map((subStatus) => ({
+      label: `${subStatus}`,
       type: '',
       points: project.buildings[0].units.filter(
-        (item) => item.status === status
+        (item) => item.currentState === subStatus
       ).length,
-      color: filterColors[status],
+      color: filterColors[subStatus],
     }));
   }, [filter, project.buildings]);
+
+  console.log(unitsStatisticData);
 
   return (
     <ProjectView

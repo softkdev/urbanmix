@@ -1,5 +1,5 @@
 import { FirebaseApp, initializeApp } from 'firebase/app';
-import { query, where } from 'firebase/firestore';
+import { query, where, orderBy, limit } from 'firebase/firestore';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import {
   getFirebaseCollectionRef,
@@ -163,8 +163,16 @@ export async function getProjectByIdImp(
   return getFirebaseDocument(getDatabase().project(projectId));
 }
 
-export async function getAllProjectsImp(): Promise<Project[] | null> {
-  return getFirebaseDocuments(getDatabase().projects);
+export async function getAllProjectsImp(
+  limits?: number
+): Promise<Project[] | null> {
+  if (limits === undefined) {
+    return getFirebaseDocuments(query(getDatabase().projects));
+  }
+
+  return getFirebaseDocuments(
+    query(getDatabase().projects, orderBy('name'), limit(limits))
+  );
 }
 
 export async function saveProjectImp(

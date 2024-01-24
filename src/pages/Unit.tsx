@@ -186,7 +186,7 @@ const UnitPage = () => {
   const [inspection, setInspection] = useState<Inspection | null>(null);
 
   const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
-  const [subMenu, setSubMenu] = useState<SubMenuType>(null);
+  const [subMenu, setSubMenu] = useState<SubMenuType | null>(null);
 
   const handleChangeUnit = useCallback(
     async (newUnit: Unit) => {
@@ -242,7 +242,7 @@ const UnitPage = () => {
         showAlert('Error at Updating Inspection', 'error');
       }
     },
-    [projectId, showAlert, unitId]
+    [createLoading, projectId, showAlert, unitId]
   );
 
   const sendRenewalOfferRows = useSendRenewalOfferRows(unit, handleChangeUnit);

@@ -33,6 +33,7 @@ import { getFakeUnit } from '@/shared/data/firebase/fakeProjectData';
 import { reportAppError } from '@/shared/monitoring';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
+import { useLoading } from '@/shared/context/UIContextProvider';
 
 import { FileUploadButton } from '@/components/FileUploadButton/FileUploadButton';
 
@@ -63,6 +64,7 @@ export default function BuildingModelEdit({
   onChangeParameters,
 }: BuildingModelEditProps) {
   const { showAlert } = useAlert();
+  const { createLoading } = useLoading();
   const object = useLoader(GLTFLoader, building.modelPath || '');
 
   const [tabValue, setTabValue] = useState<'camera' | 'unit'>('camera');
@@ -282,7 +284,15 @@ export default function BuildingModelEdit({
 
       reader.readAsText(file);
 
+      const loader = createLoading();
+
+      loader.startLoading({
+        title: 'Reading CSV File...',
+      });
+
       reader.onload = () => {
+        loader.stopLoading();
+
         try {
           const rawRecords = parse(reader.result as string) as string[][];
           handleBulkUnitInserting(
@@ -306,7 +316,7 @@ export default function BuildingModelEdit({
         }
       };
     },
-    [showAlert]
+    [createLoading, showAlert]
   );
 
   const handleSave = () => {

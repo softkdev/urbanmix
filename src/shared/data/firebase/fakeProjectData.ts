@@ -10,6 +10,7 @@ import {
   StateCompletionStatus,
 } from '@/shared/interfaces/Project';
 import {
+  DoneSubState,
   InspectSubState,
   LeaseLifecycle,
   LeaseSubState,
@@ -154,6 +155,7 @@ export function getFakeUnit(
     id: unitId,
     name: null,
     line: 'Unit Line',
+    type: ['A', 'B', 'C', 'D', 'E', 'F'][Math.floor(Math.random() * 6)],
     floor: Math.ceil(Math.random() * 20),
     floorPlanPath: null,
     coverImagePath: null,
@@ -167,7 +169,7 @@ export function getFakeUnit(
       | InspectSubState
       | TurnoverSubState
       | LeaseSubState
-      | null,
+      | DoneSubState,
     meshId,
     numBathrooms: Math.floor(Math.random() * 5),
     numBedrooms: Math.floor(Math.random() * 3),
@@ -261,6 +263,7 @@ function getFakeBuilding(): Building {
       },
     },
     units: generateFakeUnits(1),
+    floors: 10,
   };
 }
 
@@ -268,6 +271,7 @@ function getFakeProject(): Project {
   return {
     id: uuidv4(),
     name: faker.commerce.productName(),
+    clientName: 'Client Name',
     address: faker.location.streetAddress(),
     coverImagePath: null,
     buildings: [getFakeBuilding()],
@@ -285,3 +289,40 @@ export function generateFakeProjects(count: number): Project[] {
 }
 
 export const fakeProjects = generateFakeProjects(10);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function parseJSONUnit(data: any): Unit {
+  return {
+    ...data,
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    updatedAt: new Date(data.updatedAt as string),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    contractSignedDate: new Date(data.contractSignedDate as string),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    leaseStartDate: new Date(data.leaseStartDate as string),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    actualMoveInDate: new Date(data.actualMoveInDate as string),
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    leaseEndDate: new Date(data.leaseEndDate as string),
+  } as Unit;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function parseJSONBuilding(data: any): Building {
+  return {
+    ...data,
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
+    units: data.units.map((unit: any) => parseJSONUnit(unit)),
+  } as Building;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function parseJSONProject(data: any): Project {
+  return {
+    ...data,
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
+    buildings: data.buildings.map((building: any) =>
+      parseJSONBuilding(building)
+    ),
+  } as Project;
+}
