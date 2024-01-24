@@ -6,7 +6,7 @@ type BuildingInfoProps = {
   yearBuilt: number;
   avgSFUnits: number;
   buildings: number;
-  floors: number;
+  floors: number | null;
 };
 
 const BuildingInfo = ({
@@ -32,23 +32,25 @@ const BuildingInfo = ({
       alignItems="center"
       className="flex-wrap gap-x-24 gap-y-8"
     >
-      {data.map((item) => (
-        <Stack
-          key={item.label}
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          className="w-[125px]"
-        >
-          <Typography variant="captionMedium" className="text-white">
-            {item.label}:
-          </Typography>
+      {data
+        .filter((item) => item.value)
+        .map((item) => (
+          <Stack
+            key={item.label}
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            className="w-[125px]"
+          >
+            <Typography variant="captionMedium" className="text-white">
+              {item.label}:
+            </Typography>
 
-          <Typography variant="captionMedium" className="text-white">
-            {item.value}
-          </Typography>
-        </Stack>
-      ))}
+            <Typography variant="captionMedium" className="text-white">
+              {item.value}
+            </Typography>
+          </Stack>
+        ))}
     </Stack>
   );
 };

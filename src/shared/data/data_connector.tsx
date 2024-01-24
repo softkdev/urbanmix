@@ -32,7 +32,7 @@ export const getProjectById = async (
 };
 
 export const getAllProjects = async (
-  limits: number
+  limits?: number
 ): Promise<Project[] | null> => {
   return getAllProjectsImp(limits);
 };

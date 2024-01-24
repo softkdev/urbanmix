@@ -152,7 +152,10 @@ const ProjectView = ({
             direction="row"
             className="group-hover:flex-col-reverse group-hover:justify-start"
           >
-            <Stack gap="8px" className="flex-wrap group-hover:flex-row">
+            <Stack
+              gap="8px"
+              className="max-h-[175px] overflow-y-auto group-hover:flex-row group-hover:flex-wrap"
+            >
               {statusList}
             </Stack>
             <Stack
@@ -172,7 +175,7 @@ const ProjectView = ({
                 </Typography>
                 <Stack
                   direction="row"
-                  alignItems="center"
+                  alignItems="flex-start"
                   className="group-hover:flex-row-reverse "
                 >
                   <AppIcon name="mapPin" className="scale-75" />

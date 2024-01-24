@@ -37,20 +37,11 @@ export type Inspection = {
   conditionReport: ConditionReportItem[];
 };
 
-export enum UnitType {
-  A = 'A',
-  B = 'B',
-  C = 'C',
-  D = 'D',
-  E = 'E',
-  F = 'F',
-}
-
 export type Unit = {
   id: string;
   name: string | null;
   line: string;
-  type: UnitType;
+  type: string;
   floor: number;
   floorPlanPath: string | null;
   coverImagePath: string | null;
@@ -67,7 +58,7 @@ export type Unit = {
   numBedrooms: number;
   numBathrooms: number;
   sqft: number;
-  affordable: 'Affordable' | 'Market';
+  affordable: boolean;
   marketRent: number | null;
 
   contractSignedDate: Date | null;
@@ -129,6 +120,7 @@ export type Building = {
     cameraConf: CameraConfig;
   };
   units: Unit[];
+  floors: number | null;
 };
 
 export type Project = {

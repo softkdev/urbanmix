@@ -5,7 +5,6 @@ import {
   Project,
   Building,
   Unit,
-  UnitType,
   Inspection,
   ConditionReportItem,
   StateCompletionStatus,
@@ -156,7 +155,7 @@ export function getFakeUnit(
     id: unitId,
     name: null,
     line: 'Unit Line',
-    type: Object.values(UnitType)[Math.floor(Math.random() * 6)],
+    type: ['A', 'B', 'C', 'D', 'E', 'F'][Math.floor(Math.random() * 6)],
     floor: Math.ceil(Math.random() * 20),
     floorPlanPath: null,
     coverImagePath: null,
@@ -175,7 +174,7 @@ export function getFakeUnit(
     numBathrooms: Math.floor(Math.random() * 5),
     numBedrooms: Math.floor(Math.random() * 3),
     sqft: Math.floor(Math.random() * 5000),
-    affordable: Math.random() > 0.5 ? 'Affordable' : 'Market',
+    affordable: Math.random() > 0.5,
     marketRent: Math.floor(Math.random() * 3200),
 
     contractSignedDate: null,
@@ -264,6 +263,7 @@ function getFakeBuilding(): Building {
       },
     },
     units: generateFakeUnits(1),
+    floors: 10,
   };
 }
 

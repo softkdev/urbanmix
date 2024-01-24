@@ -41,9 +41,9 @@ const ProjectSwiper = ({ filter }: ProjectSwiperProps) => {
   useEffect(() => {
     const loader = createLoading();
 
-    loader.startLoading({ title: 'Loading Project from db...' });
+    loader.startLoading({ title: 'Loading Projects...' });
 
-    getAllProjects(3).then((value) => {
+    getAllProjects().then((value) => {
       if (value && value.length > 0) {
         console.log(value);
         setProjects(value);

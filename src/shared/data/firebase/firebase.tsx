@@ -164,8 +164,12 @@ export async function getProjectByIdImp(
 }
 
 export async function getAllProjectsImp(
-  limits: number
+  limits?: number
 ): Promise<Project[] | null> {
+  if (limits === undefined) {
+    return getFirebaseDocuments(query(getDatabase().projects));
+  }
+
   return getFirebaseDocuments(
     query(getDatabase().projects, orderBy('name'), limit(limits))
   );
