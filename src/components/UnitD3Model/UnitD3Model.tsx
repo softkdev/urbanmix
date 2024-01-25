@@ -114,7 +114,7 @@ export function UnitD3Model({ unit }: UnitD3ModelProps) {
           ref={ref}
           url={unit.modelPath || staticAsset}
           meshMaterialMap={meshMaterialMap}
-          mode="transparent"
+          mode="hardTransparent"
           selectedMeshIds={[mockUnitMeshId]}
           outlineColor={outlineColor}
         />

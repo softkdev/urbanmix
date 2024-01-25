@@ -20,6 +20,12 @@ const regularTrans = new THREE.MeshStandardMaterial({
   opacity: 0.1,
 });
 
+const hardTrans = new THREE.MeshStandardMaterial({
+  color: 'lightgray',
+  transparent: true,
+  opacity: 0,
+});
+
 const hoveredColorTrans = new THREE.MeshStandardMaterial({
   color: '#6bd1d1',
   transparent: true,
@@ -42,4 +48,5 @@ export const materials = {
   selectedLease,
   selectedRegular,
   redColor,
+  hardTrans,
 };
