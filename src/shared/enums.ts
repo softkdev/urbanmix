@@ -35,3 +35,11 @@ export enum LeaseSubState {
 export enum DoneSubState {
   Occupied = 'Occupied',
 }
+
+export enum InspectionStatus {
+  Scheduled = 'Scheduled',
+  InProgress = 'In Progress',
+  WaitingReview = 'Waiting Review',
+  RequireReinspection = 'Require Reinspection',
+  Approved = 'Approved',
+}

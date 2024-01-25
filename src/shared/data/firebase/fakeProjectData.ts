@@ -10,13 +10,14 @@ import {
   StateCompletionStatus,
 } from '@/shared/interfaces/Project';
 import {
-  DoneSubState,
   InspectSubState,
   LeaseLifecycle,
   LeaseSubState,
   NoticeSubState,
   TurnoverSubState,
+  InspectionStatus,
 } from '@/shared/enums';
+import { SubStateType } from '@/components/LeaseLifecycleBar/config';
 
 const mockMeshIds = [
   'apt_8b',
@@ -84,10 +85,11 @@ function generateStateCompletionStatus(keys: string[]) {
 function getFakeConditionReportItem(): ConditionReportItem {
   return {
     name: faker.animal.cat(),
-    category: faker.animal.dog(),
+    roomType: 'Living Room',
     condition: Math.random() > 0.5,
     quality: 2,
-    notes: 'notes',
+    amount: 0,
+    notes: ['notes'],
     images: [],
   };
 }
@@ -112,6 +114,7 @@ function getFakeInspection(unitId: string, buildingId: number): Inspection {
     scheduledDate: faker.date.anytime(),
     actualDate: null,
     inspectorId: 'inspectorId',
+    status: InspectionStatus.Scheduled,
     conditionReport: generateFakeConditionReportItems(5),
   };
 }
@@ -164,12 +167,7 @@ export function getFakeUnit(
     currentState: states[currentStateIndex],
     currentSubState: subStates[states[currentStateIndex]][
       currentSubStateIndex
-    ] as
-      | NoticeSubState
-      | InspectSubState
-      | TurnoverSubState
-      | LeaseSubState
-      | DoneSubState,
+    ] as SubStateType,
     meshId,
     numBathrooms: Math.floor(Math.random() * 5),
     numBedrooms: Math.floor(Math.random() * 3),

@@ -6,6 +6,7 @@ import {
   InspectSubState,
   TurnoverSubState,
   LeaseSubState,
+  DoneSubState,
 } from '@/shared/enums';
 
 export type ColumnType =
@@ -28,8 +29,15 @@ export type Column = {
   editable?: boolean;
 };
 
+export type SubStateType =
+  | NoticeSubState
+  | InspectSubState
+  | TurnoverSubState
+  | LeaseSubState
+  | DoneSubState;
+
 export type SubMenuStep = {
-  id: NoticeSubState | InspectSubState | TurnoverSubState | LeaseSubState;
+  id: SubStateType;
   columns: Column[];
   actionColumnIds: string[];
   tableMode: 'standard' | 'headless';

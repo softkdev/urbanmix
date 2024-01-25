@@ -6,7 +6,7 @@ import AppIcon from '@/components/shared/AppIcon/AppIcon';
 // we will use this project Id for every building for temporarily
 export const tempProjectId = '117bb681-cf45-4be6-a708-a9471d1439cf';
 export const tempProjectIdForUnit = '52cc2ce5-cf5c-4daa-8f3b-fc256a6da001';
-export const tempUnitId = 'unitId_1';
+export const tempUnitId = '4A';
 
 const MainAppNav = () => {
   const items = [

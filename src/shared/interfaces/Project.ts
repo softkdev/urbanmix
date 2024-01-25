@@ -4,8 +4,9 @@ import {
   LeaseSubState,
   NoticeSubState,
   TurnoverSubState,
-  DoneSubState,
+  InspectionStatus,
 } from '@/shared/enums';
+import { SubStateType } from '@/components/LeaseLifecycleBar/config';
 
 export type StateCompletionStatus = {
   startedAt: Date | null;
@@ -20,10 +21,11 @@ export type Show = {
 
 export type ConditionReportItem = {
   name: string;
-  category: string;
+  roomType: string;
   condition: boolean;
+  amount: number;
   quality: number;
-  notes: string;
+  notes: string[];
   images: string[];
 };
 
@@ -31,9 +33,10 @@ export type Inspection = {
   id: string;
   unitId: string;
   buildingId: number;
-  scheduledDate: Date;
+  scheduledDate: Date | null;
   actualDate: Date | null;
   inspectorId: string | null;
+  status: InspectionStatus;
   conditionReport: ConditionReportItem[];
 };
 
@@ -48,12 +51,7 @@ export type Unit = {
   modelPath: string | null;
   updatedAt: Date;
   currentState: LeaseLifecycle;
-  currentSubState:
-    | NoticeSubState
-    | InspectSubState
-    | TurnoverSubState
-    | LeaseSubState
-    | DoneSubState;
+  currentSubState: SubStateType;
   meshId: string | null;
   numBedrooms: number;
   numBathrooms: number;

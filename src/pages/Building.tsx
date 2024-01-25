@@ -2,9 +2,7 @@ import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '@mui/material';
 
-import AccordionLeaseLifecycleBar, {
-  SubMenuType,
-} from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
+import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 import { rowsByMenu } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/mockData';
 
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
@@ -47,6 +45,7 @@ import {
   totalColumn,
   yesColumn,
   RowDataType,
+  SubStateType,
 } from '@/components/LeaseLifecycleBar/config';
 import { useAuth } from '@/shared/context/AuthProvider';
 
@@ -204,7 +203,7 @@ const Building = () => {
 
   const [project, setProject] = useState<Project | null>(null);
   const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
-  const [subMenu, setSubMenu] = useState<SubMenuType | null>(null);
+  const [subMenu, setSubMenu] = useState<SubStateType | null>(null);
   const [selectedUnitIdsMap, setSelectedUnitIdsMap] = useState<
     Record<string, boolean>
   >({});
@@ -245,7 +244,7 @@ const Building = () => {
     });
   }, []);
 
-  const handleClickSubMenu = useCallback((subMenuInput: SubMenuType) => {
+  const handleClickSubMenu = useCallback((subMenuInput: SubStateType) => {
     setSubMenu((prev) => (prev !== subMenuInput ? subMenuInput : null));
   }, []);
 
