@@ -94,6 +94,16 @@ const theme = createTheme({
       fontWeight: '600',
       lineHeight: '32px',
     },
+    h4: {
+      fontSize: '19px',
+      fontWeight: '500',
+      letterSpacing: '-0.38px',
+    },
+    h5: {
+      fontSize: '16px',
+      fontWeight: 600,
+      lineHeight: '20px',
+    },
 
     body1: {
       fontSize: '18px',
