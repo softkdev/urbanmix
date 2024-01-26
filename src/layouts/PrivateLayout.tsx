@@ -1,4 +1,12 @@
-import { FC, PropsWithChildren, useContext, useMemo } from 'react';
+import {
+  FC,
+  PropsWithChildren,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  useEffect,
+} from 'react';
 import MainAppHeader from '@/components/MainAppHeader/MainAppHeader';
 import LeaseLifecycleBar from '@/components/LeaseLifecycleBar/LeaseLifecycleBar';
 import MainAppFooter from '@/components/MainAppFooter/MainAppFooter';
@@ -9,6 +17,24 @@ import { AppContextProvider } from '@/shared/context/AppContextProvider';
 const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
   const { leaseLifecycle } = useUIContext();
   const { setInspectMode } = useContext(AppContextProvider);
+
+  const [scrollbar, setScrollbar] = useState(false);
+
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const elem = ref.current;
+
+    if (elem) {
+      new ResizeObserver(() => {
+        if (elem?.offsetHeight >= window.innerHeight - 600) {
+          setScrollbar(true);
+        } else {
+          setScrollbar(false);
+        }
+      }).observe(elem);
+    }
+  }, []);
 
   const component = useMemo(() => {
     switch (leaseLifecycle.mode) {
@@ -27,11 +53,13 @@ const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
     }
   }, [leaseLifecycle, setInspectMode]);
 
+  const sidebarClasses = scrollbar ? 'top-[120px]' : 'top-1/2 -translate-y-1/2';
+
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden">
       <MainAppHeader />
 
-      <div className="fixed left-30 top-[43%] z-50 -translate-y-1/2">
+      <div ref={ref} className={`fixed left-30  z-50 ${sidebarClasses}`}>
         {component}
       </div>
 
