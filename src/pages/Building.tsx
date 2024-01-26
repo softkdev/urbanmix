@@ -30,37 +30,24 @@ import {
   leaseEndColumn,
   rentColumn,
   sqftColumn,
-  statusColumn,
   unitIdColumn,
-  firstNoticeColumn,
-  acceptedColumn,
-  brokerColumn,
-  dateSetColumn,
-  dateColumn,
-  inColumn,
-  rejectedColumn,
-  nameColumn,
-  noColumn,
-  outColumn,
-  secondNoticeColumn,
-  teamColumn,
-  totalColumn,
-  yesColumn,
   RowDataType,
 } from '@/components/LeaseLifecycleBar/config';
 import { useAuth } from '@/shared/context/AuthProvider';
 
+const subStatusColumns = [
+  unitIdColumn,
+  bedroomsColumn,
+  bathroomsColumn,
+  sqftColumn,
+  leaseEndColumn,
+  rentColumn,
+];
+const subStatusActionColumnIds: string[] = [];
+
 export const config: LeaseLifecycleBarConfig = {
-  columns: [
-    unitIdColumn,
-    bedroomsColumn,
-    bathroomsColumn,
-    sqftColumn,
-    leaseEndColumn,
-    rentColumn,
-    statusColumn,
-  ],
-  actionColumnIds: [statusColumn.id],
+  columns: subStatusColumns,
+  actionColumnIds: subStatusActionColumnIds,
   tableMode: 'standard',
   steps: [
     {
@@ -68,20 +55,14 @@ export const config: LeaseLifecycleBarConfig = {
       subSteps: [
         {
           id: NoticeSubState.SendRenewalOffer,
-          columns: [
-            unitIdColumn,
-            firstNoticeColumn,
-            secondNoticeColumn,
-            acceptedColumn,
-            rejectedColumn,
-          ],
-          actionColumnIds: [acceptedColumn.id, rejectedColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: NoticeSubState.ScheduleMoveOut,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
       ],
@@ -91,26 +72,26 @@ export const config: LeaseLifecycleBarConfig = {
       subSteps: [
         {
           id: InspectSubState.ScheduleInspection,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: InspectSubState.ConditionReport,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: InspectSubState.AssignGC,
-          columns: [unitIdColumn, nameColumn, inColumn, outColumn],
-          actionColumnIds: [inColumn.id, outColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: InspectSubState.ScheduleTurnoverStart,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
       ],
@@ -120,26 +101,26 @@ export const config: LeaseLifecycleBarConfig = {
       subSteps: [
         {
           id: TurnoverSubState.Start,
-          columns: [unitIdColumn, dateColumn, teamColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: TurnoverSubState.Complete,
-          columns: [unitIdColumn, dateColumn, teamColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: TurnoverSubState.Pay,
-          columns: [unitIdColumn, dateColumn, totalColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: TurnoverSubState.CompleteSignOff,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
       ],
@@ -149,38 +130,26 @@ export const config: LeaseLifecycleBarConfig = {
       subSteps: [
         {
           id: LeaseSubState.Publish,
-          columns: [
-            unitIdColumn,
-            dateColumn,
-            brokerColumn,
-            yesColumn,
-            noColumn,
-          ],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: LeaseSubState.Show,
-          columns: [
-            unitIdColumn,
-            dateColumn,
-            brokerColumn,
-            yesColumn,
-            noColumn,
-          ],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: LeaseSubState.SignContract,
-          columns: [unitIdColumn, dateColumn, rentColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: LeaseSubState.ScheduleMoveIn,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
       ],
@@ -311,11 +280,35 @@ const Building = () => {
                 [sqftColumn.id]: unit.sqft,
                 [leaseEndColumn.id]: new Date(),
                 [rentColumn.id]: 3200,
-                [statusColumn.id]: Math.floor(Math.random() * 100),
                 selected: selectedUnitIdsMap[unit.id],
               }) as RowDataType
           );
       });
+
+      [
+        NoticeSubState,
+        InspectSubState,
+        TurnoverSubState,
+        LeaseSubState,
+      ].forEach((subStateEnum) =>
+        Object.values(subStateEnum).forEach((v) => {
+          rowsByMenu[v as keyof typeof rowsByMenu] = project.buildings[0].units
+            .filter((unit) => unit.currentSubState === v)
+            .map(
+              (unit) =>
+                ({
+                  key: unit.id || unit.name,
+                  [unitIdColumn.id]: unit.name || unit.id,
+                  [bedroomsColumn.id]: unit.numBedrooms,
+                  [bathroomsColumn.id]: unit.numBathrooms,
+                  [sqftColumn.id]: unit.sqft,
+                  [leaseEndColumn.id]: new Date(),
+                  [rentColumn.id]: 3200,
+                  selected: selectedUnitIdsMap[unit.id],
+                }) as RowDataType
+            );
+        })
+      );
 
       setLeaseLifecycle({
         mode: 'component',
@@ -367,6 +360,7 @@ const Building = () => {
             <BuildingModel
               building={project?.buildings[0]}
               expandedStatus={expandedStatus}
+              subStatus={subMenu}
               selectedUnitIds={selectedUnitIds}
               onSelectUnit={handleClickUnit}
               onChangeUnitStatus={handleChangeUnitStatus}
