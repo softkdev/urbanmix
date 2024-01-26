@@ -352,9 +352,16 @@ const Building = () => {
     return tempIds;
   }, [selectedUnitIdsMap]);
 
+  const containerClasses =
+    expandedStatus.length === 0 && subMenu === null
+      ? 'left-[250px] w-[calc(100%-250px)]'
+      : 'left-[1100px] w-[calc(100%-1100px)]';
+
   return (
     <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
-      <div className=" absolute left-1/2 mt-[140px] flex h-full w-1/2 items-center justify-start">
+      <div
+        className={`absolute mt-[140px] flex h-full w-auto min-w-[500px] items-center justify-start ${containerClasses}`}
+      >
         <Suspense fallback={<Loader title="Rendering building..." center />}>
           {project && project.buildings.length > 0 ? (
             <BuildingModel
