@@ -9,6 +9,7 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { Building } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
+import { SubMenuType } from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 
 import { D3Model } from '../D3Model/D3Model';
 import { materials } from '../D3Model/materials';
@@ -24,6 +25,7 @@ export const leaseLifecycleStateToColor = {
 type BuildingModelProps = {
   building: Building;
   expandedStatus: LeaseLifecycle[];
+  subStatus: SubMenuType | null;
   selectedUnitIds: string[];
   onSelectUnit(unitId: string): void;
   onChangeUnitStatus(unitId: string, newState: LeaseLifecycle): void;
@@ -32,6 +34,7 @@ type BuildingModelProps = {
 export default function BuildingModel({
   building,
   expandedStatus,
+  subStatus,
   selectedUnitIds,
   onSelectUnit,
   onChangeUnitStatus,
@@ -55,12 +58,10 @@ export default function BuildingModel({
     const tempMeshMaterialMap: Record<string, THREE.Material> = {};
 
     const isChecklistEmpty = !expandedStatus || expandedStatus.length === 0;
-    const isChecklistIncludeDone =
-      expandedStatus &&
-      expandedStatus.find((item) => item === LeaseLifecycle.DONE);
 
-    const tempD3ModelMode: 'standard' | 'transparent' =
-      isChecklistEmpty || isChecklistIncludeDone ? 'standard' : 'transparent';
+    const tempD3ModelMode: 'standard' | 'transparent' = isChecklistEmpty
+      ? 'standard'
+      : 'transparent';
 
     building.units.forEach((unit) => {
       if (!unit.meshId) {
@@ -76,6 +77,10 @@ export default function BuildingModel({
         return;
       }
 
+      if (subStatus && subStatus !== unit.currentSubState) {
+        return;
+      }
+
       tempMeshMaterialMap[unit.meshId] =
         leaseLifecycleStateToColor[unit.currentState];
     });
@@ -85,7 +90,7 @@ export default function BuildingModel({
       meshMaterialMap: tempMeshMaterialMap,
       d3ModelMode: tempD3ModelMode,
     };
-  }, [building.units, expandedStatus]);
+  }, [building.units, expandedStatus, subStatus]);
 
   const selectedMeshIds = useMemo(() => {
     const tempMap = new Map<string, boolean>();
