@@ -185,6 +185,9 @@ const UnitPage = () => {
 
   const [unit, setUnit] = useState<Unit | null>(null);
   const [inspection, setInspection] = useState<Inspection | null>(null);
+  const [buildingModelPath, setBuildingModelPath] = useState<string | null>(
+    null
+  );
 
   const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
   const [subMenu, setSubMenu] = useState<SubStateType | null>(null);
@@ -306,7 +309,8 @@ const UnitPage = () => {
         loader.stopLoading();
 
         if (value) {
-          setUnit(value);
+          setUnit(value.unit);
+          setBuildingModelPath(value.buildingModelPath);
         } else {
           showAlert('Unit not exists!', 'error');
         }
@@ -427,7 +431,9 @@ const UnitPage = () => {
     <div className="relative flex h-full w-full flex-col items-center justify-center border-red-500">
       <div className="absolute left-[460px] flex h-full w-[calc(100%-460px)] items-center justify-center">
         <Suspense fallback={<Loader title="Rendering Unit Modal..." center />}>
-          {unit ? <UnitD3Model unit={unit} /> : null}
+          {unit && buildingModelPath ? (
+            <UnitD3Model buildingModelPath={buildingModelPath} unit={unit} />
+          ) : null}
         </Suspense>
       </div>
       <Stack
