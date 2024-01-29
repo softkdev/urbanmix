@@ -217,11 +217,11 @@ export function DateRow({
 }
 
 export function ScheduleInspectionRow({
-  unitName,
+  unit,
   date,
   onPickInspection,
 }: {
-  unitName: string;
+  unit: Unit;
   date?: Date | null;
   onPickInspection({
     scheduledDate,
@@ -259,7 +259,7 @@ export function ScheduleInspectionRow({
       </Button>
 
       <ScheduleInspectionModal
-        unitName={unitName}
+        unit={unit}
         open={open}
         anchorEl={anchorEl}
         onClose={handleClose}
@@ -492,7 +492,7 @@ export function useScheduleInspectionRows(
       key: 'date',
       [headlessColumn.id]: (
         <ScheduleInspectionRow
-          unitName={unit.name ? unit.name : unit.id}
+          unit={unit}
           date={convertPseudoDateToRealDate(inspection?.scheduledDate)}
           onPickInspection={handlePickInspection}
         />
