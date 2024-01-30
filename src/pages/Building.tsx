@@ -321,6 +321,11 @@ const Building = () => {
                   [sqftColumn.id]: unit.sqft,
                   [leaseEndColumn.id]: new Date(),
                   [rentColumn.id]: 3200,
+                  [goToUnitColumn.id]: (
+                    <IconButton onClick={() => handleGoToUnitPage(unit.id)}>
+                      <ArrowForwardOutlinedIcon sx={{ color: 'white' }} />
+                    </IconButton>
+                  ),
                   selected: selectedUnitIdsMap[unit.id],
                 }) as RowDataType
             );
