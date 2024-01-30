@@ -51,7 +51,7 @@ export const getUnitById = async (
   projectId: string,
   buildingId: number,
   unitId: string
-): Promise<Unit | null> => {
+): Promise<{ buildingModelPath: string | null; unit: Unit } | null> => {
   const project = await getProjectById(projectId);
 
   if (!project) {
@@ -66,7 +66,14 @@ export const getUnitById = async (
 
   const unit = building.units.find((item) => item.id === unitId);
 
-  return unit || null;
+  if (!unit) {
+    return null;
+  }
+
+  return {
+    buildingModelPath: building.modelPath,
+    unit,
+  };
 };
 
 export const saveUnit = async (

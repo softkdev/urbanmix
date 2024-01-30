@@ -1,6 +1,8 @@
 import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Button } from '@mui/material';
+import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Button, IconButton } from '@mui/material';
+
+import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 import { rowsByMenu } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/mockData';
@@ -28,38 +30,27 @@ import {
   leaseEndColumn,
   rentColumn,
   sqftColumn,
-  statusColumn,
   unitIdColumn,
-  firstNoticeColumn,
-  acceptedColumn,
-  brokerColumn,
-  dateSetColumn,
-  dateColumn,
-  inColumn,
-  rejectedColumn,
-  nameColumn,
-  noColumn,
-  outColumn,
-  secondNoticeColumn,
-  teamColumn,
-  totalColumn,
-  yesColumn,
   RowDataType,
   SubStateType,
+  goToUnitColumn,
 } from '@/components/LeaseLifecycleBar/config';
 import { useAuth } from '@/shared/context/AuthProvider';
 
+const subStatusColumns = [
+  unitIdColumn,
+  bedroomsColumn,
+  bathroomsColumn,
+  sqftColumn,
+  leaseEndColumn,
+  rentColumn,
+  goToUnitColumn,
+];
+const subStatusActionColumnIds: string[] = [goToUnitColumn.id];
+
 export const config: LeaseLifecycleBarConfig = {
-  columns: [
-    unitIdColumn,
-    bedroomsColumn,
-    bathroomsColumn,
-    sqftColumn,
-    leaseEndColumn,
-    rentColumn,
-    statusColumn,
-  ],
-  actionColumnIds: [statusColumn.id],
+  columns: subStatusColumns,
+  actionColumnIds: subStatusActionColumnIds,
   tableMode: 'standard',
   steps: [
     {
@@ -67,20 +58,14 @@ export const config: LeaseLifecycleBarConfig = {
       subSteps: [
         {
           id: NoticeSubState.SendRenewalOffer,
-          columns: [
-            unitIdColumn,
-            firstNoticeColumn,
-            secondNoticeColumn,
-            acceptedColumn,
-            rejectedColumn,
-          ],
-          actionColumnIds: [acceptedColumn.id, rejectedColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: NoticeSubState.ScheduleMoveOut,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
       ],
@@ -90,26 +75,26 @@ export const config: LeaseLifecycleBarConfig = {
       subSteps: [
         {
           id: InspectSubState.ScheduleInspection,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: InspectSubState.ConditionReport,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: InspectSubState.AssignGC,
-          columns: [unitIdColumn, nameColumn, inColumn, outColumn],
-          actionColumnIds: [inColumn.id, outColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: InspectSubState.ScheduleTurnoverStart,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
       ],
@@ -119,26 +104,26 @@ export const config: LeaseLifecycleBarConfig = {
       subSteps: [
         {
           id: TurnoverSubState.Start,
-          columns: [unitIdColumn, dateColumn, teamColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: TurnoverSubState.Complete,
-          columns: [unitIdColumn, dateColumn, teamColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: TurnoverSubState.Pay,
-          columns: [unitIdColumn, dateColumn, totalColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: TurnoverSubState.CompleteSignOff,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
       ],
@@ -148,38 +133,26 @@ export const config: LeaseLifecycleBarConfig = {
       subSteps: [
         {
           id: LeaseSubState.Publish,
-          columns: [
-            unitIdColumn,
-            dateColumn,
-            brokerColumn,
-            yesColumn,
-            noColumn,
-          ],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: LeaseSubState.Show,
-          columns: [
-            unitIdColumn,
-            dateColumn,
-            brokerColumn,
-            yesColumn,
-            noColumn,
-          ],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: LeaseSubState.SignContract,
-          columns: [unitIdColumn, dateColumn, rentColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
         {
           id: LeaseSubState.ScheduleMoveIn,
-          columns: [unitIdColumn, dateSetColumn, yesColumn, noColumn],
-          actionColumnIds: [yesColumn.id, noColumn.id],
+          columns: subStatusColumns,
+          actionColumnIds: subStatusActionColumnIds,
           tableMode: 'standard',
         },
       ],
@@ -192,6 +165,7 @@ export const config: LeaseLifecycleBarConfig = {
 };
 
 const Building = () => {
+  const navigate = useNavigate();
   const { projectId, buildingId } = useParams<{
     projectId: string;
     buildingId: string;
@@ -295,6 +269,13 @@ const Building = () => {
     [project]
   );
 
+  const handleGoToUnitPage = useCallback(
+    (unitId: string) => {
+      navigate(`/projects/${projectId}/${buildingId}/units/${unitId}`);
+    },
+    [buildingId, navigate, projectId]
+  );
+
   useEffect(() => {
     if (project && project.buildings.length > 0) {
       Object.values(LeaseLifecycle).forEach((v) => {
@@ -310,11 +291,45 @@ const Building = () => {
                 [sqftColumn.id]: unit.sqft,
                 [leaseEndColumn.id]: new Date(),
                 [rentColumn.id]: 3200,
-                [statusColumn.id]: Math.floor(Math.random() * 100),
+                [goToUnitColumn.id]: (
+                  <IconButton onClick={() => handleGoToUnitPage(unit.id)}>
+                    <ArrowForwardOutlinedIcon sx={{ color: 'white' }} />
+                  </IconButton>
+                ),
                 selected: selectedUnitIdsMap[unit.id],
               }) as RowDataType
           );
       });
+
+      [
+        NoticeSubState,
+        InspectSubState,
+        TurnoverSubState,
+        LeaseSubState,
+      ].forEach((subStateEnum) =>
+        Object.values(subStateEnum).forEach((v) => {
+          rowsByMenu[v as keyof typeof rowsByMenu] = project.buildings[0].units
+            .filter((unit) => unit.currentSubState === v)
+            .map(
+              (unit) =>
+                ({
+                  key: unit.id || unit.name,
+                  [unitIdColumn.id]: unit.name || unit.id,
+                  [bedroomsColumn.id]: unit.numBedrooms,
+                  [bathroomsColumn.id]: unit.numBathrooms,
+                  [sqftColumn.id]: unit.sqft,
+                  [leaseEndColumn.id]: new Date(),
+                  [rentColumn.id]: 3200,
+                  [goToUnitColumn.id]: (
+                    <IconButton onClick={() => handleGoToUnitPage(unit.id)}>
+                      <ArrowForwardOutlinedIcon sx={{ color: 'white' }} />
+                    </IconButton>
+                  ),
+                  selected: selectedUnitIdsMap[unit.id],
+                }) as RowDataType
+            );
+        })
+      );
 
       setLeaseLifecycle({
         mode: 'component',
@@ -340,6 +355,7 @@ const Building = () => {
     handleClickStatus,
     handleClickSubMenu,
     handleClickUnit,
+    handleGoToUnitPage,
     project,
     selectedUnitIdsMap,
     setLeaseLifecycle,
@@ -358,14 +374,22 @@ const Building = () => {
     return tempIds;
   }, [selectedUnitIdsMap]);
 
+  const containerClasses =
+    expandedStatus.length === 0 && subMenu === null
+      ? 'left-[250px] w-[calc(100%-250px)]'
+      : 'left-[1100px] w-[calc(100%-1100px)]';
+
   return (
     <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
-      <div className=" absolute left-1/2 mt-[140px] flex h-full w-1/2 items-center justify-start">
+      <div
+        className={`absolute mt-[140px] flex h-full w-auto min-w-[500px] items-center justify-start ${containerClasses}`}
+      >
         <Suspense fallback={<Loader title="Rendering building..." center />}>
           {project && project.buildings.length > 0 ? (
             <BuildingModel
               building={project?.buildings[0]}
               expandedStatus={expandedStatus}
+              subStatus={subMenu}
               selectedUnitIds={selectedUnitIds}
               onSelectUnit={handleClickUnit}
               onChangeUnitStatus={handleChangeUnitStatus}

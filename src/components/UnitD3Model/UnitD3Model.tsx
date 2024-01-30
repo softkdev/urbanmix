@@ -25,17 +25,18 @@ const mockUnitMeshId = 'apt_10d';
 
 type UnitD3ModelProps = {
   unit: Unit;
+  buildingModelPath: string;
 };
 
-export function UnitD3Model({ unit }: UnitD3ModelProps) {
+export function UnitD3Model({ unit, buildingModelPath }: UnitD3ModelProps) {
   const ref = useRef<D3ModelHandle>(null);
   const orbitRef = useRef<OrbitControlsImpl>(null);
 
   const [target, setTarget] = useState<[number, number, number]>([0, 0, 0]);
 
-  const moveCameraToTarget = useCallback(() => {
+  const moveCameraToTarget = useCallback((meshId: string) => {
     if (ref.current && orbitRef.current) {
-      const mesh = ref.current.getMeshById(mockUnitMeshId);
+      const mesh = ref.current.getMeshById(meshId);
 
       if (!mesh) {
         return;
@@ -72,22 +73,22 @@ export function UnitD3Model({ unit }: UnitD3ModelProps) {
       orbitRef.current.setPolarAngle(Math.PI / 3);
     } else {
       setTimeout(() => {
-        moveCameraToTarget();
+        moveCameraToTarget(meshId);
       }, 0);
     }
   }, []);
 
   useEffect(() => {
     setTimeout(() => {
-      moveCameraToTarget();
+      moveCameraToTarget(unit.meshId ? unit.meshId : mockUnitMeshId);
     }, 0);
-  }, [moveCameraToTarget]);
+  }, [moveCameraToTarget, unit.meshId]);
 
   const meshMaterialMap = useMemo(
     () => ({
-      [mockUnitMeshId]: materials.regular,
+      [unit.meshId ? unit.meshId : mockUnitMeshId]: materials.regular,
     }),
-    []
+    [unit.meshId]
   );
 
   const outlineColor = useMemo(() => {
@@ -112,10 +113,10 @@ export function UnitD3Model({ unit }: UnitD3ModelProps) {
       <Canvas>
         <D3Model
           ref={ref}
-          url={unit.modelPath || staticAsset}
+          url={unit.meshId ? buildingModelPath : staticAsset}
           meshMaterialMap={meshMaterialMap}
           mode="hardTransparent"
-          selectedMeshIds={[mockUnitMeshId]}
+          selectedMeshIds={[unit.meshId ? unit.meshId : mockUnitMeshId]}
           outlineColor={outlineColor}
         />
 
