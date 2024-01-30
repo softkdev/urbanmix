@@ -36,12 +36,12 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 import { useLoading } from '@/shared/context/UIContextProvider';
 
 import { FileUploadButton } from '@/components/FileUploadButton/FileUploadButton';
+import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
 
 import { D3Model } from '../D3Model/D3Model';
 import ModelParameters from './ModelParamers';
 import { IdAutocomplete } from './IdAutocomplete';
 import { UnitTable } from './UnitTable';
-import { ConfirmButttons } from './ConfirmButtons';
 import { Loader } from '../Loader/Loader';
 
 import { materials } from '../D3Model/materials';
@@ -673,7 +673,7 @@ export default function BuildingModelEdit({
           ) : null}
         </Stack>
 
-        <ConfirmButttons
+        <ConfirmButtons
           confirm={{
             label: 'Save',
             onClick: handleSave,

@@ -7,16 +7,9 @@ import {
   Stack,
 } from '@mui/material';
 
-import {
-  LeaseLifecycle,
-  NoticeSubState,
-  InspectSubState,
-  TurnoverSubState,
-  LeaseSubState,
-  DoneSubState,
-} from '@/shared/enums';
+import { LeaseLifecycle } from '@/shared/enums';
 
-import { LeaseLifecycleBarConfig, RowDataType } from './config';
+import { LeaseLifecycleBarConfig, RowDataType, SubStateType } from './config';
 import LeaseLifecycleTable from './LeaseLifecycleTable/LeaseLifecycleTable';
 import LeaseStatusItem, {
   bgColorsByLeaseLifecycle,
@@ -42,29 +35,13 @@ const bgColors: Record<LeaseLifecycle, string> = {
   DONE: 'rgba(255, 255, 255, 0.80)',
 };
 
-export type SubMenuType =
-  | NoticeSubState
-  | InspectSubState
-  | TurnoverSubState
-  | LeaseSubState
-  | DoneSubState;
-
 type AccordionLeaseLifecycleBarProps = {
   config: LeaseLifecycleBarConfig;
-  rowsByMenu: Record<
-    | NoticeSubState
-    | InspectSubState
-    | TurnoverSubState
-    | LeaseSubState
-    | LeaseLifecycle,
-    RowDataType[]
-  >;
+  rowsByMenu: Record<SubStateType | LeaseLifecycle, RowDataType[]>;
   expandedStatus: LeaseLifecycle[];
-  subMenu: SubMenuType | null;
+  subMenu: SubStateType | null;
   onClickStatus(menu: LeaseLifecycle): void;
-  onClickSubStatus(
-    subMenu: NoticeSubState | InspectSubState | TurnoverSubState | LeaseSubState
-  ): void;
+  onClickSubStatus(subMenu: SubStateType): void;
   onClickRow?(rowId: string): void;
 };
 

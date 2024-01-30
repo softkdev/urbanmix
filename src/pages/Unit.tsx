@@ -10,9 +10,7 @@ import {
 } from '@mui/material';
 import { SelectChangeEvent } from '@mui/material/Select';
 
-import AccordionLeaseLifecycleBar, {
-  SubMenuType,
-} from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
+import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
@@ -31,16 +29,19 @@ import {
   InspectSubState,
   TurnoverSubState,
   LeaseSubState,
+  DoneSubState,
 } from '@/shared/enums';
 import {
   RowDataType,
   headlessColumn,
   LeaseLifecycleBarConfig,
+  SubStateType,
 } from '@/components/LeaseLifecycleBar/config';
 import {
   useScheduleInspectionRows,
   useScheduleMoveOutRows,
   useSendRenewalOfferRows,
+  useConditionReportRows,
   useScheduleTurnoverRows,
 } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/ComponentRows';
 
@@ -189,7 +190,7 @@ const UnitPage = () => {
   );
 
   const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
-  const [subMenu, setSubMenu] = useState<SubMenuType | null>(null);
+  const [subMenu, setSubMenu] = useState<SubStateType | null>(null);
 
   const handleChangeUnit = useCallback(
     async (newUnit: Unit) => {
@@ -256,44 +257,47 @@ const UnitPage = () => {
     handleChangeUnit,
     handleChangeInspection
   );
+  const conditionReportRows = useConditionReportRows(
+    subMenu === InspectSubState.ConditionReport,
+    unit,
+    inspection,
+    handleChangeUnit,
+    handleChangeInspection
+  );
   const scheduleTurnoverRows = useScheduleTurnoverRows(unit, handleChangeUnit);
 
-  const rowsByMenu: Record<
-    | NoticeSubState
-    | InspectSubState
-    | TurnoverSubState
-    | LeaseSubState
-    | LeaseLifecycle,
-    RowDataType[]
-  > = useMemo(
-    () => ({
-      [LeaseLifecycle.NOTICE]: [],
-      [NoticeSubState.SendRenewalOffer]: sendRenewalOfferRows,
-      [NoticeSubState.ScheduleMoveOut]: scheduleMoveOutRows,
-      [LeaseLifecycle.INSPECT]: [],
-      [InspectSubState.ScheduleInspection]: scheduleInspectionRows,
-      [InspectSubState.ConditionReport]: [],
-      [InspectSubState.AssignGC]: [],
-      [InspectSubState.ScheduleTurnoverStart]: scheduleTurnoverRows,
-      [LeaseLifecycle.TURNOVER]: [],
-      [TurnoverSubState.Start]: [],
-      [TurnoverSubState.Complete]: [],
-      [TurnoverSubState.Pay]: [],
-      [TurnoverSubState.CompleteSignOff]: [],
-      [LeaseLifecycle.LEASE]: [],
-      [LeaseSubState.Publish]: [],
-      [LeaseSubState.Show]: [],
-      [LeaseSubState.SignContract]: [],
-      [LeaseSubState.ScheduleMoveIn]: [],
-      [LeaseLifecycle.DONE]: [],
-    }),
-    [
-      scheduleInspectionRows,
-      scheduleMoveOutRows,
-      scheduleTurnoverRows,
-      sendRenewalOfferRows,
-    ]
-  );
+  const rowsByMenu: Record<SubStateType | LeaseLifecycle, RowDataType[]> =
+    useMemo(
+      () => ({
+        [LeaseLifecycle.NOTICE]: [],
+        [NoticeSubState.SendRenewalOffer]: sendRenewalOfferRows,
+        [NoticeSubState.ScheduleMoveOut]: scheduleMoveOutRows,
+        [LeaseLifecycle.INSPECT]: [],
+        [InspectSubState.ScheduleInspection]: scheduleInspectionRows,
+        [InspectSubState.ConditionReport]: conditionReportRows,
+        [InspectSubState.AssignGC]: [],
+        [InspectSubState.ScheduleTurnoverStart]: scheduleTurnoverRows,
+        [LeaseLifecycle.TURNOVER]: [],
+        [TurnoverSubState.Start]: [],
+        [TurnoverSubState.Complete]: [],
+        [TurnoverSubState.Pay]: [],
+        [TurnoverSubState.CompleteSignOff]: [],
+        [LeaseLifecycle.LEASE]: [],
+        [LeaseSubState.Publish]: [],
+        [LeaseSubState.Show]: [],
+        [LeaseSubState.SignContract]: [],
+        [LeaseSubState.ScheduleMoveIn]: [],
+        [LeaseLifecycle.DONE]: [],
+        [DoneSubState.Occupied]: [],
+      }),
+      [
+        conditionReportRows,
+        scheduleInspectionRows,
+        scheduleMoveOutRows,
+        scheduleTurnoverRows,
+        sendRenewalOfferRows,
+      ]
+    );
 
   useEffect(() => {
     if (projectId && buildingId && unitId) {
@@ -351,7 +355,7 @@ const UnitPage = () => {
     });
   }, []);
 
-  const handleClickSubMenu = useCallback((subMenuInput: SubMenuType) => {
+  const handleClickSubMenu = useCallback((subMenuInput: SubStateType) => {
     setSubMenu((prev) => (prev !== subMenuInput ? subMenuInput : null));
   }, []);
 

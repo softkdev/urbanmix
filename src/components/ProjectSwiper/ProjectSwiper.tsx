@@ -8,19 +8,9 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 import { LeaseLifecycle } from '@/shared/enums';
 import { Project } from '@/shared/interfaces/Project';
 import { getAllProjects } from '@/shared/data/data_connector';
+import { hexToRgb } from '@/helpers/common';
 
 import ProjectSlide, { filterColors } from './ProjectSlide';
-
-function hexToRgb(hex: string) {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result
-    ? {
-        r: parseInt(result[1], 16),
-        g: parseInt(result[2], 16),
-        b: parseInt(result[3], 16),
-      }
-    : null;
-}
 
 type ProjectSwiperProps = {
   filter?: LeaseLifecycle;

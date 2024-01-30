@@ -11,7 +11,7 @@ export type ConfirmButtonsProps = {
   cancel: ButtonType;
 };
 
-export function ConfirmButttons({ confirm, cancel }: ConfirmButtonsProps) {
+export function ConfirmButtons({ confirm, cancel }: ConfirmButtonsProps) {
   const { onClick: clickConfirm } = confirm;
   const { onClick: clickCancel } = cancel;
 
@@ -36,7 +36,7 @@ export function ConfirmButttons({ confirm, cancel }: ConfirmButtonsProps) {
         variant="outlined"
         onClick={clickCancel}
         color="secondary"
-        className="bg-white"
+        className="bg-transparent"
         fullWidth
         disabled={confirm.disabled}
       >
