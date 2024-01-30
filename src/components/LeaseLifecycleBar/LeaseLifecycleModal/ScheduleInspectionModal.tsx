@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Stack, Button, Typography, Avatar } from '@mui/material';
 
 import { InspectSubState, LeaseLifecycle } from '@/shared/enums';
-import { ConditionReportItem } from '@/shared/interfaces/Project';
+import { ConditionReportItem, Unit } from '@/shared/interfaces/Project';
 
 import { User } from '@/components/shared/Icons/User';
 
@@ -21,6 +21,24 @@ const BedRoomItems = [
   'Closets and storage',
   'Electrical',
   'Smoke Detectors',
+];
+const StudioRoomItems = [
+  'Floor',
+  'Walls',
+  'Ceiling',
+  'Windows',
+  'Doors',
+  'Closets and storage',
+  'Electrical',
+  'Smoke Detectors',
+  'Cabinets and counter',
+  'Hot water heater',
+  'Appliances',
+  'HVAC',
+  'Washing Machine',
+  'Dryer',
+  'Intercom / Doorbell',
+  'Balcony / Deck / Patio',
 ];
 const BathRoomItems = [
   'Floor',
@@ -62,47 +80,74 @@ const LivingRoom = [
   'Balcony/Deck/Patio',
 ];
 
-export const conditionReportItemTemplate: ConditionReportItem[] = [
-  ...BedRoomItems.map((name) => ({
-    name,
-    roomType: 'Bed Room',
-    condition: false,
-    amount: 0,
-    quality: 0,
-    notes: [],
-    images: [],
-  })),
-  ...BathRoomItems.map((name) => ({
-    name,
-    roomType: 'Bath Room',
-    condition: false,
-    amount: 0,
-    quality: 0,
-    notes: [],
-    images: [],
-  })),
-  ...Kitchen.map((name) => ({
-    name,
-    roomType: 'Kitchen',
-    condition: false,
-    amount: 0,
-    quality: 0,
-    notes: [],
-    images: [],
-  })),
-  ...LivingRoom.map((name) => ({
-    name,
-    roomType: 'Living Room',
-    condition: false,
-    amount: 0,
-    quality: 0,
-    notes: [],
-    images: [],
-  })),
-];
+export function getConditionReportItemTemplate(
+  bedrooms: number
+): ConditionReportItem[] {
+  if (bedrooms === 0) {
+    return [
+      ...StudioRoomItems.map((name) => ({
+        name,
+        roomType: 'Studio',
+        condition: false,
+        amount: 0,
+        quality: 0,
+        notes: [],
+        images: [],
+      })),
+      ...BathRoomItems.map((name) => ({
+        name,
+        roomType: 'Bath Room',
+        condition: false,
+        amount: 0,
+        quality: 0,
+        notes: [],
+        images: [],
+      })),
+    ];
+  }
+
+  return [
+    ...BedRoomItems.map((name) => ({
+      name,
+      roomType: 'Bed Room',
+      condition: false,
+      amount: 0,
+      quality: 0,
+      notes: [],
+      images: [],
+    })),
+    ...BathRoomItems.map((name) => ({
+      name,
+      roomType: 'Bath Room',
+      condition: false,
+      amount: 0,
+      quality: 0,
+      notes: [],
+      images: [],
+    })),
+    ...Kitchen.map((name) => ({
+      name,
+      roomType: 'Kitchen',
+      condition: false,
+      amount: 0,
+      quality: 0,
+      notes: [],
+      images: [],
+    })),
+    ...LivingRoom.map((name) => ({
+      name,
+      roomType: 'Living Room',
+      condition: false,
+      amount: 0,
+      quality: 0,
+      notes: [],
+      images: [],
+    })),
+  ];
+}
 
 export type ScheduleInspectionModalProps = {
-  unitName: string;
+  unit: Unit;
   open: boolean;
   anchorEl: HTMLElement | null;
   onClose(): void;
@@ -116,7 +161,7 @@ export type ScheduleInspectionModalProps = {
 };
 
 export function ScheduleInspectionModal({
-  unitName,
+  unit,
   open,
   anchorEl,
   onClose,
@@ -136,14 +181,14 @@ export function ScheduleInspectionModal({
   };
 
   const handleFillTemplate = () => {
-    setTemplate(conditionReportItemTemplate);
+    setTemplate(getConditionReportItemTemplate(unit.numBedrooms));
   };
 
   return (
     <LeaseLifecycleModalContainer
       state={LeaseLifecycle.INSPECT}
       subState={InspectSubState.ScheduleInspection}
-      unitName={unitName}
+      unitName={unit.name || ''}
       open={open}
       anchorEl={anchorEl}
       onClose={onClose}
