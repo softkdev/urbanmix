@@ -1,6 +1,8 @@
 import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Button } from '@mui/material';
+import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Button, IconButton } from '@mui/material';
+
+import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
 
 import AccordionLeaseLifecycleBar, {
   SubMenuType,
@@ -32,6 +34,7 @@ import {
   sqftColumn,
   unitIdColumn,
   RowDataType,
+  goToUnitColumn,
 } from '@/components/LeaseLifecycleBar/config';
 import { useAuth } from '@/shared/context/AuthProvider';
 
@@ -42,8 +45,9 @@ const subStatusColumns = [
   sqftColumn,
   leaseEndColumn,
   rentColumn,
+  goToUnitColumn,
 ];
-const subStatusActionColumnIds: string[] = [];
+const subStatusActionColumnIds: string[] = [goToUnitColumn.id];
 
 export const config: LeaseLifecycleBarConfig = {
   columns: subStatusColumns,
@@ -162,6 +166,7 @@ export const config: LeaseLifecycleBarConfig = {
 };
 
 const Building = () => {
+  const navigate = useNavigate();
   const { projectId, buildingId } = useParams<{
     projectId: string;
     buildingId: string;
@@ -265,6 +270,13 @@ const Building = () => {
     [project]
   );
 
+  const handleGoToUnitPage = useCallback(
+    (unitId: string) => {
+      navigate(`/projects/${projectId}/${buildingId}/units/${unitId}`);
+    },
+    [buildingId, navigate, projectId]
+  );
+
   useEffect(() => {
     if (project && project.buildings.length > 0) {
       Object.values(LeaseLifecycle).forEach((v) => {
@@ -280,6 +292,11 @@ const Building = () => {
                 [sqftColumn.id]: unit.sqft,
                 [leaseEndColumn.id]: new Date(),
                 [rentColumn.id]: 3200,
+                [goToUnitColumn.id]: (
+                  <IconButton onClick={() => handleGoToUnitPage(unit.id)}>
+                    <ArrowForwardOutlinedIcon sx={{ color: 'white' }} />
+                  </IconButton>
+                ),
                 selected: selectedUnitIdsMap[unit.id],
               }) as RowDataType
           );
@@ -334,6 +351,7 @@ const Building = () => {
     handleClickStatus,
     handleClickSubMenu,
     handleClickUnit,
+    handleGoToUnitPage,
     project,
     selectedUnitIdsMap,
     setLeaseLifecycle,

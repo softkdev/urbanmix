@@ -30,7 +30,7 @@ interface D3ModelProps {
     hidden: number;
     strength: number;
   };
-  mode: 'standard' | 'transparent';
+  mode: 'standard' | 'transparent' | 'hardTransparent';
 }
 
 export const D3Model = forwardRef<D3ModelHandle, D3ModelProps>(
@@ -97,6 +97,8 @@ export const D3Model = forwardRef<D3ModelHandle, D3ModelProps>(
           oMesh.material = meshMaterialMap[meshId];
         } else if (mode === 'transparent') {
           oMesh.material = materials.regularTrans;
+        } else if (mode === 'hardTransparent') {
+          oMesh.material = materials.hardTrans;
         } else {
           oMesh.material = materials.regular;
         }

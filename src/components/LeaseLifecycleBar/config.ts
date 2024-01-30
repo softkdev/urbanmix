@@ -153,3 +153,10 @@ export const headlessColumn: Column = columnGenerator(
   100,
   'component'
 );
+
+export const goToUnitColumn: Column = columnGenerator(
+  'goToUnitColumn',
+  '',
+  50,
+  'component'
+);
