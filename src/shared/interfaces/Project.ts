@@ -22,11 +22,13 @@ export type Show = {
 export type ConditionReportItem = {
   name: string;
   roomType: string;
-  condition: boolean;
+  condition: boolean | null;
   amount: number;
   quality: number;
-  notes: string[];
-  images: string[];
+  notes: {
+    text: string;
+    image: string;
+  }[];
 };
 
 export type Inspection = {
