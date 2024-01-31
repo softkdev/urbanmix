@@ -16,7 +16,7 @@ import { AppContextProvider } from '@/shared/context/AppContextProvider';
 
 const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
   const { leaseLifecycle } = useUIContext();
-  const { setInspectMode } = useContext(AppContextProvider);
+  const { inspectMode, setInspectMode } = useContext(AppContextProvider);
 
   const [scrollbar, setScrollbar] = useState(false);
 
@@ -39,7 +39,12 @@ const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
   const component = useMemo(() => {
     switch (leaseLifecycle.mode) {
       case 'standard': {
-        return <LeaseLifecycleBar onChange={setInspectMode} />;
+        return (
+          <LeaseLifecycleBar
+            selectedFilter={inspectMode}
+            onChange={setInspectMode}
+          />
+        );
       }
       case 'none': {
         return null;
@@ -48,10 +53,20 @@ const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
         return leaseLifecycle.component;
       }
       default: {
-        return <LeaseLifecycleBar onChange={setInspectMode} />;
+        return (
+          <LeaseLifecycleBar
+            selectedFilter={inspectMode}
+            onChange={setInspectMode}
+          />
+        );
       }
     }
-  }, [leaseLifecycle, setInspectMode]);
+  }, [
+    inspectMode,
+    leaseLifecycle.component,
+    leaseLifecycle.mode,
+    setInspectMode,
+  ]);
 
   const sidebarClasses = scrollbar ? 'top-[120px]' : 'top-1/2 -translate-y-1/2';
 

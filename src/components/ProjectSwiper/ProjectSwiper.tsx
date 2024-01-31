@@ -35,7 +35,6 @@ const ProjectSwiper = ({ filter }: ProjectSwiperProps) => {
 
     getAllProjects().then((value) => {
       if (value && value.length > 0) {
-        console.log(value);
         setProjects(value);
       } else {
         showAlert('Building not exists!', 'error');
