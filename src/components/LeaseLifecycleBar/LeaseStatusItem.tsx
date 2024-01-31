@@ -9,6 +9,14 @@ export const colorsByLeaseLifecycle: Record<LeaseLifecycle, string> = {
   DONE: '#D9D9D9',
 };
 
+export const bgColorsEndByLeaseLifeycycle: Record<LeaseLifecycle, string> = {
+  NOTICE: 'rgba(255,255,255,0.2)',
+  INSPECT: 'rgba(205, 49, 133, 0.2)',
+  TURNOVER: 'rgba(248, 190, 28, 0.2)',
+  LEASE: 'rgba(113, 220, 109, 0.2)',
+  DONE: 'rgba(255,255,255,0.2)',
+};
+
 export const bgColorsByLeaseLifecycle: Record<LeaseLifecycle, string> = {
   NOTICE:
     'linear-gradient(90deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.2) 100%)',

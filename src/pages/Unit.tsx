@@ -220,6 +220,10 @@ const UnitPage = () => {
     [buildingId, createLoading, projectId, showAlert, unitId]
   );
 
+  const handleCleanSubMenu = useCallback(() => {
+    setSubMenu(null);
+  }, []);
+
   const handleChangeInspection = useCallback(
     async (newInspection: Inspection) => {
       if (!projectId || !unitId) {
@@ -262,7 +266,8 @@ const UnitPage = () => {
     unit,
     inspection,
     handleChangeUnit,
-    handleChangeInspection
+    handleChangeInspection,
+    handleCleanSubMenu
   );
   const scheduleTurnoverRows = useScheduleTurnoverRows(unit, handleChangeUnit);
 
