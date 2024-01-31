@@ -1,16 +1,14 @@
-import { useState } from 'react';
-import { Stack, Button, Typography, Avatar } from '@mui/material';
+import { useState, SyntheticEvent } from 'react';
+import { Stack, Typography } from '@mui/material';
 
 import { InspectSubState, LeaseLifecycle } from '@/shared/enums';
 import { ConditionReportItem } from '@/shared/interfaces/Project';
 
-import { User } from '@/components/shared/Icons/User';
-
+import { Autocomplete } from '@/components/shared/Autocomplete/Autocomplete';
 import { Calendar } from '@/components/shared/Calendar/Calendar';
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
 
 import { LeaseLifecycleModalContainer } from './LeaseLifecycleModalContainer';
-import { colorsByLeaseLifecycle } from '../LeaseStatusItem';
 
 const BedRoomItems = [
   'Floor',
@@ -101,114 +99,103 @@ export const conditionReportItemTemplate: ConditionReportItem[] = [
   })),
 ];
 
+const mockInspectors = [
+  'Mark Newman',
+  'Michell Stern',
+  'Mike Gibbons',
+  'Molly Carrol',
+];
+
 export type ScheduleInspectionModalProps = {
-  unitName: string;
   open: boolean;
-  anchorEl: HTMLElement | null;
+  anchorPosition: { left: number; top: number };
   onClose(): void;
   onPickInspection({
     scheduledDate,
     template,
+    inspectorId,
   }: {
     scheduledDate: Date;
     template: ConditionReportItem[];
+    inspectorId: string;
   }): void;
 };
 
 export function ScheduleInspectionModal({
-  unitName,
   open,
-  anchorEl,
+  anchorPosition,
   onClose,
   onPickInspection,
 }: ScheduleInspectionModalProps) {
-  const [value, setValue] = useState<Date | null>(new Date());
-  const [template, setTemplate] = useState<ConditionReportItem[] | null>(null);
+  const [scheduledDate, setScheduledDate] = useState<Date | null>(new Date());
+  const [inspector, setInspector] = useState<string | null>(null);
+  const [inputValue, setInputValue] = useState('');
 
   const handlePickInspection = () => {
-    if (value && template) {
+    if (scheduledDate && inspector) {
       onPickInspection({
-        scheduledDate: value,
-        template,
+        scheduledDate,
+        template: conditionReportItemTemplate,
+        inspectorId: inspector,
       });
       onClose();
     }
   };
 
-  const handleFillTemplate = () => {
-    setTemplate(conditionReportItemTemplate);
+  const handleChangeInspection = (
+    _event: SyntheticEvent<Element, Event>,
+    value: string | null
+  ) => {
+    setInspector(value);
+  };
+
+  const handleChangeFilter = (
+    _event: SyntheticEvent<Element, Event>,
+    newInputValue: string
+  ) => {
+    setInputValue(newInputValue);
   };
 
   return (
     <LeaseLifecycleModalContainer
       state={LeaseLifecycle.INSPECT}
-      subState={InspectSubState.ScheduleInspection}
-      unitName={unitName}
       open={open}
-      anchorEl={anchorEl}
+      anchorPosition={anchorPosition}
       onClose={onClose}
+      headComponent={
+        <Stack gap="18px">
+          <Typography variant="h4" className="uppercase text-white">
+            {InspectSubState.ScheduleInspection}
+          </Typography>
+          <Typography variant="caption" className="text-white">
+            Pick a date:
+          </Typography>
+        </Stack>
+      }
     >
-      <Calendar value={value} onChange={setValue} />
+      <div className="-m-[20px]">
+        <Calendar value={scheduledDate} onChange={setScheduledDate} />
+      </div>
 
-      <Typography variant="h5" color="text.white" className="text-center">
-        To create an Inspection form you can
-      </Typography>
-
-      <Stack
-        direction="row"
-        justifyContent="space-around"
-        alignItems="center"
-        gap="16px"
-      >
-        <Button
-          variant="contained"
-          color="secondary"
-          className=" bg-[rgba(245,40,169,0.60)]"
-          fullWidth
-          disabled
-        >
-          Upload file
-        </Button>
-        <Button
-          variant="contained"
-          color="secondary"
-          className=" bg-[rgba(245,40,169,0.60)]"
-          fullWidth
-          onClick={handleFillTemplate}
-        >
-          Use template
-        </Button>
-      </Stack>
-
-      <Stack>
+      <Stack gap="8px" alignItems="flex-start">
         <Typography variant="caption2" className="text-center text-[#F4F5FB]">
-          Great,
+          Assign inspector:
         </Typography>
-        <Typography variant="caption2" className="text-center text-[#F4F5FB]">
-          Now all you have to do is
-        </Typography>
+        <Autocomplete
+          value={inspector}
+          onChange={handleChangeInspection}
+          inputValue={inputValue}
+          onInputChange={handleChangeFilter}
+          options={mockInspectors}
+          fullWidth
+        />
       </Stack>
-
-      <Typography variant="h5" color="text.white" className="text-center">
-        Assign Inspector
-      </Typography>
-
-      <Avatar
-        sx={{
-          width: '50px',
-          height: '50px',
-          background: colorsByLeaseLifecycle[LeaseLifecycle.INSPECT],
-          margin: '0 auto',
-        }}
-      >
-        <User sx={{ fontSize: 24 }} viewBox="0 0 32 32" />
-      </Avatar>
 
       <ConfirmButtons
         confirm={{
-          label: 'Choose',
+          label: 'Schedule',
           onClick: handlePickInspection,
-          disabled: value === null,
+          disabled: inspector === null || scheduledDate === null,
         }}
         cancel={{
           label: 'Cancel',

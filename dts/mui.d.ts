@@ -11,6 +11,7 @@ declare module '@mui/material' {
     captionMedium: React.CSSProperties;
     captionLight: React.CSSProperties;
     caption2: React.CSSProperties;
+    caption3: React.CSSProperties;
     metadataBold: React.CSSProperties;
     metadataMedium: React.CSSProperties;
   }
@@ -21,6 +22,7 @@ declare module '@mui/material' {
     captionMedium?: React.CSSProperties;
     captionLight?: React.CSSProperties;
     caption2?: React.CSSProperties;
+    caption3?: React.CSSProperties;
     metadataBold?: React.CSSProperties;
     metadataMedium?: React.CSSProperties;
   }
@@ -31,6 +33,7 @@ declare module '@mui/material' {
     captionMedium: true;
     captionLight: true;
     caption2: true;
+    caption3: true;
     metadataBold: true;
     metadataMedium: true;
   }
