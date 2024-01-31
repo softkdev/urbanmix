@@ -241,17 +241,21 @@ export function DateRow({
 
 export function ScheduleInspectionRow({
   unit,
+  inspection,
   date,
   onPickInspection,
 }: {
   unit: Unit;
+  inspection: Inspection | null;
   date?: Date | null;
   onPickInspection({
     scheduledDate,
     template,
+    inspectorId,
   }: {
     scheduledDate: Date;
     template: ConditionReportItem[];
+    inspectorId: string;
   }): void;
 }) {
   const [anchorPosition, setAnchorPosition] = useState<{
@@ -308,6 +312,7 @@ export function ScheduleInspectionRow({
         open={anchorOpen}
         anchorPosition={anchorPosition}
         unit={unit}
+        inspection={inspection}
         onClose={handleClose}
         onPickInspection={onPickInspection}
       />
@@ -558,6 +563,7 @@ export function useScheduleInspectionRows(
       [headlessColumn.id]: (
         <ScheduleInspectionRow
           unit={unit}
+          inspection={inspection}
           date={convertPseudoDateToRealDate(inspection?.scheduledDate)}
           onPickInspection={handlePickInspection}
         />

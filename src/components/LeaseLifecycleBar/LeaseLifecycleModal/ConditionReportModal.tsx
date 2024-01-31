@@ -79,6 +79,8 @@ export function ConditionReportModal({
           justifyContent="flex-end"
           gap="24px"
         />
+
+        <br />
       </Stack>
     </LeaseLifecycleModalContainer>
   );

@@ -63,7 +63,7 @@ export function ConditionReportAccordion({
 
           {conditionReports.map((conditionReport) => (
             <ConditionReportItemAccordion
-              key={conditionReport.name}
+              key={conditionReport.id}
               conditionReport={conditionReport}
             />
           ))}

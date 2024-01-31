@@ -20,6 +20,7 @@ export type Show = {
 };
 
 export type ConditionReportItem = {
+  id: string;
   name: string;
   roomType: string;
   condition: boolean | null;

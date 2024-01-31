@@ -1,8 +1,13 @@
 import { useState, SyntheticEvent } from 'react';
 import { Stack, Typography } from '@mui/material';
+import { v4 as uuidv4 } from 'uuid';
 
 import { InspectSubState, LeaseLifecycle } from '@/shared/enums';
-import { ConditionReportItem, Unit } from '@/shared/interfaces/Project';
+import {
+  ConditionReportItem,
+  Unit,
+  Inspection,
+} from '@/shared/interfaces/Project';
 
 import { Autocomplete } from '@/components/shared/Autocomplete/Autocomplete';
 import { Calendar } from '@/components/shared/Calendar/Calendar';
@@ -79,67 +84,92 @@ const LivingRoom = [
 ];
 
 export function getConditionReportItemTemplate(
-  bedrooms: number
+  bedrooms: number,
+  bathrooms: number
 ): ConditionReportItem[] {
   if (bedrooms === 0) {
     return [
       ...StudioRoomItems.map((name) => ({
+        id: uuidv4(),
         name,
         roomType: 'Studio',
         condition: false,
         amount: 0,
         quality: 0,
         notes: [],
-        images: [],
       })),
-      ...BathRoomItems.map((name) => ({
-        name,
-        roomType: 'Bath Room',
-        condition: false,
-        amount: 0,
-        quality: 0,
-        notes: [],
-        images: [],
-      })),
+      ...BathRoomItems.map((name) => {
+        const arr: ConditionReportItem[] = [];
+
+        for (let i = 0; i < bathrooms; i += 1) {
+          arr.push({
+            id: uuidv4(),
+            name,
+            roomType: 'Bath Room',
+            condition: false,
+            amount: 0,
+            quality: 0,
+            notes: [],
+          });
+        }
+
+        return arr;
+      }).reduce((acc, arr) => [...acc, ...arr], []),
     ];
   }
 
   return [
-    ...BedRoomItems.map((name) => ({
-      name,
-      roomType: 'Bed Room',
-      condition: false,
-      amount: 0,
-      quality: 0,
-      notes: [],
-      images: [],
-    })),
-    ...BathRoomItems.map((name) => ({
-      name,
-      roomType: 'Bath Room',
-      condition: false,
-      amount: 0,
-      quality: 0,
-      notes: [],
-      images: [],
-    })),
+    ...BedRoomItems.map((name) => {
+      const arr: ConditionReportItem[] = [];
+
+      for (let i = 0; i < bedrooms; i += 1) {
+        arr.push({
+          id: uuidv4(),
+          name,
+          roomType: 'Bed Room',
+          condition: false,
+          amount: 0,
+          quality: 0,
+          notes: [],
+        });
+      }
+
+      return arr;
+    }).reduce((acc, arr) => [...acc, ...arr], []),
+    ...BathRoomItems.map((name) => {
+      const arr: ConditionReportItem[] = [];
+
+      for (let i = 0; i < bathrooms; i += 1) {
+        arr.push({
+          id: uuidv4(),
+          name,
+          roomType: 'Bath Room',
+          condition: false,
+          amount: 0,
+          quality: 0,
+          notes: [],
+        });
+      }
+
+      return arr;
+    }).reduce((acc, arr) => [...acc, ...arr], []),
     ...Kitchen.map((name) => ({
+      id: uuidv4(),
       name,
       roomType: 'Kitchen',
       condition: false,
       amount: 0,
       quality: 0,
       notes: [],
-      images: [],
     })),
     ...LivingRoom.map((name) => ({
+      id: uuidv4(),
       name,
       roomType: 'Living Room',
       condition: false,
       amount: 0,
       quality: 0,
       notes: [],
-      images: [],
     })),
   ];
 }
@@ -153,6 +183,7 @@ const mockInspectors = [
 
 export type ScheduleInspectionModalProps = {
   unit: Unit;
+  inspection: Inspection | null;
   open: boolean;
   anchorPosition: { left: number; top: number };
   onClose(): void;
@@ -169,20 +200,26 @@ export type ScheduleInspectionModalProps = {
 
 export function ScheduleInspectionModal({
   unit,
+  inspection,
   open,
   anchorPosition,
   onClose,
   onPickInspection,
 }: ScheduleInspectionModalProps) {
   const [scheduledDate, setScheduledDate] = useState<Date | null>(new Date());
-  const [inspector, setInspector] = useState<string | null>(null);
+  const [inspector, setInspector] = useState<string | null>(
+    inspection ? inspection.inspectorId : null
+  );
   const [inputValue, setInputValue] = useState('');
 
   const handlePickInspection = () => {
     if (scheduledDate && inspector) {
       onPickInspection({
         scheduledDate,
-        template: getConditionReportItemTemplate(unit.numBedrooms),
+        template: getConditionReportItemTemplate(
+          unit.numBedrooms,
+          unit.numBathrooms
+        ),
         inspectorId: inspector,
       });
       onClose();
