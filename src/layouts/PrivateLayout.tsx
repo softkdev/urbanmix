@@ -27,7 +27,7 @@ const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
 
     if (elem) {
       new ResizeObserver(() => {
-        if (elem?.offsetHeight >= window.innerHeight - 600) {
+        if (elem?.offsetHeight >= window.innerHeight - 450) {
           setScrollbar(true);
         } else {
           setScrollbar(false);
@@ -53,7 +53,9 @@ const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
     }
   }, [leaseLifecycle, setInspectMode]);
 
-  const sidebarClasses = scrollbar ? 'top-[120px]' : 'top-1/2 -translate-y-1/2';
+  const sidebarClasses = scrollbar
+    ? 'top-[120px]'
+    : 'top-1/2 -translate-y-[70%]';
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden">

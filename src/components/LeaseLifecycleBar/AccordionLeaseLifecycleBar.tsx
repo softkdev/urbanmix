@@ -63,7 +63,7 @@ const AccordionLeaseLifecycleBar = ({
 
     if (elem) {
       new ResizeObserver(() => {
-        if (elem?.offsetHeight >= window.innerHeight - 600) {
+        if (elem?.offsetHeight >= window.innerHeight - 450) {
           setScrollbar(true);
         } else {
           setScrollbar(false);
@@ -136,7 +136,7 @@ const AccordionLeaseLifecycleBar = ({
                     className="!m-0 !mt-[12px] bg-transparent first:!mt-0"
                   >
                     <AccordionSummary
-                      className="!min-h-[24px] w-[220px]"
+                      className="!min-h-[24px] w-[230px]"
                       sx={{
                         '& > .MuiAccordionSummary-content': {
                           margin: '0 !important',
