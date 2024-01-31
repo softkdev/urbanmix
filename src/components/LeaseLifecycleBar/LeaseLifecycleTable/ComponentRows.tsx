@@ -240,9 +240,11 @@ export function DateRow({
 }
 
 export function ScheduleInspectionRow({
+  unit,
   date,
   onPickInspection,
 }: {
+  unit: Unit;
   date?: Date | null;
   onPickInspection({
     scheduledDate,
@@ -305,6 +307,7 @@ export function ScheduleInspectionRow({
       <ScheduleInspectionModal
         open={anchorOpen}
         anchorPosition={anchorPosition}
+        unit={unit}
         onClose={handleClose}
         onPickInspection={onPickInspection}
       />
@@ -554,6 +557,7 @@ export function useScheduleInspectionRows(
       key: 'date',
       [headlessColumn.id]: (
         <ScheduleInspectionRow
+          unit={unit}
           date={convertPseudoDateToRealDate(inspection?.scheduledDate)}
           onPickInspection={handlePickInspection}
         />
