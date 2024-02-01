@@ -84,13 +84,13 @@ function generateStateCompletionStatus(keys: string[]) {
 
 function getFakeConditionReportItem(): ConditionReportItem {
   return {
+    id: uuidv4(),
     name: faker.animal.cat(),
     roomType: 'Living Room',
     condition: Math.random() > 0.5,
     quality: 2,
     amount: 0,
-    notes: ['notes'],
-    images: [],
+    notes: [],
   };
 }
 
