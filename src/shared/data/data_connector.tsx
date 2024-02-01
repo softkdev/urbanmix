@@ -14,10 +14,67 @@ import {
 } from '@/shared/data/firebase/firebase';
 
 import { Project, Unit, Inspection } from '@/shared/interfaces/Project';
+import {
+  SubStateType,
+  subStateMap,
+} from '@/components/LeaseLifecycleBar/config';
+import { LeaseLifecycle } from '../enums';
+
+function isHavingNullUnitStatus(project: Project) {
+  const { units } = project.buildings[0];
+
+  let isHavingNull = false;
+
+  units.forEach((unit) => {
+    if (unit.currentState === null) {
+      isHavingNull = true;
+    }
+
+    if (unit.currentSubState === null) {
+      isHavingNull = true;
+    }
+  });
+
+  return isHavingNull;
+}
+
+function fillNullUnitStatus(project: Project) {
+  const newUnits = project.buildings[0].units.map((unit) => {
+    const newUnit = { ...unit };
+
+    if (unit.currentState === null) {
+      newUnit.currentState = LeaseLifecycle.NOTICE;
+    }
+
+    if (unit.currentSubState === null) {
+      newUnit.currentSubState = Object.values(
+        subStateMap[newUnit.currentState]
+      )[0] as SubStateType;
+    }
+
+    return newUnit;
+  });
+
+  project.buildings[0].units = newUnits;
+
+  return project;
+}
 
 export async function saveUser(userToSave: UserData): Promise<string | null> {
   return saveUserImp(userToSave);
 }
+
+export const saveProject = async (
+  projectToSave: Project
+): Promise<string | null> => {
+  if (isHavingNullUnitStatus(projectToSave)) {
+    return saveProjectImp(projectToSave);
+  }
+
+  const newProject = fillNullUnitStatus(projectToSave);
+
+  return saveProjectImp(newProject);
+};
 
 export const getUserDataById = async (
   userId: string
@@ -28,19 +85,31 @@ export const getUserDataById = async (
 export const getProjectById = async (
   projectId: string
 ): Promise<Project | null> => {
-  return getProjectByIdImp(projectId);
+  const project = await getProjectByIdImp(projectId);
+
+  if (!project) {
+    return null;
+  }
+
+  if (isHavingNullUnitStatus(project)) {
+    return project;
+  }
+
+  const newProject = fillNullUnitStatus(project);
+
+  const result = await saveProject(newProject);
+
+  if (result) {
+    return newProject;
+  }
+
+  return null;
 };
 
 export const getAllProjects = async (
   limits?: number
 ): Promise<Project[] | null> => {
   return getAllProjectsImp(limits);
-};
-
-export const saveProject = async (
-  projectToSave: Project
-): Promise<string | null> => {
-  return saveProjectImp(projectToSave);
 };
 
 export const deleteProject = async (projectId: string): Promise<boolean> => {
