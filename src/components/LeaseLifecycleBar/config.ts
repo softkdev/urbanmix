@@ -36,6 +36,14 @@ export type SubStateType =
   | LeaseSubState
   | DoneSubState;
 
+export const subStateMap = {
+  [LeaseLifecycle.NOTICE]: NoticeSubState,
+  [LeaseLifecycle.INSPECT]: InspectSubState,
+  [LeaseLifecycle.TURNOVER]: TurnoverSubState,
+  [LeaseLifecycle.LEASE]: LeaseSubState,
+  [LeaseLifecycle.DONE]: DoneSubState,
+};
+
 export type SubMenuStep = {
   id: SubStateType;
   columns: Column[];

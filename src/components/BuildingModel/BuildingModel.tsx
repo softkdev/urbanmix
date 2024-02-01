@@ -1,16 +1,23 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import * as THREE from 'three';
 
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls } from '@react-three/drei';
-import { Menu, MenuItem, PopoverPosition } from '@mui/material';
+import { Popover, PopoverPosition, Stack, Button } from '@mui/material';
+
+import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
+import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { Building } from '@/shared/interfaces/Project';
+import { Building, Unit } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
-import { SubStateType } from '@/components/LeaseLifecycleBar/config';
-
+import {
+  SubStateType,
+  subStateMap,
+} from '@/components/LeaseLifecycleBar/config';
+import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
 import { D3Model } from '../D3Model/D3Model';
 import { materials } from '../D3Model/materials';
 
@@ -28,7 +35,11 @@ type BuildingModelProps = {
   subStatus: SubStateType | null;
   selectedUnitIds: string[];
   onSelectUnit(unitId: string): void;
-  onChangeUnitStatus(unitId: string, newState: LeaseLifecycle): void;
+  onChangeUnitStatus(
+    unitId: string,
+    newState: LeaseLifecycle,
+    newSubState?: SubStateType
+  ): void;
 };
 
 export default function BuildingModel({
@@ -39,13 +50,20 @@ export default function BuildingModel({
   onSelectUnit,
   onChangeUnitStatus,
 }: BuildingModelProps) {
+  const { projectId, buildingId } = useParams<{
+    projectId: string;
+    buildingId: string;
+  }>();
+
   const { showAlert } = useAlert();
 
   const [hoveredMeshId, setHoveredMeshId] = useState<string | null>(null);
-  const [menuPosition, setMenuPosition] = useState<PopoverPosition | undefined>(
-    undefined
-  );
-  const [selectedMeshId, setSelectedMeshId] = useState<string | null>(null);
+  const [anchor, setAnchor] = useState<{
+    position: PopoverPosition;
+    unit: Unit;
+    currentState: LeaseLifecycle;
+    currentSubState: SubStateType;
+  } | null>(null);
 
   useEffect(() => {
     if (!building.modelPath) {
@@ -54,7 +72,7 @@ export default function BuildingModel({
   }, [building.modelPath, showAlert]);
 
   const { meshIdsMap, meshMaterialMap, d3ModelMode } = useMemo(() => {
-    const tempMap = new Map<string, string>();
+    const tempMap = new Map<string, Unit>();
     const tempMeshMaterialMap: Record<string, THREE.Material> = {};
 
     const isChecklistEmpty = !expandedStatus || expandedStatus.length === 0;
@@ -68,7 +86,7 @@ export default function BuildingModel({
         return;
       }
 
-      tempMap.set(unit.meshId, unit.id);
+      tempMap.set(unit.meshId, unit);
 
       if (
         tempD3ModelMode !== 'standard' &&
@@ -112,35 +130,27 @@ export default function BuildingModel({
         return;
       }
 
-      const unitId = meshIdsMap.get(meshId);
+      const unit = meshIdsMap.get(meshId);
 
-      if (unitId) {
-        onSelectUnit(unitId);
+      if (!unit) {
+        return;
       }
 
-      setSelectedMeshId(meshId);
+      onSelectUnit(unit.id);
 
-      setMenuPosition({
-        top: event.clientY,
-        left: event.clientX,
+      setAnchor({
+        position: {
+          top: event.clientY,
+          left: event.clientX,
+        },
+        unit,
+        currentState: unit.currentState,
+        currentSubState: unit.currentSubState,
       });
     };
 
   const handleClose = () => {
-    setMenuPosition(undefined);
-    setSelectedMeshId(null);
-  };
-
-  const handleClickMesh = (newStatus: LeaseLifecycle) => {
-    if (!selectedMeshId) {
-      return;
-    }
-
-    const unitId = meshIdsMap.get(selectedMeshId);
-
-    if (unitId) {
-      onChangeUnitStatus(unitId, newStatus);
-    }
+    setAnchor(null);
   };
 
   const handleHoveredMeshId = useCallback((meshId: string | null) => {
@@ -150,6 +160,50 @@ export default function BuildingModel({
       setHoveredMeshId(null);
     }
   }, []);
+
+  const handleChangeUnit = useCallback(() => {
+    if (!projectId || !buildingId || !anchor) {
+      return;
+    }
+
+    onChangeUnitStatus(
+      anchor.unit.id,
+      anchor.currentState,
+      anchor.currentSubState
+    );
+
+    handleClose();
+  }, [anchor, buildingId, onChangeUnitStatus, projectId]);
+
+  const handleChangeCurrentState = (state: LeaseLifecycle) => {
+    setAnchor((prev) => {
+      if (prev) {
+        return {
+          ...prev,
+          currentState: state,
+          currentSubState: Object.values(subStateMap[state])[0] as SubStateType,
+        };
+      }
+
+      return null;
+    });
+  };
+
+  const handleChangeCurrentSubState = (subState: SubStateType) => {
+    setAnchor((prev) => {
+      if (prev) {
+        return {
+          ...prev,
+          currentSubState: subState,
+        };
+      }
+
+      return null;
+    });
+  };
+
+  const currentState = anchor ? anchor.currentState : LeaseLifecycle.NOTICE;
+  const subStateList = Object.values(subStateMap[currentState]);
 
   return (
     <>
@@ -176,18 +230,55 @@ export default function BuildingModel({
           <Environment preset="sunset" />
         </Canvas>
       )}
-      <Menu
-        open={Boolean(menuPosition)}
+      <Popover
+        open={Boolean(anchor)}
         onClose={handleClose}
         anchorReference="anchorPosition"
-        anchorPosition={menuPosition}
+        anchorPosition={anchor?.position}
+        slotProps={{
+          paper: {
+            className: 'bg-black',
+          },
+        }}
       >
-        {Object.values(LeaseLifecycle).map((item) => (
-          <MenuItem onClick={() => handleClickMesh(item)} key={item}>
-            {item}
-          </MenuItem>
-        ))}
-      </Menu>
+        {anchor !== null ? (
+          <UnitStateForm
+            unitId={anchor.unit.id}
+            currentState={anchor.currentState}
+            currentSubState={anchor.currentSubState}
+            subStateList={subStateList}
+            onChangeCurrentState={handleChangeCurrentState}
+            onChangeCurrentSubState={handleChangeCurrentSubState}
+          >
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+              gap="24px"
+            >
+              <Button
+                variant="contained"
+                endIcon={<ArrowRightAltIcon className="text-white" />}
+                fullWidth
+              >
+                <Link
+                  to={`/projects/${projectId}/${buildingId}/units/${anchor.unit.id}`}
+                >
+                  Details
+                </Link>
+              </Button>
+              <Button
+                variant="contained"
+                endIcon={<SaveAsOutlinedIcon className="text-white" />}
+                onClick={handleChangeUnit}
+                fullWidth
+              >
+                Save
+              </Button>
+            </Stack>
+          </UnitStateForm>
+        ) : null}
+      </Popover>
     </>
   );
 }

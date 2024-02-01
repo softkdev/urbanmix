@@ -1,14 +1,5 @@
 import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-  Typography,
-  InputLabel,
-  Select,
-  MenuItem,
-  FormControl,
-  Stack,
-} from '@mui/material';
-import { SelectChangeEvent } from '@mui/material/Select';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 
@@ -36,6 +27,7 @@ import {
   headlessColumn,
   LeaseLifecycleBarConfig,
   SubStateType,
+  subStateMap,
 } from '@/components/LeaseLifecycleBar/config';
 import {
   useScheduleInspectionRows,
@@ -47,14 +39,7 @@ import {
 
 import { UnitD3Model } from '@/components/UnitD3Model/UnitD3Model';
 import { Loader } from '@/components/Loader/Loader';
-
-const subStateMap = {
-  [LeaseLifecycle.NOTICE]: NoticeSubState,
-  [LeaseLifecycle.INSPECT]: InspectSubState,
-  [LeaseLifecycle.TURNOVER]: TurnoverSubState,
-  [LeaseLifecycle.LEASE]: LeaseSubState,
-  [LeaseLifecycle.DONE]: [],
-};
+import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
 
 export const config: LeaseLifecycleBarConfig = {
   columns: [],
@@ -364,36 +349,27 @@ const UnitPage = () => {
     setSubMenu((prev) => (prev !== subMenuInput ? subMenuInput : null));
   }, []);
 
-  const handleChangeCurrentState = (e: SelectChangeEvent) => {
-    const value = e.target.value as LeaseLifecycle | null;
-
-    if (value === null || unit === null) {
+  const handleChangeCurrentState = (state: LeaseLifecycle) => {
+    if (unit === null) {
       return;
     }
 
     const newUnit = {
       ...unit,
-      currentState: value,
+      currentState: state,
     };
 
     handleChangeUnit(newUnit);
   };
 
-  const handleChangeCurrentSubState = (e: SelectChangeEvent) => {
-    const value = e.target.value as
-      | NoticeSubState
-      | InspectSubState
-      | TurnoverSubState
-      | LeaseSubState
-      | null;
-
-    if (value === null || unit === null) {
+  const handleChangeCurrentSubState = (subState: SubStateType) => {
+    if (unit === null) {
       return;
     }
 
     const newUnit: Unit = {
       ...unit,
-      currentSubState: value,
+      currentSubState: subState,
     };
 
     handleChangeUnit(newUnit);
@@ -441,73 +417,19 @@ const UnitPage = () => {
           ) : null}
         </Suspense>
       </div>
-      <Stack
-        gap="16px"
-        alignItems="center"
-        justifyContent="flex-start"
-        className="absolute right-[20px] top-[20px] rounded-lg bg-[rgba(255,255,255,0.1)] p-[16px]"
-      >
-        <Typography fontSize="50px" fontWeight={700} color="white">
-          {`Unit ${unit ? unit.name || unit.id : '5A'}`}
-        </Typography>
-        <FormControl fullWidth>
-          <InputLabel
-            sx={{
-              fontSize: '14px',
-              fontWeight: 400,
-            }}
-            id="currentStateSelectLabel"
-          >
-            Current State
-          </InputLabel>
 
-          <Select
-            labelId="currentStateSelectLabel"
-            variant="outlined"
-            className="bg-[rgba(255,255,255,0.2)] text-white"
-            size="small"
-            value={currentState}
-            onChange={handleChangeCurrentState}
-          >
-            {Object.keys(LeaseLifecycle).map((item) => (
-              <MenuItem value={item} key={item}>
-                {item}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        {subStateList.length > 0 && (
-          <FormControl fullWidth>
-            <InputLabel
-              sx={{
-                fontSize: '14px',
-                fontWeight: 400,
-              }}
-              id="currentStateSelectLabel"
-            >
-              Current SubState
-            </InputLabel>
-            <Select
-              labelId="currentStateSelectLabel"
-              variant="outlined"
-              className="bg-[rgba(255,255,255,0.2)] text-white"
-              size="small"
-              value={
-                unit?.currentSubState
-                  ? unit?.currentSubState
-                  : (Object.values(subStateMap[currentState])[0] as string)
-              }
-              onChange={handleChangeCurrentSubState}
-            >
-              {subStateList.map((item: string) => (
-                <MenuItem value={item} key={item}>
-                  {item}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        )}
-      </Stack>
+      {unit ? (
+        <div className="absolute right-[20px] top-[20px]">
+          <UnitStateForm
+            unitId={unit.id}
+            currentState={unit.currentState}
+            currentSubState={unit.currentSubState}
+            subStateList={subStateList}
+            onChangeCurrentState={handleChangeCurrentState}
+            onChangeCurrentSubState={handleChangeCurrentSubState}
+          />
+        </div>
+      ) : null}
     </div>
   );
 };

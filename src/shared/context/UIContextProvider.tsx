@@ -112,7 +112,7 @@ export function UIContextProvider({ children }: UIContextProviderProps) {
     <UIContext.Provider value={values}>
       {children}
 
-      <Backdrop sx={{ zIndex: 1000 }} open={loadingStack.length > 0}>
+      <Backdrop sx={{ zIndex: 2000 }} open={loadingStack.length > 0}>
         <Loader {...loadingStack[loadingStack.length - 1]} center />
       </Backdrop>
     </UIContext.Provider>
