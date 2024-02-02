@@ -6,21 +6,40 @@ import {
   useRef,
   useState,
   useEffect,
+  useCallback,
 } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
 import MainAppHeader from '@/components/MainAppHeader/MainAppHeader';
 import LeaseLifecycleBar from '@/components/LeaseLifecycleBar/LeaseLifecycleBar';
 import MainAppFooter from '@/components/MainAppFooter/MainAppFooter';
 
 import { useUIContext } from '@/shared/context/UIContextProvider';
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
+import { LeaseLifecycle } from '@/shared/enums';
 
 const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { leaseLifecycle } = useUIContext();
   const { inspectMode, setInspectMode } = useContext(AppContextProvider);
 
   const [scrollbar, setScrollbar] = useState(false);
 
   const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const state = searchParams.get('state');
+
+    if (state) {
+      if (
+        Object.values(LeaseLifecycle).find((item: string) => item === state)
+      ) {
+        setInspectMode(state as LeaseLifecycle);
+      }
+    } else {
+      setInspectMode(undefined);
+    }
+  }, [searchParams, setInspectMode]);
 
   useEffect(() => {
     const elem = ref.current;
@@ -36,13 +55,29 @@ const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
     }
   }, []);
 
+  const handleChangeInspect = useCallback(
+    (value: LeaseLifecycle | undefined) => {
+      setInspectMode(value);
+      setSearchParams((prev) => {
+        if (value) {
+          prev.set('state', value);
+        } else {
+          prev.delete('state');
+        }
+
+        return prev;
+      });
+    },
+    [setInspectMode, setSearchParams]
+  );
+
   const component = useMemo(() => {
     switch (leaseLifecycle.mode) {
       case 'standard': {
         return (
           <LeaseLifecycleBar
             selectedFilter={inspectMode}
-            onChange={setInspectMode}
+            onChange={handleChangeInspect}
           />
         );
       }
@@ -56,16 +91,16 @@ const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
         return (
           <LeaseLifecycleBar
             selectedFilter={inspectMode}
-            onChange={setInspectMode}
+            onChange={handleChangeInspect}
           />
         );
       }
     }
   }, [
-    inspectMode,
-    leaseLifecycle.component,
     leaseLifecycle.mode,
-    setInspectMode,
+    leaseLifecycle.component,
+    inspectMode,
+    handleChangeInspect,
   ]);
 
   const sidebarClasses = scrollbar ? 'top-[120px]' : 'top-1/2 -translate-y-1/2';
