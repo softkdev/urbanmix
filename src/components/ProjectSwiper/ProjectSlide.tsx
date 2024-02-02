@@ -76,8 +76,6 @@ const ProjectSlide = ({
     }));
   }, [filter, project.buildings]);
 
-  console.log(unitsStatisticData);
-
   return (
     <ProjectView
       projectId={project.id}
@@ -85,7 +83,7 @@ const ProjectSlide = ({
         project.buildings.length === 1 ? project.buildings[0].id : null
       }
       filter={filter}
-      coverImagePath={project.coverImagePath}
+      coverImagePath={project.buildings[0].coverImagePath}
       name={project.name}
       address={project.address}
       detailInfo={

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Stack } from '@mui/material';
 
 import { LeaseLifecycle } from '@/shared/enums';
@@ -6,12 +6,14 @@ import { LeaseLifecycle } from '@/shared/enums';
 import LeaseStatusItem from './LeaseStatusItem';
 
 type LeaseLifecycleBarProps = {
+  selectedFilter: LeaseLifecycle | undefined;
   onChange?(value: LeaseLifecycle | undefined): void;
 };
 
-const LeaseLifecycleBar = ({ onChange }: LeaseLifecycleBarProps) => {
-  const [selectedFilter, setSelectedFilter] = useState<LeaseLifecycle>();
-
+const LeaseLifecycleBar = ({
+  selectedFilter,
+  onChange,
+}: LeaseLifecycleBarProps) => {
   const handleSelectFilter = useCallback(
     (selected: LeaseLifecycle) => {
       let value: LeaseLifecycle | undefined = selected;
@@ -20,8 +22,6 @@ const LeaseLifecycleBar = ({ onChange }: LeaseLifecycleBarProps) => {
       } else {
         value = selected;
       }
-
-      setSelectedFilter(value);
 
       if (onChange) {
         onChange(value);

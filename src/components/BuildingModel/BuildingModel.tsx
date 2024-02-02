@@ -9,7 +9,7 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { Building } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
-import { SubMenuType } from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
+import { SubStateType } from '@/components/LeaseLifecycleBar/config';
 
 import { D3Model } from '../D3Model/D3Model';
 import { materials } from '../D3Model/materials';
@@ -25,7 +25,7 @@ export const leaseLifecycleStateToColor = {
 type BuildingModelProps = {
   building: Building;
   expandedStatus: LeaseLifecycle[];
-  subStatus: SubMenuType | null;
+  subStatus: SubStateType | null;
   selectedUnitIds: string[];
   onSelectUnit(unitId: string): void;
   onChangeUnitStatus(unitId: string, newState: LeaseLifecycle): void;
