@@ -129,3 +129,15 @@ export type Project = {
   coverImagePath: string | null;
   buildings: Building[];
 };
+
+export type TeamUser = {
+  email: string;
+  name: string;
+  role: 'DM' | 'EX';
+};
+
+export type Team = {
+  name: string;
+  users: TeamUser[];
+  projectIds: string[];
+};

@@ -11,7 +11,7 @@ import {
   generateDateTimeString,
 } from '@/shared/data/firebase/helpers';
 
-import { Project, Inspection } from '@/shared/interfaces/Project';
+import { Project, Inspection, Team } from '@/shared/interfaces/Project';
 
 import { reportAppError } from '@/shared/monitoring';
 
@@ -47,6 +47,8 @@ function getDatabase() {
   return {
     users: getFirebaseCollectionRef<UserData>('users'),
     user: (id: string) => getFirebaseDocumentRef<UserData>(`users/${id}`),
+    teams: getFirebaseCollectionRef<Team>('teams'),
+    team: (id: string) => getFirebaseDocumentRef<Team>(`teams/${id}`),
     projects: getFirebaseCollectionRef<Project>('projects'),
     project: (id: string) => getFirebaseDocumentRef<Project>(`projects/${id}`),
     inspections: (projectId: string) =>
@@ -68,6 +70,32 @@ export async function saveUserImp(
   userToSave: UserData
 ): Promise<string | null> {
   return setFirebaseDocument(getDatabase().user(userToSave.id), userToSave);
+}
+
+export async function getAllUsersImp(): Promise<UserData[] | null> {
+  return getFirebaseDocuments(query(getDatabase().users));
+}
+
+export async function getTeamByNameImp(name: string): Promise<Team | null> {
+  return getFirebaseDocument(getDatabase().team(name));
+}
+
+export async function getAllTeamsImp(limits?: number): Promise<Team[] | null> {
+  if (limits === undefined) {
+    return getFirebaseDocuments(query(getDatabase().teams));
+  }
+
+  return getFirebaseDocuments(
+    query(getDatabase().teams, orderBy('name'), limit(limits))
+  );
+}
+
+export async function saveTeamImp(teamToSave: Team): Promise<string | null> {
+  return setFirebaseDocument(getDatabase().team(teamToSave.name), teamToSave);
+}
+
+export async function deleteTeamImp(name: string): Promise<boolean> {
+  return deleteFirebaseDocument(getDatabase().project(name));
 }
 
 export async function getInspectionByIdImp(
