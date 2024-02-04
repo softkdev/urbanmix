@@ -191,6 +191,7 @@ const UnitPage = () => {
   const [buildingModelPath, setBuildingModelPath] = useState<string | null>(
     null
   );
+  const [projectName, setProjectName] = useState<string | null>(null);
 
   const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
   const [subMenu, setSubMenu] = useState<SubStateType | null>(null);
@@ -319,6 +320,7 @@ const UnitPage = () => {
         if (value) {
           setUnit(value.unit);
           setBuildingModelPath(value.buildingModelPath);
+          setProjectName(value.projectName);
         } else {
           showAlert('Unit not exists!', 'error');
         }
@@ -449,7 +451,7 @@ const UnitPage = () => {
           }}
         >
           <Link color="primary" href={`/projects/${projectId}/${buildingId}`}>
-            Building
+            {projectName || 'Building'}
           </Link>
           <Typography variant="body1" className="text-[#64748b]">
             {unitId}
@@ -500,6 +502,7 @@ const UnitPage = () => {
             ))}
           </Select>
         </FormControl>
+
         {subStateList.length > 0 && (
           <FormControl fullWidth>
             <InputLabel
