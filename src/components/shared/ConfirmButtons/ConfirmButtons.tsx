@@ -38,7 +38,7 @@ export function ConfirmButtons({ confirm, cancel }: ConfirmButtonsProps) {
         color="secondary"
         className="bg-transparent"
         fullWidth
-        disabled={confirm.disabled}
+        disabled={cancel.disabled}
       >
         {cancel.label}
       </Button>
