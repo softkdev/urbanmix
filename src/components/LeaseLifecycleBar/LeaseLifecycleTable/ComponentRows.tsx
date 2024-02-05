@@ -518,9 +518,11 @@ export function useScheduleInspectionRows(
     ({
       scheduledDate,
       template,
+      inspectorId,
     }: {
       scheduledDate: Date;
       template: ConditionReportItem[];
+      inspectorId: string;
     }) => {
       if (!unit) {
         return;
@@ -536,6 +538,7 @@ export function useScheduleInspectionRows(
         onChangeInspection({
           ...inspection,
           scheduledDate,
+          inspectorId,
         });
       } else {
         onChangeInspection({
@@ -544,7 +547,7 @@ export function useScheduleInspectionRows(
           buildingId: 1,
           scheduledDate,
           actualDate: null,
-          inspectorId: null,
+          inspectorId,
           status: InspectionStatus.Scheduled,
           conditionReport: template,
         });
