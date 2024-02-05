@@ -47,7 +47,7 @@ export function ConditionReportModalHeader({
 
         <Typography variant="caption3" className="text-white">
           Inspection Date:{' '}
-          {dayjs(convertPseudoDateToRealDate(date)).format('DD.MM.YYYY')}
+          {dayjs(convertPseudoDateToRealDate(date)).format('MM.DD.YYYY')}
         </Typography>
       </Stack>
     </Stack>
