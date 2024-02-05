@@ -1,5 +1,5 @@
 import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 
@@ -163,6 +163,7 @@ const UnitPage = () => {
     buildingId: string;
     unitId: string;
   }>();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const { setLeaseLifecycle } = useUIContext();
   const { showAlert } = useAlert();
@@ -176,6 +177,38 @@ const UnitPage = () => {
 
   const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
   const [subMenu, setSubMenu] = useState<SubStateType | null>(null);
+
+  useEffect(() => {
+    const state = searchParams.get('state');
+    const sub = searchParams.get('sub');
+
+    if (state) {
+      if (
+        !Object.values(LeaseLifecycle).find((item: string) => item === state)
+      ) {
+        return;
+      }
+
+      setExpandedStatus((prev) => [
+        ...prev.filter((item: string) => item !== state),
+        state as LeaseLifecycle,
+      ]);
+    }
+
+    if (sub) {
+      [
+        ...Object.values(NoticeSubState),
+        ...Object.values(InspectSubState),
+        ...Object.values(TurnoverSubState),
+        ...Object.values(LeaseSubState),
+        ...Object.values(DoneSubState),
+      ].forEach((item: string) => {
+        if (item === sub) {
+          setSubMenu(sub as SubStateType);
+        }
+      });
+    }
+  }, [searchParams]);
 
   const handleChangeUnit = useCallback(
     async (newUnit: Unit) => {
@@ -322,32 +355,57 @@ const UnitPage = () => {
     }
   }, [projectId, buildingId, showAlert, unitId, createLoading]);
 
-  useEffect(() => {
-    if (unit) {
-      setExpandedStatus([unit.currentState]);
-      setSubMenu(unit.currentSubState);
-    } else {
-      setExpandedStatus([]);
+  const handleClickStatus = useCallback(
+    (status: LeaseLifecycle) => {
       setSubMenu(null);
-    }
-  }, [unit]);
 
-  const handleClickStatus = useCallback((status: LeaseLifecycle) => {
-    setSubMenu(null);
-    setExpandedStatus((prev) => {
-      const exists = prev.find((item) => item === status);
+      const exists = expandedStatus.find((item) => item === status);
 
       if (exists) {
-        return prev.filter((item) => item !== status);
+        setExpandedStatus((prev) => [
+          ...prev.filter((item) => item !== status),
+        ]);
+
+        setSearchParams((prev) => {
+          prev.delete('state');
+          prev.delete('sub');
+
+          return prev;
+        });
+      } else {
+        setExpandedStatus((prev) => [...prev, status]);
+
+        setSearchParams((prev) => {
+          prev.set('state', status);
+          prev.delete('sub');
+
+          return prev;
+        });
       }
+    },
+    [expandedStatus, setSearchParams]
+  );
 
-      return [...prev, status];
-    });
-  }, []);
+  const handleClickSubMenu = useCallback(
+    (subMenuInput: SubStateType) => {
+      if (subMenu === subMenuInput) {
+        setSubMenu(null);
+        setSearchParams((prev) => {
+          prev.delete('sub');
 
-  const handleClickSubMenu = useCallback((subMenuInput: SubStateType) => {
-    setSubMenu((prev) => (prev !== subMenuInput ? subMenuInput : null));
-  }, []);
+          return prev;
+        });
+      } else {
+        setSubMenu(subMenuInput);
+        setSearchParams((prev) => {
+          prev.set('sub', subMenuInput);
+
+          return prev;
+        });
+      }
+    },
+    [setSearchParams, subMenu]
+  );
 
   const handleChangeCurrentState = (state: LeaseLifecycle) => {
     if (unit === null) {
