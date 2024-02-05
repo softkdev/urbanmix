@@ -76,8 +76,6 @@ const ProjectSlide = ({
     }));
   }, [filter, project.buildings]);
 
-  console.log(unitsStatisticData);
-
   return (
     <ProjectView
       projectId={project.id}

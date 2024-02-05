@@ -107,7 +107,7 @@ export function LeaseLifecycleModalContainer({
         </Stack>
         <Stack
           gap="24px"
-          className="max-h-[calc(100vh-335px)] overflow-y-auto p-[21px]"
+          className="max-h-[calc(100vh-415px)] overflow-y-auto p-[21px]"
         >
           {children}
         </Stack>

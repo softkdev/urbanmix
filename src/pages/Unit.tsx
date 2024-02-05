@@ -15,13 +15,8 @@ import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/Accordion
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { Unit, Inspection } from '@/shared/interfaces/Project';
-import {
-  getUnitById,
-  saveUnit,
-  getInspectionsByUnitId,
-  saveInspection,
-} from '@/shared/data/data_connector';
+import { Unit } from '@/shared/interfaces/Project';
+import { getUnitById, saveUnit } from '@/shared/data/data_connector';
 
 import {
   LeaseLifecycle,
@@ -184,7 +179,6 @@ const UnitPage = () => {
   const { createLoading } = useLoading();
 
   const [unit, setUnit] = useState<Unit | null>(null);
-  const [inspection, setInspection] = useState<Inspection | null>(null);
   const [buildingModelPath, setBuildingModelPath] = useState<string | null>(
     null
   );
@@ -224,49 +218,18 @@ const UnitPage = () => {
     setSubMenu(null);
   }, []);
 
-  const handleChangeInspection = useCallback(
-    async (newInspection: Inspection) => {
-      if (!projectId || !unitId) {
-        return;
-      }
-
-      let prevState: Inspection | null = null;
-
-      setInspection((prev) => {
-        prevState = prev;
-        return newInspection;
-      });
-
-      const loader = createLoading();
-
-      loader.startLoading({ title: 'Saving Inspection...' });
-
-      const saveInspectionId = await saveInspection(projectId, newInspection);
-
-      loader.stopLoading();
-
-      if (!saveInspectionId) {
-        setInspection(prevState);
-        showAlert('Error at Updating Inspection', 'error');
-      }
-    },
-    [createLoading, projectId, showAlert, unitId]
-  );
-
   const sendRenewalOfferRows = useSendRenewalOfferRows(unit, handleChangeUnit);
   const scheduleMoveOutRows = useScheduleMoveOutRows(unit, handleChangeUnit);
   const scheduleInspectionRows = useScheduleInspectionRows(
+    projectId,
     unit,
-    inspection,
-    handleChangeUnit,
-    handleChangeInspection
+    handleChangeUnit
   );
   const conditionReportRows = useConditionReportRows(
     subMenu === InspectSubState.ConditionReport,
+    projectId,
     unit,
-    inspection,
     handleChangeUnit,
-    handleChangeInspection,
     handleCleanSubMenu
   );
   const scheduleTurnoverRows = useScheduleTurnoverRows(unit, handleChangeUnit);
@@ -319,15 +282,6 @@ const UnitPage = () => {
         } else {
           showAlert('Unit not exists!', 'error');
         }
-      });
-
-      const loader1 = createLoading();
-
-      loader1.startLoading({ title: 'Loading Inspection...' });
-
-      getInspectionsByUnitId(projectId, unitId).then((value) => {
-        loader1.stopLoading();
-        setInspection(value);
       });
     } else {
       showAlert(
