@@ -81,7 +81,7 @@ export function ConditionReportItemAccordion({
               <>
                 <Picture
                   className="text-[20px] text-white"
-                  viewBox="0 0 20px 20px"
+                  viewBox="0 0 20 20"
                 />
                 <Typography variant="caption2" className="text-white">
                   {conditionReport.notes.length} file attached
@@ -103,21 +103,15 @@ export function ConditionReportItemAccordion({
                     onClick={() => handleSetNote(item.note)}
                     className="h-[37px] min-w-[55px] p-0"
                   >
-                    {/* <img
-                      src={item.note.image}
-                      className="h-[37px] w-[55px] rounded-[4px] hover:border-[7px] hover:border-[#9099BF]"
-                    /> */}
                     <img
-                      src=""
+                      src={item.note.image}
                       alt="Not found"
-                      className="h-[37px] w-[55px] rounded-[4px] hover:outline-[7px] hover:outline-[#9099BF]"
+                      className="h-[37px] w-[55px] rounded-[4px] hover:border-[2px] hover:border-[#9099BF]"
                     />
                   </Button>
 
                   <Typography variant="caption2" className="text-white">
-                    {/* {item.note.text || ''} */}
-                    There is a crack in the south corner of the room underneath
-                    the window
+                    {item.note.text || ''}
                   </Typography>
                 </Stack>
               ))}
