@@ -110,26 +110,24 @@ export function getConditionReportItemTemplate(
   if (bedrooms === 0) {
     return [
       ...StudioRoomItems.map((name) => ({
-        id: uuidv4(),
         name,
         roomType: 'Studio',
         condition: null,
         amount: 0,
         quality: 0,
-        notes: [],
+        images: [],
       })),
       ...BathRoomItems.map((name) => {
         const arr: ConditionReportItem[] = [];
 
         for (let i = 0; i < bathrooms; i += 1) {
           arr.push({
-            id: uuidv4(),
             name,
-            roomType: 'Bath Room',
+            roomType: `Bathroom #${i + 1}`,
             condition: null,
             amount: 0,
             quality: 0,
-            notes: [],
+            images: [],
           });
         }
 
@@ -144,13 +142,12 @@ export function getConditionReportItemTemplate(
 
       for (let i = 0; i < bedrooms; i += 1) {
         arr.push({
-          id: uuidv4(),
           name,
-          roomType: 'Bed Room',
+          roomType: `Bedroom #${i + 1}`,
           condition: null,
           amount: 0,
           quality: 0,
-          notes: [],
+          images: [],
         });
       }
 
@@ -161,35 +158,32 @@ export function getConditionReportItemTemplate(
 
       for (let i = 0; i < bathrooms; i += 1) {
         arr.push({
-          id: uuidv4(),
           name,
-          roomType: 'Bath Room',
+          roomType: `Bathroom #${i + 1}`,
           condition: null,
           amount: 0,
           quality: 0,
-          notes: [],
+          images: [],
         });
       }
 
       return arr;
     }).reduce((acc, arr) => [...acc, ...arr], []),
     ...Kitchen.map((name) => ({
-      id: uuidv4(),
       name,
       roomType: 'Kitchen',
       condition: null,
       amount: 0,
       quality: 0,
-      notes: [],
+      images: [],
     })),
     ...LivingRoom.map((name) => ({
-      id: uuidv4(),
       name,
       roomType: 'Living Room',
       condition: null,
       amount: 0,
       quality: 0,
-      notes: [],
+      images: [],
     })),
   ];
 }
@@ -299,6 +293,7 @@ export function ScheduleInspectionModal({
             unit.numBedrooms,
             unit.numBathrooms
           ),
+          notes: '',
         });
       }
 

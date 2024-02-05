@@ -61,9 +61,9 @@ export function ConditionReportAccordion({
             </Typography>
           </Stack>
 
-          {conditionReports.map((conditionReport, index) => (
+          {conditionReports.map((conditionReport) => (
             <ConditionReportItemAccordion
-              key={conditionReport.id ? conditionReport.id : index}
+              key={conditionReport.name}
               conditionReport={conditionReport}
             />
           ))}

@@ -25,7 +25,7 @@ const icons = {
   noCondition: {
     label: 'noCondition',
     icon: <Circle viewBox="0 0 20 20" className="text-[20px] text-[#D1B775]" />,
-    tooltip: 'Element is in good state',
+    tooltip: 'Need to check the state of an element',
   },
 };
 
