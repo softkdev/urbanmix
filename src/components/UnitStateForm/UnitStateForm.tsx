@@ -4,7 +4,6 @@ import {
   Select,
   MenuItem,
   Typography,
-  InputLabel,
   FormControl,
 } from '@mui/material';
 import { SelectChangeEvent } from '@mui/material/Select';
@@ -65,18 +64,10 @@ export function UnitStateForm({
       {children}
 
       <FormControl fullWidth>
-        <InputLabel
-          sx={{
-            fontSize: '14px',
-            fontWeight: 400,
-          }}
-          id="currentStateSelectLabel"
-        >
+        <Typography variant="caption2" className="uppercase text-white">
           State
-        </InputLabel>
-
+        </Typography>
         <Select
-          labelId="currentStateSelectLabel"
           variant="outlined"
           className="!bg-[rgba(255,255,255,0.2)] text-white"
           size="small"
@@ -99,17 +90,10 @@ export function UnitStateForm({
       </FormControl>
       {subStateList.length > 0 && (
         <FormControl fullWidth>
-          <InputLabel
-            sx={{
-              fontSize: '14px',
-              fontWeight: 400,
-            }}
-            id="currentStateSelectLabel"
-          >
+          <Typography variant="caption2" className="uppercase text-white">
             Sub State
-          </InputLabel>
+          </Typography>
           <Select
-            labelId="currentStateSelectLabel"
             variant="outlined"
             className="bg-[rgba(255,255,255,0.2)] text-white"
             size="small"

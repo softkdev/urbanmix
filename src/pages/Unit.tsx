@@ -423,7 +423,7 @@ const UnitPage = () => {
           <UnitStateForm
             unitId={unit.id}
             currentState={unit.currentState}
-            currentSubState={unit.currentSubState}
+            currentSubState={unit.currentSubState || subStateList[0]}
             subStateList={subStateList}
             onChangeCurrentState={handleChangeCurrentState}
             onChangeCurrentSubState={handleChangeCurrentSubState}
