@@ -51,22 +51,23 @@ export function DatePickerModal({
           </Typography>
         </Stack>
       }
+      actionComponent={
+        <ConfirmButtons
+          confirm={{
+            label: 'Schedule',
+            onClick: handlePickDate,
+            disabled: value === null,
+          }}
+          cancel={{
+            label: 'Cancel',
+            onClick: onClose,
+          }}
+        />
+      }
     >
       <div className="-m-[20px]">
         <Calendar value={value} onChange={setValue} />
       </div>
-
-      <ConfirmButtons
-        confirm={{
-          label: 'Schedule',
-          onClick: handlePickDate,
-          disabled: value === null,
-        }}
-        cancel={{
-          label: 'Cancel',
-          onClick: onClose,
-        }}
-      />
     </LeaseLifecycleModalContainer>
   );
 }

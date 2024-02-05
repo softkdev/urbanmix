@@ -55,18 +55,7 @@ export function ConditionReportModal({
       anchorPosition={anchorPosition}
       onClose={onClose}
       headComponent={<ConditionReportModalHeader inspection={inspection} />}
-    >
-      <Stack gap="24px" className="h-[calc(100vh-335px)]">
-        <Stack gap="4px" className="-mx-[12px]">
-          {conditionReportsByRoomType.map((reports) => (
-            <ConditionReportAccordion
-              key={reports.roomType}
-              roomType={reports.roomType}
-              conditionReports={reports.conditionReport}
-            />
-          ))}
-        </Stack>
-
+      actionComponent={
         <ConfirmButtons
           confirm={{
             label: 'Approve',
@@ -79,8 +68,16 @@ export function ConditionReportModal({
           justifyContent="flex-end"
           gap="24px"
         />
-
-        <br />
+      }
+    >
+      <Stack gap="4px" className="-mx-[12px] h-[calc(100vh-335px)]">
+        {conditionReportsByRoomType.map((reports) => (
+          <ConditionReportAccordion
+            key={reports.roomType}
+            roomType={reports.roomType}
+            conditionReports={reports.conditionReport}
+          />
+        ))}
       </Stack>
     </LeaseLifecycleModalContainer>
   );

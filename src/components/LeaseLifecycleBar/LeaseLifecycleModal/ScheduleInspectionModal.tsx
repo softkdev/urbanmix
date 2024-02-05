@@ -256,6 +256,19 @@ export function ScheduleInspectionModal({
           </Typography>
         </Stack>
       }
+      actionComponent={
+        <ConfirmButtons
+          confirm={{
+            label: 'Schedule',
+            onClick: handlePickInspection,
+            disabled: inspector === null || scheduledDate === null,
+          }}
+          cancel={{
+            label: 'Cancel',
+            onClick: onClose,
+          }}
+        />
+      }
     >
       <div className="-m-[20px]">
         <Calendar value={scheduledDate} onChange={setScheduledDate} />
@@ -274,18 +287,6 @@ export function ScheduleInspectionModal({
           fullWidth
         />
       </Stack>
-
-      <ConfirmButtons
-        confirm={{
-          label: 'Schedule',
-          onClick: handlePickInspection,
-          disabled: inspector === null || scheduledDate === null,
-        }}
-        cancel={{
-          label: 'Cancel',
-          onClick: onClose,
-        }}
-      />
     </LeaseLifecycleModalContainer>
   );
 }
