@@ -8,7 +8,8 @@ import {
 } from 'react';
 import * as THREE from 'three';
 
-import { Canvas } from '@react-three/fiber';
+import { useLoader, Canvas } from '@react-three/fiber';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Environment, OrbitControls } from '@react-three/drei';
 import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 
@@ -21,6 +22,17 @@ import { D3Model, D3ModelHandle } from '../D3Model/D3Model';
 import { materials } from '../D3Model/materials';
 import { colorsByLeaseLifecycle } from '../LeaseLifecycleBar/LeaseStatusItem';
 
+function getFloorFromMeshId(meshId: string) {
+  const floor = parseInt(meshId.replace('apt_', '').replace('floor_', ''), 10);
+
+  if (Number.isNaN(floor)) {
+    if (meshId === 'bottom_mesh') return 0;
+    return Number.MAX_VALUE;
+  }
+
+  return floor;
+}
+
 type UnitD3ModelProps = {
   unit: Unit;
   buildingModelPath: string;
@@ -28,6 +40,8 @@ type UnitD3ModelProps = {
 
 export function UnitD3Model({ unit, buildingModelPath }: UnitD3ModelProps) {
   const { showAlert } = useAlert();
+
+  const object = useLoader(GLTFLoader, buildingModelPath || '');
 
   const ref = useRef<D3ModelHandle>(null);
   const orbitRef = useRef<OrbitControlsImpl>(null);
@@ -89,15 +103,30 @@ export function UnitD3Model({ unit, buildingModelPath }: UnitD3ModelProps) {
     }, 0);
   }, [moveCameraToTarget, showAlert, unit.meshId]);
 
-  const meshMaterialMap = useMemo(
-    () =>
-      unit.meshId
-        ? {
-            [unit.meshId]: materials.regular,
-          }
-        : {},
-    [unit.meshId]
-  );
+  const meshMaterialMap = useMemo(() => {
+    if (!unit.meshId) {
+      return {};
+    }
+
+    const sameFloorMeshIdsMap: Record<string, THREE.MeshStandardMaterial> = {};
+
+    const currentFloor = getFloorFromMeshId(unit.meshId);
+
+    object.scene.traverse((o) => {
+      const meshId = o.name;
+
+      if (getFloorFromMeshId(meshId) <= currentFloor) {
+        sameFloorMeshIdsMap[meshId] = materials.regularTrans;
+      } else {
+        sameFloorMeshIdsMap[meshId] = materials.hardTrans;
+      }
+    });
+
+    return {
+      ...sameFloorMeshIdsMap,
+      [unit.meshId]: materials.regular,
+    };
+  }, [object.scene, unit.meshId]);
 
   const outlineColor = useMemo(() => {
     if (unit) {
