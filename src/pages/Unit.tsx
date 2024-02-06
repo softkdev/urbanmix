@@ -1,16 +1,7 @@
 import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import {
-  Typography,
-  InputLabel,
-  Select,
-  MenuItem,
-  FormControl,
-  Stack,
-  Link,
-  Breadcrumbs,
-} from '@mui/material';
-import { SelectChangeEvent } from '@mui/material/Select';
+import { Typography, Link, Breadcrumbs } from '@mui/material';
+
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
@@ -463,73 +454,18 @@ const UnitPage = () => {
           ) : null}
         </Suspense>
       </div>
-      <Stack
-        gap="16px"
-        alignItems="center"
-        justifyContent="flex-start"
-        className="absolute right-[20px] top-[20px] rounded-lg bg-[rgba(255,255,255,0.1)] p-[16px]"
-      >
-        <Typography fontSize="50px" fontWeight={700} color="white">
-          {`Unit ${unit ? unit.name || unit.id : ''}`}
-        </Typography>
-        <FormControl fullWidth>
-          <InputLabel
-            sx={{
-              fontSize: '14px',
-              fontWeight: 400,
-            }}
-            id="currentStateSelectLabel"
-          >
-            Current State
-          </InputLabel>
-
-          <Select
-            labelId="currentStateSelectLabel"
-            variant="outlined"
-            className="bg-[rgba(255,255,255,0.2)] text-white"
-            size="small"
-            value={currentState}
-            onChange={handleChangeCurrentState}
-          >
-            {Object.keys(LeaseLifecycle).map((item) => (
-              <MenuItem value={item} key={item}>
-                {item}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        {subStateList.length > 0 && (
-          <FormControl fullWidth>
-            <InputLabel
-              sx={{
-                fontSize: '14px',
-                fontWeight: 400,
-              }}
-              id="currentStateSelectLabel"
-            >
-              Current SubState
-            </InputLabel>
-            <Select
-              labelId="currentStateSelectLabel"
-              variant="outlined"
-              className="bg-[rgba(255,255,255,0.2)] text-white"
-              size="small"
-              value={
-                unit?.currentSubState
-                  ? unit?.currentSubState
-                  : (Object.values(subStateMap[currentState])[0] as string)
-              }
-              onChange={handleChangeCurrentSubState}
-            >
-              {subStateList.map((item: string) => (
-                <MenuItem value={item} key={item}>
-                  {item}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        )}
-      </Stack>
+      {unit ? (
+        <div className="absolute right-[20px] top-[20px]">
+          <UnitStateForm
+            unitId={unit.id}
+            currentState={unit.currentState}
+            currentSubState={unit.currentSubState}
+            subStateList={subStateList}
+            onChangeCurrentState={handleChangeCurrentState}
+            onChangeCurrentSubState={handleChangeCurrentSubState}
+          />
+        </div>
+      ) : null}
     </div>
   );
 };
