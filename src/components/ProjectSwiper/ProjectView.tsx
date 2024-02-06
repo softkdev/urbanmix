@@ -84,7 +84,7 @@ const ProjectView = ({
     if (buildingId) {
       navigate(`/projects/${projectId}/${buildingId}`);
     } else {
-      navigate(`/projects/${projectId}`);
+      navigate(`/projects/${projectId}/1`);
     }
   };
 

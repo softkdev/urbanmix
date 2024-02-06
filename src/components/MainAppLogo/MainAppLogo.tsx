@@ -11,7 +11,7 @@ const MainAppLogo = () => {
       <img src={logoLine} alt="" className="mt-10" />
 
       <Typography className="ml-30 mt-5 text-white" variant="caption2">
-        656 St Marcos Ave, New York, NY 10030
+        {/* 656 St Marcos Ave, New York, NY 10030 */}
       </Typography>
     </div>
   );

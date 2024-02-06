@@ -578,3 +578,30 @@ export function useScheduleTurnoverRows(
     return [calendarRow];
   }, [handlePickDate, unit]);
 }
+
+export function CommingSoonRow() {
+  return (
+    <Stack
+      direction="row"
+      alignItems="center"
+      className="relative min-w-[0px] rounded-[16px]"
+    >
+      <Button
+        variant="text"
+        className="leading[24px] h-[24px] min-w-[0px] rounded-[16px] p-[4px] text-center !text-white"
+        disabled
+      >
+        Coming Soon...
+      </Button>
+    </Stack>
+  );
+}
+
+export function comingSoonRows(): RowDataType[] {
+  const comingSoonRow = {
+    key: 'commingSoon',
+    [headlessColumn.id]: <CommingSoonRow />,
+  };
+
+  return [comingSoonRow];
+}

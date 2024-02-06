@@ -1,5 +1,5 @@
 import { Stack, Button } from '@mui/material';
-import { LeaseLifecycle } from '@/shared/enums';
+import { InspectSubState, LeaseLifecycle } from '@/shared/enums';
 import {
   bgColorsByLeaseLifecycle,
   colorsByLeaseLifecycle,
@@ -39,7 +39,7 @@ const SubMenuItem = <T extends string>({
           },
         }}
       >
-        {value}
+        {value === InspectSubState.AssignGC ? 'Assign Team' : value}
       </Button>
       <div
         className="absolute ml-[6px] h-14 w-14 rounded-full"
