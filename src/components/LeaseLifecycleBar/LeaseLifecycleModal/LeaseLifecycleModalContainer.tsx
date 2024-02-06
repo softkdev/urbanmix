@@ -1,83 +1,87 @@
-import { ReactNode } from 'react';
-import { Stack, Popover, Popper } from '@mui/material';
+import { ReactNode, useRef, useState, useEffect } from 'react';
+import { Stack, Popover } from '@mui/material';
 
 import { LeaseLifecycle } from '@/shared/enums';
-import { SubStateType } from '@/components/LeaseLifecycleBar/config';
 import { hexToRgb } from '@/helpers/common';
 
-import { LeaseLifecycleModalHeader } from './LeaseLifecycleModalHeader';
 import { colorsByLeaseLifecycle } from '../LeaseStatusItem';
 
 export type LeaseLifecycleModalContainerProps = {
-  variant?: 'popover' | 'popper';
+  anchorPosition: { left: number; top: number };
   state: LeaseLifecycle;
-  subState: SubStateType;
-  unitName: string;
   open: boolean;
-  anchorEl: HTMLElement | null;
   onClose(): void;
+  headComponent: ReactNode;
+  actionComponent?: ReactNode;
   children?: ReactNode;
 };
 
 export function LeaseLifecycleModalContainer({
-  variant = 'popover',
   state,
-  subState,
-  unitName,
+  anchorPosition,
   open,
-  anchorEl,
   onClose,
+  headComponent,
+  actionComponent,
   children,
 }: LeaseLifecycleModalContainerProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const [reCalcedPosition, setReCalcedPosition] = useState<{
+    left: number;
+    top: number;
+  }>({ left: 0, top: 0 });
+  const [mode, setMode] = useState<'standard' | 'full'>('standard');
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    if (!ref.current) {
+      setReCalcedPosition(anchorPosition);
+      setMode('standard');
+      return;
+    }
+
+    const height = ref.current.offsetHeight;
+    const windowHeight = window.innerHeight;
+
+    if (
+      height + 300 > windowHeight ||
+      reCalcedPosition.top - height / 2 < 100
+    ) {
+      setReCalcedPosition({
+        left: anchorPosition.left + 60,
+        top: 95,
+      });
+      setMode('full');
+    } else {
+      setReCalcedPosition({
+        left: anchorPosition.left + 60,
+        top: anchorPosition.top,
+      });
+      setMode('standard');
+    }
+  }, [anchorPosition, open, reCalcedPosition.top]);
+
   const rgb = hexToRgb(colorsByLeaseLifecycle[state]);
   const borderColor = rgb
     ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.4)`
     : 'transparent';
 
-  if (variant === 'popper') {
-    return (
-      <Popper
-        open={open}
-        anchorEl={anchorEl}
-        placement="right"
-        sx={{ zIndex: 1200 }}
-      >
-        <Stack
-          className="m-[3px] w-[370px] !rounded-2xl bg-black p-[5px]"
-          sx={{
-            border: `5px solid ${borderColor}!important`,
-            overflowY: 'auto',
-            maxHeight: '600px',
-          }}
-          gap="24px"
-        >
-          <LeaseLifecycleModalHeader
-            title={subState}
-            unitName={unitName}
-            color={colorsByLeaseLifecycle[state]}
-            street="656 St Marcos Ave"
-            city="New York"
-            zipCode="NY 10030"
-            agentName="Haim Moshe"
-            date={new Date('01/08/2024')}
-          />
-          {children}
-        </Stack>
-      </Popper>
-    );
-  }
-
   return (
     <Popover
       open={open}
-      anchorEl={anchorEl}
+      anchorReference="anchorPosition"
+      anchorPosition={reCalcedPosition}
       onClose={onClose}
       anchorOrigin={{
-        vertical: 'center',
+        vertical: mode === 'standard' ? 'center' : 'top',
         horizontal: 'left',
       }}
       transformOrigin={{
-        vertical: 'center',
+        vertical: mode === 'standard' ? 'center' : 'top',
         horizontal: 'left',
       }}
       slotProps={{
@@ -87,25 +91,27 @@ export function LeaseLifecycleModalContainer({
       }}
     >
       <Stack
-        className="m-[3px] w-[370px] !rounded-2xl bg-black p-[5px]"
+        ref={ref}
+        className="m-[3px] min-w-[287px] !rounded-[15px] bg-black"
         sx={{
           border: `5px solid ${borderColor}!important`,
-          overflowY: 'auto',
-          maxHeight: '600px',
         }}
-        gap="24px"
       >
-        <LeaseLifecycleModalHeader
-          title={subState}
-          unitName={unitName}
-          color={colorsByLeaseLifecycle[state]}
-          street="656 St Marcos Ave"
-          city="New York"
-          zipCode="NY 10030"
-          agentName="Haim Moshe"
-          date={new Date('01/08/2024')}
-        />
-        {children}
+        <Stack
+          className="rounded-[8px] p-[21px]"
+          sx={{
+            backgroundImage: `linear-gradient(180deg, ${colorsByLeaseLifecycle[state]} 0%, rgba(73, 79, 111, 0.00) 100%)`,
+          }}
+        >
+          {headComponent}
+        </Stack>
+        <Stack
+          gap="24px"
+          className="max-h-[calc(100vh-415px)] overflow-y-auto p-[21px]"
+        >
+          {children}
+        </Stack>
+        <div className="p-[21px]">{actionComponent}</div>
       </Stack>
     </Popover>
   );

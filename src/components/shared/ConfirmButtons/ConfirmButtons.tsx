@@ -9,25 +9,32 @@ type ButtonType = {
 export type ConfirmButtonsProps = {
   confirm: ButtonType;
   cancel: ButtonType;
+  gap?: string;
+  justifyContent?: string;
+  alignItems?: string;
 };
 
-export function ConfirmButtons({ confirm, cancel }: ConfirmButtonsProps) {
+export function ConfirmButtons({
+  confirm,
+  cancel,
+  gap,
+  justifyContent,
+  alignItems,
+}: ConfirmButtonsProps) {
   const { onClick: clickConfirm } = confirm;
   const { onClick: clickCancel } = cancel;
 
   return (
     <Stack
       direction="row"
-      alignItems="center"
-      justifyContent="space-between"
-      gap="16px"
+      alignItems={alignItems || 'center'}
+      justifyContent={justifyContent || 'space-between'}
+      gap={gap || '16px'}
     >
       <Button
         variant="contained"
         onClick={clickConfirm}
-        color="secondary"
-        className=" bg-[rgba(245,40,169,0.60)]"
-        fullWidth
+        color="primary"
         disabled={confirm.disabled}
       >
         {confirm.label}
@@ -35,9 +42,7 @@ export function ConfirmButtons({ confirm, cancel }: ConfirmButtonsProps) {
       <Button
         variant="outlined"
         onClick={clickCancel}
-        color="secondary"
-        className="bg-transparent"
-        fullWidth
+        color="primary"
         disabled={cancel.disabled}
       >
         {cancel.label}

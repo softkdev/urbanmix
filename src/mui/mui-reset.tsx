@@ -1,15 +1,11 @@
 import React from 'react';
-import { LinkProps, createTheme } from '@mui/material';
+import { LinkProps, PaletteColor, createTheme } from '@mui/material';
 import {
   NavLink as RouterLink,
   NavLinkProps as RouterLinkProps,
 } from 'react-router-dom';
 
 import colors from './colors';
-import {
-  getContainedButtonStyles,
-  getOutlinedButtonStyles,
-} from './utils/button-styles';
 
 const fontFamily = "'Poppins', sans-serif";
 
@@ -36,6 +32,7 @@ const theme = createTheme({
   palette: {
     primary: {
       main: colors.primary,
+      contrastText: '#fff',
     },
     secondary: {
       main: colors.secondary,
@@ -123,6 +120,9 @@ const theme = createTheme({
     caption2: {
       fontSize: '12px',
     },
+    caption3: {
+      fontSize: '11px',
+    },
     captionMedium: {
       fontSize: '14px',
       fontWeight: '500',
@@ -161,72 +161,62 @@ const theme = createTheme({
         disableRipple: true,
       },
 
-      variants: [
-        {
-          props: { size: 'small' },
-          style: {
-            height: '30px',
-            padding: '0 10px',
-            borderRadius: '6px',
-            fontSize: '13px',
-            fontWeight: '400',
-          },
-        },
-      ],
-
       styleOverrides: {
-        containedPrimary: getContainedButtonStyles('primary'),
-        containedSecondary: getContainedButtonStyles('secondary'),
-        containedWarning: getContainedButtonStyles('warning'),
-        containedInfo: getContainedButtonStyles('info'),
-
-        outlinedPrimary: getOutlinedButtonStyles('primary'),
-        outlinedSecondary: getOutlinedButtonStyles('secondary'),
-        outlinedWarning: getOutlinedButtonStyles('warning'),
-        outlinedInfo: getOutlinedButtonStyles('info'),
-
-        // TODO: change if there is separate style for text
-        textPrimary: getOutlinedButtonStyles('primary'),
-        textSecondary: getOutlinedButtonStyles('secondary'),
-        textWarning: getOutlinedButtonStyles('warning'),
-        textInfo: getOutlinedButtonStyles('info'),
-
-        sizeSmall: {
-          height: '36px',
-          borderRadius: '4px',
-          padding: '0 18px',
-          fontSize: '14px',
-        },
-        sizeMedium: {
-          height: '40px',
-          borderRadius: '4px',
-          padding: '0 24px',
-          fontSize: '16px',
-        },
-        sizeLarge: {
-          height: '48px',
-          borderRadius: '4px',
-          padding: '0 30px',
-          fontSize: '18px',
-          fontWeight: '400',
-        },
-
-        root: {
+        root: (props) => ({
           boxShadow: 'none',
           textTransform: 'none',
           display: 'flex',
           alignItems: 'center',
           gap: '5px',
-          borderRadius: '4px',
-
-          ':hover': {
-            boxShadow: 'none',
-          },
+          borderRadius: '5px',
+          padding: '5.5px 32px',
+          fontSize: '14px',
 
           ':focus': {
             outline: '2px solid',
           },
-        },
+
+          '&.Mui-disabled': {
+            opacity: 0.5,
+          },
+
+          ...(props.ownerState.variant === 'contained' &&
+            props.ownerState.color && {
+              backgroundColor: `${
+                (
+                  props.theme.palette[
+                    props.ownerState.color as keyof typeof props.theme.palette
+                  ] as PaletteColor
+                ).main
+              }!important`,
+              color: `${
+                (
+                  props.theme.palette[
+                    props.ownerState.color as keyof typeof props.theme.palette
+                  ] as PaletteColor
+                ).contrastText
+              }!important`,
+            }),
+
+          ...(props.ownerState.variant === 'outlined' &&
+            props.ownerState.color && {
+              borderColor: `${
+                (
+                  props.theme.palette[
+                    props.ownerState.color as keyof typeof props.theme.palette
+                  ] as PaletteColor
+                ).main
+              }!important`,
+              backgroundColor: `transparent!important`,
+              color: `${
+                (
+                  props.theme.palette[
+                    props.ownerState.color as keyof typeof props.theme.palette
+                  ] as PaletteColor
+                ).main
+              }!important`,
+            }),
+        }),
       },
     },
 
@@ -349,11 +339,14 @@ const theme = createTheme({
     MuiTooltip: {
       styleOverrides: {
         tooltip: {
-          padding: '10px',
-          borderRadius: '6px',
-          backgroundColor: colors.info,
-          fontSize: '14px',
+          padding: '8px 6px',
+          borderRadius: '3px',
+          backgroundColor: 'black',
+          border: `1px solid ${colors.primary}`,
+          fontSize: '12px',
           fontWeight: '400',
+          lineHeight: '18px',
+          boxShadow: '0px 2px 4px 0px rgba(0, 0, 0, 0.10)',
         },
 
         arrow: {

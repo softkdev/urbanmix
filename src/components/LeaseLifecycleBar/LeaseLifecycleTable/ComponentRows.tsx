@@ -4,22 +4,16 @@ import {
   useState,
   useRef,
   MouseEventHandler,
-  useEffect,
+  useLayoutEffect,
 } from 'react';
-
-import { v4 as uuidv4 } from 'uuid';
+import dayjs from 'dayjs';
 
 import { Typography, Stack, Button } from '@mui/material';
 import { MailOutline, CalendarMonth } from '@mui/icons-material';
 
-import {
-  Inspection,
-  Unit,
-  ConditionReportItem,
-} from '@/shared/interfaces/Project';
+import { Unit } from '@/shared/interfaces/Project';
 import {
   InspectSubState,
-  InspectionStatus,
   LeaseLifecycle,
   LeaseSubState,
   NoticeSubState,
@@ -29,7 +23,10 @@ import { convertPseudoDateToRealDate } from '@/helpers/common';
 
 import { DatePickerModal } from '../LeaseLifecycleModal/DatePickerModal';
 import { RowDataType, SubStateType, headlessColumn } from '../config';
-import { colorsByLeaseLifecycle } from '../LeaseStatusItem';
+import {
+  colorsByLeaseLifecycle,
+  bgColorsEndByLeaseLifeycycle,
+} from '../LeaseStatusItem';
 import { ScheduleInspectionModal } from '../LeaseLifecycleModal/ScheduleInspectionModal';
 import { ConditionReportModal } from '../LeaseLifecycleModal/ConditionReportModal';
 
@@ -57,14 +54,6 @@ function getSuffix(num: number) {
 
   return suffix;
 }
-
-const getDateStr = (date: Date): string => {
-  const year = String(date.getFullYear()).slice(2);
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${month}/${day}/${year}`;
-};
 
 export function NoticeRow({
   date,
@@ -99,7 +88,7 @@ export function NoticeRow({
       </Stack>
       {date ? (
         <Typography variant="captionMedium" className={buttonClassNames}>
-          {getDateStr(date)}
+          {dayjs(date).format('MM/DD/YYYY')}
         </Typography>
       ) : (
         <Button
@@ -166,49 +155,69 @@ export function Accepted({
 export function DateRow({
   state,
   subState,
-  unitName,
   date,
   onPickDate,
 }: {
   state: LeaseLifecycle;
   subState: SubStateType;
-  unitName: string;
   date?: Date | null;
   onPickDate(date: Date): void;
 }) {
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+  const [anchorPosition, setAnchorPosition] = useState<{
+    left: number;
+    top: number;
+  }>({ left: 0, top: 0 });
+  const [anchorOpen, setAnchorOpen] = useState(false);
 
   const handleOpenCalendar: MouseEventHandler<HTMLButtonElement> = (e) => {
-    setAnchorEl(e.currentTarget);
+    const rect = e.currentTarget.getBoundingClientRect();
+
+    setAnchorPosition({
+      left: rect.left,
+      top: rect.top,
+    });
+    setAnchorOpen(true);
   };
 
   const handleClose = () => {
-    setAnchorEl(null);
+    setAnchorPosition({ left: 0, top: 0 });
+    setAnchorOpen(false);
   };
-
-  const open = Boolean(anchorEl);
 
   return (
     <Stack
       direction="row"
       alignItems="center"
-      sx={{ background: colorsByLeaseLifecycle[state] }}
-      className="w-[100px] rounded-[16px]"
+      sx={{
+        background: colorsByLeaseLifecycle[state],
+        width: anchorOpen ? 0 : '100px',
+      }}
+      className="relative min-w-[0px] rounded-[16px]"
     >
+      <div
+        className="absolute -mx-[220px] h-[20px] w-[300px]"
+        style={{
+          backgroundColor: bgColorsEndByLeaseLifeycycle[state],
+        }}
+      />
+
       <Button
-        variant="contained"
+        variant="text"
         onClick={handleOpenCalendar}
-        className="leading[24px] h-[24px] w-[100px] rounded-[16px] p-[4px] text-center text-white"
+        className="leading[24px] h-[24px] min-w-[0px] rounded-[16px] p-[4px] text-center text-white"
+        sx={{
+          display: anchorOpen ? 'none' : 'flex',
+          width: anchorOpen ? 0 : '100px',
+        }}
       >
-        {date ? getDateStr(date) : <CalendarMonth />}
+        {date ? dayjs(date).format('MM/DD/YYYY') : <CalendarMonth />}
       </Button>
 
       <DatePickerModal
         state={state}
         subState={subState}
-        unitName={unitName}
-        open={open}
-        anchorEl={anchorEl}
+        open={anchorOpen}
+        anchorPosition={anchorPosition}
         onClose={handleClose}
         onPickDate={onPickDate}
       />
@@ -217,52 +226,26 @@ export function DateRow({
 }
 
 export function ScheduleInspectionRow({
+  projectId,
   unit,
-  date,
   onPickInspection,
 }: {
+  projectId: string;
   unit: Unit;
-  date?: Date | null;
-  onPickInspection({
-    scheduledDate,
-    template,
-  }: {
-    scheduledDate: Date;
-    template: ConditionReportItem[];
-  }): void;
+  onPickInspection(): void;
 }) {
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-
-  const handleOpenCalendar: MouseEventHandler<HTMLButtonElement> = (e) => {
-    setAnchorEl(e.currentTarget);
-  };
-
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-
-  const open = Boolean(anchorEl);
-
   return (
     <Stack
       direction="row"
       alignItems="center"
-      sx={{ background: colorsByLeaseLifecycle[LeaseLifecycle.INSPECT] }}
-      className="w-[100px] rounded-[16px]"
+      sx={{
+        background: colorsByLeaseLifecycle[LeaseLifecycle.INSPECT],
+      }}
+      className="relative w-fit min-w-[0px] rounded-[16px]"
     >
-      <Button
-        variant="contained"
-        onClick={handleOpenCalendar}
-        className="leading[24px] h-[24px] w-[100px] rounded-[16px] p-[4px] text-center text-white"
-      >
-        {date ? getDateStr(date) : <CalendarMonth />}
-      </Button>
-
       <ScheduleInspectionModal
+        projectId={projectId}
         unit={unit}
-        open={open}
-        anchorEl={anchorEl}
-        onClose={handleClose}
         onPickInspection={onPickInspection}
       />
     </Stack>
@@ -270,20 +253,35 @@ export function ScheduleInspectionRow({
 }
 
 export function ConditionReportRow({
-  unitName,
-  inspection,
-  onChangeInspection,
+  projectId,
+  unitId,
+  onApprove,
+  onReInspect,
+  onCleanSubMenu,
 }: {
-  unitName: string;
-  inspection: Inspection;
-  onChangeInspection(inspection: Inspection): void;
+  projectId: string;
+  unitId: string;
+  onApprove(): void;
+  onReInspect(): void;
+  onCleanSubMenu(): void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [anchorPosition, setAnchorPosition] = useState<{
+    left: number;
+    top: number;
+  }>({ left: 0, top: 0 });
+  const [anchorOpen, setAnchorOpen] = useState(false);
+
   const ref = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (ref.current) {
-      setOpen(true);
+      const rect = ref.current.getBoundingClientRect();
+
+      setAnchorOpen(true);
+      setAnchorPosition({
+        left: rect.left,
+        top: rect.top,
+      });
     }
   }, []);
 
@@ -291,21 +289,29 @@ export function ConditionReportRow({
     <Stack
       direction="row"
       alignItems="center"
-      className="min-w-[0px] rounded-[16px]"
+      className="relative min-w-[0px] rounded-[16px]"
     >
       <Button
         ref={ref}
-        variant="contained"
+        variant="text"
         className="leading[24px] h-[24px] min-w-[0px] rounded-[16px] p-0"
       />
 
+      <div
+        className="absolute -mx-[220px] h-[20px] w-[300px]"
+        style={{
+          backgroundColor: bgColorsEndByLeaseLifeycycle[LeaseLifecycle.INSPECT],
+        }}
+      />
+
       <ConditionReportModal
-        unitName={unitName}
-        open={open}
-        anchorEl={ref.current}
-        onClose={() => {}}
-        inspection={inspection}
-        onChangeInspection={onChangeInspection}
+        open={anchorOpen}
+        projectId={projectId}
+        unitId={unitId}
+        anchorPosition={anchorPosition}
+        onClose={onCleanSubMenu}
+        onApprove={onApprove}
+        onReInspect={onReInspect}
       />
     </Stack>
   );
@@ -425,7 +431,6 @@ export function useScheduleMoveOutRows(
       key: 'date',
       [headlessColumn.id]: (
         <DateRow
-          unitName={unit.name ? unit.name : unit.id}
           state={LeaseLifecycle.NOTICE}
           subState={NoticeSubState.ScheduleMoveOut}
           date={convertPseudoDateToRealDate(unit.scheduledMoveOutDate)}
@@ -439,52 +444,24 @@ export function useScheduleMoveOutRows(
 }
 
 export function useScheduleInspectionRows(
+  projectId: string | undefined,
   unit: Unit | null,
-  inspection: Inspection | null,
-  onChangeUnit: (unit: Unit) => void,
-  onChangeInspection: (inspection: Inspection) => void
+  onChangeUnit: (unit: Unit) => void
 ): RowDataType[] {
-  const handlePickInspection = useCallback(
-    ({
-      scheduledDate,
-      template,
-    }: {
-      scheduledDate: Date;
-      template: ConditionReportItem[];
-    }) => {
-      if (!unit) {
-        return;
-      }
+  const handlePickInspection = useCallback(() => {
+    if (!unit) {
+      return;
+    }
 
-      onChangeUnit({
-        ...unit,
-        currentState: LeaseLifecycle.INSPECT,
-        currentSubState: InspectSubState.ConditionReport,
-      });
-
-      if (inspection) {
-        onChangeInspection({
-          ...inspection,
-          scheduledDate,
-        });
-      } else {
-        onChangeInspection({
-          id: uuidv4(),
-          unitId: unit.id,
-          buildingId: 1,
-          scheduledDate,
-          actualDate: null,
-          inspectorId: null,
-          status: InspectionStatus.Scheduled,
-          conditionReport: template,
-        });
-      }
-    },
-    [inspection, onChangeInspection, onChangeUnit, unit]
-  );
+    onChangeUnit({
+      ...unit,
+      currentState: LeaseLifecycle.INSPECT,
+      currentSubState: InspectSubState.ConditionReport,
+    });
+  }, [onChangeUnit, unit]);
 
   return useMemo(() => {
-    if (!unit) {
+    if (!unit || !projectId) {
       return [];
     }
 
@@ -492,47 +469,48 @@ export function useScheduleInspectionRows(
       key: 'date',
       [headlessColumn.id]: (
         <ScheduleInspectionRow
+          projectId={projectId}
           unit={unit}
-          date={convertPseudoDateToRealDate(inspection?.scheduledDate)}
           onPickInspection={handlePickInspection}
         />
       ),
     };
 
     return [calendarRow];
-  }, [handlePickInspection, inspection, unit]);
+  }, [handlePickInspection, projectId, unit]);
 }
 
 export function useConditionReportRows(
   show: boolean,
+  projectId: string | undefined,
   unit: Unit | null,
-  inspection: Inspection | null,
   onChangeUnit: (unit: Unit) => void,
-  onChangeInspection: (inspection: Inspection) => void
+  onCleanSubMenu: () => void
 ): RowDataType[] {
-  const handleChangeInspection = useCallback(
-    (newInspection: Inspection) => {
-      if (!unit) {
-        return;
-      }
+  const handleChangeApprove = useCallback(() => {
+    if (!unit) {
+      return;
+    }
 
-      onChangeUnit({
-        ...unit,
-        currentState: LeaseLifecycle.INSPECT,
-        currentSubState: InspectSubState.AssignGC,
-      });
+    onChangeUnit({
+      ...unit,
+      currentSubState: InspectSubState.AssignGC,
+    });
+  }, [onChangeUnit, unit]);
 
-      if (!newInspection) {
-        return;
-      }
+  const handleChangeReInspect = useCallback(() => {
+    if (!unit) {
+      return;
+    }
 
-      onChangeInspection(newInspection);
-    },
-    [onChangeInspection, onChangeUnit, unit]
-  );
+    onChangeUnit({
+      ...unit,
+      currentSubState: InspectSubState.ScheduleInspection,
+    });
+  }, [onChangeUnit, unit]);
 
   return useMemo(() => {
-    if (!unit || !inspection || !show) {
+    if (!unit || !show || !projectId) {
       return [];
     }
 
@@ -540,15 +518,24 @@ export function useConditionReportRows(
       key: 'conditionRow',
       [headlessColumn.id]: (
         <ConditionReportRow
-          unitName={unit.name ? unit.name : unit.id}
-          inspection={inspection}
-          onChangeInspection={handleChangeInspection}
+          unitId={unit.id}
+          projectId={projectId}
+          onApprove={handleChangeApprove}
+          onReInspect={handleChangeReInspect}
+          onCleanSubMenu={onCleanSubMenu}
         />
       ),
     };
 
     return [conditionRow];
-  }, [handleChangeInspection, inspection, show, unit]);
+  }, [
+    handleChangeApprove,
+    handleChangeReInspect,
+    onCleanSubMenu,
+    projectId,
+    show,
+    unit,
+  ]);
 }
 
 export function useScheduleTurnoverRows(
@@ -580,7 +567,6 @@ export function useScheduleTurnoverRows(
       key: 'date',
       [headlessColumn.id]: (
         <DateRow
-          unitName={unit.name ? unit.name : unit.id}
           state={LeaseLifecycle.INSPECT}
           subState={InspectSubState.ScheduleTurnoverStart}
           date={convertPseudoDateToRealDate(unit.scheduledTurnoverStartDate)}

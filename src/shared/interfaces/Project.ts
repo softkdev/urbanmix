@@ -22,11 +22,13 @@ export type Show = {
 export type ConditionReportItem = {
   name: string;
   roomType: string;
-  condition: boolean;
+  condition: boolean | null;
   amount: number;
   quality: number;
-  notes: string[];
-  images: string[];
+  images: {
+    note: string;
+    image: string;
+  }[];
 };
 
 export type Inspection = {
@@ -38,6 +40,7 @@ export type Inspection = {
   inspectorId: string | null;
   status: InspectionStatus;
   conditionReport: ConditionReportItem[];
+  notes: string;
 };
 
 export type Unit = {

@@ -20,9 +20,6 @@ export function Calendar({ value, onChange }: CalendarProps) {
         value={value ? dayjs(value) : null}
         onChange={handleChange}
         slotProps={{
-          calendarHeader: {
-            className: 'text-white',
-          },
           day: {
             className: 'text-white',
           },
@@ -42,7 +39,15 @@ export function Calendar({ value, onChange }: CalendarProps) {
             className: 'text-white',
           },
         }}
-        className="min-h-[275px] bg-black text-white"
+        sx={{
+          '& .MuiDayCalendar-weekDayLabel': {
+            color: '#3E3B4F',
+          },
+          '& .MuiPickersSlideTransition-root': {
+            minHeight: '200px',
+          },
+        }}
+        className="h-[300px] bg-black text-white"
       />
     </LocalizationProvider>
   );
