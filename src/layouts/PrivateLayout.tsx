@@ -104,8 +104,8 @@ const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
   ]);
 
   const sidebarClasses = scrollbar
-    ? 'top-[120px]'
-    : 'top-1/2 -translate-y-[70%]';
+    ? 'top-[140px]'
+    : 'top-1/2 -translate-y-[65%]';
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden">

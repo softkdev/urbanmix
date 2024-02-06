@@ -1,8 +1,15 @@
-import { useMemo } from 'react';
+import { useMemo, useCallback, useState, useEffect } from 'react';
 import { Stack } from '@mui/material';
 
-import { LeaseLifecycle } from '@/shared/enums';
+import { InspectionStatus, LeaseLifecycle } from '@/shared/enums';
 import { ConditionReportItem, Inspection } from '@/shared/interfaces/Project';
+import {
+  getInspectionsByUnitId,
+  saveInspection,
+} from '@/shared/data/data_connector';
+
+import { useLoading } from '@/shared/context/UIContextProvider';
+import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
 
@@ -12,8 +19,9 @@ import { ConditionReportModalHeader } from './ConditionReportModalHeader';
 
 export type ConditionReportModalProps = {
   open: boolean;
+  projectId: string;
+  unitId: string;
   anchorPosition: { left: number; top: number };
-  inspection: Inspection;
   onClose(): void;
   onApprove(): void;
   onReInspect(): void;
@@ -21,16 +29,86 @@ export type ConditionReportModalProps = {
 
 export function ConditionReportModal({
   open,
+  projectId,
+  unitId,
   anchorPosition,
-  inspection,
   onClose,
   onApprove,
   onReInspect,
 }: ConditionReportModalProps) {
+  const { createLoading } = useLoading();
+  const { showAlert } = useAlert();
+
+  const [inspection, setInspection] = useState<Inspection | null>(null);
+
+  useEffect(() => {
+    const loader = createLoading();
+
+    loader.startLoading({ title: 'Loading Inspection...' });
+
+    getInspectionsByUnitId(projectId, unitId).then((value) => {
+      loader.stopLoading();
+      setInspection(value);
+    });
+  }, [unitId, createLoading, projectId]);
+
+  const handleChangeInspection = useCallback(
+    async (newInspection: Inspection) => {
+      if (!projectId || !unitId) {
+        return;
+      }
+
+      let prevState: Inspection | null = null;
+
+      setInspection((prev) => {
+        prevState = prev;
+        return newInspection;
+      });
+
+      const loader = createLoading();
+
+      loader.startLoading({ title: 'Saving Inspection...' });
+
+      const saveInspectionId = await saveInspection(projectId, newInspection);
+
+      loader.stopLoading();
+
+      if (!saveInspectionId) {
+        setInspection(prevState);
+        showAlert('Error at Updating Inspection', 'error');
+      }
+    },
+    [createLoading, projectId, showAlert, unitId]
+  );
+
+  const handleApprove = useCallback(() => {
+    if (!inspection) {
+      return;
+    }
+
+    handleChangeInspection({
+      ...inspection,
+      status: InspectionStatus.Approved,
+    });
+    onApprove();
+  }, [handleChangeInspection, inspection, onApprove]);
+
+  const handleReInspect = useCallback(() => {
+    if (!inspection) {
+      return;
+    }
+
+    handleChangeInspection({
+      ...inspection,
+      status: InspectionStatus.RequireReinspection,
+    });
+    onReInspect();
+  }, [handleChangeInspection, inspection, onReInspect]);
+
   const conditionReportsByRoomType = useMemo(() => {
     const conditionMap: Record<string, ConditionReportItem[]> = {};
 
-    inspection.conditionReport.forEach((report) => {
+    inspection?.conditionReport.forEach((report) => {
       const arr = conditionMap[report.roomType];
 
       if (arr) {
@@ -48,6 +126,10 @@ export function ConditionReportModal({
       }));
   }, [inspection]);
 
+  if (!inspection) {
+    return null;
+  }
+
   return (
     <LeaseLifecycleModalContainer
       state={LeaseLifecycle.INSPECT}
@@ -55,32 +137,29 @@ export function ConditionReportModal({
       anchorPosition={anchorPosition}
       onClose={onClose}
       headComponent={<ConditionReportModalHeader inspection={inspection} />}
-    >
-      <Stack gap="24px" className="h-[calc(100vh-335px)]">
-        <Stack gap="4px" className="-mx-[12px]">
-          {conditionReportsByRoomType.map((reports) => (
-            <ConditionReportAccordion
-              key={reports.roomType}
-              roomType={reports.roomType}
-              conditionReports={reports.conditionReport}
-            />
-          ))}
-        </Stack>
-
+      actionComponent={
         <ConfirmButtons
           confirm={{
             label: 'Approve',
-            onClick: onApprove,
+            onClick: handleApprove,
           }}
           cancel={{
             label: 'Reinspect',
-            onClick: onReInspect,
+            onClick: handleReInspect,
           }}
           justifyContent="flex-end"
           gap="24px"
         />
-
-        <br />
+      }
+    >
+      <Stack gap="4px" className="-mx-[12px] h-[calc(100vh-335px)]">
+        {conditionReportsByRoomType.map((reports) => (
+          <ConditionReportAccordion
+            key={reports.roomType}
+            roomType={reports.roomType}
+            conditionReports={reports.conditionReport}
+          />
+        ))}
       </Stack>
     </LeaseLifecycleModalContainer>
   );

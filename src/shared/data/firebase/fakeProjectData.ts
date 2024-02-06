@@ -84,13 +84,12 @@ function generateStateCompletionStatus(keys: string[]) {
 
 function getFakeConditionReportItem(): ConditionReportItem {
   return {
-    id: uuidv4(),
     name: faker.animal.cat(),
     roomType: 'Living Room',
     condition: Math.random() > 0.5,
     quality: 2,
     amount: 0,
-    notes: [],
+    images: [],
   };
 }
 
@@ -116,6 +115,7 @@ function getFakeInspection(unitId: string, buildingId: number): Inspection {
     inspectorId: 'inspectorId',
     status: InspectionStatus.Scheduled,
     conditionReport: generateFakeConditionReportItems(5),
+    notes: '',
   };
 }
 
