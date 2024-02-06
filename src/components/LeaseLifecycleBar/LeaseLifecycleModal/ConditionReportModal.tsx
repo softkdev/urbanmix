@@ -138,18 +138,22 @@ export function ConditionReportModal({
       onClose={onClose}
       headComponent={<ConditionReportModalHeader inspection={inspection} />}
       actionComponent={
-        <ConfirmButtons
-          confirm={{
-            label: 'Approve',
-            onClick: handleApprove,
-          }}
-          cancel={{
-            label: 'Reinspect',
-            onClick: handleReInspect,
-          }}
-          justifyContent="flex-end"
-          gap="24px"
-        />
+        inspection.status !== InspectionStatus.Approved ? (
+          <ConfirmButtons
+            confirm={{
+              label: 'Approve',
+              onClick: handleApprove,
+              disabled: inspection.status !== InspectionStatus.PendingReview,
+            }}
+            cancel={{
+              label: 'Reinspect',
+              onClick: handleReInspect,
+              disabled: inspection.status !== InspectionStatus.PendingReview,
+            }}
+            justifyContent="flex-end"
+            gap="24px"
+          />
+        ) : null
       }
     >
       <Stack gap="4px" className="-mx-[12px] h-[calc(100vh-335px)]">

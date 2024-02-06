@@ -243,13 +243,6 @@ export function ScheduleInspectionRow({
       }}
       className="relative w-fit min-w-[0px] rounded-[16px]"
     >
-      <div
-        className="absolute -mx-[220px] h-[20px] w-[300px]"
-        style={{
-          backgroundColor: bgColorsEndByLeaseLifeycycle[LeaseLifecycle.INSPECT],
-        }}
-      />
-
       <ScheduleInspectionModal
         projectId={projectId}
         unit={unit}

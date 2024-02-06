@@ -4,6 +4,8 @@ import {
   useCallback,
   SyntheticEvent,
   MouseEventHandler,
+  useLayoutEffect,
+  useRef,
 } from 'react';
 import { Stack, Typography, Button } from '@mui/material';
 import { CalendarMonth } from '@mui/icons-material';
@@ -24,7 +26,7 @@ import {
   getInspectionsByUnitId,
   saveInspection,
 } from '@/shared/data/data_connector';
-import { convertPseudoDateToRealDate } from '@/helpers/common';
+import { convertPseudoDateToRealDate, hexToRgb } from '@/helpers/common';
 
 import { useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
@@ -32,6 +34,10 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 import { Autocomplete } from '@/components/shared/Autocomplete/Autocomplete';
 import { Calendar } from '@/components/shared/Calendar/Calendar';
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
+import {
+  bgColorsEndByLeaseLifeycycle,
+  colorsByLeaseLifecycle,
+} from '../LeaseStatusItem';
 
 import { LeaseLifecycleModalContainer } from './LeaseLifecycleModalContainer';
 
@@ -217,8 +223,10 @@ export function ScheduleInspectionModal({
     top: number;
   }>({ left: 0, top: 0 });
   const [anchorOpen, setAnchorOpen] = useState(false);
-
+  const [closedModal, setClosedModal] = useState(false);
   const [inspection, setInspection] = useState<Inspection | null>(null);
+
+  const ref = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const loader = createLoading();
@@ -231,6 +239,17 @@ export function ScheduleInspectionModal({
       setInspector(value?.inspectorId || null);
     });
   }, [createLoading, projectId, unit.id]);
+
+  useLayoutEffect(() => {
+    if (ref.current) {
+      const rect = ref.current.getBoundingClientRect();
+
+      setAnchorPosition({
+        left: rect.left,
+        top: rect.top,
+      });
+    }
+  }, []);
 
   const handleChangeInspection = useCallback(
     async (newInspection: Inspection) => {
@@ -257,25 +276,22 @@ export function ScheduleInspectionModal({
     [createLoading, projectId, showAlert]
   );
 
-  const handleOpenCalendar: MouseEventHandler<HTMLButtonElement> = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-
-    setAnchorPosition({
-      left: rect.left,
-      top: rect.top,
-    });
+  const handleOpenCalendar: MouseEventHandler<HTMLButtonElement> = () => {
     setAnchorOpen(true);
   };
 
   const handleClose = () => {
-    setAnchorPosition({ left: 0, top: 0 });
     setAnchorOpen(false);
+  };
+
+  const handleCloseOpenedModal = () => {
+    setClosedModal(true);
   };
 
   const handlePickInspection = () => {
     if (scheduledDate && inspector) {
       handleChangeInspection({
-        id: uuidv4(),
+        id: inspection ? inspection.id : uuidv4(),
         unitId: unit.id,
         buildingId: 1,
         scheduledDate,
@@ -308,25 +324,79 @@ export function ScheduleInspectionModal({
     setInputValue(newInputValue);
   };
 
+  const openedModal = Boolean(
+    inspection &&
+      inspection.scheduledDate &&
+      inspection.status !== InspectionStatus.RequireReinspection
+  );
+
+  const rgb = hexToRgb(colorsByLeaseLifecycle[LeaseLifecycle.INSPECT]);
+  const borderColor = rgb
+    ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.4)`
+    : 'transparent';
+
   return (
     <>
+      {(!closedModal && openedModal) || anchorOpen ? (
+        <div
+          className="absolute -mx-[220px] h-[20px] w-[300px]"
+          style={{
+            backgroundColor:
+              bgColorsEndByLeaseLifeycycle[LeaseLifecycle.INSPECT],
+          }}
+        />
+      ) : null}
+
       <Button
+        ref={ref}
         variant="text"
         onClick={handleOpenCalendar}
         className="leading[24px] h-[24px] min-w-[0px] rounded-[16px] p-[4px] text-center text-white"
         sx={{
-          display: anchorOpen ? 'none' : 'flex',
-          width: anchorOpen ? 0 : '100px',
+          display: openedModal || anchorOpen ? 'none' : 'flex',
+          width: openedModal || anchorOpen ? 0 : '100px',
         }}
       >
-        {inspection?.scheduledDate ? (
-          dayjs(convertPseudoDateToRealDate(inspection?.scheduledDate)).format(
-            'MM/DD/YYYY'
-          )
-        ) : (
-          <CalendarMonth />
-        )}
+        <CalendarMonth />
       </Button>
+
+      {!closedModal && openedModal ? (
+        <Stack
+          className="fixed m-[3px] min-w-[287px] translate-x-[60px] !rounded-[15px] bg-black"
+          sx={{
+            border: `5px solid ${borderColor}!important`,
+          }}
+        >
+          <Stack
+            className="rounded-[8px] p-[21px]"
+            sx={{
+              backgroundImage: `linear-gradient(180deg, ${
+                colorsByLeaseLifecycle[LeaseLifecycle.INSPECT]
+              } 0%, rgba(73, 79, 111, 0.00) 100%)`,
+            }}
+          >
+            <Stack gap="18px" className="w-[270px]">
+              <Typography variant="h4" className="uppercase text-white">
+                {InspectSubState.ScheduleInspection}
+              </Typography>
+              <Typography variant="caption" className="text-white">
+                {`Inspection for unit ${unit.id} is scheduled for ${dayjs(
+                  convertPseudoDateToRealDate(inspection?.scheduledDate)
+                ).format('LLLL')}`}
+              </Typography>
+            </Stack>
+          </Stack>
+          <Stack alignItems="center" className="w-full p-[21px]">
+            <Button
+              variant="contained"
+              onClick={handleCloseOpenedModal}
+              color="primary"
+            >
+              Done
+            </Button>
+          </Stack>
+        </Stack>
+      ) : null}
 
       <LeaseLifecycleModalContainer
         state={LeaseLifecycle.INSPECT}
