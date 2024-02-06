@@ -7,6 +7,7 @@ import {
   useLayoutEffect,
   useRef,
 } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Stack, Typography, Button } from '@mui/material';
 import { CalendarMonth } from '@mui/icons-material';
 import { v4 as uuidv4 } from 'uuid';
@@ -212,6 +213,8 @@ export function ScheduleInspectionModal({
   unit,
   onPickInspection,
 }: ScheduleInspectionModalProps) {
+  const [searchParams] = useSearchParams();
+
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
 
@@ -229,16 +232,18 @@ export function ScheduleInspectionModal({
   const ref = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const loader = createLoading();
+    if (searchParams.get('sub') === InspectSubState.ScheduleInspection) {
+      const loader = createLoading();
 
-    loader.startLoading({ title: 'Loading Inspection...' });
+      loader.startLoading({ title: 'Loading Inspection...' });
 
-    getInspectionsByUnitId(projectId, unit.id).then((value) => {
-      loader.stopLoading();
-      setInspection(value);
-      setInspector(value?.inspectorId || null);
-    });
-  }, [createLoading, projectId, unit.id]);
+      getInspectionsByUnitId(projectId, unit.id).then((value) => {
+        loader.stopLoading();
+        setInspection(value);
+        setInspector(value?.inspectorId || null);
+      });
+    }
+  }, [createLoading, projectId, unit.id, searchParams]);
 
   useLayoutEffect(() => {
     if (ref.current) {
