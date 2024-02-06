@@ -1,5 +1,5 @@
 import { Stack, Button } from '@mui/material';
-import { LeaseLifecycle } from '@/shared/enums';
+import { InspectSubState, LeaseLifecycle } from '@/shared/enums';
 import {
   bgColorsByLeaseLifecycle,
   colorsByLeaseLifecycle,
@@ -10,7 +10,7 @@ type SubMenuItemProps<T> = {
   value: T;
   colored?: boolean;
   selected?: boolean;
-  onClick(subMenu: T): void;
+  onClick(subMenu: T, menu?: LeaseLifecycle): void;
 };
 
 const SubMenuItem = <T extends string>({
@@ -24,7 +24,7 @@ const SubMenuItem = <T extends string>({
     <Stack direction="row" alignItems="center" className="relative">
       <Button
         variant="text"
-        onClick={() => onClick(value)}
+        onClick={() => onClick(value, variant)}
         className="!h-[20px] min-w-[220px] justify-start rounded-full pl-[40px] text-[12px] !leading-[20px] text-white !outline-none"
         sx={{
           background: selected
@@ -39,7 +39,7 @@ const SubMenuItem = <T extends string>({
           },
         }}
       >
-        {value}
+        {value === InspectSubState.AssignGC ? 'Assign Team' : value}
       </Button>
       <div
         className="absolute ml-[6px] h-14 w-14 rounded-full"

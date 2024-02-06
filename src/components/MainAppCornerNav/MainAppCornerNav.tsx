@@ -1,5 +1,5 @@
 import { useState, MouseEvent } from 'react';
-import { Modal } from '@mui/material';
+import { Modal, Tooltip } from '@mui/material';
 
 import { TeamsModal } from '@/components/TeamsModal/TeamsModal';
 
@@ -40,18 +40,30 @@ const MainAppCornerNav = () => {
         onClose={handleCloseNewTeam}
       />
 
-      <div className="absolute left-10 top-0">
-        <MainAppCornerNavItem icon="checklist" title="Checklist" />
-      </div>
+      <Tooltip
+        placement="top"
+        className="z-[2000]"
+        title="The ability to modify the unit checklist is coming soon!"
+      >
+        <div className="absolute left-10 top-0">
+          <MainAppCornerNavItem icon="checklist" title="Checklist" />
+        </div>
+      </Tooltip>
 
-      <div className="absolute right-20 top-5">
-        <MainAppCornerNavItem icon="project" title="Project" isBig />
-      </div>
+      <Tooltip
+        placement="top"
+        className="z-[2000]"
+        title="The ability to add a project is coming soon!"
+      >
+        <div className="absolute right-20 top-5">
+          <MainAppCornerNavItem icon="project" title="Project" isBig />
+        </div>
+      </Tooltip>
 
-      <div className="absolute bottom-20 left-32 flex shrink-0 flex-col items-center text-waterloo">
+      <div className="absolute bottom-20 left-32 hidden shrink-0 flex-col items-center text-waterloo">
         <button
-          className="flex h-[55px] w-[55px] cursor-pointer flex-col items-center
-          justify-center rounded-full border-[3px] border-tuna bg-mirage text-[40px]"
+          className="flex h-[55px] w-[55px] cursor-pointer flex-col
+          items-center justify-center rounded-full border-[3px] border-tuna bg-mirage text-[40px]"
           onClick={handleClickAddNewBuilding}
           type="button"
         >

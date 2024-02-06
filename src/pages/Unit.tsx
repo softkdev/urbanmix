@@ -1,4 +1,11 @@
-import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
+import {
+  useEffect,
+  useCallback,
+  useState,
+  useMemo,
+  useContext,
+  Suspense,
+} from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Typography, Link, Breadcrumbs } from '@mui/material';
 
@@ -6,6 +13,7 @@ import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 
+import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
@@ -33,6 +41,7 @@ import {
   useSendRenewalOfferRows,
   useConditionReportRows,
   useScheduleTurnoverRows,
+  comingSoonRows,
 } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/ComponentRows';
 
 import { UnitD3Model } from '@/components/UnitD3Model/UnitD3Model';
@@ -163,6 +172,7 @@ const UnitPage = () => {
   }>();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const { setLastSelectedUnitPage } = useContext(AppContextProvider);
   const { setLeaseLifecycle } = useUIContext();
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
@@ -208,112 +218,6 @@ const UnitPage = () => {
     }
   }, [searchParams]);
 
-  const handleChangeUnit = useCallback(
-    async (newUnit: Unit) => {
-      if (!projectId || !buildingId || !unitId) {
-        return;
-      }
-
-      let prevState: Unit | null = null;
-
-      setUnit((prev) => {
-        prevState = prev;
-        return newUnit;
-      });
-
-      const loader = createLoading();
-
-      loader.startLoading({ title: 'Saving Unit...' });
-
-      const savedUnitId = await saveUnit(projectId, +buildingId, newUnit);
-
-      loader.stopLoading();
-      if (!savedUnitId) {
-        setUnit(prevState);
-        showAlert('Error at Updating Unit', 'error');
-      }
-    },
-    [buildingId, createLoading, projectId, showAlert, unitId]
-  );
-
-  const handleCleanSubMenu = useCallback(() => {
-    setSubMenu(null);
-  }, []);
-
-  const sendRenewalOfferRows = useSendRenewalOfferRows(unit, handleChangeUnit);
-  const scheduleMoveOutRows = useScheduleMoveOutRows(unit, handleChangeUnit);
-  const scheduleInspectionRows = useScheduleInspectionRows(
-    projectId,
-    unit,
-    handleChangeUnit
-  );
-  const conditionReportRows = useConditionReportRows(
-    subMenu === InspectSubState.ConditionReport,
-    projectId,
-    unit,
-    handleChangeUnit,
-    handleCleanSubMenu
-  );
-  const scheduleTurnoverRows = useScheduleTurnoverRows(unit, handleChangeUnit);
-
-  const rowsByMenu: Record<SubStateType | LeaseLifecycle, RowDataType[]> =
-    useMemo(
-      () => ({
-        [LeaseLifecycle.NOTICE]: [],
-        [NoticeSubState.SendRenewalOffer]: sendRenewalOfferRows,
-        [NoticeSubState.ScheduleMoveOut]: scheduleMoveOutRows,
-        [LeaseLifecycle.INSPECT]: [],
-        [InspectSubState.ScheduleInspection]: scheduleInspectionRows,
-        [InspectSubState.ConditionReport]: conditionReportRows,
-        [InspectSubState.AssignGC]: [],
-        [InspectSubState.ScheduleTurnoverStart]: scheduleTurnoverRows,
-        [LeaseLifecycle.TURNOVER]: [],
-        [TurnoverSubState.Start]: [],
-        [TurnoverSubState.Complete]: [],
-        [TurnoverSubState.Pay]: [],
-        [TurnoverSubState.CompleteSignOff]: [],
-        [LeaseLifecycle.LEASE]: [],
-        [LeaseSubState.Publish]: [],
-        [LeaseSubState.Show]: [],
-        [LeaseSubState.SignContract]: [],
-        [LeaseSubState.ScheduleMoveIn]: [],
-        [LeaseLifecycle.DONE]: [],
-        [DoneSubState.Occupied]: [],
-      }),
-      [
-        conditionReportRows,
-        scheduleInspectionRows,
-        scheduleMoveOutRows,
-        scheduleTurnoverRows,
-        sendRenewalOfferRows,
-      ]
-    );
-
-  useEffect(() => {
-    if (projectId && buildingId && unitId) {
-      const loader = createLoading();
-
-      loader.startLoading({ title: 'Loading Unit...' });
-
-      getUnitById(projectId, +buildingId, unitId).then((value) => {
-        loader.stopLoading();
-
-        if (value) {
-          setUnit(value.unit);
-          setBuildingModelPath(value.buildingModelPath);
-          setProjectName(value.projectName);
-        } else {
-          showAlert('Unit not exists!', 'error');
-        }
-      });
-    } else {
-      showAlert(
-        'There is something wrong, please check your connectivity!',
-        'error'
-      );
-    }
-  }, [projectId, buildingId, showAlert, unitId, createLoading]);
-
   const handleClickStatus = useCallback(
     (status: LeaseLifecycle) => {
       setSubMenu(null);
@@ -346,7 +250,20 @@ const UnitPage = () => {
   );
 
   const handleClickSubMenu = useCallback(
-    (subMenuInput: SubStateType) => {
+    (subMenuInput: SubStateType, menu?: LeaseLifecycle) => {
+      if (menu) {
+        setExpandedStatus((prev) => [
+          ...prev.filter((item) => item !== menu),
+          menu,
+        ]);
+
+        setSearchParams((prev) => {
+          prev.set('state', menu);
+
+          return prev;
+        });
+      }
+
       if (subMenu === subMenuInput) {
         setSubMenu(null);
         setSearchParams((prev) => {
@@ -365,6 +282,136 @@ const UnitPage = () => {
     },
     [setSearchParams, subMenu]
   );
+
+  const handleChangeUnit = useCallback(
+    async (newUnit: Unit) => {
+      if (!projectId || !buildingId || !unitId) {
+        return;
+      }
+
+      let prevState: Unit | null = null;
+
+      setUnit((prev) => {
+        prevState = prev;
+        return newUnit;
+      });
+
+      const loader = createLoading();
+
+      loader.startLoading({ title: 'Saving Unit...' });
+
+      const savedUnitId = await saveUnit(projectId, +buildingId, newUnit);
+
+      loader.stopLoading();
+
+      if (!savedUnitId) {
+        setUnit(prevState);
+        showAlert('Error at Updating Unit', 'error');
+      }
+
+      handleClickSubMenu(newUnit.currentSubState, newUnit.currentState);
+    },
+    [
+      buildingId,
+      createLoading,
+      handleClickSubMenu,
+      projectId,
+      showAlert,
+      unitId,
+    ]
+  );
+
+  const handleCleanSubMenu = useCallback(() => {
+    setSubMenu(null);
+  }, []);
+
+  const sendRenewalOfferRows = useSendRenewalOfferRows(unit, handleChangeUnit);
+  const scheduleMoveOutRows = useScheduleMoveOutRows(unit, handleChangeUnit);
+  const scheduleInspectionRows = useScheduleInspectionRows(
+    projectId,
+    unit,
+    handleChangeUnit
+  );
+  const conditionReportRows = useConditionReportRows(
+    subMenu === InspectSubState.ConditionReport,
+    projectId,
+    unit,
+    handleChangeUnit,
+    handleCleanSubMenu
+  );
+  const scheduleTurnoverRows = useScheduleTurnoverRows(unit, handleChangeUnit);
+
+  const rowsByMenu: Record<SubStateType | LeaseLifecycle, RowDataType[]> =
+    useMemo(
+      () => ({
+        [LeaseLifecycle.NOTICE]: [],
+        [NoticeSubState.SendRenewalOffer]:
+          comingSoonRows() || sendRenewalOfferRows,
+        [NoticeSubState.ScheduleMoveOut]:
+          comingSoonRows() || scheduleMoveOutRows,
+        [LeaseLifecycle.INSPECT]: [],
+        [InspectSubState.ScheduleInspection]: scheduleInspectionRows,
+        [InspectSubState.ConditionReport]: conditionReportRows,
+        [InspectSubState.AssignGC]: comingSoonRows(),
+        [InspectSubState.ScheduleTurnoverStart]: scheduleTurnoverRows,
+        [LeaseLifecycle.TURNOVER]: [],
+        [TurnoverSubState.Start]: comingSoonRows(),
+        [TurnoverSubState.Complete]: comingSoonRows(),
+        [TurnoverSubState.Pay]: comingSoonRows(),
+        [TurnoverSubState.CompleteSignOff]: comingSoonRows(),
+        [LeaseLifecycle.LEASE]: [],
+        [LeaseSubState.Publish]: comingSoonRows(),
+        [LeaseSubState.Show]: comingSoonRows(),
+        [LeaseSubState.SignContract]: comingSoonRows(),
+        [LeaseSubState.ScheduleMoveIn]: comingSoonRows(),
+        [LeaseLifecycle.DONE]: [],
+        [DoneSubState.Occupied]: [],
+      }),
+      [
+        conditionReportRows,
+        scheduleInspectionRows,
+        scheduleMoveOutRows,
+        scheduleTurnoverRows,
+        sendRenewalOfferRows,
+      ]
+    );
+
+  useEffect(() => {
+    if (projectId && buildingId && unitId) {
+      setLastSelectedUnitPage({
+        projectId,
+        unitId,
+      });
+
+      const loader = createLoading();
+
+      loader.startLoading({ title: 'Loading Unit...' });
+
+      getUnitById(projectId, +buildingId, unitId).then((value) => {
+        loader.stopLoading();
+
+        if (value) {
+          setUnit(value.unit);
+          setBuildingModelPath(value.buildingModelPath);
+          setProjectName(value.projectName);
+        } else {
+          showAlert('Unit not exists!', 'error');
+        }
+      });
+    } else {
+      showAlert(
+        'There is something wrong, please check your connectivity!',
+        'error'
+      );
+    }
+  }, [
+    projectId,
+    buildingId,
+    showAlert,
+    unitId,
+    createLoading,
+    setLastSelectedUnitPage,
+  ]);
 
   const handleChangeCurrentState = (state: LeaseLifecycle) => {
     if (unit === null) {

@@ -7,6 +7,7 @@ import {
   useLayoutEffect,
   useRef,
 } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Stack, Typography, Button } from '@mui/material';
 import { CalendarMonth } from '@mui/icons-material';
 import { v4 as uuidv4 } from 'uuid';
@@ -26,7 +27,7 @@ import {
   getInspectionsByUnitId,
   saveInspection,
 } from '@/shared/data/data_connector';
-import { convertPseudoDateToRealDate, hexToRgb } from '@/helpers/common';
+import { convertPseudoDateToRealDate } from '@/helpers/common';
 
 import { useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
@@ -34,10 +35,7 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 import { Autocomplete } from '@/components/shared/Autocomplete/Autocomplete';
 import { Calendar } from '@/components/shared/Calendar/Calendar';
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
-import {
-  bgColorsEndByLeaseLifeycycle,
-  colorsByLeaseLifecycle,
-} from '../LeaseStatusItem';
+import { bgColorsEndByLeaseLifeycycle } from '../LeaseStatusItem';
 
 import { LeaseLifecycleModalContainer } from './LeaseLifecycleModalContainer';
 
@@ -212,6 +210,8 @@ export function ScheduleInspectionModal({
   unit,
   onPickInspection,
 }: ScheduleInspectionModalProps) {
+  const [searchParams] = useSearchParams();
+
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
 
@@ -223,22 +223,24 @@ export function ScheduleInspectionModal({
     top: number;
   }>({ left: 0, top: 0 });
   const [anchorOpen, setAnchorOpen] = useState(false);
-  const [closedModal, setClosedModal] = useState(false);
+  // const [closedModal, setClosedModal] = useState(false);
   const [inspection, setInspection] = useState<Inspection | null>(null);
 
   const ref = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const loader = createLoading();
+    if (searchParams.get('sub') === InspectSubState.ScheduleInspection) {
+      const loader = createLoading();
 
-    loader.startLoading({ title: 'Loading Inspection...' });
+      loader.startLoading({ title: 'Loading Inspection...' });
 
-    getInspectionsByUnitId(projectId, unit.id).then((value) => {
-      loader.stopLoading();
-      setInspection(value);
-      setInspector(value?.inspectorId || null);
-    });
-  }, [createLoading, projectId, unit.id]);
+      getInspectionsByUnitId(projectId, unit.id).then((value) => {
+        loader.stopLoading();
+        setInspection(value);
+        setInspector(value?.inspectorId || null);
+      });
+    }
+  }, [createLoading, projectId, unit.id, searchParams]);
 
   useLayoutEffect(() => {
     if (ref.current) {
@@ -284,9 +286,9 @@ export function ScheduleInspectionModal({
     setAnchorOpen(false);
   };
 
-  const handleCloseOpenedModal = () => {
-    setClosedModal(true);
-  };
+  // const handleCloseOpenedModal = () => {
+  //   setClosedModal(true);
+  // };
 
   const handlePickInspection = () => {
     if (scheduledDate && inspector) {
@@ -330,14 +332,14 @@ export function ScheduleInspectionModal({
       inspection.status !== InspectionStatus.RequireReinspection
   );
 
-  const rgb = hexToRgb(colorsByLeaseLifecycle[LeaseLifecycle.INSPECT]);
-  const borderColor = rgb
-    ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.4)`
-    : 'transparent';
+  // const rgb = hexToRgb(colorsByLeaseLifecycle[LeaseLifecycle.INSPECT]);
+  // const borderColor = rgb
+  //   ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.4)`
+  //   : 'transparent';
 
   return (
     <>
-      {(!closedModal && openedModal) || anchorOpen ? (
+      {openedModal || anchorOpen ? (
         <div
           className="absolute -mx-[220px] h-[20px] w-[300px]"
           style={{
@@ -353,13 +355,19 @@ export function ScheduleInspectionModal({
         onClick={handleOpenCalendar}
         className="leading[24px] h-[24px] min-w-[0px] rounded-[16px] p-[4px] text-center text-white"
         sx={{
-          display: openedModal || anchorOpen ? 'none' : 'flex',
-          width: openedModal || anchorOpen ? 0 : '100px',
+          display: anchorOpen ? 'none' : 'flex',
+          width: anchorOpen ? 0 : '100px',
         }}
       >
-        <CalendarMonth />
+        {inspection?.scheduledDate ? (
+          dayjs(convertPseudoDateToRealDate(inspection?.scheduledDate)).format(
+            'MM/DD/YYYY'
+          )
+        ) : (
+          <CalendarMonth />
+        )}
       </Button>
-
+      {/* 
       {!closedModal && openedModal ? (
         <Stack
           className="fixed m-[3px] min-w-[287px] translate-x-[60px] !rounded-[15px] bg-black"
@@ -396,7 +404,7 @@ export function ScheduleInspectionModal({
             </Button>
           </Stack>
         </Stack>
-      ) : null}
+      ) : null} */}
 
       <LeaseLifecycleModalContainer
         state={LeaseLifecycle.INSPECT}
