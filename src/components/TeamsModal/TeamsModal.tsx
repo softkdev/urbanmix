@@ -33,7 +33,7 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
 
   const [teams, setTeams] = useState<Team[]>([]);
   const [users, setUsers] = useState<UserData[]>([]);
-  const [selectedTeam, setSelectedTeam] = useState<Team >(null);
+  const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
   const [filteredTeams, setFilteredTeams] = useState<Team[]>([]);
 
   const [mode, setMode] = useState<'view' | 'add-new-team'>('view');
