@@ -1,6 +1,6 @@
 import { useState, ChangeEventHandler } from 'react';
 
-import { Button, Stack, InputBase } from '@mui/material';
+import { Stack, InputBase } from '@mui/material';
 
 import { Team } from '@/shared/interfaces/Project';
 
@@ -12,15 +12,9 @@ export type NewTeamFormProps = {
 };
 
 export function NewTeamForm({ teamNames, onAdd }: NewTeamFormProps) {
-  const [isEditing, setIsEditing] = useState(false);
   const [newTeamName, setNewTeamName] = useState('');
 
-  const handleSetEditing = () => {
-    setIsEditing(true);
-  };
-
   const handleCancelEditing = () => {
-    setIsEditing(false);
     setNewTeamName('');
   };
 
@@ -42,9 +36,7 @@ export function NewTeamForm({ teamNames, onAdd }: NewTeamFormProps) {
     handleCancelEditing();
   };
 
-  return !isEditing ? (
-    <Button onClick={handleSetEditing}>Create a new team</Button>
-  ) : (
+  return (
     <Stack gap="5px">
       <InputBase
         value={newTeamName}

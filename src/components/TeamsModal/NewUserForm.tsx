@@ -1,4 +1,4 @@
-import { useState, SyntheticEvent } from 'react';
+import { useState, SyntheticEvent, ChangeEventHandler } from 'react';
 
 import {
   Button,
@@ -8,6 +8,8 @@ import {
   MenuItem,
   InputBase,
   Typography,
+  FormControlLabel,
+  Switch,
 } from '@mui/material';
 import { SelectChangeEvent } from '@mui/material/Select';
 
@@ -25,6 +27,16 @@ export function NewUserForm({ users, onAdd }: NewUserFormProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [user, setUser] = useState<UserData | null>(null);
   const [role, setRole] = useState<'DM' | 'EX'>('DM');
+
+  const [userFormData, setUserFormData] = useState<{
+    email: string;
+    fullName: string;
+  }>({
+    email: '',
+    fullName: '',
+  });
+
+  const [mode, setMode] = useState<'registered' | 'invited'>('registered');
 
   const handleSetEditing = () => {
     setIsEditing(true);
@@ -61,21 +73,93 @@ export function NewUserForm({ users, onAdd }: NewUserFormProps) {
     setRole(e.target.value as 'DM' | 'EX');
   };
 
+  const handleChangeEmail: ChangeEventHandler<HTMLInputElement> = (e) => {
+    setUserFormData((prev) => ({
+      ...prev,
+      email: e.target.value,
+    }));
+  };
+
+  const handleChangeFullName: ChangeEventHandler<HTMLInputElement> = (e) => {
+    setUserFormData((prev) => ({
+      ...prev,
+      fullName: e.target.value,
+    }));
+  };
+
+  const handleChangeMode: ChangeEventHandler<HTMLInputElement> = (e) => {
+    const checked = e?.target.checked;
+
+    if (checked) {
+      setMode('registered');
+    } else {
+      setMode('invited');
+    }
+  };
+
   return !isEditing ? (
     <Button onClick={handleSetEditing}>Add New User</Button>
   ) : (
-    <Stack gap="5px" className="py-6">
-      <Typography variant="caption2" className="text-white">
-        User
-      </Typography>
-      <Autocomplete
-        value={user}
-        onChange={handleChangeUser}
-        options={users}
-        getOptionLabel={(item) => `${item.fullName} ( ${item.email} )`}
-        fullWidth
-      />
-      <FormControl fullWidth>
+    <Stack gap="5px" className="py-10">
+      <Stack direction="row" alignItems="center" justifyContent="space-between">
+        <Typography variant="caption2" className="text-white">
+          User
+        </Typography>
+        <FormControlLabel
+          control={
+            <Switch
+              color="primary"
+              checked={mode === 'registered'}
+              sx={{
+                '& .MuiSwitch-track': {
+                  background: '#eee',
+                },
+              }}
+              onChange={handleChangeMode}
+            />
+          }
+          label="Fill With Signed User"
+          labelPlacement="start"
+          sx={{
+            '& .MuiFormControlLabel-label': {
+              color: 'white',
+              fontSize: '12px',
+            },
+          }}
+        />
+      </Stack>
+      {mode === 'registered' ? (
+        <Autocomplete
+          value={user}
+          onChange={handleChangeUser}
+          options={users}
+          getOptionLabel={(item) => `${item.fullName} ( ${item.email} )`}
+          fullWidth
+        />
+      ) : (
+        <Stack direction="row" gap="24px" className="w-full">
+          <InputBase
+            value={userFormData.email}
+            placeholder="Email"
+            onChange={handleChangeEmail}
+            required
+            inputProps={{ type: 'email' }}
+            className="rounded-md border border-white p-4 text-[13px] text-white"
+            fullWidth
+          />
+          <InputBase
+            value={userFormData.fullName}
+            placeholder="Full Name"
+            onChange={handleChangeFullName}
+            required
+            inputProps={{ type: 'text' }}
+            className="rounded-md border border-white p-4 text-[13px] text-white"
+            fullWidth
+          />
+        </Stack>
+      )}
+
+      <FormControl fullWidth className="mb-6">
         <Typography variant="caption2" className="text-white">
           Role
         </Typography>
@@ -91,6 +175,7 @@ export function NewUserForm({ users, onAdd }: NewUserFormProps) {
           <MenuItem value="EX">EX</MenuItem>
         </Select>
       </FormControl>
+
       <ConfirmButtons
         confirm={{
           label: 'Confirm',

@@ -16,12 +16,24 @@ export type UsersTableProps = {
 };
 
 export function UsersTable({ users, onRemove }: UsersTableProps) {
+  const handleRemove = (email: string) => {
+    if (
+      // eslint-disable-next-line no-alert
+      !window.confirm(`Are you sure to remove this user?`)
+    ) {
+      return;
+    }
+
+    onRemove(email);
+  };
+
   return (
     <Table>
       <TableHead>
         <TableRow>
           <TableCell>Email</TableCell>
           <TableCell>Name</TableCell>
+          <TableCell>Role</TableCell>
           <TableCell />
         </TableRow>
       </TableHead>
@@ -30,8 +42,9 @@ export function UsersTable({ users, onRemove }: UsersTableProps) {
           <TableRow key={user.email} className="text-[13px]">
             <TableCell>{user.email}</TableCell>
             <TableCell>{user.name}</TableCell>
+            <TableCell>{user.role}</TableCell>
             <TableCell align="right">
-              <IconButton onClick={() => onRemove(user.email)}>
+              <IconButton onClick={() => handleRemove(user.email)}>
                 <DeleteOutline sx={{ color: '#9099BF', fontSize: '18px' }} />
               </IconButton>
             </TableCell>
