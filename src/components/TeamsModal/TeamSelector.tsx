@@ -30,6 +30,7 @@ export function TeamSelector({ teams, value, onChange }: TeamSelectorProps) {
       onClose={handleClose}
       value={value}
       onChange={handleChange}
+      size="small"
       inputProps={{
         sx: {
           color: 'white',
@@ -40,7 +41,7 @@ export function TeamSelector({ teams, value, onChange }: TeamSelectorProps) {
           color: 'white !important',
         },
         border: '1px solid white',
-        padding: '5px 12px',
+        padding: '2px 12px',
         borderRadius: '6px',
       }}
       input={<InputBase />}

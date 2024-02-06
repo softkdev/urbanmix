@@ -46,6 +46,7 @@ export function NewUserForm({ users, onAdd }: NewUserFormProps) {
     setIsEditing(false);
     setUser(null);
     setRole('DM');
+    setUserFormData({ email: '', fullName: '' });
   };
 
   const handleChangeUser = (
@@ -56,15 +57,26 @@ export function NewUserForm({ users, onAdd }: NewUserFormProps) {
   };
 
   const handleAddUser = () => {
-    if (!user) {
-      return;
-    }
+    if (mode === 'registered') {
+      if (!user) {
+        return;
+      }
 
-    onAdd({
-      name: user.fullName,
-      email: user.email,
-      role,
-    });
+      onAdd({
+        name: user.fullName,
+        email: user.email,
+        role,
+      });
+    } else {
+      if (!userFormData.email || !userFormData.fullName) {
+        return;
+      }
+      onAdd({
+        name: userFormData.fullName,
+        email: userFormData.email,
+        role,
+      });
+    }
 
     handleCancelEditing();
   };
@@ -97,8 +109,17 @@ export function NewUserForm({ users, onAdd }: NewUserFormProps) {
     }
   };
 
+  const isReadyToSubmit = () => {
+    if (mode === 'registered') {
+      return user === null;
+    }
+    return !(userFormData.email && userFormData.fullName);
+  };
+
   return !isEditing ? (
-    <Button onClick={handleSetEditing}>Add New User</Button>
+    <Button variant="contained" onClick={handleSetEditing}>
+      Add New User
+    </Button>
   ) : (
     <Stack gap="5px" className="py-10">
       <Stack direction="row" alignItems="center" justifyContent="space-between">
@@ -118,7 +139,7 @@ export function NewUserForm({ users, onAdd }: NewUserFormProps) {
               onChange={handleChangeMode}
             />
           }
-          label="Fill With Signed User"
+          label="Add an existing user"
           labelPlacement="start"
           sx={{
             '& .MuiFormControlLabel-label': {
@@ -180,7 +201,7 @@ export function NewUserForm({ users, onAdd }: NewUserFormProps) {
         confirm={{
           label: 'Confirm',
           onClick: handleAddUser,
-          disabled: user === null,
+          disabled: isReadyToSubmit(),
         }}
         cancel={{
           label: 'Cancel',

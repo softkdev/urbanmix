@@ -33,7 +33,7 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
 
   const [teams, setTeams] = useState<Team[]>([]);
   const [users, setUsers] = useState<UserData[]>([]);
-  const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
+  const [selectedTeam, setSelectedTeam] = useState<Team >(null);
   const [filteredTeams, setFilteredTeams] = useState<Team[]>([]);
 
   const [mode, setMode] = useState<'view' | 'add-new-team'>('view');
@@ -75,7 +75,7 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
       return;
     }
 
-    let tempTeams: Team[] = [];
+    let tempTeams: Team[];
 
     if (UserRole[userData.role as keyof typeof UserRole] === UserRole.ADMIN) {
       tempTeams = teams;
@@ -158,7 +158,7 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
 
   const teamNamesMap = useMemo(() => {
     const tempTeamNamesMap: Record<string, boolean> = {};
-    teams.forEach((item) => {
+    teams.forEach((item: Team) => {
       tempTeamNamesMap[item.name] = true;
     });
 
@@ -211,7 +211,7 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
         >
           <Stack direction="row" alignItems="center" gap="24px">
             <Typography variant="h4" className="uppercase" color="text.white">
-              Teams -
+              Team -
             </Typography>
             {filteredTeams.length === 1 ? (
               <Typography variant="h4" className="uppercase" color="text.white">
@@ -242,11 +242,15 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
         )}
 
         {mode === 'view' && selectedTeam && (
-          <Stack gap="5px">
-            <UsersTable
-              users={selectedTeam.users}
-              onRemove={handleRemoveUser}
-            />
+          <Stack gap="5px" alignItems="center">
+            {selectedTeam.users?.length ? (
+              <UsersTable
+                users={selectedTeam.users}
+                onRemove={handleRemoveUser}
+              />
+            ) : (
+              <Typography className="mb-8">Team is empty</Typography>
+            )}
 
             <NewUserForm users={users} onAdd={handleAddUser} />
           </Stack>
