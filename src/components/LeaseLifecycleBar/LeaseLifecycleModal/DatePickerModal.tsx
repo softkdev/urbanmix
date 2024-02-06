@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Typography, Stack } from '@mui/material';
+
 import { LeaseLifecycle } from '@/shared/enums';
 import { SubStateType } from '@/components/LeaseLifecycleBar/config';
 
@@ -10,9 +12,8 @@ import { LeaseLifecycleModalContainer } from './LeaseLifecycleModalContainer';
 export type DatePickerModalProps = {
   state: LeaseLifecycle;
   subState: SubStateType;
-  unitName: string;
   open: boolean;
-  anchorEl: HTMLElement | null;
+  anchorPosition: { left: number; top: number };
   onClose(): void;
   onPickDate(date: Date): void;
 };
@@ -20,9 +21,8 @@ export type DatePickerModalProps = {
 export function DatePickerModal({
   state,
   subState,
-  unitName,
   open,
-  anchorEl,
+  anchorPosition,
   onClose,
   onPickDate,
 }: DatePickerModalProps) {
@@ -38,25 +38,36 @@ export function DatePickerModal({
   return (
     <LeaseLifecycleModalContainer
       state={state}
-      subState={subState}
-      unitName={unitName}
       open={open}
-      anchorEl={anchorEl}
+      anchorPosition={anchorPosition}
       onClose={onClose}
+      headComponent={
+        <Stack gap="18px">
+          <Typography variant="h4" className="uppercase text-white">
+            {subState}
+          </Typography>
+          <Typography variant="caption" className="text-white">
+            Pick a date:
+          </Typography>
+        </Stack>
+      }
+      actionComponent={
+        <ConfirmButtons
+          confirm={{
+            label: 'Schedule',
+            onClick: handlePickDate,
+            disabled: value === null,
+          }}
+          cancel={{
+            label: 'Cancel',
+            onClick: onClose,
+          }}
+        />
+      }
     >
-      <Calendar value={value} onChange={setValue} />
-
-      <ConfirmButtons
-        confirm={{
-          label: 'Choose',
-          onClick: handlePickDate,
-          disabled: value === null,
-        }}
-        cancel={{
-          label: 'Cancel',
-          onClick: onClose,
-        }}
-      />
+      <div className="-m-[20px]">
+        <Calendar value={value} onChange={setValue} />
+      </div>
     </LeaseLifecycleModalContainer>
   );
 }
