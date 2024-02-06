@@ -1,5 +1,6 @@
 import {
   saveUserImp,
+  getAllUsersImp,
   getUserDataByIdImp,
   getProjectByIdImp,
   getAllProjectsImp,
@@ -11,9 +12,13 @@ import {
   deleteInspectionImp,
   getInspectionsByUnitIdImp,
   deleteInspectionsByUnitIdImp,
+  getTeamByNameImp,
+  getAllTeamsImp,
+  saveTeamImp,
+  deleteTeamImp,
 } from '@/shared/data/firebase/firebase';
 
-import { Project, Unit, Inspection } from '@/shared/interfaces/Project';
+import { Project, Unit, Inspection, Team } from '@/shared/interfaces/Project';
 import {
   SubStateType,
   subStateMap,
@@ -101,6 +106,26 @@ export const getUserDataById = async (
   userId: string
 ): Promise<UserData | null> => {
   return getUserDataByIdImp(userId);
+};
+
+export const getAllUsers = async (): Promise<UserData[] | null> => {
+  return getAllUsersImp();
+};
+
+export const getTeamByName = async (name: string): Promise<Team | null> => {
+  return getTeamByNameImp(name);
+};
+
+export const getAllTeams = async (limits?: number): Promise<Team[] | null> => {
+  return getAllTeamsImp(limits);
+};
+
+export const saveTeam = async (teamToSave: Team): Promise<string | null> => {
+  return saveTeamImp(teamToSave);
+};
+
+export const deleteTeam = async (name: string): Promise<boolean> => {
+  return deleteTeamImp(name);
 };
 
 export const getProjectById = async (
