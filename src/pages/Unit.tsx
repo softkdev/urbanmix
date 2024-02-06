@@ -1,5 +1,5 @@
 import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import {
   Typography,
   InputLabel,
@@ -18,13 +18,8 @@ import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/Accordion
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { Unit, Inspection } from '@/shared/interfaces/Project';
-import {
-  getUnitById,
-  saveUnit,
-  getInspectionsByUnitId,
-  saveInspection,
-} from '@/shared/data/data_connector';
+import { Unit } from '@/shared/interfaces/Project';
+import { getUnitById, saveUnit } from '@/shared/data/data_connector';
 
 import {
   LeaseLifecycle,
@@ -181,13 +176,13 @@ const UnitPage = () => {
     buildingId: string;
     unitId: string;
   }>();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const { setLeaseLifecycle } = useUIContext();
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
 
   const [unit, setUnit] = useState<Unit | null>(null);
-  const [inspection, setInspection] = useState<Inspection | null>(null);
   const [buildingModelPath, setBuildingModelPath] = useState<string | null>(
     null
   );
@@ -195,6 +190,38 @@ const UnitPage = () => {
 
   const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
   const [subMenu, setSubMenu] = useState<SubStateType | null>(null);
+
+  useEffect(() => {
+    const state = searchParams.get('state');
+    const sub = searchParams.get('sub');
+
+    if (state) {
+      if (
+        !Object.values(LeaseLifecycle).find((item: string) => item === state)
+      ) {
+        return;
+      }
+
+      setExpandedStatus((prev) => [
+        ...prev.filter((item: string) => item !== state),
+        state as LeaseLifecycle,
+      ]);
+    }
+
+    if (sub) {
+      [
+        ...Object.values(NoticeSubState),
+        ...Object.values(InspectSubState),
+        ...Object.values(TurnoverSubState),
+        ...Object.values(LeaseSubState),
+        ...Object.values(DoneSubState),
+      ].forEach((item: string) => {
+        if (item === sub) {
+          setSubMenu(sub as SubStateType);
+        }
+      });
+    }
+  }, [searchParams]);
 
   const handleChangeUnit = useCallback(
     async (newUnit: Unit) => {
@@ -228,49 +255,18 @@ const UnitPage = () => {
     setSubMenu(null);
   }, []);
 
-  const handleChangeInspection = useCallback(
-    async (newInspection: Inspection) => {
-      if (!projectId || !unitId) {
-        return;
-      }
-
-      let prevState: Inspection | null = null;
-
-      setInspection((prev) => {
-        prevState = prev;
-        return newInspection;
-      });
-
-      const loader = createLoading();
-
-      loader.startLoading({ title: 'Saving Inspection...' });
-
-      const saveInspectionId = await saveInspection(projectId, newInspection);
-
-      loader.stopLoading();
-
-      if (!saveInspectionId) {
-        setInspection(prevState);
-        showAlert('Error at Updating Inspection', 'error');
-      }
-    },
-    [createLoading, projectId, showAlert, unitId]
-  );
-
   const sendRenewalOfferRows = useSendRenewalOfferRows(unit, handleChangeUnit);
   const scheduleMoveOutRows = useScheduleMoveOutRows(unit, handleChangeUnit);
   const scheduleInspectionRows = useScheduleInspectionRows(
+    projectId,
     unit,
-    inspection,
-    handleChangeUnit,
-    handleChangeInspection
+    handleChangeUnit
   );
   const conditionReportRows = useConditionReportRows(
     subMenu === InspectSubState.ConditionReport,
+    projectId,
     unit,
-    inspection,
     handleChangeUnit,
-    handleChangeInspection,
     handleCleanSubMenu
   );
   const scheduleTurnoverRows = useScheduleTurnoverRows(unit, handleChangeUnit);
@@ -325,15 +321,6 @@ const UnitPage = () => {
           showAlert('Unit not exists!', 'error');
         }
       });
-
-      const loader1 = createLoading();
-
-      loader1.startLoading({ title: 'Loading Inspection...' });
-
-      getInspectionsByUnitId(projectId, unitId).then((value) => {
-        loader1.stopLoading();
-        setInspection(value);
-      });
     } else {
       showAlert(
         'There is something wrong, please check your connectivity!',
@@ -342,32 +329,57 @@ const UnitPage = () => {
     }
   }, [projectId, buildingId, showAlert, unitId, createLoading]);
 
-  useEffect(() => {
-    if (unit) {
-      setExpandedStatus([unit.currentState]);
-      setSubMenu(unit.currentSubState);
-    } else {
-      setExpandedStatus([]);
+  const handleClickStatus = useCallback(
+    (status: LeaseLifecycle) => {
       setSubMenu(null);
-    }
-  }, [unit]);
 
-  const handleClickStatus = useCallback((status: LeaseLifecycle) => {
-    setSubMenu(null);
-    setExpandedStatus((prev) => {
-      const exists = prev.find((item) => item === status);
+      const exists = expandedStatus.find((item) => item === status);
 
       if (exists) {
-        return prev.filter((item) => item !== status);
+        setExpandedStatus((prev) => [
+          ...prev.filter((item) => item !== status),
+        ]);
+
+        setSearchParams((prev) => {
+          prev.delete('state');
+          prev.delete('sub');
+
+          return prev;
+        });
+      } else {
+        setExpandedStatus((prev) => [...prev, status]);
+
+        setSearchParams((prev) => {
+          prev.set('state', status);
+          prev.delete('sub');
+
+          return prev;
+        });
       }
+    },
+    [expandedStatus, setSearchParams]
+  );
 
-      return [...prev, status];
-    });
-  }, []);
+  const handleClickSubMenu = useCallback(
+    (subMenuInput: SubStateType) => {
+      if (subMenu === subMenuInput) {
+        setSubMenu(null);
+        setSearchParams((prev) => {
+          prev.delete('sub');
 
-  const handleClickSubMenu = useCallback((subMenuInput: SubStateType) => {
-    setSubMenu((prev) => (prev !== subMenuInput ? subMenuInput : null));
-  }, []);
+          return prev;
+        });
+      } else {
+        setSubMenu(subMenuInput);
+        setSearchParams((prev) => {
+          prev.set('sub', subMenuInput);
+
+          return prev;
+        });
+      }
+    },
+    [setSearchParams, subMenu]
+  );
 
   const handleChangeCurrentState = (e: SelectChangeEvent) => {
     const value = e.target.value as LeaseLifecycle | null;
@@ -474,7 +486,7 @@ const UnitPage = () => {
         className="absolute right-[20px] top-[20px] rounded-lg bg-[rgba(255,255,255,0.1)] p-[16px]"
       >
         <Typography fontSize="50px" fontWeight={700} color="white">
-          {`Unit ${unit ? unit.name || unit.id : '5A'}`}
+          {`Unit ${unit ? unit.name || unit.id : ''}`}
         </Typography>
         <FormControl fullWidth>
           <InputLabel

@@ -142,7 +142,7 @@ const Swiper = ({
         direction="row"
         justifyItems="flex-start"
         gap="16px"
-        className="w-auto flex-nowrap overflow-x-hidden"
+        className="flex-nowrap overflow-x-hidden"
         ref={scrollableRef}
       >
         {children}

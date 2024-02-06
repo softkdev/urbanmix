@@ -9,7 +9,7 @@ const icons = {
     icon: (
       <InfoCircle
         className="text-[20px] text-primary-300"
-        viewBox="0 0 20px 20px"
+        viewBox="0 0 20 20"
       />
     ),
     label: 'bad',
@@ -18,19 +18,14 @@ const icons = {
   good: {
     label: 'good',
     icon: (
-      <CheckCircle
-        viewBox="0 0 20px 20px"
-        className="text-[20px] text-[#66CCBE]"
-      />
+      <CheckCircle viewBox="0 0 20 20" className="text-[20px] text-[#66CCBE]" />
     ),
     tooltip: 'Element is in good state',
   },
   noCondition: {
     label: 'noCondition',
-    icon: (
-      <Circle viewBox="0 0 20px 20px" className="text-[20px] text-[#D1B775]" />
-    ),
-    tooltip: 'Element is in good state',
+    icon: <Circle viewBox="0 0 20 20" className="text-[20px] text-[#D1B775]" />,
+    tooltip: 'Need to check the state of an element',
   },
 };
 

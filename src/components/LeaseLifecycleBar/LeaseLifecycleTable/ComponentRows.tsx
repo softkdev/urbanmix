@@ -6,20 +6,14 @@ import {
   MouseEventHandler,
   useLayoutEffect,
 } from 'react';
-
-import { v4 as uuidv4 } from 'uuid';
+import dayjs from 'dayjs';
 
 import { Typography, Stack, Button } from '@mui/material';
 import { MailOutline, CalendarMonth } from '@mui/icons-material';
 
-import {
-  Inspection,
-  Unit,
-  ConditionReportItem,
-} from '@/shared/interfaces/Project';
+import { Unit } from '@/shared/interfaces/Project';
 import {
   InspectSubState,
-  InspectionStatus,
   LeaseLifecycle,
   LeaseSubState,
   NoticeSubState,
@@ -61,14 +55,6 @@ function getSuffix(num: number) {
   return suffix;
 }
 
-const getDateStr = (date: Date): string => {
-  const year = String(date.getFullYear()).slice(2);
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${month}/${day}/${year}`;
-};
-
 export function NoticeRow({
   date,
   label,
@@ -102,7 +88,7 @@ export function NoticeRow({
       </Stack>
       {date ? (
         <Typography variant="captionMedium" className={buttonClassNames}>
-          {getDateStr(date)}
+          {dayjs(date).format('MM/DD/YYYY')}
         </Typography>
       ) : (
         <Button
@@ -224,7 +210,7 @@ export function DateRow({
           width: anchorOpen ? 0 : '100px',
         }}
       >
-        {date ? getDateStr(date) : <CalendarMonth />}
+        {date ? dayjs(date).format('MM/DD/YYYY') : <CalendarMonth />}
       </Button>
 
       <DatePickerModal
@@ -240,54 +226,22 @@ export function DateRow({
 }
 
 export function ScheduleInspectionRow({
+  projectId,
   unit,
-  inspection,
-  date,
   onPickInspection,
 }: {
+  projectId: string;
   unit: Unit;
-  inspection: Inspection | null;
-  date?: Date | null;
-  onPickInspection({
-    scheduledDate,
-    template,
-    inspectorId,
-  }: {
-    scheduledDate: Date;
-    template: ConditionReportItem[];
-    inspectorId: string;
-  }): void;
+  onPickInspection(): void;
 }) {
-  const [anchorPosition, setAnchorPosition] = useState<{
-    left: number;
-    top: number;
-  }>({ left: 0, top: 0 });
-  const [anchorOpen, setAnchorOpen] = useState(false);
-
-  const handleOpenCalendar: MouseEventHandler<HTMLButtonElement> = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-
-    setAnchorPosition({
-      left: rect.left,
-      top: rect.top,
-    });
-    setAnchorOpen(true);
-  };
-
-  const handleClose = () => {
-    setAnchorPosition({ left: 0, top: 0 });
-    setAnchorOpen(false);
-  };
-
   return (
     <Stack
       direction="row"
       alignItems="center"
       sx={{
         background: colorsByLeaseLifecycle[LeaseLifecycle.INSPECT],
-        width: anchorOpen ? 0 : '100px',
       }}
-      className="relative min-w-[0px] rounded-[16px]"
+      className="relative w-fit min-w-[0px] rounded-[16px]"
     >
       <div
         className="absolute -mx-[220px] h-[20px] w-[300px]"
@@ -296,24 +250,9 @@ export function ScheduleInspectionRow({
         }}
       />
 
-      <Button
-        variant="text"
-        onClick={handleOpenCalendar}
-        className="leading[24px] h-[24px] min-w-[0px] rounded-[16px] p-[4px] text-center text-white"
-        sx={{
-          display: anchorOpen ? 'none' : 'flex',
-          width: anchorOpen ? 0 : '100px',
-        }}
-      >
-        {date ? getDateStr(date) : <CalendarMonth />}
-      </Button>
-
       <ScheduleInspectionModal
-        open={anchorOpen}
-        anchorPosition={anchorPosition}
+        projectId={projectId}
         unit={unit}
-        inspection={inspection}
-        onClose={handleClose}
         onPickInspection={onPickInspection}
       />
     </Stack>
@@ -321,12 +260,14 @@ export function ScheduleInspectionRow({
 }
 
 export function ConditionReportRow({
-  inspection,
+  projectId,
+  unitId,
   onApprove,
   onReInspect,
   onCleanSubMenu,
 }: {
-  inspection: Inspection;
+  projectId: string;
+  unitId: string;
   onApprove(): void;
   onReInspect(): void;
   onCleanSubMenu(): void;
@@ -372,9 +313,10 @@ export function ConditionReportRow({
 
       <ConditionReportModal
         open={anchorOpen}
+        projectId={projectId}
+        unitId={unitId}
         anchorPosition={anchorPosition}
         onClose={onCleanSubMenu}
-        inspection={inspection}
         onApprove={onApprove}
         onReInspect={onReInspect}
       />
@@ -509,52 +451,24 @@ export function useScheduleMoveOutRows(
 }
 
 export function useScheduleInspectionRows(
+  projectId: string | undefined,
   unit: Unit | null,
-  inspection: Inspection | null,
-  onChangeUnit: (unit: Unit) => void,
-  onChangeInspection: (inspection: Inspection) => void
+  onChangeUnit: (unit: Unit) => void
 ): RowDataType[] {
-  const handlePickInspection = useCallback(
-    ({
-      scheduledDate,
-      template,
-    }: {
-      scheduledDate: Date;
-      template: ConditionReportItem[];
-    }) => {
-      if (!unit) {
-        return;
-      }
+  const handlePickInspection = useCallback(() => {
+    if (!unit) {
+      return;
+    }
 
-      onChangeUnit({
-        ...unit,
-        currentState: LeaseLifecycle.INSPECT,
-        currentSubState: InspectSubState.ConditionReport,
-      });
-
-      if (inspection) {
-        onChangeInspection({
-          ...inspection,
-          scheduledDate,
-        });
-      } else {
-        onChangeInspection({
-          id: uuidv4(),
-          unitId: unit.id,
-          buildingId: 1,
-          scheduledDate,
-          actualDate: null,
-          inspectorId: null,
-          status: InspectionStatus.Scheduled,
-          conditionReport: template,
-        });
-      }
-    },
-    [inspection, onChangeInspection, onChangeUnit, unit]
-  );
+    onChangeUnit({
+      ...unit,
+      currentState: LeaseLifecycle.INSPECT,
+      currentSubState: InspectSubState.ConditionReport,
+    });
+  }, [onChangeUnit, unit]);
 
   return useMemo(() => {
-    if (!unit) {
+    if (!unit || !projectId) {
       return [];
     }
 
@@ -562,24 +476,22 @@ export function useScheduleInspectionRows(
       key: 'date',
       [headlessColumn.id]: (
         <ScheduleInspectionRow
+          projectId={projectId}
           unit={unit}
-          inspection={inspection}
-          date={convertPseudoDateToRealDate(inspection?.scheduledDate)}
           onPickInspection={handlePickInspection}
         />
       ),
     };
 
     return [calendarRow];
-  }, [handlePickInspection, inspection, unit]);
+  }, [handlePickInspection, projectId, unit]);
 }
 
 export function useConditionReportRows(
   show: boolean,
+  projectId: string | undefined,
   unit: Unit | null,
-  inspection: Inspection | null,
   onChangeUnit: (unit: Unit) => void,
-  onChangeInspection: (inspection: Inspection) => void,
   onCleanSubMenu: () => void
 ): RowDataType[] {
   const handleChangeApprove = useCallback(() => {
@@ -591,16 +503,7 @@ export function useConditionReportRows(
       ...unit,
       currentSubState: InspectSubState.AssignGC,
     });
-
-    if (!inspection) {
-      return;
-    }
-
-    onChangeInspection({
-      ...inspection,
-      status: InspectionStatus.Approved,
-    });
-  }, [inspection, onChangeInspection, onChangeUnit, unit]);
+  }, [onChangeUnit, unit]);
 
   const handleChangeReInspect = useCallback(() => {
     if (!unit) {
@@ -611,19 +514,10 @@ export function useConditionReportRows(
       ...unit,
       currentSubState: InspectSubState.ScheduleInspection,
     });
-
-    if (!inspection) {
-      return;
-    }
-
-    onChangeInspection({
-      ...inspection,
-      status: InspectionStatus.RequireReinspection,
-    });
-  }, [inspection, onChangeInspection, onChangeUnit, unit]);
+  }, [onChangeUnit, unit]);
 
   return useMemo(() => {
-    if (!unit || !inspection || !show) {
+    if (!unit || !show || !projectId) {
       return [];
     }
 
@@ -631,7 +525,8 @@ export function useConditionReportRows(
       key: 'conditionRow',
       [headlessColumn.id]: (
         <ConditionReportRow
-          inspection={inspection}
+          unitId={unit.id}
+          projectId={projectId}
           onApprove={handleChangeApprove}
           onReInspect={handleChangeReInspect}
           onCleanSubMenu={onCleanSubMenu}
@@ -643,8 +538,8 @@ export function useConditionReportRows(
   }, [
     handleChangeApprove,
     handleChangeReInspect,
-    inspection,
     onCleanSubMenu,
+    projectId,
     show,
     unit,
   ]);

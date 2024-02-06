@@ -12,6 +12,7 @@ export type LeaseLifecycleModalContainerProps = {
   open: boolean;
   onClose(): void;
   headComponent: ReactNode;
+  actionComponent?: ReactNode;
   children?: ReactNode;
 };
 
@@ -21,6 +22,7 @@ export function LeaseLifecycleModalContainer({
   open,
   onClose,
   headComponent,
+  actionComponent,
   children,
 }: LeaseLifecycleModalContainerProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -105,10 +107,11 @@ export function LeaseLifecycleModalContainer({
         </Stack>
         <Stack
           gap="24px"
-          className="max-h-[calc(100vh-335px)] overflow-y-auto p-[21px]"
+          className="max-h-[calc(100vh-415px)] overflow-y-auto p-[21px]"
         >
           {children}
         </Stack>
+        <div className="p-[21px]">{actionComponent}</div>
       </Stack>
     </Popover>
   );

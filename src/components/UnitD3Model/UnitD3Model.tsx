@@ -12,6 +12,8 @@ import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls } from '@react-three/drei';
 import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 
+import { useAlert } from '@/contexts/Alert/AlertContext';
+
 import { Unit } from '@/shared/interfaces/Project';
 import { Loader } from '@/components/Loader/Loader';
 
@@ -19,16 +21,14 @@ import { D3Model, D3ModelHandle } from '../D3Model/D3Model';
 import { materials } from '../D3Model/materials';
 import { colorsByLeaseLifecycle } from '../LeaseLifecycleBar/LeaseStatusItem';
 
-const staticAsset = `${window.location.protocol}//${window.location.host}/green_house_walls_small_apt_10d.glb`;
-
-const mockUnitMeshId = 'apt_10d';
-
 type UnitD3ModelProps = {
   unit: Unit;
   buildingModelPath: string;
 };
 
 export function UnitD3Model({ unit, buildingModelPath }: UnitD3ModelProps) {
+  const { showAlert } = useAlert();
+
   const ref = useRef<D3ModelHandle>(null);
   const orbitRef = useRef<OrbitControlsImpl>(null);
 
@@ -79,15 +79,23 @@ export function UnitD3Model({ unit, buildingModelPath }: UnitD3ModelProps) {
   }, []);
 
   useEffect(() => {
+    if (!unit.meshId) {
+      showAlert('Not exists building model', 'error');
+      return;
+    }
+
     setTimeout(() => {
-      moveCameraToTarget(unit.meshId ? unit.meshId : mockUnitMeshId);
+      moveCameraToTarget(unit.meshId!);
     }, 0);
-  }, [moveCameraToTarget, unit.meshId]);
+  }, [moveCameraToTarget, showAlert, unit.meshId]);
 
   const meshMaterialMap = useMemo(
-    () => ({
-      [unit.meshId ? unit.meshId : mockUnitMeshId]: materials.regular,
-    }),
+    () =>
+      unit.meshId
+        ? {
+            [unit.meshId]: materials.regular,
+          }
+        : {},
     [unit.meshId]
   );
 
@@ -113,10 +121,10 @@ export function UnitD3Model({ unit, buildingModelPath }: UnitD3ModelProps) {
       <Canvas>
         <D3Model
           ref={ref}
-          url={unit.meshId ? buildingModelPath : staticAsset}
+          url={buildingModelPath}
           meshMaterialMap={meshMaterialMap}
           mode="hardTransparent"
-          selectedMeshIds={[unit.meshId ? unit.meshId : mockUnitMeshId]}
+          selectedMeshIds={unit.meshId ? [unit.meshId] : undefined}
           outlineColor={outlineColor}
         />
 

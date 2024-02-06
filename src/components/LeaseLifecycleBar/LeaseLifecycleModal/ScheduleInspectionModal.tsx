@@ -1,13 +1,33 @@
-import { useState, SyntheticEvent } from 'react';
-import { Stack, Typography } from '@mui/material';
+import {
+  useState,
+  useEffect,
+  useCallback,
+  SyntheticEvent,
+  MouseEventHandler,
+} from 'react';
+import { Stack, Typography, Button } from '@mui/material';
+import { CalendarMonth } from '@mui/icons-material';
 import { v4 as uuidv4 } from 'uuid';
+import dayjs from 'dayjs';
 
-import { InspectSubState, LeaseLifecycle } from '@/shared/enums';
+import {
+  InspectSubState,
+  LeaseLifecycle,
+  InspectionStatus,
+} from '@/shared/enums';
 import {
   ConditionReportItem,
   Unit,
   Inspection,
 } from '@/shared/interfaces/Project';
+import {
+  getInspectionsByUnitId,
+  saveInspection,
+} from '@/shared/data/data_connector';
+import { convertPseudoDateToRealDate } from '@/helpers/common';
+
+import { useLoading } from '@/shared/context/UIContextProvider';
+import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { Autocomplete } from '@/components/shared/Autocomplete/Autocomplete';
 import { Calendar } from '@/components/shared/Calendar/Calendar';
@@ -90,26 +110,24 @@ export function getConditionReportItemTemplate(
   if (bedrooms === 0) {
     return [
       ...StudioRoomItems.map((name) => ({
-        id: uuidv4(),
         name,
         roomType: 'Studio',
-        condition: false,
+        condition: null,
         amount: 0,
         quality: 0,
-        notes: [],
+        images: [],
       })),
       ...BathRoomItems.map((name) => {
         const arr: ConditionReportItem[] = [];
 
         for (let i = 0; i < bathrooms; i += 1) {
           arr.push({
-            id: uuidv4(),
             name,
-            roomType: 'Bath Room',
-            condition: false,
+            roomType: `Bathroom #${i + 1}`,
+            condition: null,
             amount: 0,
             quality: 0,
-            notes: [],
+            images: [],
           });
         }
 
@@ -124,13 +142,12 @@ export function getConditionReportItemTemplate(
 
       for (let i = 0; i < bedrooms; i += 1) {
         arr.push({
-          id: uuidv4(),
           name,
-          roomType: 'Bed Room',
-          condition: false,
+          roomType: `Bedroom #${i + 1}`,
+          condition: null,
           amount: 0,
           quality: 0,
-          notes: [],
+          images: [],
         });
       }
 
@@ -141,35 +158,32 @@ export function getConditionReportItemTemplate(
 
       for (let i = 0; i < bathrooms; i += 1) {
         arr.push({
-          id: uuidv4(),
           name,
-          roomType: 'Bath Room',
-          condition: false,
+          roomType: `Bathroom #${i + 1}`,
+          condition: null,
           amount: 0,
           quality: 0,
-          notes: [],
+          images: [],
         });
       }
 
       return arr;
     }).reduce((acc, arr) => [...acc, ...arr], []),
     ...Kitchen.map((name) => ({
-      id: uuidv4(),
       name,
       roomType: 'Kitchen',
-      condition: false,
+      condition: null,
       amount: 0,
       quality: 0,
-      notes: [],
+      images: [],
     })),
     ...LivingRoom.map((name) => ({
-      id: uuidv4(),
       name,
       roomType: 'Living Room',
-      condition: false,
+      condition: null,
       amount: 0,
       quality: 0,
-      notes: [],
+      images: [],
     })),
   ];
 }
@@ -182,51 +196,113 @@ const mockInspectors = [
 ];
 
 export type ScheduleInspectionModalProps = {
+  projectId: string;
   unit: Unit;
-  inspection: Inspection | null;
-  open: boolean;
-  anchorPosition: { left: number; top: number };
-  onClose(): void;
-  onPickInspection({
-    scheduledDate,
-    template,
-    inspectorId,
-  }: {
-    scheduledDate: Date;
-    template: ConditionReportItem[];
-    inspectorId: string;
-  }): void;
+  onPickInspection(): void;
 };
 
 export function ScheduleInspectionModal({
+  projectId,
   unit,
-  inspection,
-  open,
-  anchorPosition,
-  onClose,
   onPickInspection,
 }: ScheduleInspectionModalProps) {
+  const { createLoading } = useLoading();
+  const { showAlert } = useAlert();
+
   const [scheduledDate, setScheduledDate] = useState<Date | null>(new Date());
-  const [inspector, setInspector] = useState<string | null>(
-    inspection ? inspection.inspectorId : null
-  );
+  const [inspector, setInspector] = useState<string | null>(null);
   const [inputValue, setInputValue] = useState('');
+  const [anchorPosition, setAnchorPosition] = useState<{
+    left: number;
+    top: number;
+  }>({ left: 0, top: 0 });
+  const [anchorOpen, setAnchorOpen] = useState(false);
+
+  const [inspection, setInspection] = useState<Inspection | null>(null);
+
+  useEffect(() => {
+    const loader = createLoading();
+
+    loader.startLoading({ title: 'Loading Inspection...' });
+
+    getInspectionsByUnitId(projectId, unit.id).then((value) => {
+      loader.stopLoading();
+      setInspection(value);
+      setInspector(value?.inspectorId || null);
+    });
+  }, [createLoading, projectId, unit.id]);
+
+  const handleChangeInspection = useCallback(
+    async (newInspection: Inspection) => {
+      let prevState: Inspection | null = null;
+
+      setInspection((prev) => {
+        prevState = prev;
+        return newInspection;
+      });
+
+      const loader = createLoading();
+
+      loader.startLoading({ title: 'Saving Inspection...' });
+
+      const saveInspectionId = await saveInspection(projectId, newInspection);
+
+      loader.stopLoading();
+
+      if (!saveInspectionId) {
+        setInspection(prevState);
+        showAlert('Error at Updating Inspection', 'error');
+      }
+    },
+    [createLoading, projectId, showAlert]
+  );
+
+  const handleOpenCalendar: MouseEventHandler<HTMLButtonElement> = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+
+    setAnchorPosition({
+      left: rect.left,
+      top: rect.top,
+    });
+    setAnchorOpen(true);
+  };
+
+  const handleClose = () => {
+    setAnchorPosition({ left: 0, top: 0 });
+    setAnchorOpen(false);
+  };
 
   const handlePickInspection = () => {
     if (scheduledDate && inspector) {
-      onPickInspection({
-        scheduledDate,
-        template: getConditionReportItemTemplate(
-          unit.numBedrooms,
-          unit.numBathrooms
-        ),
-        inspectorId: inspector,
-      });
-      onClose();
+      if (inspection) {
+        handleChangeInspection({
+          ...inspection,
+          scheduledDate,
+          inspectorId: inspector,
+        });
+      } else {
+        handleChangeInspection({
+          id: uuidv4(),
+          unitId: unit.id,
+          buildingId: 1,
+          scheduledDate,
+          actualDate: null,
+          inspectorId: inspector,
+          status: InspectionStatus.Scheduled,
+          conditionReport: getConditionReportItemTemplate(
+            unit.numBedrooms,
+            unit.numBathrooms
+          ),
+          notes: '',
+        });
+      }
+
+      onPickInspection();
+      handleClose();
     }
   };
 
-  const handleChangeInspection = (
+  const handleChangeInspector = (
     _event: SyntheticEvent<Element, Event>,
     value: string | null
   ) => {
@@ -241,51 +317,72 @@ export function ScheduleInspectionModal({
   };
 
   return (
-    <LeaseLifecycleModalContainer
-      state={LeaseLifecycle.INSPECT}
-      open={open}
-      anchorPosition={anchorPosition}
-      onClose={onClose}
-      headComponent={
-        <Stack gap="18px">
-          <Typography variant="h4" className="uppercase text-white">
-            {InspectSubState.ScheduleInspection}
+    <>
+      <Button
+        variant="text"
+        onClick={handleOpenCalendar}
+        className="leading[24px] h-[24px] min-w-[0px] rounded-[16px] p-[4px] text-center text-white"
+        sx={{
+          display: anchorOpen ? 'none' : 'flex',
+          width: anchorOpen ? 0 : '100px',
+        }}
+      >
+        {inspection?.scheduledDate ? (
+          dayjs(convertPseudoDateToRealDate(inspection?.scheduledDate)).format(
+            'MM/DD/YYYY'
+          )
+        ) : (
+          <CalendarMonth />
+        )}
+      </Button>
+
+      <LeaseLifecycleModalContainer
+        state={LeaseLifecycle.INSPECT}
+        open={anchorOpen}
+        anchorPosition={anchorPosition}
+        onClose={handleClose}
+        headComponent={
+          <Stack gap="18px">
+            <Typography variant="h4" className="uppercase text-white">
+              {InspectSubState.ScheduleInspection}
+            </Typography>
+            <Typography variant="caption" className="text-white">
+              Pick a date:
+            </Typography>
+          </Stack>
+        }
+        actionComponent={
+          <ConfirmButtons
+            confirm={{
+              label: 'Schedule',
+              onClick: handlePickInspection,
+              disabled: inspector === null || scheduledDate === null,
+            }}
+            cancel={{
+              label: 'Cancel',
+              onClick: handleClose,
+            }}
+          />
+        }
+      >
+        <div className="-m-[20px]">
+          <Calendar value={scheduledDate} onChange={setScheduledDate} />
+        </div>
+
+        <Stack gap="8px" alignItems="flex-start">
+          <Typography variant="caption2" className="text-center text-[#F4F5FB]">
+            Assign inspector:
           </Typography>
-          <Typography variant="caption" className="text-white">
-            Pick a date:
-          </Typography>
+          <Autocomplete
+            value={inspector}
+            onChange={handleChangeInspector}
+            inputValue={inputValue}
+            onInputChange={handleChangeFilter}
+            options={mockInspectors}
+            fullWidth
+          />
         </Stack>
-      }
-    >
-      <div className="-m-[20px]">
-        <Calendar value={scheduledDate} onChange={setScheduledDate} />
-      </div>
-
-      <Stack gap="8px" alignItems="flex-start">
-        <Typography variant="caption2" className="text-center text-[#F4F5FB]">
-          Assign inspector:
-        </Typography>
-        <Autocomplete
-          value={inspector}
-          onChange={handleChangeInspection}
-          inputValue={inputValue}
-          onInputChange={handleChangeFilter}
-          options={mockInspectors}
-          fullWidth
-        />
-      </Stack>
-
-      <ConfirmButtons
-        confirm={{
-          label: 'Schedule',
-          onClick: handlePickInspection,
-          disabled: inspector === null || scheduledDate === null,
-        }}
-        cancel={{
-          label: 'Cancel',
-          onClick: onClose,
-        }}
-      />
-    </LeaseLifecycleModalContainer>
+      </LeaseLifecycleModalContainer>
+    </>
   );
 }

@@ -24,16 +24,16 @@ export type ConditionReportItemAccordionProps = {
 export function ConditionReportItemAccordion({
   conditionReport,
 }: ConditionReportItemAccordionProps) {
-  const [note, setNote] = useState<{ text: string; image: string } | null>(
+  const [image, setImage] = useState<{ note: string; image: string } | null>(
     null
   );
 
-  const handleSetNote = (value: { text: string; image: string }) => {
-    setNote(value);
+  const handleSetNote = (value: { note: string; image: string }) => {
+    setImage(value);
   };
 
   const handleCloseNote = () => {
-    setNote(null);
+    setImage(null);
   };
 
   return (
@@ -77,14 +77,14 @@ export function ConditionReportItemAccordion({
             alignItems="center"
             className="w-[280px]"
           >
-            {conditionReport.notes.length > 0 ? (
+            {conditionReport.images.length > 0 ? (
               <>
                 <Picture
                   className="text-[20px] text-white"
-                  viewBox="0 0 20px 20px"
+                  viewBox="0 0 20 20"
                 />
                 <Typography variant="caption2" className="text-white">
-                  {conditionReport.notes.length} file attached
+                  {conditionReport.images.length} file attached
                 </Typography>{' '}
               </>
             ) : null}
@@ -92,32 +92,26 @@ export function ConditionReportItemAccordion({
         </AccordionSummary>
         <AccordionDetails className="flex justify-end p-0 pt-[5px]">
           <Stack gap="5px" className="mr-[42px] w-[272px]">
-            {conditionReport.notes
-              .map((noteItem, index) => ({
-                key: `${noteItem.text || ''} ${index}`,
-                note: noteItem,
+            {conditionReport.images
+              .map((imageItem, index) => ({
+                key: `${imageItem.note || ''} ${index}`,
+                image: imageItem,
               }))
               .map((item) => (
                 <Stack direction="row" gap="9px" key={item.key}>
                   <Button
-                    onClick={() => handleSetNote(item.note)}
+                    onClick={() => handleSetNote(item.image)}
                     className="h-[37px] min-w-[55px] p-0"
                   >
-                    {/* <img
-                      src={item.note.image}
-                      className="h-[37px] w-[55px] rounded-[4px] hover:border-[7px] hover:border-[#9099BF]"
-                    /> */}
                     <img
-                      src=""
+                      src={item.image.image}
                       alt="Not found"
-                      className="h-[37px] w-[55px] rounded-[4px] hover:outline-[7px] hover:outline-[#9099BF]"
+                      className="h-[37px] w-[55px] rounded-[4px] hover:border-[2px] hover:border-[#9099BF]"
                     />
                   </Button>
 
                   <Typography variant="caption2" className="text-white">
-                    {/* {item.note.text || ''} */}
-                    There is a crack in the south corner of the room underneath
-                    the window
+                    {item.image.note || ''}
                   </Typography>
                 </Stack>
               ))}
@@ -125,17 +119,17 @@ export function ConditionReportItemAccordion({
         </AccordionDetails>
       </Accordion>
 
-      <Modal open={Boolean(note)}>
+      <Modal open={Boolean(image)}>
         <Stack
           direction="row"
           gap="24px"
           className="-translation absolute left-1/2 top-1/2 w-[80%] -translate-x-1/2 -translate-y-1/2 items-start rounded-[30px] border border-primary bg-black p-[32px]"
         >
-          {note ? (
+          {image ? (
             <>
-              <img src={note.image || ''} className="w-2/3" />
+              <img src={image.image || ''} className="w-2/3" />
               <Typography variant="body1" className="w-[25%] text-white">
-                {note.text}
+                {image.note}
               </Typography>
               <IconButton onClick={handleCloseNote}>
                 <ClearIcon className="font-[30px] text-white" />
