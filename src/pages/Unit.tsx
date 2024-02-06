@@ -7,8 +7,11 @@ import {
   MenuItem,
   FormControl,
   Stack,
+  Link,
+  Breadcrumbs,
 } from '@mui/material';
 import { SelectChangeEvent } from '@mui/material/Select';
+import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 
@@ -183,6 +186,7 @@ const UnitPage = () => {
   const [buildingModelPath, setBuildingModelPath] = useState<string | null>(
     null
   );
+  const [projectName, setProjectName] = useState<string | null>(null);
 
   const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
   const [subMenu, setSubMenu] = useState<SubStateType | null>(null);
@@ -312,6 +316,7 @@ const UnitPage = () => {
         if (value) {
           setUnit(value.unit);
           setBuildingModelPath(value.buildingModelPath);
+          setProjectName(value.projectName);
         } else {
           showAlert('Unit not exists!', 'error');
         }
@@ -446,6 +451,26 @@ const UnitPage = () => {
 
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-center border-red-500">
+      <div className="absolute left-[30px] top-0">
+        <Breadcrumbs
+          className="flex items-center"
+          separator={<NavigateNextIcon className="text-[#64748b]" />}
+          sx={{
+            '& .MuiBreadcrumbs-separator': {
+              m: 0,
+              p: 0,
+            },
+          }}
+        >
+          <Link color="primary" href={`/projects/${projectId}/${buildingId}`}>
+            {projectName || 'Building'}
+          </Link>
+          <Typography variant="body1" className="text-[#64748b]">
+            {unitId}
+          </Typography>
+        </Breadcrumbs>
+      </div>
+
       <div className="absolute left-[460px] flex h-full w-[calc(100%-460px)] items-center justify-center">
         <Suspense fallback={<Loader title="Rendering Unit Modal..." center />}>
           {unit && buildingModelPath ? (
@@ -453,6 +478,7 @@ const UnitPage = () => {
           ) : null}
         </Suspense>
       </div>
+
       <Stack
         gap="16px"
         alignItems="center"
@@ -488,6 +514,7 @@ const UnitPage = () => {
             ))}
           </Select>
         </FormControl>
+
         {subStateList.length > 0 && (
           <FormControl fullWidth>
             <InputLabel
