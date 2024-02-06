@@ -170,7 +170,9 @@ export default function BuildingModel({
             maxDistance={building['3dData'].cameraConf.distance || 0}
             enablePan={false}
             minPolarAngle={building['3dData'].cameraConf.polarAngle || 0}
-            maxPolarAngle={building['3dData'].cameraConf.polarAngle || 0}
+            maxPolarAngle={
+              (building['3dData'].cameraConf.polarAngle || 0) * 1.2
+            }
           />
 
           <Environment preset="sunset" />
