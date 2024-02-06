@@ -1,4 +1,11 @@
-import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
+import {
+  useEffect,
+  useCallback,
+  useState,
+  useMemo,
+  useContext,
+  Suspense,
+} from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Typography, Link, Breadcrumbs } from '@mui/material';
 
@@ -6,6 +13,7 @@ import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 
+import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
@@ -33,6 +41,7 @@ import {
   useSendRenewalOfferRows,
   useConditionReportRows,
   useScheduleTurnoverRows,
+  comingSoonRows,
 } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/ComponentRows';
 
 import { UnitD3Model } from '@/components/UnitD3Model/UnitD3Model';
@@ -163,6 +172,7 @@ const UnitPage = () => {
   }>();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const { setLastSelectedUnitPage } = useContext(AppContextProvider);
   const { setLeaseLifecycle } = useUIContext();
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
@@ -260,23 +270,25 @@ const UnitPage = () => {
     useMemo(
       () => ({
         [LeaseLifecycle.NOTICE]: [],
-        [NoticeSubState.SendRenewalOffer]: sendRenewalOfferRows,
-        [NoticeSubState.ScheduleMoveOut]: scheduleMoveOutRows,
+        [NoticeSubState.SendRenewalOffer]:
+          comingSoonRows() || sendRenewalOfferRows,
+        [NoticeSubState.ScheduleMoveOut]:
+          comingSoonRows() || scheduleMoveOutRows,
         [LeaseLifecycle.INSPECT]: [],
         [InspectSubState.ScheduleInspection]: scheduleInspectionRows,
         [InspectSubState.ConditionReport]: conditionReportRows,
-        [InspectSubState.AssignGC]: [],
+        [InspectSubState.AssignGC]: comingSoonRows(),
         [InspectSubState.ScheduleTurnoverStart]: scheduleTurnoverRows,
         [LeaseLifecycle.TURNOVER]: [],
-        [TurnoverSubState.Start]: [],
-        [TurnoverSubState.Complete]: [],
-        [TurnoverSubState.Pay]: [],
-        [TurnoverSubState.CompleteSignOff]: [],
+        [TurnoverSubState.Start]: comingSoonRows(),
+        [TurnoverSubState.Complete]: comingSoonRows(),
+        [TurnoverSubState.Pay]: comingSoonRows(),
+        [TurnoverSubState.CompleteSignOff]: comingSoonRows(),
         [LeaseLifecycle.LEASE]: [],
-        [LeaseSubState.Publish]: [],
-        [LeaseSubState.Show]: [],
-        [LeaseSubState.SignContract]: [],
-        [LeaseSubState.ScheduleMoveIn]: [],
+        [LeaseSubState.Publish]: comingSoonRows(),
+        [LeaseSubState.Show]: comingSoonRows(),
+        [LeaseSubState.SignContract]: comingSoonRows(),
+        [LeaseSubState.ScheduleMoveIn]: comingSoonRows(),
         [LeaseLifecycle.DONE]: [],
         [DoneSubState.Occupied]: [],
       }),
@@ -291,6 +303,11 @@ const UnitPage = () => {
 
   useEffect(() => {
     if (projectId && buildingId && unitId) {
+      setLastSelectedUnitPage({
+        projectId,
+        unitId,
+      });
+
       const loader = createLoading();
 
       loader.startLoading({ title: 'Loading Unit...' });
@@ -312,7 +329,14 @@ const UnitPage = () => {
         'error'
       );
     }
-  }, [projectId, buildingId, showAlert, unitId, createLoading]);
+  }, [
+    projectId,
+    buildingId,
+    showAlert,
+    unitId,
+    createLoading,
+    setLastSelectedUnitPage,
+  ]);
 
   const handleClickStatus = useCallback(
     (status: LeaseLifecycle) => {
