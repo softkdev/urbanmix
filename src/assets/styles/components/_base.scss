@@ -59,21 +59,21 @@ input[type='number'] {
 /* Works on Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #171717 #262626;
+  scrollbar-color: #d3cfcf #35353d;
 }
 
 /* Works on Chrome, Edge, and Safari */
 *::-webkit-scrollbar {
-  width: 7px;
+  width: 8px;
 }
 
 *::-webkit-scrollbar-track {
-  background: #171717;
-  border-radius: 20px;
+  background: #35353d;
+  border-radius: 100px;
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #262626;
-  border-radius: 20px;
-  border: 3px solid #171717;
+  background-color: #d3cfcf;
+  border-radius: 100px;
+  border: 2px solid #35353d;
 }

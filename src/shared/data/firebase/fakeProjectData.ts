@@ -89,7 +89,6 @@ function getFakeConditionReportItem(): ConditionReportItem {
     condition: Math.random() > 0.5,
     quality: 2,
     amount: 0,
-    notes: ['notes'],
     images: [],
   };
 }
@@ -116,6 +115,7 @@ function getFakeInspection(unitId: string, buildingId: number): Inspection {
     inspectorId: 'inspectorId',
     status: InspectionStatus.Scheduled,
     conditionReport: generateFakeConditionReportItems(5),
+    notes: '',
   };
 }
 
