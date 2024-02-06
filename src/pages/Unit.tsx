@@ -218,6 +218,71 @@ const UnitPage = () => {
     }
   }, [searchParams]);
 
+  const handleClickStatus = useCallback(
+    (status: LeaseLifecycle) => {
+      setSubMenu(null);
+
+      const exists = expandedStatus.find((item) => item === status);
+
+      if (exists) {
+        setExpandedStatus((prev) => [
+          ...prev.filter((item) => item !== status),
+        ]);
+
+        setSearchParams((prev) => {
+          prev.delete('state');
+          prev.delete('sub');
+
+          return prev;
+        });
+      } else {
+        setExpandedStatus((prev) => [...prev, status]);
+
+        setSearchParams((prev) => {
+          prev.set('state', status);
+          prev.delete('sub');
+
+          return prev;
+        });
+      }
+    },
+    [expandedStatus, setSearchParams]
+  );
+
+  const handleClickSubMenu = useCallback(
+    (subMenuInput: SubStateType, menu?: LeaseLifecycle) => {
+      if (menu) {
+        setExpandedStatus((prev) => [
+          ...prev.filter((item) => item !== menu),
+          menu,
+        ]);
+
+        setSearchParams((prev) => {
+          prev.set('state', menu);
+
+          return prev;
+        });
+      }
+
+      if (subMenu === subMenuInput) {
+        setSubMenu(null);
+        setSearchParams((prev) => {
+          prev.delete('sub');
+
+          return prev;
+        });
+      } else {
+        setSubMenu(subMenuInput);
+        setSearchParams((prev) => {
+          prev.set('sub', subMenuInput);
+
+          return prev;
+        });
+      }
+    },
+    [setSearchParams, subMenu]
+  );
+
   const handleChangeUnit = useCallback(
     async (newUnit: Unit) => {
       if (!projectId || !buildingId || !unitId) {
@@ -238,12 +303,22 @@ const UnitPage = () => {
       const savedUnitId = await saveUnit(projectId, +buildingId, newUnit);
 
       loader.stopLoading();
+
       if (!savedUnitId) {
         setUnit(prevState);
         showAlert('Error at Updating Unit', 'error');
       }
+
+      handleClickSubMenu(newUnit.currentSubState, newUnit.currentState);
     },
-    [buildingId, createLoading, projectId, showAlert, unitId]
+    [
+      buildingId,
+      createLoading,
+      handleClickSubMenu,
+      projectId,
+      showAlert,
+      unitId,
+    ]
   );
 
   const handleCleanSubMenu = useCallback(() => {
@@ -337,58 +412,6 @@ const UnitPage = () => {
     createLoading,
     setLastSelectedUnitPage,
   ]);
-
-  const handleClickStatus = useCallback(
-    (status: LeaseLifecycle) => {
-      setSubMenu(null);
-
-      const exists = expandedStatus.find((item) => item === status);
-
-      if (exists) {
-        setExpandedStatus((prev) => [
-          ...prev.filter((item) => item !== status),
-        ]);
-
-        setSearchParams((prev) => {
-          prev.delete('state');
-          prev.delete('sub');
-
-          return prev;
-        });
-      } else {
-        setExpandedStatus((prev) => [...prev, status]);
-
-        setSearchParams((prev) => {
-          prev.set('state', status);
-          prev.delete('sub');
-
-          return prev;
-        });
-      }
-    },
-    [expandedStatus, setSearchParams]
-  );
-
-  const handleClickSubMenu = useCallback(
-    (subMenuInput: SubStateType) => {
-      if (subMenu === subMenuInput) {
-        setSubMenu(null);
-        setSearchParams((prev) => {
-          prev.delete('sub');
-
-          return prev;
-        });
-      } else {
-        setSubMenu(subMenuInput);
-        setSearchParams((prev) => {
-          prev.set('sub', subMenuInput);
-
-          return prev;
-        });
-      }
-    },
-    [setSearchParams, subMenu]
-  );
 
   const handleChangeCurrentState = (state: LeaseLifecycle) => {
     if (unit === null) {
