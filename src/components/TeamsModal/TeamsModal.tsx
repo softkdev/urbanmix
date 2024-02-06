@@ -133,6 +133,9 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
       setTeams(prevState);
       showAlert('Error at Updating Team', 'error');
     }
+
+    setMode('view');
+    setSelectedTeam(newTeam);
   };
 
   const handleRemoveUser = (email: string) => {
@@ -173,7 +176,7 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
   };
 
   const handleClickAddNewTeam = () => {
-    setMode('view');
+    setMode('add-new-team');
   };
 
   return (
