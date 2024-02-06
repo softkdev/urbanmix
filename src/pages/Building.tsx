@@ -1,13 +1,17 @@
-import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
 import {
-  Link,
-  useParams,
-  useNavigate,
-  useSearchParams,
-} from 'react-router-dom';
-import { Button, IconButton } from '@mui/material';
+  useEffect,
+  useCallback,
+  useState,
+  useMemo,
+  Suspense,
+  MouseEvent,
+} from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Button, IconButton, Popover, Stack } from '@mui/material';
 
-import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
+import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
 import { rowsByMenu } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/mockData';
@@ -18,7 +22,7 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 import BuildingModel from '@/components/BuildingModel/BuildingModel';
 import { Loader } from '@/components/Loader/Loader';
 
-import { Project } from '@/shared/interfaces/Project';
+import { Project, Unit } from '@/shared/interfaces/Project';
 import { getProjectById, saveProject } from '@/shared/data/data_connector';
 
 import {
@@ -39,9 +43,11 @@ import {
   unitIdColumn,
   RowDataType,
   SubStateType,
+  subStateMap,
   goToUnitColumn,
 } from '@/components/LeaseLifecycleBar/config';
 import { useAuth } from '@/shared/context/AuthProvider';
+import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
 
 const subStatusColumns = [
   unitIdColumn,
@@ -171,7 +177,6 @@ export const config: LeaseLifecycleBarConfig = {
 };
 
 const Building = () => {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { projectId, buildingId } = useParams<{
     projectId: string;
@@ -188,6 +193,13 @@ const Building = () => {
   const [selectedUnitIdsMap, setSelectedUnitIdsMap] = useState<
     Record<string, boolean>
   >({});
+
+  const [anchor, setAnchor] = useState<{
+    element: HTMLElement;
+    unit: Unit;
+    currentState: LeaseLifecycle;
+    currentSubState: SubStateType;
+  } | null>(null);
 
   useEffect(() => {
     const state = searchParams.get('state');
@@ -313,10 +325,18 @@ const Building = () => {
   }, []);
 
   const handleChangeUnitStatus = useCallback(
-    (unitId: string, newState: LeaseLifecycle) => {
+    async (
+      unitId: string,
+      newState: LeaseLifecycle,
+      newSubState?: SubStateType
+    ) => {
       if (!project) {
         return;
       }
+
+      const loader = createLoading();
+
+      loader.startLoading({ title: 'Saving Unit State...' });
 
       const newProject: Project = {
         ...project,
@@ -328,6 +348,9 @@ const Building = () => {
                 return {
                   ...unit,
                   currentState: newState,
+                  currentSubState:
+                    newSubState ||
+                    (Object.values(subStateMap[newState])[0] as SubStateType),
                 };
               }
 
@@ -338,17 +361,32 @@ const Building = () => {
       };
 
       setProject(newProject);
-      saveProject(newProject);
+      const result = await saveProject(newProject);
+
+      loader.stopLoading();
+
+      if (!result) {
+        showAlert('Error at Updating Unit', 'error');
+      }
     },
-    [project]
+    [createLoading, project, showAlert]
   );
 
-  const handleGoToUnitPage = useCallback(
-    (unitId: string) => {
-      navigate(`/projects/${projectId}/${buildingId}/units/${unitId}`);
+  const handleClickMoreButton = useCallback(
+    (event: MouseEvent<HTMLButtonElement>, unit: Unit) => {
+      setAnchor({
+        element: event.currentTarget,
+        unit,
+        currentState: unit.currentState,
+        currentSubState: unit.currentSubState,
+      });
     },
-    [buildingId, navigate, projectId]
+    []
   );
+
+  const handleClosePopover = () => {
+    setAnchor(null);
+  };
 
   useEffect(() => {
     if (project && project.buildings.length > 0) {
@@ -366,8 +404,8 @@ const Building = () => {
                 [leaseEndColumn.id]: new Date(),
                 [rentColumn.id]: 3200,
                 [goToUnitColumn.id]: (
-                  <IconButton onClick={() => handleGoToUnitPage(unit.id)}>
-                    <ArrowForwardOutlinedIcon sx={{ color: 'white' }} />
+                  <IconButton onClick={(e) => handleClickMoreButton(e, unit)}>
+                    <MoreVertIcon sx={{ color: 'white' }} />
                   </IconButton>
                 ),
                 selected: selectedUnitIdsMap[unit.id],
@@ -395,8 +433,8 @@ const Building = () => {
                   [leaseEndColumn.id]: new Date(),
                   [rentColumn.id]: 3200,
                   [goToUnitColumn.id]: (
-                    <IconButton onClick={() => handleGoToUnitPage(unit.id)}>
-                      <ArrowForwardOutlinedIcon sx={{ color: 'white' }} />
+                    <IconButton onClick={(e) => handleClickMoreButton(e, unit)}>
+                      <MoreVertIcon sx={{ color: 'white' }} />
                     </IconButton>
                   ),
                   selected: selectedUnitIdsMap[unit.id],
@@ -426,10 +464,10 @@ const Building = () => {
     };
   }, [
     expandedStatus,
+    handleClickMoreButton,
     handleClickStatus,
     handleClickSubMenu,
     handleClickUnit,
-    handleGoToUnitPage,
     project,
     selectedUnitIdsMap,
     setLeaseLifecycle,
@@ -448,10 +486,54 @@ const Building = () => {
     return tempIds;
   }, [selectedUnitIdsMap]);
 
+  const handleChangeUnit = useCallback(() => {
+    if (!projectId || !buildingId || !anchor) {
+      return;
+    }
+
+    handleChangeUnitStatus(
+      anchor.unit.id,
+      anchor.currentState,
+      anchor.currentSubState
+    );
+
+    handleClosePopover();
+  }, [anchor, buildingId, handleChangeUnitStatus, projectId]);
+
+  const handleChangeCurrentState = (state: LeaseLifecycle) => {
+    setAnchor((prev) => {
+      if (prev) {
+        return {
+          ...prev,
+          currentState: state,
+          currentSubState: Object.values(subStateMap[state])[0] as SubStateType,
+        };
+      }
+
+      return null;
+    });
+  };
+
+  const handleChangeCurrentSubState = (subState: SubStateType) => {
+    setAnchor((prev) => {
+      if (prev) {
+        return {
+          ...prev,
+          currentSubState: subState,
+        };
+      }
+
+      return null;
+    });
+  };
+
   const containerClasses =
     expandedStatus.length === 0 && subMenu === null
       ? 'left-[250px] w-[calc(100%-250px)]'
       : 'left-[1100px] w-[calc(100%-1100px)]';
+
+  const currentState = anchor ? anchor.currentState : LeaseLifecycle.NOTICE;
+  const subStateList = Object.values(subStateMap[currentState]);
 
   return (
     <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
@@ -478,6 +560,63 @@ const Building = () => {
           </Link>
         )}
       </div>
+
+      <Popover
+        open={Boolean(anchor)}
+        anchorEl={anchor?.element}
+        onClose={handleClosePopover}
+        anchorOrigin={{
+          vertical: 'top',
+          horizontal: 'left',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'left',
+        }}
+        slotProps={{
+          paper: {
+            className: 'bg-black',
+          },
+        }}
+      >
+        {anchor !== null ? (
+          <UnitStateForm
+            unitId={anchor.unit.id}
+            currentState={anchor.currentState}
+            currentSubState={anchor.currentSubState}
+            subStateList={subStateList}
+            onChangeCurrentState={handleChangeCurrentState}
+            onChangeCurrentSubState={handleChangeCurrentSubState}
+          >
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+              gap="24px"
+            >
+              <Button
+                variant="contained"
+                endIcon={<ArrowRightAltIcon className="text-white" />}
+                fullWidth
+              >
+                <Link
+                  to={`/projects/${projectId}/${buildingId}/units/${anchor.unit.id}`}
+                >
+                  Details
+                </Link>
+              </Button>
+              <Button
+                variant="contained"
+                endIcon={<SaveAsOutlinedIcon className="text-white" />}
+                onClick={handleChangeUnit}
+                fullWidth
+              >
+                Save
+              </Button>
+            </Stack>
+          </UnitStateForm>
+        ) : null}
+      </Popover>
     </div>
   );
 };

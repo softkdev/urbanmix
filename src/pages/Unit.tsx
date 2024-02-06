@@ -34,6 +34,7 @@ import {
   headlessColumn,
   LeaseLifecycleBarConfig,
   SubStateType,
+  subStateMap,
 } from '@/components/LeaseLifecycleBar/config';
 import {
   useScheduleInspectionRows,
@@ -45,14 +46,7 @@ import {
 
 import { UnitD3Model } from '@/components/UnitD3Model/UnitD3Model';
 import { Loader } from '@/components/Loader/Loader';
-
-const subStateMap = {
-  [LeaseLifecycle.NOTICE]: NoticeSubState,
-  [LeaseLifecycle.INSPECT]: InspectSubState,
-  [LeaseLifecycle.TURNOVER]: TurnoverSubState,
-  [LeaseLifecycle.LEASE]: LeaseSubState,
-  [LeaseLifecycle.DONE]: [],
-};
+import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
 
 export const config: LeaseLifecycleBarConfig = {
   columns: [],
@@ -381,36 +375,27 @@ const UnitPage = () => {
     [setSearchParams, subMenu]
   );
 
-  const handleChangeCurrentState = (e: SelectChangeEvent) => {
-    const value = e.target.value as LeaseLifecycle | null;
-
-    if (value === null || unit === null) {
+  const handleChangeCurrentState = (state: LeaseLifecycle) => {
+    if (unit === null) {
       return;
     }
 
     const newUnit = {
       ...unit,
-      currentState: value,
+      currentState: state,
     };
 
     handleChangeUnit(newUnit);
   };
 
-  const handleChangeCurrentSubState = (e: SelectChangeEvent) => {
-    const value = e.target.value as
-      | NoticeSubState
-      | InspectSubState
-      | TurnoverSubState
-      | LeaseSubState
-      | null;
-
-    if (value === null || unit === null) {
+  const handleChangeCurrentSubState = (subState: SubStateType) => {
+    if (unit === null) {
       return;
     }
 
     const newUnit: Unit = {
       ...unit,
-      currentSubState: value,
+      currentSubState: subState,
     };
 
     handleChangeUnit(newUnit);
@@ -478,7 +463,6 @@ const UnitPage = () => {
           ) : null}
         </Suspense>
       </div>
-
       <Stack
         gap="16px"
         alignItems="center"
@@ -514,7 +498,6 @@ const UnitPage = () => {
             ))}
           </Select>
         </FormControl>
-
         {subStateList.length > 0 && (
           <FormControl fullWidth>
             <InputLabel
