@@ -274,28 +274,20 @@ export function ScheduleInspectionModal({
 
   const handlePickInspection = () => {
     if (scheduledDate && inspector) {
-      if (inspection) {
-        handleChangeInspection({
-          ...inspection,
-          scheduledDate,
-          inspectorId: inspector,
-        });
-      } else {
-        handleChangeInspection({
-          id: uuidv4(),
-          unitId: unit.id,
-          buildingId: 1,
-          scheduledDate,
-          actualDate: null,
-          inspectorId: inspector,
-          status: InspectionStatus.Scheduled,
-          conditionReport: getConditionReportItemTemplate(
-            unit.numBedrooms,
-            unit.numBathrooms
-          ),
-          notes: '',
-        });
-      }
+      handleChangeInspection({
+        id: uuidv4(),
+        unitId: unit.id,
+        buildingId: 1,
+        scheduledDate,
+        actualDate: null,
+        inspectorId: inspector,
+        status: InspectionStatus.Scheduled,
+        conditionReport: getConditionReportItemTemplate(
+          unit.numBedrooms,
+          unit.numBathrooms
+        ),
+        notes: '',
+      });
 
       onPickInspection();
       handleClose();
