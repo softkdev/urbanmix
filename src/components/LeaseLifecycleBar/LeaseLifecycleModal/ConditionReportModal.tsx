@@ -143,12 +143,12 @@ export function ConditionReportModal({
             confirm={{
               label: 'Approve',
               onClick: handleApprove,
-              // disabled: inspection.status !== InspectionStatus.PendingReview,
+              disabled: inspection.status !== InspectionStatus.PendingReview,
             }}
             cancel={{
               label: 'Reinspect',
               onClick: handleReInspect,
-              // disabled: inspection.status !== InspectionStatus.PendingReview,
+              disabled: inspection.status !== InspectionStatus.PendingReview,
             }}
             justifyContent="flex-end"
             gap="24px"
