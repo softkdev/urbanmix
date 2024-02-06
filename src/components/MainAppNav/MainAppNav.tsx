@@ -1,28 +1,40 @@
-import { Link, Typography } from '@mui/material';
+import { useContext, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
+import { Link, Typography } from '@mui/material';
+
+import { AppContextProvider } from '@/shared/context/AppContextProvider';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
-// we will use this project Id for every building for temporarily
-export const tempProjectId = '117bb681-cf45-4be6-a708-a9471d1439cf';
-export const tempProjectIdForUnit = '52cc2ce5-cf5c-4daa-8f3b-fc256a6da001';
-export const tempUnitId = '4A';
-
 const MainAppNav = () => {
-  const items = [
-    { title: 'Portfolio', link: '/portfolio' },
-    { title: 'Project', link: '/project' },
-    {
-      title: 'Unit',
-      link: `/projects/${tempProjectIdForUnit}/1/units/${tempUnitId}`,
-    },
-  ];
+  const { lastSelectedProjectPage, lastSelectedUnitPage } =
+    useContext(AppContextProvider);
+
+  const items = useMemo(() => {
+    const tempItems = [{ title: 'Portfolio', link: '/portfolio' }];
+
+    if (lastSelectedProjectPage) {
+      tempItems.push({
+        title: 'Project',
+        link: `/projects/${lastSelectedProjectPage}/1`,
+      });
+    }
+
+    if (lastSelectedUnitPage) {
+      tempItems.push({
+        title: 'Unit',
+        link: `/projects/${lastSelectedUnitPage.projectId}/1/units/${lastSelectedUnitPage.unitId}`,
+      });
+    }
+
+    return tempItems;
+  }, [lastSelectedProjectPage, lastSelectedUnitPage]);
 
   const location = useLocation();
 
   return (
     <div className="flex items-center rounded-full bg-black px-50 py-5">
-      <AppIcon name="loop" className="mr-40" />
+      <AppIcon name="loop" className="mr-40 hidden" />
 
       <div className="flex items-center gap-40">
         {...items.map((i) => (

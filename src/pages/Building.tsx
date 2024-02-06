@@ -2,6 +2,7 @@ import {
   useEffect,
   useCallback,
   useState,
+  useContext,
   useMemo,
   Suspense,
   MouseEvent,
@@ -18,6 +19,8 @@ import { rowsByMenu } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/m
 
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
+import { useAuth } from '@/shared/context/AuthProvider';
+import { AppContextProvider } from '@/shared/context/AppContextProvider';
 
 import BuildingModel from '@/components/BuildingModel/BuildingModel';
 import { Loader } from '@/components/Loader/Loader';
@@ -46,7 +49,6 @@ import {
   subStateMap,
   goToUnitColumn,
 } from '@/components/LeaseLifecycleBar/config';
-import { useAuth } from '@/shared/context/AuthProvider';
 import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
 
 const subStatusColumns = [
@@ -183,6 +185,7 @@ const Building = () => {
     buildingId: string;
   }>();
   const { setLeaseLifecycle } = useUIContext();
+  const { setLastSelectedProjectPage } = useContext(AppContextProvider);
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
   const { userData } = useAuth();
@@ -235,6 +238,8 @@ const Building = () => {
 
   useEffect(() => {
     if (projectId) {
+      setLastSelectedProjectPage(projectId);
+
       const loader = createLoading();
 
       loader.startLoading({ title: 'Loading Project from db...' });
@@ -254,7 +259,13 @@ const Building = () => {
         'error'
       );
     }
-  }, [projectId, buildingId, showAlert, createLoading]);
+  }, [
+    projectId,
+    buildingId,
+    showAlert,
+    createLoading,
+    setLastSelectedProjectPage,
+  ]);
 
   const handleClickStatus = useCallback(
     (status: LeaseLifecycle) => {
