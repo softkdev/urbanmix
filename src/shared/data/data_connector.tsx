@@ -18,12 +18,13 @@ import {
   SubStateType,
   subStateMap,
 } from '@/components/LeaseLifecycleBar/config';
-import { LeaseLifecycle } from '../enums';
+import { LeaseLifecycle, NoticeSubState } from '../enums';
 
-function isHavingNullUnitStatus(project: Project) {
+function isHavingInvalidUnitStatus(project: Project) {
   const { units } = project.buildings[0];
 
   let isHavingNull = false;
+  let isHavingInvalid = false;
 
   units.forEach((unit) => {
     if (unit.currentState === null) {
@@ -33,20 +34,40 @@ function isHavingNullUnitStatus(project: Project) {
     if (unit.currentSubState === null) {
       isHavingNull = true;
     }
+
+    if (isHavingNull) {
+      return;
+    }
+
+    if (
+      !Object.values(subStateMap[unit.currentState]).includes(
+        unit.currentSubState
+      )
+    ) {
+      isHavingInvalid = true;
+    }
   });
 
-  return isHavingNull;
+  return isHavingNull || isHavingInvalid;
 }
 
-function fillNullUnitStatus(project: Project) {
+function fillUnitStatusWithValid(project: Project) {
   const newUnits = project.buildings[0].units.map((unit) => {
     const newUnit = { ...unit };
 
     if (unit.currentState === null) {
       newUnit.currentState = LeaseLifecycle.NOTICE;
+      newUnit.currentSubState = NoticeSubState.SendRenewalOffer;
+
+      return newUnit;
     }
 
-    if (unit.currentSubState === null) {
+    if (
+      unit.currentSubState === null ||
+      !Object.values(subStateMap[unit.currentState]).includes(
+        unit.currentSubState
+      )
+    ) {
       newUnit.currentSubState = Object.values(
         subStateMap[newUnit.currentState]
       )[0] as SubStateType;
@@ -67,11 +88,11 @@ export async function saveUser(userToSave: UserData): Promise<string | null> {
 export const saveProject = async (
   projectToSave: Project
 ): Promise<string | null> => {
-  if (isHavingNullUnitStatus(projectToSave)) {
+  if (!isHavingInvalidUnitStatus(projectToSave)) {
     return saveProjectImp(projectToSave);
   }
 
-  const newProject = fillNullUnitStatus(projectToSave);
+  const newProject = fillUnitStatusWithValid(projectToSave);
 
   return saveProjectImp(newProject);
 };
@@ -91,11 +112,11 @@ export const getProjectById = async (
     return null;
   }
 
-  if (isHavingNullUnitStatus(project)) {
+  if (!isHavingInvalidUnitStatus(project)) {
     return project;
   }
 
-  const newProject = fillNullUnitStatus(project);
+  const newProject = fillUnitStatusWithValid(project);
 
   const result = await saveProject(newProject);
 

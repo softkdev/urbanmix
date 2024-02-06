@@ -10,7 +10,7 @@ type SubMenuItemProps<T> = {
   value: T;
   colored?: boolean;
   selected?: boolean;
-  onClick(subMenu: T): void;
+  onClick(subMenu: T, menu?: LeaseLifecycle): void;
 };
 
 const SubMenuItem = <T extends string>({
@@ -24,7 +24,7 @@ const SubMenuItem = <T extends string>({
     <Stack direction="row" alignItems="center" className="relative">
       <Button
         variant="text"
-        onClick={() => onClick(value)}
+        onClick={() => onClick(value, variant)}
         className="!h-[20px] min-w-[220px] justify-start rounded-full pl-[40px] text-[12px] !leading-[20px] text-white !outline-none"
         sx={{
           background: selected

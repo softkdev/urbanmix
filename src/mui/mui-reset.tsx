@@ -197,6 +197,25 @@ const theme = createTheme({
                 ).contrastText
               }!important`,
             }),
+
+          ...(props.ownerState.variant === 'outlined' &&
+            props.ownerState.color && {
+              borderColor: `${
+                (
+                  props.theme.palette[
+                    props.ownerState.color as keyof typeof props.theme.palette
+                  ] as PaletteColor
+                ).main
+              }!important`,
+              backgroundColor: `transparent!important`,
+              color: `${
+                (
+                  props.theme.palette[
+                    props.ownerState.color as keyof typeof props.theme.palette
+                  ] as PaletteColor
+                ).main
+              }!important`,
+            }),
         }),
       },
     },

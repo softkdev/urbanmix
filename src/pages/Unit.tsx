@@ -1,16 +1,7 @@
 import { useEffect, useCallback, useState, useMemo, Suspense } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import {
-  Typography,
-  InputLabel,
-  Select,
-  MenuItem,
-  FormControl,
-  Stack,
-  Link,
-  Breadcrumbs,
-} from '@mui/material';
-import { SelectChangeEvent } from '@mui/material/Select';
+import { Typography, Link, Breadcrumbs } from '@mui/material';
+
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 
 import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
@@ -217,6 +208,71 @@ const UnitPage = () => {
     }
   }, [searchParams]);
 
+  const handleClickStatus = useCallback(
+    (status: LeaseLifecycle) => {
+      setSubMenu(null);
+
+      const exists = expandedStatus.find((item) => item === status);
+
+      if (exists) {
+        setExpandedStatus((prev) => [
+          ...prev.filter((item) => item !== status),
+        ]);
+
+        setSearchParams((prev) => {
+          prev.delete('state');
+          prev.delete('sub');
+
+          return prev;
+        });
+      } else {
+        setExpandedStatus((prev) => [...prev, status]);
+
+        setSearchParams((prev) => {
+          prev.set('state', status);
+          prev.delete('sub');
+
+          return prev;
+        });
+      }
+    },
+    [expandedStatus, setSearchParams]
+  );
+
+  const handleClickSubMenu = useCallback(
+    (subMenuInput: SubStateType, menu?: LeaseLifecycle) => {
+      if (menu) {
+        setExpandedStatus((prev) => [
+          ...prev.filter((item) => item !== menu),
+          menu,
+        ]);
+
+        setSearchParams((prev) => {
+          prev.set('state', menu);
+
+          return prev;
+        });
+      }
+
+      if (subMenu === subMenuInput) {
+        setSubMenu(null);
+        setSearchParams((prev) => {
+          prev.delete('sub');
+
+          return prev;
+        });
+      } else {
+        setSubMenu(subMenuInput);
+        setSearchParams((prev) => {
+          prev.set('sub', subMenuInput);
+
+          return prev;
+        });
+      }
+    },
+    [setSearchParams, subMenu]
+  );
+
   const handleChangeUnit = useCallback(
     async (newUnit: Unit) => {
       if (!projectId || !buildingId || !unitId) {
@@ -237,12 +293,22 @@ const UnitPage = () => {
       const savedUnitId = await saveUnit(projectId, +buildingId, newUnit);
 
       loader.stopLoading();
+
       if (!savedUnitId) {
         setUnit(prevState);
         showAlert('Error at Updating Unit', 'error');
       }
+
+      handleClickSubMenu(newUnit.currentSubState, newUnit.currentState);
     },
-    [buildingId, createLoading, projectId, showAlert, unitId]
+    [
+      buildingId,
+      createLoading,
+      handleClickSubMenu,
+      projectId,
+      showAlert,
+      unitId,
+    ]
   );
 
   const handleCleanSubMenu = useCallback(() => {
@@ -322,58 +388,6 @@ const UnitPage = () => {
       );
     }
   }, [projectId, buildingId, showAlert, unitId, createLoading]);
-
-  const handleClickStatus = useCallback(
-    (status: LeaseLifecycle) => {
-      setSubMenu(null);
-
-      const exists = expandedStatus.find((item) => item === status);
-
-      if (exists) {
-        setExpandedStatus((prev) => [
-          ...prev.filter((item) => item !== status),
-        ]);
-
-        setSearchParams((prev) => {
-          prev.delete('state');
-          prev.delete('sub');
-
-          return prev;
-        });
-      } else {
-        setExpandedStatus((prev) => [...prev, status]);
-
-        setSearchParams((prev) => {
-          prev.set('state', status);
-          prev.delete('sub');
-
-          return prev;
-        });
-      }
-    },
-    [expandedStatus, setSearchParams]
-  );
-
-  const handleClickSubMenu = useCallback(
-    (subMenuInput: SubStateType) => {
-      if (subMenu === subMenuInput) {
-        setSubMenu(null);
-        setSearchParams((prev) => {
-          prev.delete('sub');
-
-          return prev;
-        });
-      } else {
-        setSubMenu(subMenuInput);
-        setSearchParams((prev) => {
-          prev.set('sub', subMenuInput);
-
-          return prev;
-        });
-      }
-    },
-    [setSearchParams, subMenu]
-  );
 
   const handleChangeCurrentState = (state: LeaseLifecycle) => {
     if (unit === null) {
@@ -463,73 +477,18 @@ const UnitPage = () => {
           ) : null}
         </Suspense>
       </div>
-      <Stack
-        gap="16px"
-        alignItems="center"
-        justifyContent="flex-start"
-        className="absolute right-[20px] top-[20px] rounded-lg bg-[rgba(255,255,255,0.1)] p-[16px]"
-      >
-        <Typography fontSize="50px" fontWeight={700} color="white">
-          {`Unit ${unit ? unit.name || unit.id : ''}`}
-        </Typography>
-        <FormControl fullWidth>
-          <InputLabel
-            sx={{
-              fontSize: '14px',
-              fontWeight: 400,
-            }}
-            id="currentStateSelectLabel"
-          >
-            Current State
-          </InputLabel>
-
-          <Select
-            labelId="currentStateSelectLabel"
-            variant="outlined"
-            className="bg-[rgba(255,255,255,0.2)] text-white"
-            size="small"
-            value={currentState}
-            onChange={handleChangeCurrentState}
-          >
-            {Object.keys(LeaseLifecycle).map((item) => (
-              <MenuItem value={item} key={item}>
-                {item}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        {subStateList.length > 0 && (
-          <FormControl fullWidth>
-            <InputLabel
-              sx={{
-                fontSize: '14px',
-                fontWeight: 400,
-              }}
-              id="currentStateSelectLabel"
-            >
-              Current SubState
-            </InputLabel>
-            <Select
-              labelId="currentStateSelectLabel"
-              variant="outlined"
-              className="bg-[rgba(255,255,255,0.2)] text-white"
-              size="small"
-              value={
-                unit?.currentSubState
-                  ? unit?.currentSubState
-                  : (Object.values(subStateMap[currentState])[0] as string)
-              }
-              onChange={handleChangeCurrentSubState}
-            >
-              {subStateList.map((item: string) => (
-                <MenuItem value={item} key={item}>
-                  {item}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        )}
-      </Stack>
+      {unit ? (
+        <div className="absolute right-[20px] top-[20px]">
+          <UnitStateForm
+            unitId={unit.id}
+            currentState={unit.currentState}
+            currentSubState={unit.currentSubState}
+            subStateList={subStateList}
+            onChangeCurrentState={handleChangeCurrentState}
+            onChangeCurrentSubState={handleChangeCurrentSubState}
+          />
+        </div>
+      ) : null}
     </div>
   );
 };

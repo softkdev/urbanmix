@@ -41,7 +41,7 @@ type AccordionLeaseLifecycleBarProps = {
   expandedStatus: LeaseLifecycle[];
   subMenu: SubStateType | null;
   onClickStatus(menu: LeaseLifecycle): void;
-  onClickSubStatus(subMenu: SubStateType): void;
+  onClickSubStatus(subMenu: SubStateType, menu?: LeaseLifecycle): void;
   onClickRow?(rowId: string): void;
 };
 
