@@ -183,7 +183,7 @@ export function TeamsModal({ open, onClose }: TeamModalProps) {
   return (
     <Modal open={open} onClose={onClose}>
       <Stack
-        className="absolute left-1/2 top-1/2 m-[3px] max-h-[80%] w-[80%] min-w-[350px] max-w-[700px] -translate-x-1/2 -translate-y-1/2 !rounded-2xl border-[5px] border-[#38384A] bg-black p-[5px]"
+        className="absolute left-1/2 top-1/2 m-[3px] max-h-[60%] w-[80%] min-w-[350px] max-w-[700px] -translate-x-1/2 -translate-y-1/2 !rounded-2xl border-[5px] border-[#38384A] bg-black p-[5px]"
         gap="5px"
       >
         <Stack
@@ -230,7 +230,11 @@ export function TeamsModal({ open, onClose }: TeamModalProps) {
         )}
 
         {mode === 'view' && selectedTeam && (
-          <Stack gap="24px" alignItems="center" className="p-6 pb-20">
+          <Stack
+            gap="24px"
+            alignItems="center"
+            className="flex-1 overflow-y-scroll p-6 pb-20"
+          >
             {selectedTeam.users?.length ? (
               <UsersTable
                 users={selectedTeam.users}
@@ -239,13 +243,15 @@ export function TeamsModal({ open, onClose }: TeamModalProps) {
             ) : (
               <Typography className="mb-8">Team is empty</Typography>
             )}
-
-            <NewUserForm
-              users={users}
-              teamUsers={selectedTeam.users}
-              onAdd={handleAddUser}
-            />
           </Stack>
+        )}
+
+        {mode === 'view' && selectedTeam && (
+          <NewUserForm
+            users={users}
+            teamUsers={selectedTeam.users}
+            onAdd={handleAddUser}
+          />
         )}
       </Stack>
     </Modal>
