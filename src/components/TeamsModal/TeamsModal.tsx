@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { Popover, Stack, Typography, IconButton } from '@mui/material';
+import { Modal, Stack, Typography, IconButton } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 
 import {
@@ -22,11 +22,10 @@ import { NewUserForm } from './NewUserForm';
 
 export type TeamModalProps = {
   open: boolean;
-  anchorEl: HTMLElement | null;
   onClose(): void;
 };
 
-export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
+export function TeamsModal({ open, onClose }: TeamModalProps) {
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
   const { userData } = useAuth();
@@ -105,11 +104,9 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
   }, [selectedTeam, teams, userData]);
 
   const handleChangeTeams = async (newTeam: Team) => {
-    let prevState: Team[] = [];
+    const prevState: Team[] = teams;
 
     setTeams((prev) => {
-      prevState = prev;
-
       const exists = prev.find((item) => item.name === newTeam.name);
 
       if (exists) {
@@ -179,34 +176,21 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
     setMode('add-new-team');
   };
 
+  const handleCancel = () => {
+    setMode('view');
+  };
+
   return (
-    <Popover
-      open={open}
-      onClose={onClose}
-      anchorEl={anchorEl}
-      anchorOrigin={{
-        vertical: 'top',
-        horizontal: 'right',
-      }}
-      transformOrigin={{
-        vertical: 'bottom',
-        horizontal: 'left',
-      }}
-      slotProps={{
-        paper: {
-          className: 'bg-black !border-none shadow-none !-translate-y-[100px]',
-        },
-      }}
-    >
+    <Modal open={open} onClose={onClose}>
       <Stack
-        className="m-[3px] min-w-[350px] !rounded-2xl border-[5px] border-[#38384A] p-[5px]"
+        className="absolute left-1/2 top-1/2 m-[3px] max-h-[80%] w-[80%] min-w-[350px] max-w-[700px] -translate-x-1/2 -translate-y-1/2 !rounded-2xl border-[5px] border-[#38384A] bg-black p-[5px]"
         gap="5px"
       >
         <Stack
           direction="row"
           alignItems="center"
           justifyContent="space-between"
-          className="rounded-2xl p-[12px]"
+          className=" rounded-2xl p-[12px]"
           sx={{ backgroundImage: `linear-gradient(#38384A 0%, black 90%)` }}
         >
           <Stack direction="row" alignItems="center" gap="24px">
@@ -238,11 +222,15 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
         </Stack>
 
         {mode === 'add-new-team' && (
-          <NewTeamForm teamNames={teamNamesMap} onAdd={handleChangeTeams} />
+          <NewTeamForm
+            teamNames={teamNamesMap}
+            onAdd={handleChangeTeams}
+            onCancel={handleCancel}
+          />
         )}
 
         {mode === 'view' && selectedTeam && (
-          <Stack gap="5px" alignItems="center">
+          <Stack gap="24px" alignItems="center" className="p-6 pb-20">
             {selectedTeam.users?.length ? (
               <UsersTable
                 users={selectedTeam.users}
@@ -252,10 +240,14 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
               <Typography className="mb-8">Team is empty</Typography>
             )}
 
-            <NewUserForm users={users} onAdd={handleAddUser} />
+            <NewUserForm
+              users={users}
+              teamUsers={selectedTeam.users}
+              onAdd={handleAddUser}
+            />
           </Stack>
         )}
       </Stack>
-    </Popover>
+    </Modal>
   );
 }

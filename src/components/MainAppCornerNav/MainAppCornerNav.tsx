@@ -1,4 +1,4 @@
-import { useState, MouseEvent } from 'react';
+import { useState } from 'react';
 import { Modal, Tooltip } from '@mui/material';
 
 import { TeamsModal } from '@/components/TeamsModal/TeamsModal';
@@ -8,7 +8,7 @@ import { NewProjectForm } from '../NewProjectForm';
 
 const MainAppCornerNav = () => {
   const [openModal, setOpenModal] = useState(false);
-  const [teamAnchorEl, setTeamAnchorEl] = useState<HTMLElement | null>(null);
+  const [openTeamModal, setOpenTeamModal] = useState(false);
 
   const handleClickAddNewBuilding = () => {
     setOpenModal(true);
@@ -18,12 +18,12 @@ const MainAppCornerNav = () => {
     setOpenModal(false);
   };
 
-  const handleOpenNewTeam = (e: MouseEvent<HTMLElement>) => {
-    setTeamAnchorEl(e.currentTarget);
+  const handleOpenNewTeam = () => {
+    setOpenTeamModal(true);
   };
 
   const handleCloseNewTeam = () => {
-    setTeamAnchorEl(null);
+    setOpenTeamModal(false);
   };
 
   return (
@@ -34,11 +34,7 @@ const MainAppCornerNav = () => {
         </div>
       </Modal>
 
-      <TeamsModal
-        open={Boolean(teamAnchorEl)}
-        anchorEl={teamAnchorEl}
-        onClose={handleCloseNewTeam}
-      />
+      <TeamsModal open={openTeamModal} onClose={handleCloseNewTeam} />
 
       <Tooltip
         placement="top"
