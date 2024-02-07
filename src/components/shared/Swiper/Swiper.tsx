@@ -6,6 +6,7 @@ import ControlButton from './ControlButton';
 
 type SwiperProps = {
   slideWidth: number;
+  slides: number;
   children: ReactNode[];
   className?: string;
   style?: CSSProperties;
@@ -14,6 +15,7 @@ type SwiperProps = {
 
 const Swiper = ({
   slideWidth,
+  slides,
   children,
   className,
   style,
@@ -23,6 +25,7 @@ const Swiper = ({
   const scrollableRef = useRef<HTMLDivElement>(null);
   const [disabledLeftControl, setDisabledLeftControl] = useState(true);
   const [disabledRightControl, setDisabledRightControl] = useState(false);
+  const [viewSlides, setViewSlides] = useState<number | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -96,6 +99,38 @@ const Swiper = ({
     }
   }, [onScroll]);
 
+  useEffect(() => {
+    if (!containerRef.current || !scrollableRef.current) {
+      return () => {};
+    }
+    const container = containerRef.current;
+    const scrollable = scrollableRef.current;
+
+    const observer = new ResizeObserver(() => {
+      const width = container.offsetWidth - 2 * 65;
+
+      if (width <= slideWidth) {
+        setViewSlides(1);
+      } else {
+        setViewSlides(Math.floor((width + 16) / (slideWidth + 16)));
+      }
+
+      scrollable.scrollTo({
+        left: 0,
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+
+    observer.observe(container);
+
+    return () => {
+      if (observer) {
+        observer.disconnect();
+      }
+    };
+  }, [slideWidth]);
+
   const handleLeftClick = () => {
     const scrollable = scrollableRef.current;
 
@@ -137,36 +172,50 @@ const Swiper = ({
   };
 
   return (
-    <div className={`relative ${className}`} style={style} ref={containerRef}>
-      <Stack
-        direction="row"
-        justifyItems="flex-start"
-        gap="16px"
-        className="flex-nowrap overflow-x-hidden"
-        ref={scrollableRef}
-      >
-        {children}
-      </Stack>
-      <div className="absolute left-[-90px] top-1/2">
+    <Stack
+      direction="row"
+      alignItems="center"
+      justifyContent="center"
+      className={`relative w-full ${className}`}
+      sx={style}
+      ref={containerRef}
+    >
+      {slides > 0 ? (
         <ControlButton onClick={handleLeftClick} disabled={disabledLeftControl}>
           <AppIcon
             name="navArrowLeft"
             className="scale-x-[150%] scale-y-[350%]"
           />
         </ControlButton>
-      </div>
-      <div className="absolute right-[-90px] top-1/2">
+      ) : null}
+
+      <Stack
+        direction="row"
+        justifyItems="flex-start"
+        gap="16px"
+        className="relative w-fit flex-nowrap overflow-x-hidden"
+        ref={scrollableRef}
+        sx={{
+          width: viewSlides
+            ? `${Math.min(slides, viewSlides) * (slideWidth + 16)}px !important`
+            : 'fit-content',
+        }}
+      >
+        {children}
+      </Stack>
+
+      {slides > 0 ? (
         <ControlButton
           onClick={handleRightClick}
-          disabled={disabledRightControl}
+          disabled={disabledRightControl || (viewSlides || 0) >= slides}
         >
           <AppIcon
             name="navArrowRight"
             className="scale-x-[150%] scale-y-[350%]"
           />
         </ControlButton>
-      </div>
-    </div>
+      ) : null}
+    </Stack>
   );
 };
 

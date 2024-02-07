@@ -64,6 +64,7 @@ const ProjectSwiper = ({ filter }: ProjectSwiperProps) => {
   return (
     <Swiper
       slideWidth={317}
+      slides={projects.length}
       className={`${borderClasses} relative`}
       onScroll={handleScroll}
       style={{ borderColor }}
