@@ -20,10 +20,11 @@ import { ConfirmButtons } from '../shared/ConfirmButtons/ConfirmButtons';
 
 export type NewUserFormProps = {
   users: UserData[];
+  teamUsers: TeamUser[];
   onAdd(teamUser: TeamUser): void;
 };
 
-export function NewUserForm({ users, onAdd }: NewUserFormProps) {
+export function NewUserForm({ users, teamUsers, onAdd }: NewUserFormProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [user, setUser] = useState<UserData | null>(null);
   const [role, setRole] = useState<'DM' | 'EX'>('DM');
@@ -68,12 +69,16 @@ export function NewUserForm({ users, onAdd }: NewUserFormProps) {
         role,
       });
     } else {
-      if (!userFormData.email || !userFormData.fullName) {
+      if (
+        userFormData.email.trim() === '' ||
+        userFormData.fullName.trim() === ''
+      ) {
         return;
       }
+
       onAdd({
-        name: userFormData.fullName,
-        email: userFormData.email,
+        name: userFormData.fullName.trim(),
+        email: userFormData.email.trim(),
         role,
       });
     }
@@ -111,9 +116,25 @@ export function NewUserForm({ users, onAdd }: NewUserFormProps) {
 
   const isReadyToSubmit = () => {
     if (mode === 'registered') {
-      return user === null;
+      if (user === null) {
+        return true;
+      }
+
+      const exists = teamUsers.find((item) => item.email === user.email);
+
+      return Boolean(exists);
     }
-    return !(userFormData.email && userFormData.fullName);
+
+    if (
+      userFormData.email.trim() === '' ||
+      userFormData.fullName.trim() === ''
+    ) {
+      return true;
+    }
+
+    return Boolean(
+      teamUsers.find((item) => item.email === userFormData.email.trim())
+    );
   };
 
   return !isEditing ? (
@@ -121,7 +142,7 @@ export function NewUserForm({ users, onAdd }: NewUserFormProps) {
       Add New User
     </Button>
   ) : (
-    <Stack gap="5px" className="py-10">
+    <Stack gap="5px" className="w-full py-10">
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Typography variant="caption2" className="text-white">
           User
