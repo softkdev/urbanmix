@@ -6,7 +6,15 @@ import {
   useMemo,
   useCallback,
 } from 'react';
-import { Backdrop } from '@mui/material';
+import {
+  Backdrop,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  DialogActions,
+} from '@mui/material';
 import { v4 as uuidv4 } from 'uuid';
 
 import { Loader } from '@/components/Loader/Loader';
@@ -28,11 +36,18 @@ type LoadingStack = {
   onCancel?: () => void;
 };
 
+type ConfirmProps = {
+  title: string;
+  description: string;
+  onAction(value: boolean): void;
+};
+
 export interface UIContextModel {
   leaseLifecycle: LeaseLifecycleMode;
   setLeaseLifecycle: (component: LeaseLifecycleMode) => void;
   createLoading: (props: LoadingStack) => void;
   removeLoading: (id: string) => void;
+  openConfirm: (confirm: ConfirmProps) => void;
 }
 
 export const UIContext = createContext<UIContextModel>({
@@ -42,6 +57,7 @@ export const UIContext = createContext<UIContextModel>({
   },
   createLoading: (_props: LoadingStack) => {},
   removeLoading: (_id: string) => {},
+  openConfirm: (_confirm: ConfirmProps) => {},
 });
 
 export function useUIContext(): UIContextModel {
@@ -78,6 +94,7 @@ export function UIContextProvider({ children }: UIContextProviderProps) {
     mode: 'standard',
   });
   const [loadingStack, setLoadingStack] = useState<LoadingStack[]>([]);
+  const [confirm, setConfirm] = useState<ConfirmProps | null>(null);
 
   const handleSetLeaseLifecycle = useCallback(
     (component: LeaseLifecycleMode) => {
@@ -99,14 +116,35 @@ export function UIContextProvider({ children }: UIContextProviderProps) {
     ]);
   }, []);
 
+  const openConfirm = useCallback((props: ConfirmProps) => {
+    setConfirm(props);
+  }, []);
+
+  const handleClickAgree = () => {
+    confirm?.onAction(true);
+    setConfirm(null);
+  };
+
+  const handleClickDisagree = () => {
+    confirm?.onAction(false);
+    setConfirm(null);
+  };
+
   const values = useMemo(() => {
     return {
       leaseLifecycle,
       setLeaseLifecycle: handleSetLeaseLifecycle,
       createLoading,
       removeLoading,
+      openConfirm,
     };
-  }, [createLoading, handleSetLeaseLifecycle, leaseLifecycle, removeLoading]);
+  }, [
+    createLoading,
+    handleSetLeaseLifecycle,
+    leaseLifecycle,
+    openConfirm,
+    removeLoading,
+  ]);
 
   return (
     <UIContext.Provider value={values}>
@@ -115,6 +153,25 @@ export function UIContextProvider({ children }: UIContextProviderProps) {
       <Backdrop sx={{ zIndex: 2000 }} open={loadingStack.length > 0}>
         <Loader {...loadingStack[loadingStack.length - 1]} center />
       </Backdrop>
+
+      <Dialog open={Boolean(confirm)} PaperProps={{ className: 'bg-black' }}>
+        {confirm ? (
+          <>
+            <DialogTitle color="primary">{confirm.title}</DialogTitle>
+            <DialogContent>
+              <DialogContentText color="white">
+                {confirm.description}
+              </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={handleClickDisagree}>Disagree</Button>
+              <Button onClick={handleClickAgree} autoFocus>
+                Agree
+              </Button>
+            </DialogActions>
+          </>
+        ) : null}
+      </Dialog>
     </UIContext.Provider>
   );
 }
