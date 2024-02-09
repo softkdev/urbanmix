@@ -1,6 +1,6 @@
 import { useState, ChangeEventHandler } from 'react';
 
-import { Stack, InputBase } from '@mui/material';
+import { Stack, InputBase, Typography } from '@mui/material';
 
 import { Team } from '@/shared/interfaces/Project';
 
@@ -9,13 +9,15 @@ import { ConfirmButtons } from '../shared/ConfirmButtons/ConfirmButtons';
 export type NewTeamFormProps = {
   teamNames: Record<string, boolean>;
   onAdd(team: Team): void;
+  onCancel(): void;
 };
 
-export function NewTeamForm({ teamNames, onAdd }: NewTeamFormProps) {
+export function NewTeamForm({ teamNames, onAdd, onCancel }: NewTeamFormProps) {
   const [newTeamName, setNewTeamName] = useState('');
 
   const handleCancelEditing = () => {
     setNewTeamName('');
+    onCancel();
   };
 
   const handleChangeTeamName: ChangeEventHandler<HTMLInputElement> = (e) => {
@@ -37,7 +39,10 @@ export function NewTeamForm({ teamNames, onAdd }: NewTeamFormProps) {
   };
 
   return (
-    <Stack gap="5px">
+    <Stack gap="24px">
+      <Typography variant="caption2" className="text-white">
+        Please enter team name
+      </Typography>
       <InputBase
         value={newTeamName}
         onChange={handleChangeTeamName}
@@ -48,11 +53,12 @@ export function NewTeamForm({ teamNames, onAdd }: NewTeamFormProps) {
         confirm={{
           label: 'Confirm',
           onClick: handleAddUser,
-          disabled: teamNames[newTeamName] === true,
+          disabled:
+            teamNames[newTeamName] === true || newTeamName.trim() === '',
         }}
         cancel={{
           label: 'Cancel',
-          onClick: handleCancelEditing,
+          onClick: onCancel,
         }}
       />
     </Stack>

@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, SyntheticEvent } from 'react';
 
-import { Popover, Stack, Typography, IconButton } from '@mui/material';
+import { Modal, Stack, Typography, IconButton, Tabs, Tab } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 
 import {
   getAllTeams,
   getAllUsers,
+  getAllProjects,
   saveTeam,
 } from '@/shared/data/data_connector';
-import { Team, TeamUser } from '@/shared/interfaces/Project';
+import { Project, Team, TeamUser } from '@/shared/interfaces/Project';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 import { useLoading } from '@/shared/context/UIContextProvider';
@@ -17,26 +18,38 @@ import { UserRole } from '@/types/enums';
 
 import { TeamSelector } from './TeamSelector';
 import { NewTeamForm } from './NewTeamForm';
-import { UsersTable } from './UsersTable';
 import { NewUserForm } from './NewUserForm';
+import { TeamTable } from './TeamTable';
+import { NewProjectForm } from './NewProjectForm';
+
+const tabs = ['users', 'projects'];
 
 export type TeamModalProps = {
   open: boolean;
-  anchorEl: HTMLElement | null;
   onClose(): void;
 };
 
-export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
+export function TeamsModal({ open, onClose }: TeamModalProps) {
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
   const { userData } = useAuth();
 
   const [teams, setTeams] = useState<Team[]>([]);
   const [users, setUsers] = useState<UserData[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
+
   const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
   const [filteredTeams, setFilteredTeams] = useState<Team[]>([]);
 
   const [mode, setMode] = useState<'view' | 'add-new-team'>('view');
+  const [currentTab, setCurrentTab] = useState<'users' | 'projects'>('users');
+
+  const handleChangeTab = (
+    _event: SyntheticEvent,
+    newValue: 'users' | 'projects'
+  ) => {
+    setCurrentTab(newValue);
+  };
 
   useEffect(() => {
     const loader = createLoading();
@@ -67,6 +80,22 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
       }
 
       setTeams(value);
+    });
+  }, [createLoading, showAlert]);
+
+  useEffect(() => {
+    const loader = createLoading();
+    loader.startLoading({ title: 'Loading Projects...' });
+
+    getAllProjects().then((value) => {
+      loader.stopLoading();
+
+      if (value === null) {
+        showAlert('Failed at loading projects', 'error');
+        return;
+      }
+
+      setProjects(value);
     });
   }, [createLoading, showAlert]);
 
@@ -105,11 +134,9 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
   }, [selectedTeam, teams, userData]);
 
   const handleChangeTeams = async (newTeam: Team) => {
-    let prevState: Team[] = [];
+    const prevState: Team[] = teams;
 
     setTeams((prev) => {
-      prevState = prev;
-
       const exists = prev.find((item) => item.name === newTeam.name);
 
       if (exists) {
@@ -147,11 +174,29 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
     }
   };
 
+  const handleRemoveProject = (projectId: string) => {
+    if (selectedTeam) {
+      handleChangeTeams({
+        ...selectedTeam,
+        projectIds: selectedTeam.projectIds.filter((id) => id !== projectId),
+      });
+    }
+  };
+
   const handleAddUser = (teamUser: TeamUser) => {
     if (selectedTeam) {
       handleChangeTeams({
         ...selectedTeam,
         users: [...selectedTeam.users, teamUser],
+      });
+    }
+  };
+
+  const handleAddProject = (projectId: string) => {
+    if (selectedTeam) {
+      handleChangeTeams({
+        ...selectedTeam,
+        projectIds: [...selectedTeam.projectIds, projectId],
       });
     }
   };
@@ -179,83 +224,154 @@ export function TeamsModal({ open, anchorEl, onClose }: TeamModalProps) {
     setMode('add-new-team');
   };
 
+  const handleCancel = () => {
+    setMode('view');
+  };
+
+  const projectMap = useMemo(() => {
+    const tempMap = new Map<string, Project>();
+
+    projects.forEach((project) => tempMap.set(project.id, project));
+
+    return tempMap;
+  }, [projects]);
+
+  const usersPanelCom = mode === 'view' && selectedTeam && (
+    <Stack gap="24px" alignItems="center" className="flex-1">
+      {selectedTeam.users && (
+        <TeamTable
+          columns={['email', 'name', 'role']}
+          rows={selectedTeam.users.map((user) => ({
+            id: user.email,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+          }))}
+          onRemove={handleRemoveUser}
+          showDeleteButton={
+            !!(
+              userData &&
+              UserRole[userData.role as keyof typeof UserRole] ===
+                UserRole.ADMIN
+            )
+          }
+        />
+      )}
+
+      {userData &&
+        UserRole[userData.role as keyof typeof UserRole] === UserRole.ADMIN && (
+          <NewUserForm
+            users={users}
+            teamUsers={selectedTeam.users}
+            onAdd={handleAddUser}
+          />
+        )}
+    </Stack>
+  );
+
+  const projectsPanelCom = mode === 'view' && selectedTeam && (
+    <Stack gap="24px" alignItems="center" className="flex-1">
+      {selectedTeam.projectIds && (
+        <TeamTable
+          columns={['id', 'name']}
+          rows={selectedTeam.projectIds.map((projectId) => ({
+            id: projectId,
+            name: projectMap.get(projectId)?.name || '',
+          }))}
+          onRemove={handleRemoveProject}
+          showDeleteButton={
+            !!(
+              userData &&
+              UserRole[userData.role as keyof typeof UserRole] ===
+                UserRole.ADMIN
+            )
+          }
+        />
+      )}
+
+      {userData &&
+        UserRole[userData.role as keyof typeof UserRole] === UserRole.ADMIN && (
+          <NewProjectForm
+            projects={projects}
+            teamProjectIds={selectedTeam.projectIds}
+            onAdd={handleAddProject}
+          />
+        )}
+    </Stack>
+  );
+
   return (
-    <Popover
-      open={open}
-      onClose={onClose}
-      anchorEl={anchorEl}
-      anchorOrigin={{
-        vertical: 'top',
-        horizontal: 'right',
-      }}
-      transformOrigin={{
-        vertical: 'bottom',
-        horizontal: 'left',
-      }}
-      slotProps={{
-        paper: {
-          className: 'bg-black !border-none shadow-none !-translate-y-[100px]',
-        },
-      }}
-    >
+    <Modal open={open} onClose={onClose}>
       <Stack
-        className="m-[3px] min-w-[350px] !rounded-2xl border-[5px] border-[#38384A] p-[5px]"
+        className="absolute left-1/2 top-1/2 m-[3px] max-h-[60%] w-[80%] min-w-[350px] max-w-[700px] -translate-x-1/2 -translate-y-1/2 !rounded-2xl border-[5px] border-[#38384A] bg-black p-[5px]"
         gap="5px"
       >
         <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          className="rounded-2xl p-[12px]"
+          className=" rounded-2xl p-[12px]"
           sx={{ backgroundImage: `linear-gradient(#38384A 0%, black 90%)` }}
         >
-          <Stack direction="row" alignItems="center" gap="24px">
-            <Typography variant="h4" className="uppercase" color="text.white">
-              Team -
-            </Typography>
-            {filteredTeams.length === 1 ? (
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+          >
+            <Stack direction="row" alignItems="center" gap="24px">
               <Typography variant="h4" className="uppercase" color="text.white">
-                {filteredTeams[0].name}
+                Team -
               </Typography>
-            ) : (
-              selectedTeam && (
-                <TeamSelector
-                  teams={filteredTeams.map((item) => item.name)}
-                  value={selectedTeam.name}
-                  onChange={handleChangeTeam}
-                />
-              )
-            )}
+              {filteredTeams.length === 1 ? (
+                <Typography
+                  variant="h4"
+                  className="uppercase"
+                  color="text.white"
+                >
+                  {filteredTeams[0].name}
+                </Typography>
+              ) : (
+                selectedTeam && (
+                  <TeamSelector
+                    teams={filteredTeams.map((item) => item.name)}
+                    value={selectedTeam.name}
+                    onChange={handleChangeTeam}
+                  />
+                )
+              )}
+            </Stack>
+
+            {userData &&
+              UserRole[userData.role as keyof typeof UserRole] ===
+                UserRole.ADMIN && (
+                <IconButton onClick={handleClickAddNewTeam}>
+                  <AddIcon className="text-white" />
+                </IconButton>
+              )}
           </Stack>
 
-          {userData &&
-            UserRole[userData.role as keyof typeof UserRole] ===
-              UserRole.ADMIN && (
-              <IconButton onClick={handleClickAddNewTeam}>
-                <AddIcon className="text-white" />
-              </IconButton>
-            )}
+          {mode === 'view' ? (
+            <Tabs
+              value={currentTab}
+              onChange={handleChangeTab}
+              className="border-b border-primary"
+            >
+              {tabs.map((tab) => (
+                <Tab key={tab} label={tab} value={tab} className="text-white" />
+              ))}
+            </Tabs>
+          ) : null}
+
+          {mode === 'add-new-team' && (
+            <NewTeamForm
+              teamNames={teamNamesMap}
+              onAdd={handleChangeTeams}
+              onCancel={handleCancel}
+            />
+          )}
         </Stack>
 
-        {mode === 'add-new-team' && (
-          <NewTeamForm teamNames={teamNamesMap} onAdd={handleChangeTeams} />
-        )}
-
-        {mode === 'view' && selectedTeam && (
-          <Stack gap="5px" alignItems="center">
-            {selectedTeam.users?.length ? (
-              <UsersTable
-                users={selectedTeam.users}
-                onRemove={handleRemoveUser}
-              />
-            ) : (
-              <Typography className="mb-8">Team is empty</Typography>
-            )}
-
-            <NewUserForm users={users} onAdd={handleAddUser} />
-          </Stack>
-        )}
+        <Stack gap="24px" className="overflow-y-scroll px-12 pb-16">
+          {currentTab === 'users' ? usersPanelCom : projectsPanelCom}
+        </Stack>
       </Stack>
-    </Popover>
+    </Modal>
   );
 }

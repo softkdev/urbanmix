@@ -85,11 +85,10 @@ export function UnitTable({
               <Button
                 variant="contained"
                 onClick={onAddMore}
-                color="secondary"
-                className=" bg-[rgba(245,40,169,0.60)]"
+                color="primary"
                 fullWidth
               >
-                +Add More
+                +Add
               </Button>
             </TableCell>
           </TableRow>
