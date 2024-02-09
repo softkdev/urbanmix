@@ -273,7 +273,7 @@ export function TeamsModal({ open, onClose }: TeamModalProps) {
     <Stack gap="24px" alignItems="center" className="flex-1">
       {selectedTeam.projectIds && (
         <TeamTable
-          columns={['id', 'name']}
+          columns={['name', 'id']}
           rows={selectedTeam.projectIds.map((projectId) => ({
             id: projectId,
             name: projectMap.get(projectId)?.name || '',
