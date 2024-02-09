@@ -237,32 +237,26 @@ export function TeamsModal({ open, onClose }: TeamModalProps) {
   }, [projects]);
 
   const usersPanelCom = mode === 'view' && selectedTeam && (
-    <>
-      <Stack
-        gap="24px"
-        alignItems="center"
-        className="flex-1 overflow-y-scroll"
-      >
-        {selectedTeam.users && (
-          <TeamTable
-            columns={['email', 'name', 'role']}
-            rows={selectedTeam.users.map((user) => ({
-              id: user.email,
-              email: user.email,
-              name: user.name,
-              role: user.role,
-            }))}
-            onRemove={handleRemoveUser}
-            showDeleteButton={
-              !!(
-                userData &&
-                UserRole[userData.role as keyof typeof UserRole] ===
-                  UserRole.ADMIN
-              )
-            }
-          />
-        )}
-      </Stack>
+    <Stack gap="24px" alignItems="center" className="flex-1">
+      {selectedTeam.users && (
+        <TeamTable
+          columns={['email', 'name', 'role']}
+          rows={selectedTeam.users.map((user) => ({
+            id: user.email,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+          }))}
+          onRemove={handleRemoveUser}
+          showDeleteButton={
+            !!(
+              userData &&
+              UserRole[userData.role as keyof typeof UserRole] ===
+                UserRole.ADMIN
+            )
+          }
+        />
+      )}
 
       {userData &&
         UserRole[userData.role as keyof typeof UserRole] === UserRole.ADMIN && (
@@ -272,34 +266,28 @@ export function TeamsModal({ open, onClose }: TeamModalProps) {
             onAdd={handleAddUser}
           />
         )}
-    </>
+    </Stack>
   );
 
   const projectsPanelCom = mode === 'view' && selectedTeam && (
-    <>
-      <Stack
-        gap="24px"
-        alignItems="center"
-        className="flex-1 overflow-y-scroll"
-      >
-        {selectedTeam.projectIds && (
-          <TeamTable
-            columns={['id', 'name']}
-            rows={selectedTeam.projectIds.map((projectId) => ({
-              id: projectId,
-              name: projectMap.get(projectId)?.name || '',
-            }))}
-            onRemove={handleRemoveProject}
-            showDeleteButton={
-              !!(
-                userData &&
-                UserRole[userData.role as keyof typeof UserRole] ===
-                  UserRole.ADMIN
-              )
-            }
-          />
-        )}
-      </Stack>
+    <Stack gap="24px" alignItems="center" className="flex-1">
+      {selectedTeam.projectIds && (
+        <TeamTable
+          columns={['id', 'name']}
+          rows={selectedTeam.projectIds.map((projectId) => ({
+            id: projectId,
+            name: projectMap.get(projectId)?.name || '',
+          }))}
+          onRemove={handleRemoveProject}
+          showDeleteButton={
+            !!(
+              userData &&
+              UserRole[userData.role as keyof typeof UserRole] ===
+                UserRole.ADMIN
+            )
+          }
+        />
+      )}
 
       {userData &&
         UserRole[userData.role as keyof typeof UserRole] === UserRole.ADMIN && (
@@ -309,7 +297,7 @@ export function TeamsModal({ open, onClose }: TeamModalProps) {
             onAdd={handleAddProject}
           />
         )}
-    </>
+    </Stack>
   );
 
   return (
@@ -378,7 +366,7 @@ export function TeamsModal({ open, onClose }: TeamModalProps) {
           )}
         </Stack>
 
-        <Stack gap="24px" className="px-12 pb-16">
+        <Stack gap="24px" className="overflow-y-scroll px-12 pb-16">
           {currentTab === 'users' ? usersPanelCom : projectsPanelCom}
         </Stack>
       </Stack>

@@ -33,7 +33,7 @@ import { getFakeUnit } from '@/shared/data/firebase/fakeProjectData';
 import { reportAppError } from '@/shared/monitoring';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
-import { useLoading } from '@/shared/context/UIContextProvider';
+import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
 
 import { FileUploadButton } from '@/components/FileUploadButton/FileUploadButton';
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
@@ -65,6 +65,7 @@ export default function BuildingModelEdit({
 }: BuildingModelEditProps) {
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
+  const { openConfirm } = useUIContext();
   const object = useLoader(GLTFLoader, building.modelPath || '');
 
   const [tabValue, setTabValue] = useState<'camera' | 'unit'>('camera');
@@ -445,53 +446,58 @@ export default function BuildingModelEdit({
       ? unitIdsMapRef.current[associatedUnitId]
       : null;
 
+    const changeUnit = () => {
+      unitIdsMapRef.current[unitId] = changedMeshId;
+
+      if (associatedUnitId) {
+        unitIdsMapRef.current[associatedUnitId] = null;
+      }
+
+      if (changedMeshId) {
+        meshIdsMapRef.current[changedMeshId] = unitId;
+      }
+
+      if (associatedMeshId) {
+        meshIdsMapRef.current[associatedMeshId] = null;
+      }
+
+      const updatedUnits = parameters.units.map((unit) => {
+        if (unit.id === unitId) {
+          return {
+            ...unit,
+            meshId: changedMeshId,
+          };
+        }
+
+        if (associatedUnitId && associatedUnitId !== unitId) {
+          return {
+            ...unit,
+            meshId: null,
+          };
+        }
+
+        return unit;
+      });
+
+      setParameters({
+        ...parameters,
+        units: updatedUnits,
+      });
+    };
+
     if (associatedUnitId && associatedUnitId !== unitId) {
-      if (
-        // eslint-disable-next-line no-alert
-        !window.confirm(
-          `${changedMeshId} used in Unit(${associatedUnitId}, Are you sure to change?`
-        )
-      ) {
-        return;
-      }
+      const handleAction = (value: boolean) => {
+        if (value === true) {
+          changeUnit();
+        }
+      };
+
+      openConfirm({
+        title: 'Change',
+        description: `${changedMeshId} used in Unit(${associatedUnitId}), Are you sure to change?`,
+        onAction: handleAction,
+      });
     }
-
-    unitIdsMapRef.current[unitId] = changedMeshId;
-
-    if (associatedUnitId) {
-      unitIdsMapRef.current[associatedUnitId] = null;
-    }
-
-    if (changedMeshId) {
-      meshIdsMapRef.current[changedMeshId] = unitId;
-    }
-
-    if (associatedMeshId) {
-      meshIdsMapRef.current[associatedMeshId] = null;
-    }
-
-    const updatedUnits = parameters.units.map((unit) => {
-      if (unit.id === unitId) {
-        return {
-          ...unit,
-          meshId: changedMeshId,
-        };
-      }
-
-      if (associatedUnitId && associatedUnitId !== unitId) {
-        return {
-          ...unit,
-          meshId: null,
-        };
-      }
-
-      return unit;
-    });
-
-    setParameters({
-      ...parameters,
-      units: updatedUnits,
-    });
   };
 
   const handleAssignUnitId = (unitId: string | null) => {
@@ -502,55 +508,60 @@ export default function BuildingModelEdit({
     const associatedUnitId = meshIdsMapRef.current[menuParameters.meshId];
     const associatedMeshId = unitId ? unitIdsMapRef.current[unitId] : null;
 
+    const assignUnitId = () => {
+      if (unitId) {
+        unitIdsMapRef.current[unitId] = menuParameters.meshId;
+      }
+
+      if (associatedUnitId) {
+        unitIdsMapRef.current[associatedUnitId] = null;
+      }
+
+      if (associatedMeshId) {
+        meshIdsMapRef.current[associatedMeshId] = null;
+      }
+
+      meshIdsMapRef.current[menuParameters.meshId] = unitId;
+
+      const updatedUnits = parameters.units.map((unit) => {
+        if (unit.id === unitId) {
+          return {
+            ...unit,
+            meshId: menuParameters.meshId,
+          };
+        }
+
+        if (associatedUnitId && unit.id === associatedUnitId) {
+          return {
+            ...unit,
+            meshId: null,
+          };
+        }
+
+        return unit;
+      });
+
+      setParameters({
+        ...parameters,
+        units: updatedUnits,
+      });
+
+      handleCloseMenu();
+    };
+
     if (associatedMeshId && associatedMeshId !== menuParameters.meshId) {
-      if (
-        // eslint-disable-next-line no-alert
-        !window.confirm(
-          `${unitId} associated with Mesh(${associatedMeshId}, Are you sure to change?`
-        )
-      ) {
-        return;
-      }
+      const handleAction = (value: boolean) => {
+        if (value === true) {
+          assignUnitId();
+        }
+      };
+
+      openConfirm({
+        title: 'Assign',
+        description: `${unitId} associated with Mesh(${associatedMeshId}), Are you sure to change?`,
+        onAction: handleAction,
+      });
     }
-
-    if (unitId) {
-      unitIdsMapRef.current[unitId] = menuParameters.meshId;
-    }
-
-    if (associatedUnitId) {
-      unitIdsMapRef.current[associatedUnitId] = null;
-    }
-
-    if (associatedMeshId) {
-      meshIdsMapRef.current[associatedMeshId] = null;
-    }
-
-    meshIdsMapRef.current[menuParameters.meshId] = unitId;
-
-    const updatedUnits = parameters.units.map((unit) => {
-      if (unit.id === unitId) {
-        return {
-          ...unit,
-          meshId: menuParameters.meshId,
-        };
-      }
-
-      if (associatedUnitId && unit.id === associatedUnitId) {
-        return {
-          ...unit,
-          meshId: null,
-        };
-      }
-
-      return unit;
-    });
-
-    setParameters({
-      ...parameters,
-      units: updatedUnits,
-    });
-
-    handleCloseMenu();
   };
 
   const handleDelete = (unitId: string) => {
@@ -654,8 +665,7 @@ export default function BuildingModelEdit({
                 <Button
                   variant="contained"
                   onClick={handleClickFromText}
-                  color="secondary"
-                  className=" bg-[rgba(245,40,169,0.60)]"
+                  color="primary"
                   fullWidth
                 >
                   From Text

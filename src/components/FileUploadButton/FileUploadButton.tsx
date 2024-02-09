@@ -40,8 +40,8 @@ export function FileUploadButton({
       <Button
         variant={filename ? 'outlined' : 'contained'}
         onClick={handleClick}
-        color="secondary"
-        className="rounded bg-[#F528A9] px-5 py-3 text-base font-semibold leading-5 tracking-[.4px] text-white"
+        color="primary"
+        className="rounded px-5 py-3 text-base font-semibold leading-5 tracking-[.4px] text-white"
       >
         <Picture />
         <span className="max-w-[200px] overflow-clip truncate whitespace-nowrap ">

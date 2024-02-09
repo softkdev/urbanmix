@@ -9,6 +9,8 @@ import {
 } from '@mui/material';
 import { DeleteOutline } from '@mui/icons-material';
 
+import { useUIContext } from '@/shared/context/UIContextProvider';
+
 export interface BasicRow {
   id: string;
 }
@@ -26,15 +28,20 @@ export function TeamTable<T extends BasicRow>({
   showDeleteButton,
   onRemove,
 }: TeamTableProps<T>) {
-  const handleRemove = (id: string) => {
-    if (
-      // eslint-disable-next-line no-alert
-      !window.confirm(`Are you sure to remove this?`)
-    ) {
-      return;
-    }
+  const { openConfirm } = useUIContext();
 
-    onRemove(id);
+  const handleRemove = (id: string) => {
+    const handleAction = (value: boolean) => {
+      if (value === true) {
+        onRemove(id);
+      }
+    };
+
+    openConfirm({
+      title: 'Delete',
+      description: 'Are you sure to remove this?',
+      onAction: handleAction,
+    });
   };
 
   return (
