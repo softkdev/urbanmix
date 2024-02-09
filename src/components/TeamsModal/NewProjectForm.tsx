@@ -71,7 +71,7 @@ export function NewProjectForm({
         value={project}
         onChange={handleChangeProject}
         options={projects}
-        getOptionLabel={(item) => `${item.id} - ( ${item.name} )`}
+        getOptionLabel={(item) => `${item.name}`}
         fullWidth
       />
 
