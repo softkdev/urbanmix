@@ -1,4 +1,4 @@
-import { ReactNode, useState, MouseEvent, useEffect } from 'react';
+import { ReactNode, useState, MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -68,17 +68,6 @@ const ProjectView = ({
 }: ProjectViewProps) => {
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const [smView, setSmView] = useState(false);
-
-  useEffect(() => {
-    window.addEventListener('resize', () => {
-      if (window.innerHeight < 1000) {
-        setSmView(true);
-      } else {
-        setSmView(false);
-      }
-    });
-  }, []);
 
   const handleClick = () => {
     if (buildingId) {
@@ -98,11 +87,10 @@ const ProjectView = ({
 
   const open =
     isScrolledIntoView(anchorEl, scrollLeft, scrollRight) && !isMoving;
-  const smViewClass = smView ? 'scale-75 -my-[52px] -mx-[36px]' : '';
 
   return (
     <Stack
-      className={`w-[320px] cursor-pointer ${smViewClass}`}
+      className="w-[320px] cursor-pointer"
       onMouseEnter={handlePopoverOpen}
       onMouseLeave={handlePopoverClose}
       onClick={handleClick}
@@ -210,9 +198,8 @@ const ProjectView = ({
           paper: {
             variant: 'outlined',
             elevation: undefined,
-            className: `w-[320px] ${
-              smView ? 'scale-75' : ''
-            } bg-neutral-900 p-20 !border-stroke !rounded-b-[20px] -mt-[1px] !rounded-t-[0px]`,
+            className:
+              'w-[320px] bg-neutral-900 p-20 !border-stroke !rounded-b-[20px] -mt-[1px] !rounded-t-[0px]',
           },
         }}
         disableRestoreFocus
