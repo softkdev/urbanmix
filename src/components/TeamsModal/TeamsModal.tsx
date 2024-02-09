@@ -347,15 +347,17 @@ export function TeamsModal({ open, onClose }: TeamModalProps) {
               )}
           </Stack>
 
-          <Tabs
-            value={currentTab}
-            onChange={handleChangeTab}
-            className="border-b border-primary"
-          >
-            {tabs.map((tab) => (
-              <Tab key={tab} label={tab} value={tab} className="text-white" />
-            ))}
-          </Tabs>
+          {mode === 'view' ? (
+            <Tabs
+              value={currentTab}
+              onChange={handleChangeTab}
+              className="border-b border-primary"
+            >
+              {tabs.map((tab) => (
+                <Tab key={tab} label={tab} value={tab} className="text-white" />
+              ))}
+            </Tabs>
+          ) : null}
 
           {mode === 'add-new-team' && (
             <NewTeamForm

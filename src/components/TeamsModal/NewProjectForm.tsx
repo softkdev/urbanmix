@@ -64,7 +64,7 @@ export function NewProjectForm({
   ) : (
     <Stack gap="5px" className="w-full py-10">
       <Typography variant="caption2" className="text-white">
-        Team
+        Choose Project to add
       </Typography>
 
       <Autocomplete

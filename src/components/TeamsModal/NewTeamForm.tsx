@@ -53,7 +53,8 @@ export function NewTeamForm({ teamNames, onAdd, onCancel }: NewTeamFormProps) {
         confirm={{
           label: 'Confirm',
           onClick: handleAddUser,
-          disabled: teamNames[newTeamName] === true,
+          disabled:
+            teamNames[newTeamName] === true || newTeamName.trim() === '',
         }}
         cancel={{
           label: 'Cancel',
