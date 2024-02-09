@@ -15,7 +15,7 @@ const LeaseLifecycleTableHeader = ({
   return (
     <Stack
       direction="row"
-      className="absolute -top-[24px] left-[-220px] z-[-1] h-[24px] rounded-full pl-[220px]"
+      className="absolute -top-[24px] left-[-250px] z-[-1] h-[24px] rounded-full pl-[240px]"
       alignItems="center"
       sx={{ background: colors.headerBackground }}
     >
