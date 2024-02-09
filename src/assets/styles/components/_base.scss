@@ -27,15 +27,15 @@ input[type='number'] {
 
 @keyframes rotate-logo {
   from {
-    transform: rotateX(0deg);
+    transform: rotate(0deg);
   }
   to {
-    transform: rotateX(-180deg);
+    transform: rotate(180deg);
   }
 }
 
 .animation-rotate-logo {
-  animation: rotate-logo 1s linear infinite;
+  animation: rotate-logo 1s ease-in-out infinite;
 }
 
 @supports (-webkit-touch-callout: none) {
