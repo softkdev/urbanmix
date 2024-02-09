@@ -25,7 +25,7 @@ const SubMenuItem = <T extends string>({
       <Button
         variant="text"
         onClick={() => onClick(value, variant)}
-        className="!h-[20px] min-w-[220px] justify-start rounded-full pl-[40px] text-[12px] !leading-[20px] text-white !outline-none"
+        className="!h-[20px] min-w-[240px] justify-start rounded-full pl-[50px] text-[12px] !leading-[20px] text-white !outline-none"
         sx={{
           background: selected
             ? `${bgColorsByLeaseLifecycle[variant]}!important`

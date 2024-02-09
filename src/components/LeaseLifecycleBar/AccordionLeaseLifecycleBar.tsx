@@ -110,7 +110,7 @@ const AccordionLeaseLifecycleBar = ({
             className="relative !m-0 !mt-[20px] bg-transparent first:!mt-0"
           >
             <AccordionSummary
-              className="!min-h-[24px] w-[220px]"
+              className="!min-h-[25px] w-[220px]"
               sx={{
                 '& > .MuiAccordionSummary-content': {
                   margin: '0 !important',
@@ -126,7 +126,7 @@ const AccordionLeaseLifecycleBar = ({
             </AccordionSummary>
 
             <AccordionDetails className="relative flex items-start justify-start p-0">
-              <Stack className="min-w-[220px]">
+              <Stack className="pt-100 min-w-[240px] pt-20">
                 {step.subSteps.map((subStep) => (
                   <Accordion
                     key={subStep.id}
@@ -136,7 +136,7 @@ const AccordionLeaseLifecycleBar = ({
                     className="!m-0 !mt-[12px] bg-transparent first:!mt-0"
                   >
                     <AccordionSummary
-                      className="!min-h-[24px] w-[230px]"
+                      className="!min-h-[24px] w-[250px]"
                       sx={{
                         '& > .MuiAccordionSummary-content': {
                           margin: '0 !important',
@@ -152,7 +152,7 @@ const AccordionLeaseLifecycleBar = ({
                       />
                     </AccordionSummary>
 
-                    <AccordionDetails className="flex items-start justify-start p-0 pl-[220px]">
+                    <AccordionDetails className="flex items-start justify-start p-0 pl-[250px]">
                       {subMenu ? (
                         <LeaseLifecycleTable
                           colors={colorsMap[step.id]}
