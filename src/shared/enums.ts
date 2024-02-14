@@ -43,3 +43,9 @@ export enum InspectionStatus {
   RequireReinspection = 'Require Reinspection',
   Approved = 'Approved',
 }
+
+export enum AnalyzingFilter {
+  None = 'None',
+  Rent = 'Rent',
+  RentBySQFT = 'Rent/sqft',
+}
