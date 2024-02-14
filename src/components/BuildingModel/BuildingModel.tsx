@@ -4,7 +4,17 @@ import * as THREE from 'three';
 
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls } from '@react-three/drei';
-import { Popover, PopoverPosition, Stack, Button } from '@mui/material';
+import {
+  Popover,
+  PopoverPosition,
+  Stack,
+  Button,
+  FormControl,
+  Typography,
+  Select,
+  MenuItem,
+} from '@mui/material';
+import { SelectChangeEvent } from '@mui/material/Select';
 
 import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
 import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
@@ -12,7 +22,7 @@ import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { Building, Unit } from '@/shared/interfaces/Project';
-import { LeaseLifecycle } from '@/shared/enums';
+import { LeaseLifecycle, AnalyzingFilter } from '@/shared/enums';
 import {
   SubStateType,
   subStateMap,
@@ -20,7 +30,7 @@ import {
 import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
 
 import { D3Model } from '../D3Model/D3Model';
-import { materials } from '../D3Model/materials';
+import { materials, getMaterialBetweenRedToGreen } from '../D3Model/materials';
 
 export const leaseLifecycleStateToColor = {
   [LeaseLifecycle.NOTICE]: materials.regular,
@@ -65,6 +75,15 @@ export default function BuildingModel({
     currentState: LeaseLifecycle;
     currentSubState: SubStateType;
   } | null>(null);
+  const [analyzeFilter, setAnalyzeFilter] = useState<AnalyzingFilter>(
+    AnalyzingFilter.None
+  );
+
+  const handleChangeAnalyzeFilter = (
+    event: SelectChangeEvent<AnalyzingFilter>
+  ) => {
+    setAnalyzeFilter(event.target.value as AnalyzingFilter);
+  };
 
   useEffect(() => {
     if (!building.modelPath) {
@@ -76,40 +95,183 @@ export default function BuildingModel({
     const tempMap = new Map<string, Unit>();
     const tempMeshMaterialMap: Record<string, THREE.Material> = {};
 
-    const isChecklistEmpty = !expandedStatus || expandedStatus.length === 0;
+    let tempD3ModelMode: 'standard' | 'transparent' = 'standard';
 
-    const tempD3ModelMode: 'standard' | 'transparent' = isChecklistEmpty
-      ? 'standard'
-      : 'transparent';
+    switch (analyzeFilter) {
+      case AnalyzingFilter.None: {
+        const isChecklistEmpty = !expandedStatus || expandedStatus.length === 0;
 
-    building.units.forEach((unit) => {
-      if (!unit.meshId) {
-        return;
+        tempD3ModelMode = isChecklistEmpty ? 'standard' : 'transparent';
+
+        building.units.forEach((unit) => {
+          if (!unit.meshId) {
+            return;
+          }
+
+          tempMap.set(unit.meshId, unit);
+
+          if (
+            tempD3ModelMode !== 'standard' &&
+            !expandedStatus.includes(unit.currentState)
+          ) {
+            return;
+          }
+
+          if (subStatus && subStatus !== unit.currentSubState) {
+            return;
+          }
+
+          tempMeshMaterialMap[unit.meshId] =
+            leaseLifecycleStateToColor[unit.currentState];
+        });
+
+        break;
       }
+      case AnalyzingFilter.Rent: {
+        let maxRent: number | undefined;
+        let minRent: number | undefined;
 
-      tempMap.set(unit.meshId, unit);
+        building.units.forEach((unit) => {
+          if (unit.marketRent) {
+            if (maxRent === undefined || unit.marketRent > maxRent) {
+              maxRent = unit.marketRent;
+            }
 
-      if (
-        tempD3ModelMode !== 'standard' &&
-        !expandedStatus.includes(unit.currentState)
-      ) {
-        return;
+            if (minRent === undefined || unit.marketRent < minRent) {
+              minRent = unit.marketRent;
+            }
+
+            return;
+          }
+
+          if (unit.actualRent) {
+            if (maxRent === undefined || unit.actualRent > maxRent) {
+              maxRent = unit.actualRent;
+            }
+
+            if (minRent === undefined || unit.actualRent < minRent) {
+              minRent = unit.actualRent;
+            }
+          }
+        });
+
+        building.units.forEach((unit) => {
+          if (!unit.meshId) {
+            return;
+          }
+
+          tempMap.set(unit.meshId, unit);
+
+          if (unit.marketRent === null && unit.actualRent === null) {
+            tempMeshMaterialMap[unit.meshId] = materials.regular;
+          }
+
+          if (minRent === undefined || maxRent === undefined) {
+            return;
+          }
+
+          if (maxRent === minRent) {
+            tempMeshMaterialMap[unit.meshId] = materials.greenColor;
+          }
+
+          if (unit.marketRent) {
+            tempMeshMaterialMap[unit.meshId] = getMaterialBetweenRedToGreen(
+              (unit.marketRent - minRent) / (maxRent - minRent)
+            );
+          } else if (unit.actualRent) {
+            tempMeshMaterialMap[unit.meshId] = getMaterialBetweenRedToGreen(
+              (unit.actualRent - minRent) / (maxRent - minRent)
+            );
+          }
+        });
+
+        break;
       }
+      case AnalyzingFilter.RentBySQFT: {
+        let maxRentBySQFT: number | undefined;
+        let minRentBySQFT: number | undefined;
 
-      if (subStatus && subStatus !== unit.currentSubState) {
-        return;
+        building.units.forEach((unit) => {
+          if (unit.marketRent && unit.sqft) {
+            if (
+              maxRentBySQFT === undefined ||
+              unit.marketRent / unit.sqft > maxRentBySQFT
+            ) {
+              maxRentBySQFT = unit.marketRent / unit.sqft;
+            }
+
+            if (
+              minRentBySQFT === undefined ||
+              unit.marketRent / unit.sqft < minRentBySQFT
+            ) {
+              minRentBySQFT = unit.marketRent / unit.sqft;
+            }
+
+            return;
+          }
+
+          if (unit.actualRent && unit.sqft) {
+            if (
+              maxRentBySQFT === undefined ||
+              unit.actualRent / unit.sqft > maxRentBySQFT
+            ) {
+              maxRentBySQFT = unit.actualRent / unit.sqft;
+            }
+
+            if (
+              minRentBySQFT === undefined ||
+              unit.actualRent / unit.sqft < minRentBySQFT
+            ) {
+              minRentBySQFT = unit.actualRent / unit.sqft;
+            }
+          }
+        });
+
+        building.units.forEach((unit) => {
+          if (!unit.meshId) {
+            return;
+          }
+
+          tempMap.set(unit.meshId, unit);
+
+          if (unit.marketRent === null && unit.actualRent === null) {
+            tempMeshMaterialMap[unit.meshId] = materials.regular;
+          }
+
+          if (minRentBySQFT === undefined || maxRentBySQFT === undefined) {
+            return;
+          }
+
+          if (maxRentBySQFT === minRentBySQFT) {
+            tempMeshMaterialMap[unit.meshId] = materials.greenColor;
+          }
+
+          if (unit.marketRent && unit.sqft) {
+            tempMeshMaterialMap[unit.meshId] = getMaterialBetweenRedToGreen(
+              (unit.marketRent / unit.sqft - minRentBySQFT) /
+                (maxRentBySQFT - minRentBySQFT)
+            );
+          } else if (unit.actualRent && unit.sqft) {
+            tempMeshMaterialMap[unit.meshId] = getMaterialBetweenRedToGreen(
+              (unit.actualRent / unit.sqft - minRentBySQFT) /
+                (maxRentBySQFT - minRentBySQFT)
+            );
+          }
+        });
+
+        break;
       }
-
-      tempMeshMaterialMap[unit.meshId] =
-        leaseLifecycleStateToColor[unit.currentState];
-    });
+      default: {
+        break;
+      }
+    }
 
     return {
       meshIdsMap: tempMap,
       meshMaterialMap: tempMeshMaterialMap,
       d3ModelMode: tempD3ModelMode,
     };
-  }, [building.units, expandedStatus, subStatus]);
+  }, [analyzeFilter, building.units, expandedStatus, subStatus]);
 
   const selectedMeshIds = useMemo(() => {
     const tempMap = new Map<string, boolean>();
@@ -207,7 +369,37 @@ export default function BuildingModel({
   const subStateList = Object.values(subStateMap[currentState]);
 
   return (
-    <>
+    <Stack
+      justifyContent="flex-start"
+      alignItems="center"
+      className="h-full w-full"
+    >
+      <FormControl>
+        <Typography variant="caption2" className="uppercase text-white">
+          Analyze by
+        </Typography>
+        <Select
+          variant="outlined"
+          className="!bg-[rgba(255,255,255,0.2)] text-white"
+          size="small"
+          value={analyzeFilter}
+          onChange={handleChangeAnalyzeFilter}
+          MenuProps={{
+            slotProps: {
+              paper: {
+                className: 'bg-black',
+              },
+            },
+          }}
+        >
+          {Object.values(AnalyzingFilter).map((item) => (
+            <MenuItem value={item} key={item} className="text-white">
+              {item}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+
       {building.modelPath !== null && (
         <Canvas onClick={handleContextMenu(hoveredMeshId)}>
           <D3Model
@@ -282,6 +474,6 @@ export default function BuildingModel({
           </UnitStateForm>
         ) : null}
       </Popover>
-    </>
+    </Stack>
   );
 }
