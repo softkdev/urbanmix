@@ -33,6 +33,32 @@ const hoveredColorTrans = new THREE.MeshStandardMaterial({
 });
 
 const redColor = new THREE.MeshStandardMaterial({ color: '#ff0000' });
+const greenColor = new THREE.MeshStandardMaterial({ color: '#00ff00' });
+
+function hslToHex(h: number, s: number, l: number) {
+  l /= 100;
+  const a = (s * Math.min(l, 1 - l)) / 100;
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+    return Math.round(255 * color)
+      .toString(16)
+      .padStart(2, '0'); // convert to Hex and prefix "0" if needed
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+export function getMaterialBetweenRedToGreen(
+  rate: number
+): THREE.MeshStandardMaterial {
+  const hue = 120 * rate;
+  const sat = 100;
+  const lightness = 50;
+
+  return new THREE.MeshStandardMaterial({
+    color: hslToHex(hue, sat, lightness),
+  });
+}
 
 export const materials = {
   regular,
@@ -48,5 +74,6 @@ export const materials = {
   selectedLease,
   selectedRegular,
   redColor,
+  greenColor,
   hardTrans,
 };
