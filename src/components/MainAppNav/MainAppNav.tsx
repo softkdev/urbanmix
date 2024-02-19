@@ -5,6 +5,7 @@ import { Link, Typography } from '@mui/material';
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
+import GlobalSearchBar from '@/components/GlobalSearchBar/GlobalSearchBar';
 
 const MainAppNav = () => {
   const { lastSelectedProjectPage, lastSelectedUnitPage } =
@@ -54,6 +55,7 @@ const MainAppNav = () => {
             </Typography>
           </Link>
         ))}
+        <GlobalSearchBar />
       </div>
     </div>
   );
