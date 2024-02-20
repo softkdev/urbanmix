@@ -32,8 +32,8 @@ const hoveredColorTrans = new THREE.MeshStandardMaterial({
   opacity: 0.5,
 });
 
-const redColor = new THREE.MeshStandardMaterial({ color: '#ff0000' });
-const greenColor = new THREE.MeshStandardMaterial({ color: '#00ff00' });
+const redColor = new THREE.MeshStandardMaterial({ color: '#ff7272' });
+const greenColor = new THREE.MeshStandardMaterial({ color: '#00ffc4' });
 
 function hslToHex(h: number, s: number, l: number) {
   l /= 100;
@@ -52,7 +52,7 @@ export function getMaterialBetweenRedToGreen(
   rate: number
 ): THREE.MeshStandardMaterial {
   const hue = 120 * rate;
-  const sat = 100;
+  const sat = 50;
   const lightness = 50;
 
   return new THREE.MeshStandardMaterial({
