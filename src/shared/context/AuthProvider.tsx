@@ -5,6 +5,7 @@ import {
   useContext,
   createContext,
   useMemo,
+  useCallback,
 } from 'react';
 import {
   Auth,
@@ -19,7 +20,7 @@ import {
 } from 'firebase/auth';
 // import LogRocket from 'logrocket';
 import LogRocket from 'logrocket';
-import { getUserDataById, saveUser } from '../data/data_connector';
+import { getUserDataById, saveUser } from '../data/data_connectorV2';
 
 export interface AuthProviderProps {
   children: ReactNode | null;
@@ -54,60 +55,69 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [userData, setUserData] = useState<UserData | null>(null);
 
-  async function signIn(
-    email: string,
-    password: string
-  ): Promise<UserCredential> {
-    setIsLoading(true);
-    setUser(undefined);
-    const userCredential = await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-    const fetchedUserData = await getUserDataById(userCredential.user.uid);
-    setUserData(userData);
-    LogRocket.identify(userCredential.user.uid, {
-      name: fetchedUserData?.fullName || '',
-      email: fetchedUserData?.email || '',
-      // isAdmin: `${userData?.isAdmin}`,
-      isDev: `${fetchedUserData?.isDev}`,
-    });
-    setIsLoading(false);
-    return userCredential;
-  }
+  const signIn = useCallback(
+    async (email: string, password: string): Promise<UserCredential> => {
+      setIsLoading(true);
+      setUser(undefined);
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+      const fetchedUserData = await getUserDataById(userCredential.user.uid);
+      setUserData(userData);
+      LogRocket.identify(userCredential.user.uid, {
+        name: fetchedUserData?.fullName || '',
+        email: fetchedUserData?.email || '',
+        // isAdmin: `${userData?.isAdmin}`,
+        isDev: `${fetchedUserData?.isDev}`,
+      });
+      setIsLoading(false);
+      return userCredential;
+    },
+    [auth, userData]
+  );
 
-  async function signUp(
-    email: string,
-    password: string,
-    signUpUserData: Partial<UserData>
-  ): Promise<UserCredential> {
-    setIsLoading(true);
-    setUser(undefined);
+  const signUp = useCallback(
+    async (
+      email: string,
+      password: string,
+      signUpUserData: Partial<UserData>
+    ): Promise<UserCredential> => {
+      setIsLoading(true);
+      setUser(undefined);
 
-    const userCredential = await createUserWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-    await saveUser({
-      ...signUpUserData,
-      id: userCredential.user.uid,
-    } as UserData);
-    setUserData({ ...signUpUserData, id: userCredential.user.uid } as UserData);
-    setIsLoading(false);
-    return userCredential;
-  }
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+      await saveUser({
+        ...signUpUserData,
+        id: userCredential.user.uid,
+      } as UserData);
+      setUserData({
+        ...signUpUserData,
+        id: userCredential.user.uid,
+      } as UserData);
+      setIsLoading(false);
+      return userCredential;
+    },
+    [auth]
+  );
 
-  function resetPassword(email: string): Promise<void> {
-    return sendPasswordResetEmail(auth, email);
-  }
+  const resetPassword = useCallback(
+    (email: string): Promise<void> => {
+      return sendPasswordResetEmail(auth, email);
+    },
+    [auth]
+  );
 
-  async function signOut(): Promise<void> {
+  const signOut = useCallback(async (): Promise<void> => {
     setIsLoading(true);
     await signOutFirebase(auth);
     setIsLoading(false);
-  }
+  }, [auth]);
 
   useEffect(() => {
     return onAuthStateChanged(auth, async (loggedUser: User | null) => {
@@ -131,7 +141,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setUserData(null);
       }
     });
-  }, []);
+  }, [auth, userData]);
 
   const values = useMemo(
     () => ({
