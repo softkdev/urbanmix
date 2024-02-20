@@ -2,7 +2,7 @@ import { useState, ChangeEventHandler } from 'react';
 
 import { Stack, InputBase, Typography } from '@mui/material';
 
-import { Team } from '@/shared/interfaces/Project';
+import { Team } from '@/shared/interfaces/ProjectV2';
 
 import { ConfirmButtons } from '../shared/ConfirmButtons/ConfirmButtons';
 

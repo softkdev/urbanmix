@@ -22,11 +22,11 @@ import {
   ConditionReportItem,
   Unit,
   Inspection,
-} from '@/shared/interfaces/Project';
+} from '@/shared/interfaces/ProjectV2';
 import {
   getInspectionsByUnitId,
   saveInspection,
-} from '@/shared/data/data_connector';
+} from '@/shared/data/data_connectorV2';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 
 import { useLoading } from '@/shared/context/UIContextProvider';
@@ -236,8 +236,10 @@ export function ScheduleInspectionModal({
 
       getInspectionsByUnitId(projectId, unit.id).then((value) => {
         loader.stopLoading();
-        setInspection(value);
-        setInspector(value?.inspectorId || null);
+        if (value.length > 0) {
+          setInspection(value[0]);
+          setInspector(value[0]?.inspectorId || null);
+        }
       });
     }
   }, [createLoading, projectId, unit.id, searchParams]);
@@ -266,7 +268,11 @@ export function ScheduleInspectionModal({
 
       loader.startLoading({ title: 'Saving Inspection...' });
 
-      const saveInspectionId = await saveInspection(projectId, newInspection);
+      const saveInspectionId = await saveInspection(
+        projectId,
+        unit.id,
+        newInspection
+      );
 
       loader.stopLoading();
 
@@ -275,7 +281,7 @@ export function ScheduleInspectionModal({
         showAlert('Error at Updating Inspection', 'error');
       }
     },
-    [createLoading, projectId, showAlert]
+    [createLoading, projectId, showAlert, unit.id]
   );
 
   const handleOpenCalendar: MouseEventHandler<HTMLButtonElement> = () => {

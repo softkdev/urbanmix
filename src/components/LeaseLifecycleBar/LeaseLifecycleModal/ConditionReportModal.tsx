@@ -2,11 +2,11 @@ import { useMemo, useCallback, useState, useEffect } from 'react';
 import { Stack } from '@mui/material';
 
 import { InspectionStatus, LeaseLifecycle } from '@/shared/enums';
-import { ConditionReportItem, Inspection } from '@/shared/interfaces/Project';
+import { ConditionReportItem, Inspection } from '@/shared/interfaces/ProjectV2';
 import {
   getInspectionsByUnitId,
   saveInspection,
-} from '@/shared/data/data_connector';
+} from '@/shared/data/data_connectorV2';
 
 import { useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
@@ -48,7 +48,11 @@ export function ConditionReportModal({
 
     getInspectionsByUnitId(projectId, unitId).then((value) => {
       loader.stopLoading();
-      setInspection(value);
+      if (value.length > 0) {
+        setInspection(value[0]);
+      } else {
+        setInspection(null);
+      }
     });
   }, [unitId, createLoading, projectId]);
 
@@ -69,7 +73,11 @@ export function ConditionReportModal({
 
       loader.startLoading({ title: 'Saving Inspection...' });
 
-      const saveInspectionId = await saveInspection(projectId, newInspection);
+      const saveInspectionId = await saveInspection(
+        projectId,
+        unitId,
+        newInspection
+      );
 
       loader.stopLoading();
 

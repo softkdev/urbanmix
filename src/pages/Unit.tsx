@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useCallback,
-  useState,
-  useMemo,
-  useContext,
-  Suspense,
-} from 'react';
+import { useEffect, useCallback, useState, useMemo, useContext } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Typography, Link, Breadcrumbs } from '@mui/material';
 
@@ -17,8 +10,12 @@ import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { Unit } from '@/shared/interfaces/Project';
-import { getUnitById, saveUnit } from '@/shared/data/data_connector';
+import { Project, Unit } from '@/shared/interfaces/ProjectV2';
+import {
+  getProjectById,
+  getUnitById,
+  saveUnit,
+} from '@/shared/data/data_connectorV2';
 
 import {
   LeaseLifecycle,
@@ -45,7 +42,6 @@ import {
 } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/ComponentRows';
 
 import { UnitD3Model } from '@/components/UnitD3Model/UnitD3Model';
-import { Loader } from '@/components/Loader/Loader';
 import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
 
 export const config: LeaseLifecycleBarConfig = {
@@ -177,11 +173,8 @@ const UnitPage = () => {
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
 
+  const [project, setProject] = useState<Project | null>(null);
   const [unit, setUnit] = useState<Unit | null>(null);
-  const [buildingModelPath, setBuildingModelPath] = useState<string | null>(
-    null
-  );
-  const [projectName, setProjectName] = useState<string | null>(null);
 
   const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
   const [subMenu, setSubMenu] = useState<SubStateType | null>(null);
@@ -300,7 +293,7 @@ const UnitPage = () => {
 
       loader.startLoading({ title: 'Saving Unit...' });
 
-      const savedUnitId = await saveUnit(projectId, +buildingId, newUnit);
+      const savedUnitId = await saveUnit(projectId, newUnit);
 
       loader.stopLoading();
 
@@ -387,16 +380,17 @@ const UnitPage = () => {
 
       loader.startLoading({ title: 'Loading Unit...' });
 
-      getUnitById(projectId, +buildingId, unitId).then((value) => {
-        loader.stopLoading();
-
+      getUnitById(projectId, unitId).then((value) => {
         if (value) {
-          setUnit(value.unit);
-          setBuildingModelPath(value.buildingModelPath);
-          setProjectName(value.projectName);
+          setUnit(value);
         } else {
           showAlert('Unit not exists!', 'error');
         }
+
+        getProjectById(projectId).then((_project) => {
+          loader.stopLoading();
+          setProject(_project);
+        });
       });
     } else {
       showAlert(
@@ -486,7 +480,7 @@ const UnitPage = () => {
           }}
         >
           <Link color="primary" href={`/projects/${projectId}/${buildingId}`}>
-            {projectName || 'Building'}
+            {project?.name || 'Building'}
           </Link>
           <Typography variant="body1" className="text-[#64748b]">
             {unitId}
@@ -495,11 +489,12 @@ const UnitPage = () => {
       </div>
 
       <div className="absolute left-[460px] flex h-full w-[calc(100%-460px)] items-center justify-center">
-        <Suspense fallback={<Loader title="Rendering Unit Modal..." center />}>
-          {unit && buildingModelPath ? (
-            <UnitD3Model buildingModelPath={buildingModelPath} unit={unit} />
-          ) : null}
-        </Suspense>
+        {unit && project?.buildings[0].modelPath ? (
+          <UnitD3Model
+            buildingModelPath={project?.buildings[0].modelPath}
+            unit={unit}
+          />
+        ) : null}
       </div>
       {unit ? (
         <div className="absolute right-[20px] top-[20px]">

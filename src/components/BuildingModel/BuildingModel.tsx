@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import * as THREE from 'three';
 
@@ -21,13 +21,14 @@ import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { Building, Unit } from '@/shared/interfaces/Project';
+import { Building, Unit } from '@/shared/interfaces/ProjectV2';
 import { LeaseLifecycle, AnalyzingFilter } from '@/shared/enums';
 import {
   SubStateType,
   subStateMap,
 } from '@/components/LeaseLifecycleBar/config';
 import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
+import { Loader } from '@/components/Loader/Loader';
 
 import { D3Model } from '../D3Model/D3Model';
 import { materials, getMaterialBetweenRedToGreen } from '../D3Model/materials';
@@ -42,6 +43,7 @@ export const leaseLifecycleStateToColor = {
 
 type BuildingModelProps = {
   building: Building;
+  units: Unit[];
   expandedStatus: LeaseLifecycle[];
   subStatus: SubStateType | null;
   selectedUnitIds: string[];
@@ -55,6 +57,7 @@ type BuildingModelProps = {
 
 export default function BuildingModel({
   building,
+  units,
   expandedStatus,
   subStatus,
   selectedUnitIds,
@@ -103,7 +106,7 @@ export default function BuildingModel({
 
         tempD3ModelMode = isChecklistEmpty ? 'standard' : 'transparent';
 
-        building.units.forEach((unit) => {
+        units.forEach((unit) => {
           if (!unit.meshId) {
             return;
           }
@@ -131,7 +134,7 @@ export default function BuildingModel({
         let maxRent: number | undefined;
         let minRent: number | undefined;
 
-        building.units.forEach((unit) => {
+        units.forEach((unit) => {
           if (unit.marketRent) {
             if (maxRent === undefined || unit.marketRent > maxRent) {
               maxRent = unit.marketRent;
@@ -155,7 +158,7 @@ export default function BuildingModel({
           }
         });
 
-        building.units.forEach((unit) => {
+        units.forEach((unit) => {
           if (!unit.meshId) {
             return;
           }
@@ -191,7 +194,7 @@ export default function BuildingModel({
         let maxRentBySQFT: number | undefined;
         let minRentBySQFT: number | undefined;
 
-        building.units.forEach((unit) => {
+        units.forEach((unit) => {
           if (unit.marketRent && unit.sqft) {
             if (
               maxRentBySQFT === undefined ||
@@ -227,7 +230,7 @@ export default function BuildingModel({
           }
         });
 
-        building.units.forEach((unit) => {
+        units.forEach((unit) => {
           if (!unit.meshId) {
             return;
           }
@@ -271,7 +274,7 @@ export default function BuildingModel({
       meshMaterialMap: tempMeshMaterialMap,
       d3ModelMode: tempD3ModelMode,
     };
-  }, [analyzeFilter, building.units, expandedStatus, subStatus]);
+  }, [analyzeFilter, units, expandedStatus, subStatus]);
 
   const selectedMeshIds = useMemo(() => {
     const tempMap = new Map<string, boolean>();
@@ -280,11 +283,11 @@ export default function BuildingModel({
       tempMap.set(unitId, true);
     });
 
-    return building.units
+    return units
       .filter((unit) => tempMap.get(unit.id))
       .map((unit) => unit.meshId)
       .filter((item) => item) as string[];
-  }, [building.units, selectedUnitIds]);
+  }, [units, selectedUnitIds]);
 
   const handleContextMenu =
     (meshId: string | null) =>
@@ -401,29 +404,31 @@ export default function BuildingModel({
       </FormControl>
 
       {building.modelPath !== null && (
-        <Canvas onClick={handleContextMenu(hoveredMeshId)}>
-          <D3Model
-            url={building.modelPath}
-            meshMaterialMap={meshMaterialMap}
-            setHoveredMeshId={handleHoveredMeshId}
-            hoveredMeshId={hoveredMeshId}
-            selectedMeshIds={selectedMeshIds}
-            mode={d3ModelMode}
-          />
+        <Suspense fallback={<Loader title="Rendering 3D..." center />}>
+          <Canvas onClick={handleContextMenu(hoveredMeshId)}>
+            <D3Model
+              url={building.modelPath}
+              meshMaterialMap={meshMaterialMap}
+              setHoveredMeshId={handleHoveredMeshId}
+              hoveredMeshId={hoveredMeshId}
+              selectedMeshIds={selectedMeshIds}
+              mode={d3ModelMode}
+            />
 
-          <OrbitControls
-            target={building['3dData'].cameraConf.target}
-            minDistance={building['3dData'].cameraConf.distance || 0}
-            maxDistance={building['3dData'].cameraConf.distance || 0}
-            enablePan={false}
-            minPolarAngle={building['3dData'].cameraConf.polarAngle || 0}
-            maxPolarAngle={
-              (building['3dData'].cameraConf.polarAngle || 0) * 1.2
-            }
-          />
+            <OrbitControls
+              target={building['3dData'].cameraConf.target}
+              minDistance={building['3dData'].cameraConf.distance || 0}
+              maxDistance={building['3dData'].cameraConf.distance || 0}
+              enablePan={false}
+              minPolarAngle={building['3dData'].cameraConf.polarAngle || 0}
+              maxPolarAngle={
+                (building['3dData'].cameraConf.polarAngle || 0) * 1.2
+              }
+            />
 
-          <Environment preset="sunset" />
-        </Canvas>
+            <Environment preset="sunset" />
+          </Canvas>
+        </Suspense>
       )}
       <Popover
         open={Boolean(anchor)}

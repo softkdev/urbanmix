@@ -4,7 +4,6 @@ import {
   useState,
   useContext,
   useMemo,
-  Suspense,
   MouseEvent,
 } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -23,10 +22,13 @@ import { useAuth } from '@/shared/context/AuthProvider';
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 
 import BuildingModel from '@/components/BuildingModel/BuildingModel';
-import { Loader } from '@/components/Loader/Loader';
 
-import { Project, Unit } from '@/shared/interfaces/Project';
-import { getProjectById, saveProject } from '@/shared/data/data_connector';
+import { Project, Unit } from '@/shared/interfaces/ProjectV2';
+import {
+  getProjectById,
+  getUnitsByProjectId,
+  saveUnit,
+} from '@/shared/data/data_connectorV2';
 
 import {
   LeaseLifecycle,
@@ -191,6 +193,7 @@ const Building = () => {
   const { userData } = useAuth();
 
   const [project, setProject] = useState<Project | null>(null);
+  const [units, setUnits] = useState<Unit[]>([]);
   const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
   const [subMenu, setSubMenu] = useState<SubStateType | null>(null);
   const [selectedUnitIdsMap, setSelectedUnitIdsMap] = useState<
@@ -239,7 +242,11 @@ const Building = () => {
   useEffect(() => {
     if (projectId) {
       setLastSelectedProjectPage(projectId);
+    }
+  }, [projectId, setLastSelectedProjectPage]);
 
+  useEffect(() => {
+    if (projectId) {
       const loader = createLoading();
 
       loader.startLoading({ title: 'Loading Project from db...' });
@@ -251,6 +258,30 @@ const Building = () => {
           showAlert('Building not exists!', 'error');
         }
 
+        loader.stopLoading();
+      });
+    } else {
+      showAlert(
+        'There is something wrong, please check your connectivity!',
+        'error'
+      );
+    }
+  }, [
+    projectId,
+    buildingId,
+    showAlert,
+    createLoading,
+    setLastSelectedProjectPage,
+  ]);
+
+  useEffect(() => {
+    if (projectId) {
+      const loader = createLoading();
+
+      loader.startLoading({ title: 'Loading Units from db...' });
+
+      getUnitsByProjectId(projectId).then((_units) => {
+        setUnits(_units);
         loader.stopLoading();
       });
     } else {
@@ -345,34 +376,28 @@ const Building = () => {
         return;
       }
 
+      const selectedUnitIndex = units.findIndex((unit) => unit.id === unitId);
+
+      if (selectedUnitIndex === -1) {
+        return;
+      }
+
       const loader = createLoading();
 
       loader.startLoading({ title: 'Saving Unit State...' });
 
-      const newProject: Project = {
-        ...project,
-        buildings: [
-          {
-            ...project.buildings[0],
-            units: project.buildings[0].units.map((unit) => {
-              if (unit.id === unitId) {
-                return {
-                  ...unit,
-                  currentState: newState,
-                  currentSubState:
-                    newSubState ||
-                    (Object.values(subStateMap[newState])[0] as SubStateType),
-                };
-              }
+      const selectedUnit = units[selectedUnitIndex];
 
-              return unit;
-            }),
-          },
-        ],
+      const newUnit: Unit = {
+        ...selectedUnit,
+        currentState: newState,
+        currentSubState:
+          newSubState ||
+          (Object.values(subStateMap[newState])[0] as SubStateType),
       };
 
-      setProject(newProject);
-      const result = await saveProject(newProject);
+      setUnits([...units.map((unit) => (unit.id === unitId ? newUnit : unit))]);
+      const result = await saveUnit(project.id, newUnit);
 
       loader.stopLoading();
 
@@ -380,7 +405,7 @@ const Building = () => {
         showAlert('Error at Updating Unit', 'error');
       }
     },
-    [createLoading, project, showAlert]
+    [createLoading, project, showAlert, units]
   );
 
   const handleClickMoreButton = useCallback(
@@ -400,9 +425,9 @@ const Building = () => {
   };
 
   useEffect(() => {
-    if (project && project.buildings.length > 0) {
+    if (units.length > 0) {
       Object.values(LeaseLifecycle).forEach((v) => {
-        rowsByMenu[v] = project.buildings[0].units
+        rowsByMenu[v] = units
           .filter((unit) => unit.currentState === v)
           .map(
             (unit) =>
@@ -431,7 +456,7 @@ const Building = () => {
         LeaseSubState,
       ].forEach((subStateEnum) =>
         Object.values(subStateEnum).forEach((v) => {
-          rowsByMenu[v as keyof typeof rowsByMenu] = project.buildings[0].units
+          rowsByMenu[v as keyof typeof rowsByMenu] = units
             .filter((unit) => unit.currentSubState === v)
             .map(
               (unit) =>
@@ -483,6 +508,7 @@ const Building = () => {
     selectedUnitIdsMap,
     setLeaseLifecycle,
     subMenu,
+    units,
   ]);
 
   const selectedUnitIds = useMemo(() => {
@@ -551,18 +577,17 @@ const Building = () => {
       <div
         className={`absolute mt-[140px] flex h-full min-w-[500px] items-center justify-start ${containerClasses}`}
       >
-        <Suspense fallback={<Loader title="Rendering building..." center />}>
-          {project && project.buildings.length > 0 ? (
-            <BuildingModel
-              building={project?.buildings[0]}
-              expandedStatus={expandedStatus}
-              subStatus={subMenu}
-              selectedUnitIds={selectedUnitIds}
-              onSelectUnit={handleClickUnit}
-              onChangeUnitStatus={handleChangeUnitStatus}
-            />
-          ) : null}
-        </Suspense>
+        {project && project.buildings.length > 0 ? (
+          <BuildingModel
+            building={project?.buildings[0]}
+            units={units}
+            expandedStatus={expandedStatus}
+            subStatus={subMenu}
+            selectedUnitIds={selectedUnitIds}
+            onSelectUnit={handleClickUnit}
+            onChangeUnitStatus={handleChangeUnitStatus}
+          />
+        ) : null}
         {userData?.isDev && (
           <Link to={`/projects/${projectId}/${buildingId}/model`}>
             <Button variant="outlined" className="absolute right-4 top-0">

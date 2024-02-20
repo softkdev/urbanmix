@@ -12,7 +12,7 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ClearIcon from '@mui/icons-material/Clear';
 
-import { ConditionReportItem } from '@/shared/interfaces/Project';
+import { ConditionReportItem } from '@/shared/interfaces/ProjectV2';
 
 import { Picture } from '@/components/shared/Icons/Picture';
 import { ConditionIcon } from './ConditionIcon';

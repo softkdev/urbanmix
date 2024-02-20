@@ -28,7 +28,7 @@ import { parse } from 'csv-parse/sync';
 
 import { isFile } from '@/helpers/common';
 
-import { Building, Unit } from '@/shared/interfaces/Project';
+import { Building, Unit } from '@/shared/interfaces/ProjectV2';
 import { getFakeUnit } from '@/shared/data/firebase/fakeProjectData';
 import { reportAppError } from '@/shared/monitoring';
 
@@ -56,11 +56,13 @@ export type Parameters = {
 
 type BuildingModelEditProps = {
   building: Building;
+  units: Unit[];
   onChangeParameters(parameters: Parameters): void;
 };
 
 export default function BuildingModelEdit({
   building,
+  units,
   onChangeParameters,
 }: BuildingModelEditProps) {
   const { showAlert } = useAlert();
@@ -84,7 +86,7 @@ export default function BuildingModelEdit({
     distance: building['3dData'].cameraConf.distance,
     polarAngle: building['3dData'].cameraConf.polarAngle,
     target: building['3dData'].cameraConf.target,
-    units: building.units,
+    units,
   });
 
   const orbitRef = useRef<OrbitControlsImpl>(null);
@@ -109,7 +111,7 @@ export default function BuildingModelEdit({
     const tempMeshIdsMap: Record<string, string | null> = {};
     const tempUnitIdsMap: Record<string, string | null> = {};
 
-    building.units.forEach((unit) => {
+    units.forEach((unit) => {
       tempUnitIdsMap[unit.id] = unit.meshId;
 
       if (unit.meshId) {
@@ -119,7 +121,7 @@ export default function BuildingModelEdit({
 
     meshIdsMapRef.current = tempMeshIdsMap;
     unitIdsMapRef.current = tempUnitIdsMap;
-  }, [building]);
+  }, [building, units]);
 
   const alignModel = useCallback(
     (cameraConfig: {
@@ -336,7 +338,7 @@ export default function BuildingModelEdit({
       distance: building['3dData'].cameraConf.distance,
       polarAngle: building['3dData'].cameraConf.polarAngle,
       target: building['3dData'].cameraConf.target,
-      units: building.units,
+      units,
     });
   };
 
@@ -696,7 +698,7 @@ export default function BuildingModelEdit({
       </Stack>
 
       {modelUrl !== null ? (
-        <Suspense fallback={<Loader title="Rendering Model..." center />}>
+        <Suspense fallback={<Loader title="Rendering 3D..." center />}>
           {tabValue === 'camera' ? (
             <Canvas
               key={1}

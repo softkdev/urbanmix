@@ -15,7 +15,7 @@ import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { Unit } from '@/shared/interfaces/Project';
+import { Unit } from '@/shared/interfaces/ProjectV2';
 import { Loader } from '@/components/Loader/Loader';
 
 import { D3Model, D3ModelHandle } from '../D3Model/D3Model';
@@ -146,7 +146,7 @@ export function UnitD3Model({ unit, buildingModelPath }: UnitD3ModelProps) {
   }, [unit]);
 
   return (
-    <Suspense fallback={<Loader title="Rendering Unit D3 Model..." />}>
+    <Suspense fallback={<Loader title="Rendering 3D..." />}>
       <Canvas>
         <D3Model
           ref={ref}

@@ -7,7 +7,7 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-import { ConditionReportItem } from '@/shared/interfaces/Project';
+import { ConditionReportItem } from '@/shared/interfaces/ProjectV2';
 
 import { ConditionReportItemAccordion } from './ConditionReportItemAccordion';
 import { ConditionStatistics } from './ConditionStatistics';

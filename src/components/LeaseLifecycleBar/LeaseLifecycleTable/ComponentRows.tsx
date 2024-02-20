@@ -11,7 +11,7 @@ import dayjs from 'dayjs';
 import { Typography, Stack, Button } from '@mui/material';
 import { MailOutline, CalendarMonth } from '@mui/icons-material';
 
-import { Unit } from '@/shared/interfaces/Project';
+import { Unit } from '@/shared/interfaces/ProjectV2';
 import {
   InspectSubState,
   LeaseLifecycle,

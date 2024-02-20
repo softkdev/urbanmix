@@ -9,12 +9,14 @@ import { isFile, isString } from '@/helpers/common';
 import BuildingModelEdit from '@/components/BuildingModelEdit/BuildingModelEdit';
 import type { Parameters } from '@/components/BuildingModelEdit/BuildingModelEdit';
 
-import { Project } from '@/shared/interfaces/Project';
+import { Project, Unit } from '@/shared/interfaces/ProjectV2';
 import {
   getProjectById,
   uploadGlbFile,
   saveProject,
-} from '@/shared/data/data_connector';
+  getUnitsByProjectId,
+  saveUnit,
+} from '@/shared/data/data_connectorV2';
 
 const BuildingModelUpload = () => {
   const navigator = useNavigate();
@@ -27,6 +29,7 @@ const BuildingModelUpload = () => {
   const { showAlert } = useAlert();
 
   const [project, setProject] = useState<Project | null>(null);
+  const [units, setUnits] = useState<Unit[]>([]);
 
   useEffect(() => {
     if (projectId) {
@@ -34,12 +37,15 @@ const BuildingModelUpload = () => {
 
       loader.startLoading({ title: 'Loading Project...' });
       getProjectById(projectId).then((value) => {
-        loader.stopLoading();
-        if (value && value.buildings.length > 0) {
-          setProject(value);
-        } else {
-          showAlert('Building not exists!', 'error');
-        }
+        getUnitsByProjectId(projectId).then((_units) => {
+          setUnits(_units);
+          if (value && value.buildings.length > 0) {
+            setProject(value);
+          } else {
+            showAlert('Building not exists!', 'error');
+          }
+          loader.stopLoading();
+        });
       });
     } else {
       showAlert(
@@ -113,10 +119,27 @@ const BuildingModelUpload = () => {
                 polarAngle: parameters.polarAngle,
               },
             },
-            units: parameters.units,
           },
         ],
       });
+
+      const changedUnits = parameters.units.filter((unit) => {
+        const exists = units.find((item) => item.id === unit.id);
+
+        if (exists) {
+          if (exists.name === unit.name && exists.meshId === unit.meshId) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+
+      const promises = changedUnits.map(async (unit) => {
+        return saveUnit(project.id, unit);
+      });
+
+      await Promise.allSettled(promises);
 
       loader.stopLoading();
 
@@ -127,7 +150,7 @@ const BuildingModelUpload = () => {
         navigator(`/projects/${projectId}/${buildingId}`);
       }
     },
-    [buildingId, createLoading, navigator, project, projectId, showAlert]
+    [buildingId, createLoading, navigator, project, projectId, showAlert, units]
   );
 
   return (
@@ -135,6 +158,7 @@ const BuildingModelUpload = () => {
       {project && project.buildings.length > 0 ? (
         <BuildingModelEdit
           building={project?.buildings[0]}
+          units={units}
           onChangeParameters={handleChangeParameters}
         />
       ) : null}

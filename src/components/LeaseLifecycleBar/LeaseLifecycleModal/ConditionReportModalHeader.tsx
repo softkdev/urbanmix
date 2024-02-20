@@ -1,7 +1,7 @@
 import { Stack, Typography, Chip } from '@mui/material';
 import dayjs from 'dayjs';
 
-import { Inspection } from '@/shared/interfaces/Project';
+import { Inspection } from '@/shared/interfaces/ProjectV2';
 import { InspectSubState } from '@/shared/enums';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 

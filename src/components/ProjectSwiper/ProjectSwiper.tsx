@@ -6,8 +6,8 @@ import { useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { LeaseLifecycle } from '@/shared/enums';
-import { Project } from '@/shared/interfaces/Project';
-import { getAllProjects } from '@/shared/data/data_connector';
+import { Project } from '@/shared/interfaces/ProjectV2';
+import { getProjects } from '@/shared/data/data_connectorV2';
 import { hexToRgb } from '@/helpers/common';
 
 import ProjectSlide, { filterColors } from './ProjectSlide';
@@ -33,7 +33,7 @@ const ProjectSwiper = ({ filter }: ProjectSwiperProps) => {
 
     loader.startLoading({ title: 'Loading Projects...' });
 
-    getAllProjects().then((value) => {
+    getProjects().then((value) => {
       if (value && value.length > 0) {
         setProjects(value);
       } else {

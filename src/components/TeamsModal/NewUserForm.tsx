@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import { SelectChangeEvent } from '@mui/material/Select';
 
-import { TeamUser } from '@/shared/interfaces/Project';
+import { TeamUser } from '@/shared/interfaces/ProjectV2';
 
 import { Autocomplete } from '@/components/shared/Autocomplete/Autocomplete';
 import { ConfirmButtons } from '../shared/ConfirmButtons/ConfirmButtons';
