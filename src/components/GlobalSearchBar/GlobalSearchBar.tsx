@@ -54,7 +54,6 @@ const GlobalSearchBar = () => {
           const result: SearchMixTypeItem[] =
             mapProjectsToSearchMixType(dataFromDB);
           setList(result);
-          // console.log("result", result);
         }
       } catch (error) {
         console.error('Error fetching project data:', error);
@@ -73,7 +72,7 @@ const GlobalSearchBar = () => {
     // 'Baths',
     // 'SqFt',
     // 'Lease End',
-    'Rent ($)',
+    // 'Rent ($)',
     'Stage',
   ];
 
@@ -85,7 +84,7 @@ const GlobalSearchBar = () => {
     // 'baths',
     // 'sqft',
     // 'leaseEndDate',
-    'marketRent',
+    // 'marketRent',
     'stage',
   ];
 
