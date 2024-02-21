@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react';
-import SearchIcon from '@mui/icons-material/Search';
+import dayjs from 'dayjs';
 import { Autocomplete, InputAdornment } from '@mui/material';
 import TextField from '@mui/material/TextField';
+import SearchIcon from '@mui/icons-material/Search';
 import { matchSorter } from 'match-sorter';
-import { SearchMixTypeItem } from '@/components/GlobalSearchBar/SearchMixTypeItem';
-import { getAllProjects } from '@/shared/data/data_connector';
-import { Project } from '@/shared/interfaces/Project';
-import dayjs from 'dayjs';
-import { convertPseudoDateToRealDate } from '@/helpers/common';
 import parse from 'autosuggest-highlight/parse';
 import match from 'autosuggest-highlight/match';
+import { getAllProjects } from '@/shared/data/data_connector';
+import { Project } from '@/shared/interfaces/Project';
+import { SearchMixTypeItem } from '@/components/GlobalSearchBar/SearchMixTypeItem';
+import { convertPseudoDateToRealDate } from '@/helpers/common';
 import ResultRow from './ResultRow';
 
 const GlobalSearchBar = () => {
   const [list, setList] = useState<SearchMixTypeItem[]>([]);
+
   const mapProjectsToSearchMixType = (
     projects: Project[]
   ): SearchMixTypeItem[] => {
@@ -123,14 +124,24 @@ const GlobalSearchBar = () => {
         renderGroup={(params) => (
           <div
             className="flex min-w-[875px] flex-col gap-5 bg-black "
-            key={params.key}
+            key={`group-${params.key}`}
           >
-            <div className="flex justify-between rounded-[100px] bg-white pl-17 pr-43 text-sm">
+            <div
+              key={`heade-${params.key}`}
+              className="flex justify-between rounded-[100px] bg-white pl-17 pr-43 text-sm"
+            >
               {gridHeader.map((item, key) => (
                 <>
-                  {key > 0 && <span className="my-3 w-1 bg-[#6F79A6]" />}
-                  {/* eslint-disable-next-line react/no-array-index-key */}
-                  <div className="flex-1 text-center text-[#6F79A6] " key={key}>
+                  {key > 0 && (
+                    <span
+                      className="my-3 w-1 bg-[#6F79A6]"
+                      key={`head-divider${item}`}
+                    />
+                  )}
+                  <div
+                    className="flex-1 text-center text-[#6F79A6] "
+                    key={`head-${item}`}
+                  >
                     {item}
                   </div>
                 </>
@@ -161,13 +172,18 @@ const GlobalSearchBar = () => {
             }
           });
           return (
-            <li {...props} className="bg-black" key={option.id}>
+            <li {...props} className="bg-black" key={`option-${option.id}`}>
               <div className="flex justify-between rounded-[100px] bg-[#4A4E6B] pl-19 pr-20 text-sm">
-                {Object.keys(option)
-                  .filter((key) => gridRows.includes(key))
-                  .map((keyItem, index) =>
-                    ResultRow(index, keyItem, searchKeys, parts, option)
-                  )}
+                {gridRows.map((keyItem, index) => (
+                  <ResultRow
+                    key={`keyItem-${keyItem}`}
+                    index={index}
+                    keyItem={keyItem}
+                    searchKeys={searchKeys}
+                    parts={parts}
+                    option={option}
+                  />
+                ))}
               </div>
             </li>
           );
