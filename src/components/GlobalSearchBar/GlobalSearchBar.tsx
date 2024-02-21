@@ -1,33 +1,19 @@
 import { useEffect, useState } from 'react';
 import SearchIcon from '@mui/icons-material/Search';
-import ArrowCircleRightOutlinedIcon from '@mui/icons-material/ArrowCircleRightOutlined';
 import { Autocomplete, InputAdornment } from '@mui/material';
 import TextField from '@mui/material/TextField';
 import { matchSorter } from 'match-sorter';
 import { SearchMixTypeItem } from '@/components/GlobalSearchBar/SearchMixTypeItem';
-import SearchResult from '@/components/GlobalSearchBar/SearchResult';
 import { getAllProjects } from '@/shared/data/data_connector';
 import { Project } from '@/shared/interfaces/Project';
 import dayjs from 'dayjs';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
-import { Link } from 'react-router-dom';
+import parse from 'autosuggest-highlight/parse';
+import match from 'autosuggest-highlight/match';
+import ResultRow from './ResultRow';
 
 const GlobalSearchBar = () => {
   const [list, setList] = useState<SearchMixTypeItem[]>([]);
-  const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
-
-  const filterData = (
-    query: string,
-    data: SearchMixTypeItem[]
-  ): SearchMixTypeItem[] => {
-    const ret = matchSorter(data, query, {
-      keys: ['project', 'building', 'unitId'],
-    });
-    console.log('filterData:', ret);
-
-    return ret;
-  };
-
   const mapProjectsToSearchMixType = (
     projects: Project[]
   ): SearchMixTypeItem[] => {
@@ -77,15 +63,16 @@ const GlobalSearchBar = () => {
     fetcheData();
   }, []);
 
+  const searchKeys = ['project', 'building', 'unit'];
   const gridHeader = [
     'Project',
     'Building',
     'Unit ID',
     // 'BR',
     // 'Baths',
-    'SqFt',
+    // 'SqFt',
     // 'Lease End',
-    // 'Rent ($)',
+    'Rent ($)',
     'Stage',
   ];
 
@@ -95,9 +82,19 @@ const GlobalSearchBar = () => {
     'unit',
     // 'br',
     // 'baths',
-    'sqft',
+    // 'sqft',
+    // 'leaseEndDate',
+    'marketRent',
     'stage',
   ];
+
+  function queryMatches(value: string, inputValue: string) {
+    const matches = match(value, inputValue, {
+      insideWords: true,
+      findAllOccurrences: true,
+    });
+    return parse(value, matches);
+  }
 
   return (
     <div
@@ -118,7 +115,7 @@ const GlobalSearchBar = () => {
         disablePortal
         filterOptions={(options, { inputValue }) =>
           matchSorter(options, inputValue, {
-            keys: ['project', 'building', 'unitId'],
+            keys: searchKeys,
           })
         }
         options={list}
@@ -152,40 +149,35 @@ const GlobalSearchBar = () => {
             },
           },
         }}
-        renderOption={(props, option, { inputValue }) => (
-          <li {...props} className="bg-black">
-            <div className="flex justify-between rounded-[100px] bg-[#4A4E6B] pl-17 pr-43 text-sm">
-              {Object.keys(option)
-                .filter((key) => gridRows.includes(key))
-                .map((keyItem, index) => (
-                  <>
-                    {index > 0 && <span className="my-3 w-1 bg-[#6F79A6]" />}
-                    <div
-                      // eslint-disable-next-line react/no-array-index-key
-                      key={keyItem + index}
-                      className="flex-1 truncate text-center "
-                    >
-                      {option[keyItem as keyof SearchMixTypeItem]}
-                    </div>
-                    {keyItem === 'stage' && (
-                      <Link
-                        to={`/projects/${option.projectId}/${option.buildingId}/units/${option.unitId}`}
-                      >
-                        <ArrowCircleRightOutlinedIcon sx={{ color: 'white' }} />
-                      </Link>
-                    )}
-                  </>
-                ))}
-            </div>
-          </li>
-        )}
+        renderOption={(props, option, { inputValue }) => {
+          const parts: Record<
+            string,
+            Array<{ text: string; highlight: boolean }>
+          > = {};
+          searchKeys.forEach((key) => {
+            const value = option[key as keyof SearchMixTypeItem];
+            if (value != null && typeof value === 'string') {
+              parts[key] = queryMatches(value, inputValue);
+            }
+          });
+          return (
+            <li {...props} className="bg-black" key={option.id}>
+              <div className="flex justify-between rounded-[100px] bg-[#4A4E6B] pl-19 pr-20 text-sm">
+                {Object.keys(option)
+                  .filter((key) => gridRows.includes(key))
+                  .map((keyItem, index) =>
+                    ResultRow(index, keyItem, searchKeys, parts, option)
+                  )}
+              </div>
+            </li>
+          );
+        }}
         renderInput={(params) => (
           <TextField
             {...params}
             label=""
             variant="standard"
             size="small"
-            // onChange={(e) => setSearchQuery(e.target.value.toLowerCase())}
             InputProps={{
               ...params.InputProps,
               startAdornment: (
@@ -220,53 +212,6 @@ const GlobalSearchBar = () => {
           },
         }}
       />
-      {/* <SearchIcon sx={{ fill: 'black', marginX: 0.5 }} />
-      <Popover
-        id={id}
-        // open={open}
-        anchorEl={anchorEl}
-        onClose={handleClose}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'right',
-        }}
-        transformOrigin={{
-          vertical: 'bottom',
-          horizontal: 'right',
-        }}
-        style={{ width: 800 }}
-      >
-        <Table>
-          <TableBody>
-            {filterData1(searchQuery, list).map((option) => (
-              <TableRow key={option.id}>
-                <TableCell color="red">{option.project}</TableCell>
-                <TableCell>{option.building}</TableCell>
-                <TableCell>{option.unitId}</TableCell>
-                <TableCell>
-                  <Button
-                    onClick={() => {
-                      // Handle navigation to specific unit or project
-                    }}
-                  >
-                    View Details
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Popover>
-      <Modal
-        //open={open}
-        onClose={handleClose}
-        aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description"
-      >
-        <Paper className="absolute left-1/2 top-1/2 w-[800px] -translate-x-1/2 -translate-y-1/2 bg-black p-[16px]">
-          <SearchResult data={list} />
-        </Paper>
-      </Modal> */}
     </div>
   );
 };
