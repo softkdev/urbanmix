@@ -1,17 +1,17 @@
 import { LeaseLifecycle } from '@/shared/enums';
 
-import { getInspectionsByUnitIdImp } from '@/shared/data/firebase/firebaseV2';
-import { getAllProjects } from '@/shared/data/data_connector';
+import { getInspectionsByUnitIdImp } from '@/shared/data/firebase/firebase';
+import { getAllProjects } from '@/shared/data/data_connectorV1';
 import {
   getProjects as getProjectsV2,
   getUnitsByProjectId as getUnitsByProjectIdV2,
   saveInspections as saveInspectionsV2,
   saveProject as saveProjectV2,
   saveUnits as saveUnitsV2,
-} from '@/shared/data/data_connectorV2';
+} from '@/shared/data/data_connector';
 
-import { Building } from '@/shared/interfaces/Project';
-import { Project as ProjectV2, Unit } from '@/shared/interfaces/ProjectV2';
+import { Building } from '@/shared/interfaces/ProjectV1';
+import { Project as ProjectV2, Unit } from '@/shared/interfaces/Project';
 
 const getUnitCntByTypes = (
   units: Unit[],

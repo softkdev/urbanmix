@@ -8,7 +8,7 @@ import {
   Inspection,
   ConditionReportItem,
   StateCompletionStatus,
-} from '@/shared/interfaces/Project';
+} from '@/shared/interfaces/ProjectV1';
 import {
   InspectSubState,
   LeaseLifecycle,
