@@ -1,6 +1,6 @@
 import { Stack, Typography } from '@mui/material';
 
-import { ConditionReportItem } from '@/shared/interfaces/ProjectV2';
+import { ConditionReportItem } from '@/shared/interfaces/Project';
 
 import { ConditionIcon } from './ConditionIcon';
 

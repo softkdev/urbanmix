@@ -28,7 +28,7 @@ import { parse } from 'csv-parse/sync';
 
 import { isFile } from '@/helpers/common';
 
-import { Building, Unit } from '@/shared/interfaces/ProjectV2';
+import { Building, Unit } from '@/shared/interfaces/Project';
 import { getFakeUnit } from '@/shared/data/firebase/fakeProjectData';
 import { reportAppError } from '@/shared/monitoring';
 

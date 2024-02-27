@@ -20,7 +20,7 @@ import {
 } from 'firebase/auth';
 // import LogRocket from 'logrocket';
 import LogRocket from 'logrocket';
-import { getUserDataById, saveUser } from '../data/data_connectorV2';
+import { getUserDataById, saveUser } from '../data/data_connector';
 
 export interface AuthProviderProps {
   children: ReactNode | null;

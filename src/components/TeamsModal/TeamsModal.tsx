@@ -8,8 +8,8 @@ import {
   getAllUsers,
   getProjects,
   saveTeam,
-} from '@/shared/data/data_connectorV2';
-import { Project, Team, TeamUser } from '@/shared/interfaces/ProjectV2';
+} from '@/shared/data/data_connector';
+import { Project, Team, TeamUser } from '@/shared/interfaces/Project';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 import { useLoading } from '@/shared/context/UIContextProvider';

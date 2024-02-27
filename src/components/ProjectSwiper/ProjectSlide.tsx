@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import { LeaseLifecycle } from '@/shared/enums';
-import { Project } from '@/shared/interfaces/ProjectV2';
+import { Project } from '@/shared/interfaces/Project';
 
 import BuildingInfo from './BuildingInfo';
 import ProjectView from './ProjectView';

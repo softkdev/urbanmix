@@ -6,8 +6,8 @@ import { useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { LeaseLifecycle } from '@/shared/enums';
-import { Project } from '@/shared/interfaces/ProjectV2';
-import { getProjects } from '@/shared/data/data_connectorV2';
+import { Project } from '@/shared/interfaces/Project';
+import { getProjects } from '@/shared/data/data_connector';
 import { hexToRgb } from '@/helpers/common';
 
 import ProjectSlide, { filterColors } from './ProjectSlide';

@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { Delete } from '@mui/icons-material';
 
-import { Unit } from '@/shared/interfaces/ProjectV2';
+import { Unit } from '@/shared/interfaces/Project';
 import { Input } from './Input';
 import { IdAutocomplete } from './IdAutocomplete';
 

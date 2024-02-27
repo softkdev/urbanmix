@@ -22,11 +22,11 @@ import {
   ConditionReportItem,
   Unit,
   Inspection,
-} from '@/shared/interfaces/ProjectV2';
+} from '@/shared/interfaces/Project';
 import {
   getInspectionsByUnitId,
   saveInspection,
-} from '@/shared/data/data_connectorV2';
+} from '@/shared/data/data_connector';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 
 import { useLoading } from '@/shared/context/UIContextProvider';

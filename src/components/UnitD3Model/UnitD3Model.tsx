@@ -15,7 +15,7 @@ import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { Unit } from '@/shared/interfaces/ProjectV2';
+import { Unit } from '@/shared/interfaces/Project';
 import { Loader } from '@/components/Loader/Loader';
 
 import { D3Model, D3ModelHandle } from '../D3Model/D3Model';

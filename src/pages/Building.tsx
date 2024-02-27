@@ -23,12 +23,12 @@ import { AppContextProvider } from '@/shared/context/AppContextProvider';
 
 import BuildingModel from '@/components/BuildingModel/BuildingModel';
 
-import { Project, Unit } from '@/shared/interfaces/ProjectV2';
+import { Project, Unit } from '@/shared/interfaces/Project';
 import {
   getProjectById,
   getUnitsByProjectId,
   saveUnit,
-} from '@/shared/data/data_connectorV2';
+} from '@/shared/data/data_connector';
 
 import {
   LeaseLifecycle,

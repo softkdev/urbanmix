@@ -2,11 +2,11 @@ import { useMemo, useCallback, useState, useEffect } from 'react';
 import { Stack } from '@mui/material';
 
 import { InspectionStatus, LeaseLifecycle } from '@/shared/enums';
-import { ConditionReportItem, Inspection } from '@/shared/interfaces/ProjectV2';
+import { ConditionReportItem, Inspection } from '@/shared/interfaces/Project';
 import {
   getInspectionsByUnitId,
   saveInspection,
-} from '@/shared/data/data_connectorV2';
+} from '@/shared/data/data_connector';
 
 import { useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';

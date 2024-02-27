@@ -10,12 +10,12 @@ import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { Project, Unit } from '@/shared/interfaces/ProjectV2';
+import { Project, Unit } from '@/shared/interfaces/Project';
 import {
   getProjectById,
   getUnitById,
   saveUnit,
-} from '@/shared/data/data_connectorV2';
+} from '@/shared/data/data_connector';
 
 import {
   LeaseLifecycle,

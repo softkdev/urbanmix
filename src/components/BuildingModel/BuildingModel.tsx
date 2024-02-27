@@ -21,7 +21,7 @@ import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import { Building, Unit } from '@/shared/interfaces/ProjectV2';
+import { Building, Unit } from '@/shared/interfaces/Project';
 import { LeaseLifecycle, AnalyzingFilter } from '@/shared/enums';
 import {
   SubStateType,

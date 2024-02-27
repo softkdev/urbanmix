@@ -1,6 +1,6 @@
 import React, { createContext, useState } from 'react';
 
-import '@/shared/data/firebase/firebase';
+import '@/shared/data/firebase/firebaseV1';
 import { LeaseLifecycle } from '@/shared/enums';
 
 export const AppContextProvider = createContext({

@@ -2,7 +2,7 @@ import { useState, SyntheticEvent } from 'react';
 
 import { Button, Stack, Typography } from '@mui/material';
 
-import { Project } from '@/shared/interfaces/ProjectV2';
+import { Project } from '@/shared/interfaces/Project';
 
 import { Autocomplete } from '@/components/shared/Autocomplete/Autocomplete';
 import { ConfirmButtons } from '../shared/ConfirmButtons/ConfirmButtons';

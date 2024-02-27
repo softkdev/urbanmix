@@ -9,14 +9,14 @@ import { isFile, isString } from '@/helpers/common';
 import BuildingModelEdit from '@/components/BuildingModelEdit/BuildingModelEdit';
 import type { Parameters } from '@/components/BuildingModelEdit/BuildingModelEdit';
 
-import { Project, Unit } from '@/shared/interfaces/ProjectV2';
+import { Project, Unit } from '@/shared/interfaces/Project';
 import {
   getProjectById,
   uploadGlbFile,
   saveProject,
   getUnitsByProjectId,
   saveUnit,
-} from '@/shared/data/data_connectorV2';
+} from '@/shared/data/data_connector';
 
 const BuildingModelUpload = () => {
   const navigator = useNavigate();
