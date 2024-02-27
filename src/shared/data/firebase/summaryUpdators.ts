@@ -1,4 +1,4 @@
-import { Unit, Project } from '@/shared/interfaces/ProjectV2';
+import { Unit, Project } from '@/shared/interfaces/Project';
 
 export const updateUnitSummaryByUpsertingUnit = (
   project: Project,

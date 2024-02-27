@@ -3,7 +3,7 @@ import {
   getAllUsersImp,
   getUserDataByIdImp,
   getProjectByIdImp,
-  getAllProjectsImp,
+  getProjectsImp,
   saveProjectImp,
   deleteProjectImp,
   uploadGlbFileImp,
@@ -16,97 +16,26 @@ import {
   getAllTeamsImp,
   saveTeamImp,
   deleteTeamImp,
+  getUnitByIdImp,
+  getUnitsByProjectIdImp,
+  saveUnitImp,
+  deleteUnitImp,
+  deleteUnitsByProjectIdImp,
+  saveUnitsImp,
+  saveInspectionsImp,
 } from '@/shared/data/firebase/firebase';
 
 import { Project, Unit, Inspection, Team } from '@/shared/interfaces/Project';
-import {
-  SubStateType,
-  subStateMap,
-} from '@/components/LeaseLifecycleBar/config';
-import { LeaseLifecycle, NoticeSubState } from '../enums';
-
-function isHavingInvalidUnitStatus(project: Project) {
-  const { units } = project.buildings[0];
-
-  let isHavingNull = false;
-  let isHavingInvalid = false;
-
-  units.forEach((unit) => {
-    if (unit.currentState === null) {
-      isHavingNull = true;
-    }
-
-    if (unit.currentSubState === null) {
-      isHavingNull = true;
-    }
-
-    if (isHavingNull) {
-      return;
-    }
-
-    if (
-      !Object.values(subStateMap[unit.currentState]).includes(
-        unit.currentSubState
-      )
-    ) {
-      isHavingInvalid = true;
-    }
-  });
-
-  return isHavingNull || isHavingInvalid;
-}
-
-function fillUnitStatusWithValid(project: Project) {
-  const newUnits = project.buildings[0].units.map((unit) => {
-    const newUnit = { ...unit };
-
-    if (unit.currentState === null) {
-      newUnit.currentState = LeaseLifecycle.NOTICE;
-      newUnit.currentSubState = NoticeSubState.SendRenewalOffer;
-
-      return newUnit;
-    }
-
-    if (
-      unit.currentSubState === null ||
-      !Object.values(subStateMap[unit.currentState]).includes(
-        unit.currentSubState
-      )
-    ) {
-      newUnit.currentSubState = Object.values(
-        subStateMap[newUnit.currentState]
-      )[0] as SubStateType;
-    }
-
-    return newUnit;
-  });
-
-  project.buildings[0].units = newUnits;
-
-  return project;
-}
-
-export async function saveUser(userToSave: UserData): Promise<string | null> {
-  return saveUserImp(userToSave);
-}
-
-export const saveProject = async (
-  projectToSave: Project
-): Promise<string | null> => {
-  if (!isHavingInvalidUnitStatus(projectToSave)) {
-    return saveProjectImp(projectToSave);
-  }
-
-  const newProject = fillUnitStatusWithValid(projectToSave);
-
-  return saveProjectImp(newProject);
-};
 
 export const getUserDataById = async (
   userId: string
 ): Promise<UserData | null> => {
   return getUserDataByIdImp(userId);
 };
+
+export async function saveUser(userToSave: UserData): Promise<string | null> {
+  return saveUserImp(userToSave);
+}
 
 export const getAllUsers = async (): Promise<UserData[] | null> => {
   return getAllUsersImp();
@@ -128,201 +57,43 @@ export const deleteTeam = async (name: string): Promise<boolean> => {
   return deleteTeamImp(name);
 };
 
-export const getProjectById = async (
-  projectId: string
-): Promise<Project | null> => {
-  const project = await getProjectByIdImp(projectId);
-
-  if (!project) {
-    return null;
-  }
-
-  if (!isHavingInvalidUnitStatus(project)) {
-    return project;
-  }
-
-  const newProject = fillUnitStatusWithValid(project);
-
-  const result = await saveProject(newProject);
-
-  if (result) {
-    return newProject;
-  }
-
-  return null;
-};
-
-export const getAllProjects = async (
-  limits?: number
-): Promise<Project[] | null> => {
-  return getAllProjectsImp(limits);
-};
-
-export const deleteProject = async (projectId: string): Promise<boolean> => {
-  return deleteProjectImp(projectId);
-};
-
-export const getUnitById = async (
-  projectId: string,
-  buildingId: number,
-  unitId: string
-): Promise<{
-  buildingModelPath: string | null;
-  projectName: string | null;
-  unit: Unit;
-} | null> => {
-  const project = await getProjectById(projectId);
-
-  if (!project) {
-    return null;
-  }
-
-  const building = project.buildings.find((item) => item.id === buildingId);
-
-  if (!building) {
-    return null;
-  }
-
-  const unit = building.units.find((item) => item.id === unitId);
-
-  if (!unit) {
-    return null;
-  }
-
-  return {
-    buildingModelPath: building.modelPath,
-    projectName: project.name,
-    unit,
-  };
-};
-
-export const saveUnit = async (
-  projectId: string,
-  buildingId: number,
-  unitToSave: Unit
-): Promise<string | null> => {
-  const project = await getProjectById(projectId);
-
-  if (!project) {
-    return null;
-  }
-
-  const building = project.buildings.find((item) => item.id === buildingId);
-
-  if (!building) {
-    return null;
-  }
-
-  const newProject = {
-    ...project,
-    buildings: project.buildings.map((buildingItem) => {
-      if (buildingItem.id !== buildingId) {
-        return building;
-      }
-
-      const unit = building.units.find((item) => item.id === unitToSave.id);
-
-      if (unit) {
-        return {
-          ...building,
-          units: building.units.map((unitItem) => {
-            if (unitItem.id !== unitToSave.id) {
-              return unitItem;
-            }
-
-            return unitToSave;
-          }),
-        };
-      }
-
-      return {
-        ...building,
-        units: [...building.units, unitToSave],
-      };
-    }),
-  };
-
-  const savedProjectId = await saveProject(newProject);
-
-  if (!savedProjectId) {
-    return null;
-  }
-
-  return unitToSave.id;
-};
-
-export const deleteUnitById = async (
-  projectId: string,
-  buildingId: number,
-  unitId: string
-): Promise<boolean> => {
-  const project = await getProjectById(projectId);
-
-  if (!project) {
-    return false;
-  }
-
-  const building = project.buildings.find((item) => item.id === buildingId);
-
-  if (!building) {
-    return false;
-  }
-
-  const newProject = {
-    ...project,
-    buildings: project.buildings.map((buildingItem) => {
-      if (buildingItem.id !== buildingId) {
-        return building;
-      }
-
-      return {
-        ...building,
-        units: building.units.filter((unit) => unit.id !== unitId),
-      };
-    }),
-  };
-
-  const savedProjectId = await saveProject(newProject);
-
-  if (!savedProjectId) {
-    return false;
-  }
-
-  return true;
-};
-
 export const getInspectionById = async (
   projectId: string,
+  unitId: string,
   inspectionId: string
 ): Promise<Inspection | null> => {
-  return getInspectionByIdImp(projectId, inspectionId);
+  return getInspectionByIdImp(projectId, unitId, inspectionId);
 };
 
 export const saveInspection = async (
   projectId: string,
+  unitId: string,
   inspectionToSave: Inspection
 ): Promise<string | null> => {
-  return saveInspectionImp(projectId, inspectionToSave);
+  return saveInspectionImp(projectId, unitId, inspectionToSave);
+};
+
+export const saveInspections = async (
+  projectId: string,
+  unitId: string,
+  inspections: Inspection[]
+): Promise<boolean> => {
+  return saveInspectionsImp(projectId, unitId, inspections);
 };
 
 export const deleteInspection = async (
   projectId: string,
+  unitId: string,
   inspectionId: string
 ): Promise<boolean> => {
-  return deleteInspectionImp(projectId, inspectionId);
+  return deleteInspectionImp(projectId, unitId, inspectionId);
 };
 
 export const getInspectionsByUnitId = async (
   projectId: string,
   unitId: string
-): Promise<Inspection | null> => {
-  const inspections = await getInspectionsByUnitIdImp(projectId, unitId);
-
-  if (inspections.length > 0) {
-    return inspections[0];
-  }
-
-  return null;
+): Promise<Inspection[]> => {
+  return getInspectionsByUnitIdImp(projectId, unitId);
 };
 
 export const deleteInspectionsByUnitId = async (
@@ -330,6 +101,66 @@ export const deleteInspectionsByUnitId = async (
   unitId: string
 ): Promise<boolean> => {
   return deleteInspectionsByUnitIdImp(projectId, unitId);
+};
+
+export const getUnitById = async (
+  projectId: string,
+  unitId: string
+): Promise<Unit | null> => {
+  return getUnitByIdImp(projectId, unitId);
+};
+
+export const saveUnit = async (
+  projectId: string,
+  unitToSave: Unit
+): Promise<string | null> => {
+  return saveUnitImp(projectId, unitToSave);
+};
+
+export const saveUnits = async (
+  projectId: string,
+  units: Unit[]
+): Promise<boolean> => {
+  return saveUnitsImp(projectId, units);
+};
+
+export const deleteUnit = async (
+  projectId: string,
+  unitId: string
+): Promise<boolean> => {
+  return deleteUnitImp(projectId, unitId);
+};
+
+export const getUnitsByProjectId = async (
+  projectId: string
+): Promise<Unit[]> => {
+  return getUnitsByProjectIdImp(projectId);
+};
+
+export const deleteUnitsByProjectId = async (
+  projectId: string
+): Promise<boolean> => {
+  return deleteUnitsByProjectIdImp(projectId);
+};
+
+export const saveProject = async (
+  projectToSave: Project
+): Promise<string | null> => {
+  return saveProjectImp(projectToSave);
+};
+
+export const getProjectById = async (
+  projectId: string
+): Promise<Project | null> => {
+  return getProjectByIdImp(projectId);
+};
+
+export const getProjects = async (): Promise<Project[]> => {
+  return getProjectsImp();
+};
+
+export const deleteProject = async (projectId: string): Promise<boolean> => {
+  return deleteProjectImp(projectId);
 };
 
 export const uploadGlbFile = (
