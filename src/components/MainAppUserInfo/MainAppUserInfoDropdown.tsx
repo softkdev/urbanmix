@@ -1,20 +1,37 @@
-import { Popper } from '@mui/material';
+import { useState, MouseEvent } from 'react';
+import { ButtonBase, Popper, Paper } from '@mui/material';
+
+import AppIcon from '@/components/shared/AppIcon/AppIcon';
+import MainAppUserInfo from './MainAppUserInfo';
 
 export function MainAppUserInfoDropdown() {
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
+    setAnchorEl(anchorEl ? null : event.currentTarget);
+  };
+
+  const open = Boolean(anchorEl);
+
   return (
     <>
-      <div className="flex h-36 w-[62px] justify-end rounded-lg border-white border-opacity-5 bg-black p-4">
-        <div className="flex h-full flex-grow items-center justify-center">
-          <img src={arrowDownIconSrc} alt="arrow" width={10} />
+      <ButtonBase
+        onClick={handleClick}
+        className="h-36 gap-8 rounded-lg border-white border-opacity-5 px-8 py-4"
+        sx={{
+          background: `linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.02) 100%), #0A0E15 !important`,
+        }}
+        disableRipple
+      >
+        <AppIcon name="arrowDown" width={10} />
+        <div className="rounded bg-purple-400">
+          <AppIcon name="avatar" width={29} />
         </div>
-        <div className="bg-prounded-sm rounded bg-purple-400">
-          <img src={avatarIconSrc} color="white" alt="avatar" width={29} />
-        </div>
-      </div>
-      <Popper id={id} open={open} anchorEl={anchorEl}>
-        <Box sx={{ border: 1, p: 1, bgcolor: 'background.paper' }}>
-          The content of the Popper.
-        </Box>
+      </ButtonBase>
+      <Popper open={open} anchorEl={anchorEl}>
+        <Paper variant="outlined">
+          <MainAppUserInfo />
+        </Paper>
       </Popper>
     </>
   );

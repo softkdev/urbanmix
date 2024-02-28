@@ -1,12 +1,15 @@
 import { Stack, Typography } from '@mui/material';
+import dayjs from 'dayjs';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import { SearchInput } from '@/components/shared/Inputs/SearchInput';
 
-import MainAppUserInfo from '@/components/MainAppUserInfo/MainAppUserInfo';
+import { MainAppUserInfoDropdown } from '@/components/MainAppUserInfo/MainAppUserInfoDropdown';
 import { MainAppLogo } from '@/components/MainAppLogo/MainAppLogo';
 
 export function MainAppHeader() {
+  const today = dayjs().locale('en').format('DD MMM YYYY');
+
   return (
     <Stack
       direction="row"
@@ -25,13 +28,13 @@ export function MainAppHeader() {
         <Stack direction="row" alignItems="center" gap="8px">
           <AppIcon name="calendar" width={17} />
           <Typography variant="caption" className="text-white text-opacity-60">
-            14 Feb 2024
+            {today}
           </Typography>
         </Stack>
 
         <SearchInput placeholder="Search for projects, units, teams" />
 
-        <MainAppUserInfo />
+        <MainAppUserInfoDropdown />
       </Stack>
     </Stack>
   );
