@@ -264,32 +264,6 @@ const theme = createTheme({
       },
     },
 
-    MuiInputBase: {
-      styleOverrides: {
-        root: {
-          display: 'flex',
-          alignItems: 'center',
-          gap: 16,
-          borderRadius: 8,
-          lineHeight: 36,
-          height: 36,
-          padding: 12,
-
-          '& input, & input::placeholder': {
-            fontSize: '14px',
-            lineHeight: '20px',
-            color: 'white',
-            opacity: 0.2,
-            fontWeight: 400,
-          },
-
-          '& input': {
-            opacity: 0.6,
-          },
-        },
-      },
-    },
-
     /* ---------- TYPOGRAPHY COMPONENT ---------- */
     MuiTypography: {
       defaultProps: {
@@ -314,8 +288,6 @@ const theme = createTheme({
         },
 
         root: {
-          background:
-            'linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.05) 100%), #0A0E15',
           borderRadius: '10px',
 
           '&.MuiPopover-paper': {

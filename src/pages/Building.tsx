@@ -547,9 +547,9 @@ const Building = () => {
   const subStateList = Object.values(subStateMap[currentState]);
 
   return (
-    <div className="relative -mt-[80px] flex h-full w-full flex-col items-center justify-center border-red-500">
+    <div className="relative flex h-full w-full flex-col items-center justify-center border-red-500">
       <div
-        className={`absolute mt-[140px] flex h-full min-w-[500px] items-center justify-start ${containerClasses}`}
+        className={`absolute flex h-full min-w-[500px] items-center justify-start ${containerClasses}`}
       >
         <Suspense fallback={<Loader title="Rendering building..." center />}>
           {project && project.buildings.length > 0 ? (
