@@ -45,6 +45,8 @@ export type Inspection = {
 
 export type Unit = {
   id: string;
+  projectId: string;
+  buildingId: number;
   name: string | null;
   line: string;
   type: string;

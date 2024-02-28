@@ -1,5 +1,5 @@
 import { FirebaseApp, initializeApp } from 'firebase/app';
-import { query, orderBy, limit } from 'firebase/firestore';
+import { query, where, orderBy, limit } from 'firebase/firestore';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import {
   getFirebaseCollectionRef,
@@ -212,6 +212,15 @@ export async function getUnitsByProjectIdImp(
   projectId: string
 ): Promise<Unit[]> {
   return getFirebaseDocuments(query(getDatabase().units(projectId)));
+}
+
+export async function getUnitsByBuildingIdImp(
+  projectId: string,
+  buildingId: number
+): Promise<Unit[]> {
+  return getFirebaseDocuments(
+    query(getDatabase().units(projectId), where('buildingId', '==', buildingId))
+  );
 }
 
 export async function saveUnitImp(

@@ -18,6 +18,7 @@ import {
   deleteTeamImp,
   getUnitByIdImp,
   getUnitsByProjectIdImp,
+  getUnitsByBuildingIdImp,
   saveUnitImp,
   deleteUnitImp,
   deleteUnitsByProjectIdImp,
@@ -135,6 +136,13 @@ export const getUnitsByProjectId = async (
   projectId: string
 ): Promise<Unit[]> => {
   return getUnitsByProjectIdImp(projectId);
+};
+
+export const getUnitsByBuildingId = async (
+  projectId: string,
+  buildingId: number
+): Promise<Unit[]> => {
+  return getUnitsByBuildingIdImp(projectId, buildingId);
 };
 
 export const deleteUnitsByProjectId = async (
