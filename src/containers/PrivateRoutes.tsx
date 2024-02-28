@@ -4,7 +4,7 @@ import { isMobile } from 'react-device-detect';
 import { Loader } from '@/components/Loader/Loader';
 
 import { useAuth } from '@/shared/context/AuthProvider';
-import PrivateLayout from '@/layouts/PrivateLayout';
+import { PrivateLayout } from '@/layouts/PrivateLayout';
 
 const PrivateRoutes = () => {
   const { user } = useAuth();

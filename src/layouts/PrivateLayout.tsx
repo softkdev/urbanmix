@@ -1,6 +1,5 @@
 import {
-  FC,
-  PropsWithChildren,
+  ReactNode,
   useContext,
   useMemo,
   useRef,
@@ -9,16 +8,22 @@ import {
   useCallback,
 } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Stack } from '@mui/material';
 
 import { MainAppHeader } from '@/components/MainAppHeader/MainAppHeader';
+import { MainAppSidebar } from '@/components/MainAppSidebar/MainAppSidebar';
+
 import LeaseLifecycleBar from '@/components/LeaseLifecycleBar/LeaseLifecycleBar';
-import MainAppFooter from '@/components/MainAppFooter/MainAppFooter';
 
 import { useUIContext } from '@/shared/context/UIContextProvider';
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { LeaseLifecycle } from '@/shared/enums';
 
-const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
+export type PrivateLayoutProps = {
+  children?: ReactNode;
+};
+
+export function PrivateLayout({ children }: PrivateLayoutProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { leaseLifecycle } = useUIContext();
   const { inspectMode, setInspectMode } = useContext(AppContextProvider);
@@ -108,20 +113,22 @@ const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
     : 'top-1/2 -translate-y-[65%]';
 
   return (
-    <div className="bg-gray-950 flex h-screen w-screen flex-col overflow-hidden ">
+    <Stack className="h-screen w-screen overflow-hidden bg-gray-950">
       <MainAppHeader />
 
-      <div ref={ref} className={`fixed left-30  z-50 ${sidebarClasses}`}>
-        {component}
-      </div>
+      <Stack direction="row" className="w-full flex-1">
+        <MainAppSidebar />
 
-      <div className="flex-1 overflow-auto border-l-[25px] border-tuna pt-20">
-        {children}
-      </div>
+        <div className="relative h-full flex-1 overflow-auto">
+          <div ref={ref} className={`absolute left-30 z-50 ${sidebarClasses}`}>
+            {component}
+          </div>
 
-      <MainAppFooter />
-    </div>
+          {children}
+        </div>
+      </Stack>
+    </Stack>
   );
-};
+}
 
 export default PrivateLayout;
