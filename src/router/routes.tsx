@@ -10,6 +10,7 @@ import UnitPage from '@/pages/Unit';
 
 import BlockMobileUsagePage from '@/pages/BlockMobileUsage';
 import NotFoundPage from '@/pages/NotFound';
+import UIStuffPage from '@/pages/UIStuff';
 
 import Login from '@/containers/Auth/Login/Login';
 import Register from '@/containers/Auth/Register/Register';
@@ -60,6 +61,10 @@ const publicRoutes: RouteObject[] = [
     errorElement: <NotFoundPage />,
 
     children: [
+      {
+        path: 'uistuff',
+        element: <UIStuffPage />,
+      },
       {
         path: 'welcome',
         element: <WelcomePage />,

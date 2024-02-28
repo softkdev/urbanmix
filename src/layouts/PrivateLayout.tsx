@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-import MainAppHeader from '@/components/MainAppHeader/MainAppHeader';
+import { MainAppHeader } from '@/components/MainAppHeader/MainAppHeader';
 import LeaseLifecycleBar from '@/components/LeaseLifecycleBar/LeaseLifecycleBar';
 import MainAppFooter from '@/components/MainAppFooter/MainAppFooter';
 
@@ -108,14 +108,14 @@ const PrivateLayout: FC<PropsWithChildren> = ({ children }) => {
     : 'top-1/2 -translate-y-[65%]';
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden">
+    <div className="bg-gray-950 flex h-screen w-screen flex-col overflow-hidden ">
       <MainAppHeader />
 
       <div ref={ref} className={`fixed left-30  z-50 ${sidebarClasses}`}>
         {component}
       </div>
 
-      <div className="flex-1 overflow-auto border-l-[25px] border-tuna bg-black pt-20">
+      <div className="flex-1 overflow-auto border-l-[25px] border-tuna pt-20">
         {children}
       </div>
 

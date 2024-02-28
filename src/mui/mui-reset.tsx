@@ -229,7 +229,7 @@ const theme = createTheme({
             lineHeight: '16px',
             backgroundColor: colors.white,
             borderRadius: '4px',
-            color: colors['info-400'],
+            color: 'white',
           },
 
           '.MuiSelect-select': {
@@ -259,6 +259,32 @@ const theme = createTheme({
           },
           '&:hover .MuiInputBase-root:not(.Mui-focused) fieldset': {
             borderColor: `${colors.white} !important`,
+          },
+        },
+      },
+    },
+
+    MuiInputBase: {
+      styleOverrides: {
+        root: {
+          display: 'flex',
+          alignItems: 'center',
+          gap: 16,
+          borderRadius: 8,
+          lineHeight: 36,
+          height: 36,
+          padding: 12,
+
+          '& input, & input::placeholder': {
+            fontSize: '14px',
+            lineHeight: '20px',
+            color: 'white',
+            opacity: 0.2,
+            fontWeight: 400,
+          },
+
+          '& input': {
+            opacity: 0.6,
           },
         },
       },
