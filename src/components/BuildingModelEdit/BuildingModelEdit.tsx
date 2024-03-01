@@ -55,12 +55,14 @@ export type Parameters = {
 };
 
 type BuildingModelEditProps = {
+  projectId: string;
   building: Building;
   units: Unit[];
   onChangeParameters(parameters: Parameters): void;
 };
 
 export default function BuildingModelEdit({
+  projectId,
   building,
   units,
   onChangeParameters,
@@ -229,31 +231,32 @@ export default function BuildingModelEdit({
     [initialized, tabValue]
   );
 
-  const handleBulkUnitInserting = (
-    bulk: { unitId: string; unitName: string; meshId: string }[]
-  ) => {
-    const newUnits: Unit[] = [];
-    bulk.forEach((data) => {
-      const newUnit = getFakeUnit(data.unitId, null, 1);
+  const handleBulkUnitInserting = useCallback(
+    (bulk: { unitId: string; unitName: string; meshId: string }[]) => {
+      const newUnits: Unit[] = [];
+      bulk.forEach((data) => {
+        const newUnit = getFakeUnit(data.unitId, null, projectId, 1);
 
-      newUnit.name = data.unitName;
-      newUnit.meshId = data.meshId;
+        newUnit.name = data.unitName;
+        newUnit.meshId = data.meshId;
 
-      unitIdsMapRef.current[newUnit.id] = newUnit.meshId;
+        unitIdsMapRef.current[newUnit.id] = newUnit.meshId;
 
-      newUnits.push(newUnit);
-    });
+        newUnits.push(newUnit);
+      });
 
-    setParameters((prev) => ({
-      ...prev,
-      units: [
-        ...newUnits,
-        ...prev.units.filter(
-          (unit) => !newUnits.find((item) => item.id === unit.id)
-        ),
-      ],
-    }));
-  };
+      setParameters((prev) => ({
+        ...prev,
+        units: [
+          ...newUnits,
+          ...prev.units.filter(
+            (unit) => !newUnits.find((item) => item.id === unit.id)
+          ),
+        ],
+      }));
+    },
+    [projectId]
+  );
 
   const handleCloseModal = () => {
     setOpenModal(false);
@@ -319,7 +322,7 @@ export default function BuildingModelEdit({
         }
       };
     },
-    [createLoading, showAlert]
+    [createLoading, handleBulkUnitInserting, showAlert]
   );
 
   const handleSave = () => {
@@ -574,7 +577,7 @@ export default function BuildingModelEdit({
   };
 
   const handleAddMore = () => {
-    const newUnit = getFakeUnit('new_unit_id', null, 1);
+    const newUnit = getFakeUnit('new_unit_id', null, projectId, 1);
 
     unitIdsMapRef.current[newUnit.id] = newUnit.meshId;
 

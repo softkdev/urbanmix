@@ -35,7 +35,7 @@ export function ConditionReportModalHeader({
             <Typography variant="caption3" className="font-semibold text-white">
               Overall Condition
             </Typography>
-            <ConditionStatistics items={inspection.conditionReport} />
+            <ConditionStatistics items={inspection.conditionReport || []} />
           </Stack>
         </Stack>
       </Stack>

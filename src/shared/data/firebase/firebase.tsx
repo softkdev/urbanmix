@@ -54,13 +54,12 @@ function getDatabase() {
     user: (id: string) => getFirebaseDocumentRef<UserData>(`users/${id}`),
     teams: getFirebaseCollectionRef<Team>('teams'),
     team: (id: string) => getFirebaseDocumentRef<Team>(`teams/${id}`),
-    projects: getFirebaseCollectionRef<Project>('projects_v2'),
-    project: (id: string) =>
-      getFirebaseDocumentRef<Project>(`projects_v2/${id}`),
+    projects: getFirebaseCollectionRef<Project>('projects'),
+    project: (id: string) => getFirebaseDocumentRef<Project>(`projects/${id}`),
     units: (projectId: string) =>
-      getFirebaseCollectionRef<Unit>(`projects_v2/${projectId}/units`),
+      getFirebaseCollectionRef<Unit>(`projects/${projectId}/units`),
     unit: (projectId: string, unitId: string) =>
-      getFirebaseDocumentRef<Unit>(`projects_v2/${projectId}/units/${unitId}`),
+      getFirebaseDocumentRef<Unit>(`projects/${projectId}/units/${unitId}`),
     inspections: (projectId: string, unitId: string) =>
       getFirebaseCollectionRef<Inspection>(
         `projects/${projectId}/units/${unitId}/inspections`

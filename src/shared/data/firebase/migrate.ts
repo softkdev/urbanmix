@@ -10,11 +10,14 @@ import {
   saveUnits as saveUnitsV2,
 } from '@/shared/data/data_connector';
 
-import { Building } from '@/shared/interfaces/ProjectV1';
-import { Project as ProjectV2, Unit } from '@/shared/interfaces/Project';
+import { Building, Unit } from '@/shared/interfaces/ProjectV1';
+import {
+  Project as ProjectV2,
+  Unit as UnitV2,
+} from '@/shared/interfaces/Project';
 
 const getUnitCntByTypes = (
-  units: Unit[],
+  units: UnitV2[],
   filter: LeaseLifecycle
 ): Record<string, number> => {
   const types: Record<string, number> = {};
@@ -89,8 +92,10 @@ export const migrateDBToV2 = async () => {
 
   for (let i = 0; i < projects?.length; i += 1) {
     const project = projects[i];
-    const tmpUnits: Unit[] = project.buildings[0].units.map((unit) => ({
+    const tmpUnits: UnitV2[] = project.buildings[0].units.map((unit) => ({
       ...unit,
+      projectId: project.id,
+      buildingId: 0,
       inspections: undefined,
     }));
 
@@ -137,7 +142,14 @@ export const migrateDBToV2 = async () => {
 
       console.time('started: inspection data');
       // eslint-disable-next-line no-await-in-loop
-      await saveInspectionsV2(project.id, unit.id, inspections);
+      await saveInspectionsV2(
+        project.id,
+        unit.id,
+        inspections.map((inspection) => ({
+          ...inspection,
+          conditionReport: inspection.conditionReport || [],
+        }))
+      );
       console.timeEnd('started: inspection data');
     }
   }

@@ -116,7 +116,7 @@ export function ConditionReportModal({
   const conditionReportsByRoomType = useMemo(() => {
     const conditionMap: Record<string, ConditionReportItem[]> = {};
 
-    inspection?.conditionReport.forEach((report) => {
+    inspection?.conditionReport?.forEach((report) => {
       const arr = conditionMap[report.roomType];
 
       if (arr) {
@@ -169,7 +169,7 @@ export function ConditionReportModal({
           <ConditionReportAccordion
             key={reports.roomType}
             roomType={reports.roomType}
-            conditionReports={reports.conditionReport}
+            conditionReports={reports.conditionReport || []}
           />
         ))}
       </Stack>
