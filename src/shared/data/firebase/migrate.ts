@@ -1,7 +1,13 @@
+import { v4 as uuidv4 } from 'uuid';
+
 import { LeaseLifecycle } from '@/shared/enums';
 
-import { getInspectionsByUnitIdImp } from '@/shared/data/firebase/firebase';
-import { getAllProjects } from '@/shared/data/data_connectorV1';
+import { getInspectionsByUnitIdImp } from '@/shared/data/firebase/firebaseV1';
+import {
+  deleteProject,
+  getAllProjects,
+  deleteInspectionsByUnitId,
+} from '@/shared/data/data_connectorV1';
 import {
   getProjects as getProjectsV2,
   getUnitsByProjectId as getUnitsByProjectIdV2,
@@ -92,10 +98,19 @@ export const migrateDBToV2 = async () => {
 
   for (let i = 0; i < projects?.length; i += 1) {
     const project = projects[i];
+
+    const newProjectId = uuidv4();
+
     const tmpUnits: UnitV2[] = project.buildings[0].units.map((unit) => ({
       ...unit,
-      projectId: project.id,
-      buildingId: 0,
+      projectId: newProjectId,
+      buildingId: project.buildings[0].id,
+      affordable:
+        // eslint-disable-next-line no-unneeded-ternary
+        unit.affordable === true ||
+        (unit.affordable as unknown as string) === 'Affordable'
+          ? true
+          : false,
       inspections: undefined,
     }));
 
@@ -107,6 +122,7 @@ export const migrateDBToV2 = async () => {
 
     const newProject: ProjectV2 = {
       ...project,
+      id: newProjectId,
       buildings: [
         {
           ...tmpbuilding,
@@ -131,7 +147,7 @@ export const migrateDBToV2 = async () => {
 
     console.time('started : unit data');
     // eslint-disable-next-line no-await-in-loop
-    await saveUnitsV2(project.id, tmpUnits);
+    await saveUnitsV2(newProjectId, tmpUnits);
     console.timeEnd('started : unit data');
 
     for (let j = 0; j < tmpUnits.length; j += 1) {
@@ -143,15 +159,22 @@ export const migrateDBToV2 = async () => {
       console.time('started: inspection data');
       // eslint-disable-next-line no-await-in-loop
       await saveInspectionsV2(
-        project.id,
+        newProjectId,
         unit.id,
         inspections.map((inspection) => ({
           ...inspection,
+          buildingId: project.buildings[0].id,
           conditionReport: inspection.conditionReport || [],
         }))
       );
       console.timeEnd('started: inspection data');
+
+      // eslint-disable-next-line no-await-in-loop
+      await deleteInspectionsByUnitId(project.id, unit.id);
     }
+
+    // eslint-disable-next-line no-await-in-loop
+    await deleteProject(project.id);
   }
 
   await initializeUnitSummaries();
