@@ -41,7 +41,7 @@ export function ConditionReportAccordion({
           {roomType}
         </Typography>
 
-        <ConditionStatistics items={conditionReports} />
+        <ConditionStatistics items={conditionReports || []} />
       </AccordionSummary>
       <AccordionDetails className="p-0 pt-[5px]">
         <Stack gap="5px">
@@ -64,7 +64,7 @@ export function ConditionReportAccordion({
           {conditionReports.map((conditionReport) => (
             <ConditionReportItemAccordion
               key={conditionReport.name}
-              conditionReport={conditionReport}
+              conditionReport={conditionReport || []}
             />
           ))}
         </Stack>

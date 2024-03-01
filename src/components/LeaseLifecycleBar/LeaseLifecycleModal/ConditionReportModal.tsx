@@ -48,7 +48,11 @@ export function ConditionReportModal({
 
     getInspectionsByUnitId(projectId, unitId).then((value) => {
       loader.stopLoading();
-      setInspection(value);
+      if (value.length > 0) {
+        setInspection(value[0]);
+      } else {
+        setInspection(null);
+      }
     });
   }, [unitId, createLoading, projectId]);
 
@@ -69,7 +73,11 @@ export function ConditionReportModal({
 
       loader.startLoading({ title: 'Saving Inspection...' });
 
-      const saveInspectionId = await saveInspection(projectId, newInspection);
+      const saveInspectionId = await saveInspection(
+        projectId,
+        unitId,
+        newInspection
+      );
 
       loader.stopLoading();
 
@@ -108,7 +116,7 @@ export function ConditionReportModal({
   const conditionReportsByRoomType = useMemo(() => {
     const conditionMap: Record<string, ConditionReportItem[]> = {};
 
-    inspection?.conditionReport.forEach((report) => {
+    inspection?.conditionReport?.forEach((report) => {
       const arr = conditionMap[report.roomType];
 
       if (arr) {
@@ -161,7 +169,7 @@ export function ConditionReportModal({
           <ConditionReportAccordion
             key={reports.roomType}
             roomType={reports.roomType}
-            conditionReports={reports.conditionReport}
+            conditionReports={reports.conditionReport || []}
           />
         ))}
       </Stack>

@@ -6,7 +6,7 @@ import AddIcon from '@mui/icons-material/Add';
 import {
   getAllTeams,
   getAllUsers,
-  getAllProjects,
+  getProjects,
   saveTeam,
 } from '@/shared/data/data_connector';
 import { Project, Team, TeamUser } from '@/shared/interfaces/Project';
@@ -87,7 +87,7 @@ export function TeamsModal({ open, onClose }: TeamModalProps) {
     const loader = createLoading();
     loader.startLoading({ title: 'Loading Projects...' });
 
-    getAllProjects().then((value) => {
+    getProjects().then((value) => {
       loader.stopLoading();
 
       if (value === null) {

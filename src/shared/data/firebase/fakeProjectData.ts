@@ -136,6 +136,7 @@ export function generateFakeInspections(
 export function getFakeUnit(
   unitId: string,
   meshId: string | null,
+  projectId: string,
   buildingId: number
 ): Unit {
   const states = Object.values(LeaseLifecycle);
@@ -156,6 +157,8 @@ export function getFakeUnit(
 
   return {
     id: unitId,
+    projectId,
+    buildingId,
     name: null,
     line: 'Unit Line',
     type: ['A', 'B', 'C', 'D', 'E', 'F'][Math.floor(Math.random() * 6)],
@@ -190,8 +193,6 @@ export function getFakeUnit(
 
     renewalNotices: [],
     renewalAccepted: Math.random() > 0.5,
-
-    inspections: generateFakeInspections(unitId, buildingId, 5),
 
     turnoverGCId: 'turnoverGCId',
     turnoverSignOffDate: null,
@@ -230,21 +231,25 @@ export function getFakeUnit(
   };
 }
 
-function generateFakeUnits(buildingId: number): Unit[] {
+function generateFakeUnits(projectId: string, buildingId: number): Unit[] {
   const FakeData: Unit[] = [];
 
   for (let i = 0; i < mockMeshIds.length; i += 1) {
-    FakeData.push(getFakeUnit(`unitId_${i}`, mockMeshIds[i], buildingId));
+    FakeData.push(
+      getFakeUnit(`unitId_${i}`, mockMeshIds[i], projectId, buildingId)
+    );
   }
 
   return FakeData;
 }
 
-function getFakeBuilding(): Building {
+function getFakeBuilding(projectId: string): Building {
   // const modelPath =
   //   'https://firebasestorage.googleapis.com/v0/b/urbanmix-dev.appspot.com/o/projects%2F5bf16a9b-c56c-4f1b-84e2-c62ea03dcb85%2F1%2Fmodel%2F2023-12-30-19-59-42363607_green_house.glb?alt=media&token=a53ee26f-0d33-405e-b493-40c86fd4d183';
   const modelPath =
     'https://firebasestorage.googleapis.com/v0/b/urbanmix-bruno-app.appspot.com/o/projects%2F004bb518-66fc-4a38-a102-6e82ff4e6a1b%2F1%2Fmodel%2F2023-12-27-09-47-78390930_green_house%20(1).glb?alt=media&token=20b30d34-72b4-4aba-891c-fffecbbdde56';
+
+  generateFakeUnits(projectId, 1);
 
   return {
     id: 1,
@@ -260,19 +265,28 @@ function getFakeBuilding(): Building {
         polarAngle: 0,
       },
     },
-    units: generateFakeUnits(1),
+    unitSummary: {
+      unitCnt: {
+        [LeaseLifecycle.NOTICE]: {},
+        [LeaseLifecycle.INSPECT]: {},
+        [LeaseLifecycle.TURNOVER]: {},
+        [LeaseLifecycle.LEASE]: {},
+        [LeaseLifecycle.DONE]: {},
+      },
+    },
     floors: 10,
   };
 }
 
 function getFakeProject(): Project {
+  const projectId = uuidv4();
   return {
-    id: uuidv4(),
+    id: projectId,
     name: faker.commerce.productName(),
     clientName: 'Client Name',
     address: faker.location.streetAddress(),
     coverImagePath: null,
-    buildings: [getFakeBuilding()],
+    buildings: [getFakeBuilding(projectId)],
   };
 }
 
