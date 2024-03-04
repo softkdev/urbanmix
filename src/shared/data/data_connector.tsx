@@ -24,9 +24,12 @@ import {
   deleteUnitsByProjectIdImp,
   saveUnitsImp,
   saveInspectionsImp,
+  getMigrationVersionImp,
+  saveMigrationVersionImp,
 } from '@/shared/data/firebase/firebase';
 
 import { Project, Unit, Inspection, Team } from '@/shared/interfaces/Project';
+import { MigrationVersion } from '@/shared/interfaces/Migration';
 
 export const getUserDataById = async (
   userId: string
@@ -169,6 +172,17 @@ export const getProjects = async (): Promise<Project[]> => {
 
 export const deleteProject = async (projectId: string): Promise<boolean> => {
   return deleteProjectImp(projectId);
+};
+
+export const getMigrationVersion =
+  async (): Promise<MigrationVersion | null> => {
+    return getMigrationVersionImp();
+  };
+
+export const saveMigrationVersion = async (
+  migrationVersionToSave: MigrationVersion
+): Promise<string | null> => {
+  return saveMigrationVersionImp(migrationVersionToSave);
 };
 
 export const uploadGlbFile = (

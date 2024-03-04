@@ -14,6 +14,7 @@ import {
   saveInspections as saveInspectionsV2,
   saveProject as saveProjectV2,
   saveUnits as saveUnitsV2,
+  saveMigrationVersion,
 } from '@/shared/data/data_connector';
 
 import { Building, Unit } from '@/shared/interfaces/ProjectV1';
@@ -48,6 +49,9 @@ export const initializeUnitSummaries = async () => {
     // eslint-disable-next-line no-await-in-loop
     const units = await getUnitsByProjectIdV2(project.id);
 
+    const affordableUnits = units.filter((unit) => unit.affordable);
+    const marketUnits = units.filter((unit) => !unit.affordable);
+
     const newProject: ProjectV2 = {
       ...project,
       buildings: [
@@ -74,6 +78,28 @@ export const initializeUnitSummaries = async () => {
               [LeaseLifecycle.DONE]: getUnitCntByTypes(
                 units,
                 LeaseLifecycle.DONE
+              ),
+            },
+            affordableRent: {
+              units: affordableUnits.length,
+              sumOfAffordableRent: affordableUnits.reduce(
+                (acc, unit) => acc + (unit.actualRent || 0),
+                0
+              ),
+              sumOfSQFT: affordableUnits.reduce(
+                (acc, unit) => acc + (unit.sqft || 0),
+                0
+              ),
+            },
+            marketRent: {
+              units: marketUnits.length,
+              sumOfMarketRent: marketUnits.reduce(
+                (acc, unit) => acc + (unit.actualRent || 0),
+                0
+              ),
+              sumOfSQFT: marketUnits.reduce(
+                (acc, unit) => acc + (unit.sqft || 0),
+                0
               ),
             },
           },
@@ -134,6 +160,16 @@ export const migrateDBToV2 = async () => {
               [LeaseLifecycle.TURNOVER]: {},
               [LeaseLifecycle.DONE]: {},
             },
+            affordableRent: {
+              units: 0,
+              sumOfAffordableRent: 0,
+              sumOfSQFT: 0,
+            },
+            marketRent: {
+              units: 0,
+              sumOfMarketRent: 0,
+              sumOfSQFT: 0,
+            },
           },
         },
       ],
@@ -178,6 +214,11 @@ export const migrateDBToV2 = async () => {
   }
 
   await initializeUnitSummaries();
+
+  await saveMigrationVersion({
+    id: 'migration',
+    version: 2,
+  });
 
   console.log('finish: migration');
 };

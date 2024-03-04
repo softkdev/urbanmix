@@ -5,39 +5,71 @@ export const updateUnitSummaryByUpsertingUnit = (
   oldUnit: Unit | null,
   newUnit: Unit
 ): Project => {
-  const unitCntObj = project.buildings[0].unitSummary.unitCnt;
+  const { unitCnt, affordableRent, marketRent } =
+    project.buildings[0].unitSummary;
 
   if (oldUnit) {
-    if (
-      oldUnit.currentState === newUnit.currentState &&
-      oldUnit.type === newUnit.type
-    ) {
-      return project;
-    }
-
-    if (unitCntObj[oldUnit.currentState]) {
-      if (unitCntObj[oldUnit.currentState][oldUnit.type]) {
-        unitCntObj[oldUnit.currentState][oldUnit.type] -= 1;
+    if (unitCnt[oldUnit.currentState]) {
+      if (unitCnt[oldUnit.currentState][oldUnit.type]) {
+        unitCnt[oldUnit.currentState][oldUnit.type] -= 1;
       } else {
-        unitCntObj[oldUnit.currentState][oldUnit.type] = 0;
+        unitCnt[oldUnit.currentState][oldUnit.type] = 0;
       }
     } else {
-      unitCntObj[oldUnit.currentState] = {
+      unitCnt[oldUnit.currentState] = {
         [oldUnit.type]: 0,
       };
     }
+
+    if (oldUnit.affordable) {
+      affordableRent.units = affordableRent.units
+        ? affordableRent.units - 1
+        : 0;
+      affordableRent.sumOfAffordableRent = affordableRent.sumOfAffordableRent
+        ? affordableRent.sumOfAffordableRent - (oldUnit.actualRent || 0)
+        : 0;
+      affordableRent.sumOfSQFT = affordableRent.sumOfSQFT
+        ? affordableRent.sumOfSQFT - (oldUnit.sqft || 0)
+        : 0;
+    } else {
+      marketRent.units = marketRent.units ? marketRent.units - 1 : 0;
+      marketRent.sumOfMarketRent = marketRent.sumOfMarketRent
+        ? marketRent.sumOfMarketRent - (oldUnit.marketRent || 0)
+        : 0;
+      marketRent.sumOfSQFT = marketRent.sumOfSQFT
+        ? marketRent.sumOfSQFT - (oldUnit.sqft || 0)
+        : 0;
+    }
   }
 
-  if (unitCntObj[newUnit.currentState]) {
-    if (unitCntObj[newUnit.currentState][newUnit.type]) {
-      unitCntObj[newUnit.currentState][newUnit.type] += 1;
+  if (unitCnt[newUnit.currentState]) {
+    if (unitCnt[newUnit.currentState][newUnit.type]) {
+      unitCnt[newUnit.currentState][newUnit.type] += 1;
     } else {
-      unitCntObj[newUnit.currentState][newUnit.type] = 1;
+      unitCnt[newUnit.currentState][newUnit.type] = 1;
     }
   } else {
-    unitCntObj[newUnit.currentState] = {
-      [newUnit.type]: 0,
+    unitCnt[newUnit.currentState] = {
+      [newUnit.type]: 1,
     };
+  }
+
+  if (newUnit.affordable) {
+    affordableRent.units = affordableRent.units ? affordableRent.units + 1 : 1;
+    affordableRent.sumOfAffordableRent = affordableRent.sumOfAffordableRent
+      ? affordableRent.sumOfAffordableRent + (newUnit.actualRent || 0)
+      : newUnit.actualRent || 0;
+    affordableRent.sumOfSQFT = affordableRent.sumOfSQFT
+      ? affordableRent.sumOfSQFT + (newUnit.sqft || 0)
+      : newUnit.sqft || 0;
+  } else {
+    marketRent.units = marketRent.units ? marketRent.units + 1 : 1;
+    marketRent.sumOfMarketRent = marketRent.sumOfMarketRent
+      ? marketRent.sumOfMarketRent + (newUnit.marketRent || 0)
+      : newUnit.marketRent || 0;
+    marketRent.sumOfSQFT = marketRent.sumOfSQFT
+      ? marketRent.sumOfSQFT + (newUnit.sqft || 0)
+      : newUnit.sqft || 0;
   }
 
   return project;
@@ -47,18 +79,37 @@ export const updateUnitSummaryByDeletingUnit = (
   project: Project,
   deletedUnit: Unit
 ): Project => {
-  const unitCntObj = project.buildings[0].unitSummary.unitCnt;
+  const { unitCnt, affordableRent, marketRent } =
+    project.buildings[0].unitSummary;
 
-  if (unitCntObj[deletedUnit.currentState]) {
-    if (unitCntObj[deletedUnit.currentState][deletedUnit.type]) {
-      unitCntObj[deletedUnit.currentState][deletedUnit.type] -= 1;
+  if (unitCnt[deletedUnit.currentState]) {
+    if (unitCnt[deletedUnit.currentState][deletedUnit.type]) {
+      unitCnt[deletedUnit.currentState][deletedUnit.type] -= 1;
     } else {
-      unitCntObj[deletedUnit.currentState][deletedUnit.type] = 0;
+      unitCnt[deletedUnit.currentState][deletedUnit.type] = 0;
     }
   } else {
-    unitCntObj[deletedUnit.currentState] = {
+    unitCnt[deletedUnit.currentState] = {
       [deletedUnit.type]: 0,
     };
+  }
+
+  if (deletedUnit.affordable) {
+    affordableRent.units = affordableRent.units ? affordableRent.units - 1 : 0;
+    affordableRent.sumOfAffordableRent = affordableRent.sumOfAffordableRent
+      ? affordableRent.sumOfAffordableRent - (deletedUnit.actualRent || 0)
+      : 0;
+    affordableRent.sumOfSQFT = affordableRent.sumOfSQFT
+      ? affordableRent.sumOfSQFT - (deletedUnit.sqft || 0)
+      : 0;
+  } else {
+    marketRent.units = marketRent.units ? marketRent.units - 1 : 0;
+    marketRent.sumOfMarketRent = marketRent.sumOfMarketRent
+      ? marketRent.sumOfMarketRent - (deletedUnit.marketRent || 0)
+      : 0;
+    marketRent.sumOfSQFT = marketRent.sumOfSQFT
+      ? marketRent.sumOfSQFT - (deletedUnit.sqft || 0)
+      : 0;
   }
 
   return project;
