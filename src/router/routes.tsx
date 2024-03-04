@@ -10,6 +10,7 @@ import UnitPage from '@/pages/Unit';
 
 import BlockMobileUsagePage from '@/pages/BlockMobileUsage';
 import NotFoundPage from '@/pages/NotFound';
+import MigrationPage from '@/pages/Migration';
 
 import Login from '@/containers/Auth/Login/Login';
 import Register from '@/containers/Auth/Register/Register';
@@ -48,6 +49,10 @@ const privateRoutes: RouteObject[] = [
             element: <UnitPage />,
           },
         ],
+      },
+      {
+        path: 'migration',
+        element: <MigrationPage />,
       },
     ],
   },

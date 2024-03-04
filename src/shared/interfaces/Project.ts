@@ -45,6 +45,8 @@ export type Inspection = {
 
 export type Unit = {
   id: string;
+  projectId: string;
+  buildingId: number;
   name: string | null;
   line: string;
   type: string;
@@ -78,8 +80,6 @@ export type Unit = {
   renewalNotices: Date[];
   renewalAccepted: boolean | null;
 
-  inspections: Inspection[];
-
   turnoverGCId: string | null;
   turnoverSignOffDate: Date | null;
   scheduledTurnoverStartDate: Date | null;
@@ -104,6 +104,11 @@ export type Unit = {
   };
 };
 
+// unitCnt[LeaseLifecycle.Notice]['A'] = 10
+export type UnitSummary = {
+  unitCnt: Record<LeaseLifecycle, Record<string, number>>;
+};
+
 export type CameraConfig = {
   target: [number, number, number];
   distance: number;
@@ -120,8 +125,8 @@ export type Building = {
   ['3dData']: {
     cameraConf: CameraConfig;
   };
-  units: Unit[];
   floors: number | null;
+  unitSummary: UnitSummary;
 };
 
 export type Project = {

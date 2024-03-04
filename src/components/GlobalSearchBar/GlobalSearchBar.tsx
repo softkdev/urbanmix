@@ -6,8 +6,8 @@ import SearchIcon from '@mui/icons-material/Search';
 import { matchSorter } from 'match-sorter';
 import parse from 'autosuggest-highlight/parse';
 import match from 'autosuggest-highlight/match';
-import { getAllProjects } from '@/shared/data/data_connector';
-import { Project } from '@/shared/interfaces/Project';
+import { getProjects, getUnitsByProjectId } from '@/shared/data/data_connector';
+import { Project, Unit, Building } from '@/shared/interfaces/Project';
 import { SearchMixTypeItem } from '@/components/GlobalSearchBar/SearchMixTypeItem';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 import ResultRow from './ResultRow';
@@ -16,43 +16,79 @@ const GlobalSearchBar = () => {
   const [list, setList] = useState<SearchMixTypeItem[]>([]);
 
   const mapProjectsToSearchMixType = (
-    projects: Project[]
+    projects: Project[],
+    units: Unit[]
   ): SearchMixTypeItem[] => {
     const searchMixItems: SearchMixTypeItem[] = [];
 
+    const projectMap = new Map<string, Project>();
+    const buildingMap = new Map<string, Building>();
+
     projects.forEach((project) => {
+      projectMap.set(project.id, project);
+
       project.buildings.forEach((building) => {
-        building.units.forEach((unit) => {
-          searchMixItems.push({
-            id: unit.id,
-            project: project.name,
-            projectId: project.id,
-            building: building.name,
-            buildingId: building.id,
-            unit: unit.name || unit.id,
-            unitId: unit.id,
-            br: unit.numBedrooms,
-            baths: unit.numBathrooms,
-            sqft: unit.sqft,
-            leaseEndDate: dayjs(
-              convertPseudoDateToRealDate(unit.leaseEndDate)
-            ).format('MM/DD/YYYY'),
-            marketRent: unit.marketRent,
-            stage: unit.currentState,
-          });
-        });
+        buildingMap.set(
+          JSON.stringify({ projectId: project.id, buildingId: building.id }),
+          building
+        );
       });
     });
+
+    units.forEach((unit) => {
+      const project = projectMap.get(unit.projectId);
+      const building = buildingMap.get(
+        JSON.stringify({
+          projectId: unit.projectId,
+          buildingId: unit.buildingId,
+        })
+      );
+
+      if (!project || !building) {
+        return;
+      }
+
+      searchMixItems.push({
+        id: unit.id,
+        project: project.name,
+        projectId: project.id,
+        building: building.name,
+        buildingId: building.id,
+        unit: unit.name || unit.id,
+        unitId: unit.id,
+        br: unit.numBedrooms,
+        baths: unit.numBathrooms,
+        sqft: unit.sqft,
+        leaseEndDate: dayjs(
+          convertPseudoDateToRealDate(unit.leaseEndDate)
+        ).format('MM/DD/YYYY'),
+        marketRent: unit.marketRent,
+        stage: unit.currentState,
+      });
+    });
+
     return searchMixItems;
   };
 
   useEffect(() => {
     const fetcheData = async () => {
       try {
-        const dataFromDB = await getAllProjects();
-        if (dataFromDB !== null) {
-          const result: SearchMixTypeItem[] =
-            mapProjectsToSearchMixType(dataFromDB);
+        const projects = await getProjects();
+        const units: Unit[] = [];
+
+        const promises = projects.map(async (project) =>
+          getUnitsByProjectId(project.id)
+        );
+
+        await Promise.all(promises).then((values) => {
+          units.push(...values.reduce((acc, item) => [...acc, ...item], []));
+        });
+
+        if (projects !== null) {
+          const result: SearchMixTypeItem[] = mapProjectsToSearchMixType(
+            projects,
+            units
+          );
           setList(result);
         }
       } catch (error) {

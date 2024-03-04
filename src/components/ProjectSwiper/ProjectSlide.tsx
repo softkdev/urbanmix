@@ -31,9 +31,7 @@ const ProjectSlide = ({
   scrollLeft,
   scrollRight,
 }: ProjectSlideProps) => {
-  const unitsStatisticData = useMemo(() => {
-    const types: Record<string, { type: string; points: number }> = {};
-
+  const { unitsStatisticData, totalUnits } = useMemo(() => {
     const statuses = [
       LeaseLifecycle.NOTICE,
       LeaseLifecycle.INSPECT,
@@ -42,38 +40,39 @@ const ProjectSlide = ({
       LeaseLifecycle.DONE,
     ];
 
+    const tempObj = project.buildings[0].unitSummary.unitCnt;
+    const tempTotalUnits = Object.values(tempObj).reduce(
+      (acc, obj) =>
+        acc + Object.values(obj).reduce((acc1, item) => acc1 + item, 0),
+      0
+    );
+
     if (filter) {
-      project.buildings[0].units
-        .filter((item) => item.currentState === filter)
-        .forEach((item) => {
-          const prev = types[item.type || ''];
-
-          if (prev) {
-            prev.points += 1;
-          } else {
-            types[item.type || ''] = {
-              type: item.type || '',
-              points: 1,
-            };
-          }
-        });
-
-      return Object.values(types).map((item) => ({
-        label: `${item.type} type`,
-        type: `${item.type}`,
-        points: item.points,
-        color: filterColors[filter],
-      }));
+      return {
+        unitsStatisticData: Object.entries(tempObj[filter]).map(
+          ([key, value]) => ({
+            label: `${key} type`,
+            type: `${key}`,
+            points: value,
+            color: filterColors[filter],
+          })
+        ),
+        totalUnits: tempTotalUnits,
+      };
     }
 
-    return statuses.map((subStatus) => ({
-      label: `${subStatus}`,
-      type: '',
-      points: project.buildings[0].units.filter(
-        (item) => item.currentState === subStatus
-      ).length,
-      color: filterColors[subStatus],
-    }));
+    return {
+      unitsStatisticData: statuses.map((subStatus) => ({
+        label: `${subStatus}`,
+        type: '',
+        points: Object.values(tempObj[subStatus]).reduce(
+          (acc, item) => acc + item,
+          0
+        ),
+        color: filterColors[subStatus],
+      })),
+      totalUnits: tempTotalUnits,
+    };
   }, [filter, project.buildings]);
 
   return (
@@ -89,7 +88,7 @@ const ProjectSlide = ({
       detailInfo={
         <BuildingInfo
           type={project.buildings[0].type}
-          units={project.buildings[0].units.length}
+          units={totalUnits}
           yearBuilt={project.buildings[0].yearBuilt}
           avgSFUnits={1046}
           buildings={project.buildings.length}
@@ -99,14 +98,14 @@ const ProjectSlide = ({
       circleChartComponent={
         <ProjectDoughnutChart
           label="Units"
-          totalPoints={project.buildings[0].units.length}
+          totalPoints={totalUnits}
           data={unitsStatisticData}
           className="h-[45px] w-[45px]"
         />
       }
       statusList={
         <ProjectStatusList
-          totalPoints={project.buildings[0].units.length}
+          totalPoints={totalUnits}
           statuses={unitsStatisticData}
         />
       }

@@ -146,7 +146,7 @@ export function UnitD3Model({ unit, buildingModelPath }: UnitD3ModelProps) {
   }, [unit]);
 
   return (
-    <Suspense fallback={<Loader title="Rendering Unit D3 Model..." />}>
+    <Suspense fallback={<Loader title="Rendering 3D..." />}>
       <Canvas>
         <D3Model
           ref={ref}

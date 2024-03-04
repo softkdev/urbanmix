@@ -13,6 +13,7 @@ import {
   DocumentReference,
   setDoc,
   deleteDoc,
+  writeBatch,
 } from 'firebase/firestore';
 import { reportAppError } from '@/shared/monitoring';
 
@@ -95,6 +96,27 @@ export async function setFirebaseDocument<T>(
   } catch (err) {
     reportAppError(err as Error, 'Error saving document');
     return null;
+  }
+}
+
+export async function batchSetFirebaseDocuments<T>(
+  items: { docRef: DocumentReference<T>; data: T }[]
+) {
+  try {
+    const batch = writeBatch(getFirestore());
+
+    items.forEach(({ docRef, data }) => {
+      const cleanData = replaceUndefinedWithNull(data);
+      // @ts-ignore
+      batch.set(docRef, cleanData);
+    });
+
+    await batch.commit();
+
+    return true;
+  } catch (err) {
+    reportAppError(err as Error, 'Error saving document');
+    return false;
   }
 }
 
