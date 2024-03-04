@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Sidebar, Menu } from 'react-pro-sidebar';
 import { Stack } from '@mui/material';
 
@@ -18,6 +18,10 @@ import { MenuItem, IMenuItem } from './MenuItem';
 export function MainAppSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { projectId, buildingId } = useParams<{
+    projectId?: string;
+    buildingId?: string;
+  }>();
 
   const [collapsed, setCollapsed] = useState(false);
 
@@ -34,6 +38,12 @@ export function MainAppSidebar() {
       setActivePath(['portfolio']);
     }
   }, [location]);
+
+  useEffect(() => {
+    if (projectId && buildingId) {
+      setActivePath(['portfolio', projectId]);
+    }
+  }, [projectId, buildingId]);
 
   useEffect(() => {
     const loader = createLoading();

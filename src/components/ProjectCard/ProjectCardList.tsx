@@ -96,6 +96,8 @@ export function ProjectCardList({ projects }: ProjectCardListProps) {
       {projects.map((project) => (
         <ProjectCard
           key={project.id}
+          projectId={project.id}
+          buildingId={project.buildings[0].id}
           name={project.name}
           address={project.address}
           buildingImage={project.buildings[0].coverImagePath || buildingImgSrc}

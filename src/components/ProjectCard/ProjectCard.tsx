@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Typography, Card, CardMedia, Stack } from '@mui/material';
 
 import { LeaseLifecycle } from '@/shared/enums';
@@ -5,6 +6,8 @@ import { LeaseLifecycle } from '@/shared/enums';
 import { StatusBar } from './StatusBar';
 
 export type ProjectCardProps = {
+  projectId: string;
+  buildingId: number;
   name: string;
   buildingImage: string;
   address: string;
@@ -19,6 +22,8 @@ export type ProjectCardProps = {
 };
 
 export function ProjectCard({
+  projectId,
+  buildingId,
   name,
   buildingImage,
   address,
@@ -29,17 +34,19 @@ export function ProjectCard({
     <Card
       variant="elevation"
       elevation={0}
-      className="cursor-point min-w-[318px] bg-white bg-opacity-5 p-18"
+      className="min-w-[318px] bg-white bg-opacity-5 p-18"
       style={{ width: `${width}px` }}
     >
       <Stack gap="16px">
-        <CardMedia
-          component="img"
-          className="center flex h-[294px] w-full rounded-md bg-white bg-opacity-10 object-contain p-24"
-          height="140"
-          image={buildingImage}
-          alt="green iguana"
-        />
+        <Link to={`/projects/${projectId}/${buildingId}/`}>
+          <CardMedia
+            component="img"
+            className="center flex h-[294px] w-full cursor-pointer rounded-md bg-white bg-opacity-10 object-contain p-24"
+            height="140"
+            image={buildingImage}
+            alt="green iguana"
+          />
+        </Link>
 
         <Stack gap="8px">
           <Typography variant="h4" className="font-semibold text-stone-200">
