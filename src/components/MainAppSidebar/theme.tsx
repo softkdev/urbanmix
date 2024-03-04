@@ -7,13 +7,18 @@ const selectedColor = '#CD3185';
 export const menuItemStyles: MenuItemStyles = {
   root: {
     fontSize: '14px',
-    fontWeight: 500,
+    fontWeight: 400,
     color: normalColor,
   },
 
   icon: {
     color: 'inherit',
     [`&.${menuClasses.open}`]: {
+      color: selectedColor,
+      fontWeight: 500,
+    },
+    [`&.${menuClasses.active}`]: {
+      fontWeight: 500,
       color: selectedColor,
     },
   },
@@ -29,17 +34,17 @@ export const menuItemStyles: MenuItemStyles = {
   label: {
     color: 'inherit',
     [`&.${menuClasses.open}`]: {
-      fontWeight: 600,
+      fontWeight: 500,
       color: selectedColor,
     },
     [`&.${menuClasses.active}`]: {
-      fontWeight: 600,
+      fontWeight: 500,
       color: selectedColor,
     },
   },
 
   subMenuContent: {
-    paddingLeft: '40px',
+    paddingLeft: '42px',
     background:
       'linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.03) 100%), #0A0E15',
   },
@@ -47,7 +52,11 @@ export const menuItemStyles: MenuItemStyles = {
   SubMenuExpandIcon: {
     color: 'inherit',
     [`&.${menuClasses.open}`]: {
-      fontWeight: 600,
+      fontWeight: 500,
+      color: selectedColor,
+    },
+    [`&.${menuClasses.active}`]: {
+      fontWeight: 500,
       color: selectedColor,
     },
   },

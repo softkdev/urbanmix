@@ -116,7 +116,7 @@ export function PrivateLayout({ children }: PrivateLayoutProps) {
     <Stack className="h-screen w-screen overflow-hidden bg-gray-950">
       <MainAppHeader />
 
-      <Stack direction="row" className="w-full flex-1">
+      <Stack direction="row" className="h-[calc(100%-62px)] w-full">
         <MainAppSidebar />
 
         <div className="relative h-full flex-1 overflow-auto">

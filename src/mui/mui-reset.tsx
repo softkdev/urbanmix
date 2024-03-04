@@ -168,8 +168,8 @@ const theme = createTheme({
           display: 'flex',
           alignItems: 'center',
           gap: '5px',
-          borderRadius: '5px',
-          padding: '5.5px 32px',
+          borderRadius: '4px',
+          padding: '5.5px 10px',
           fontSize: '14px',
 
           ':focus': {

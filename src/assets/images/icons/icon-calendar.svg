@@ -1,20 +1,6 @@
 <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="calendar">
-<g id="Vector">
-<path d="M12.6977 3.17432H3.36434C2.62796 3.17432 2.03101 3.77127 2.03101 4.50765V13.841C2.03101 14.5774 2.62796 15.1743 3.36434 15.1743H12.6977C13.4341 15.1743 14.031 14.5774 14.031 13.841V4.50765C14.031 3.77127 13.4341 3.17432 12.6977 3.17432Z" stroke="#0A0E15" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M12.6977 3.17432H3.36434C2.62796 3.17432 2.03101 3.77127 2.03101 4.50765V13.841C2.03101 14.5774 2.62796 15.1743 3.36434 15.1743H12.6977C13.4341 15.1743 14.031 14.5774 14.031 13.841V4.50765C14.031 3.77127 13.4341 3.17432 12.6977 3.17432Z" stroke="currentColor" stroke-opacity="0.6" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g id="Vector_2">
-<path d="M10.6978 1.84082V4.50749" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M10.6978 1.84082V4.50749" stroke="currentColor" stroke-opacity="0.6" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g id="Vector_3">
-<path d="M5.36426 1.84082V4.50749" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M5.36426 1.84082V4.50749" stroke="currentColor" stroke-opacity="0.6" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g id="Vector_4">
-<path d="M2.03101 7.17432H14.031" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M2.03101 7.17432H14.031" stroke="currentColor" stroke-opacity="0.6" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-</g>
+<path d="M13.6354 2.94922H4.30208C3.5657 2.94922 2.96875 3.54617 2.96875 4.28255V13.6159C2.96875 14.3523 3.5657 14.9492 4.30208 14.9492H13.6354C14.3718 14.9492 14.9687 14.3523 14.9687 13.6159V4.28255C14.9687 3.54617 14.3718 2.94922 13.6354 2.94922Z" stroke="currentColor" stroke-opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11.6367 1.61328V4.27995" stroke="currentColor" stroke-opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6.30078 1.61328V4.27995" stroke="currentColor" stroke-opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2.96875 6.94922H14.9687" stroke="currentColor" stroke-opacity="0.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

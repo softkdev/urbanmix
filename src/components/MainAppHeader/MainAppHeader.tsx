@@ -15,7 +15,7 @@ export function MainAppHeader() {
       direction="row"
       alignItems="center"
       justifyContent="space-between"
-      className="h-[62px] w-full border-b border-white border-opacity-10 bg-white bg-opacity-5 px-24"
+      className="h-[62px] w-full flex-shrink-0 border-b border-white border-opacity-10 bg-white bg-opacity-5 px-24"
     >
       <MainAppLogo />
 
@@ -26,13 +26,20 @@ export function MainAppHeader() {
         gap="24px"
       >
         <Stack direction="row" alignItems="center" gap="8px">
-          <AppIcon name="calendar" width={17} />
+          <AppIcon
+            name="calendar"
+            width={17}
+            className="text-white text-opacity-80"
+          />
           <Typography variant="caption" className="text-white text-opacity-60">
             {today}
           </Typography>
         </Stack>
 
-        <SearchInput placeholder="Search for projects, units, teams" />
+        <SearchInput
+          className="w-[300px]"
+          placeholder="Search for projects, units, teams"
+        />
 
         <MainAppUserInfoDropdown />
       </Stack>

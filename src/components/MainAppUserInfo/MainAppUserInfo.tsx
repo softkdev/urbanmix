@@ -1,29 +1,46 @@
-import { Avatar, IconButton, Tooltip, Typography } from '@mui/material';
-import LogoutIcon from '@mui/icons-material/Logout';
+import { Avatar, Button, Typography, Stack } from '@mui/material';
+
 import { useAuth } from '@/shared/context/AuthProvider';
 
 const MainAppUserInfo = () => {
   const { userData, signOut } = useAuth();
 
   return (
-    <div className="flex items-center gap-10">
-      <Avatar className="!bg-[#E1A0FF]" />
-      <div className="right-0 top-0 z-10 flex items-center justify-between p-4">
-        <div className="flex flex-col">
-          <Typography variant="h6" className="text-white">
-            {userData?.fullName}
-          </Typography>
-          <Typography variant="subtitle2" className="text-white">
-            {userData?.email}
-          </Typography>
-        </div>
-        <Tooltip title="Logout" arrow>
-          <IconButton onClick={() => signOut()} className="text-white">
-            <LogoutIcon />
-          </IconButton>
-        </Tooltip>
-      </div>
-    </div>
+    <Stack className="p-8 pb-12 pr-16">
+      <Stack direction="row" alignItems="flex-start" gap="12px">
+        <Avatar variant="square" className="rounded-md !bg-[#B67BFF]" />
+
+        <Stack gap="8px">
+          <Stack>
+            <Typography variant="caption" className="text-stone-200">
+              {userData?.fullName}
+            </Typography>
+            <Typography variant="caption2" className="text-stone-200/80">
+              {userData?.email}
+            </Typography>
+          </Stack>
+
+          <Button
+            variant="outlined"
+            onClick={signOut}
+            className="w-fit"
+            color="primary"
+            sx={{
+              color: '#E6E3E3CC !important',
+              borderColor: '#E6E3E3CC !important',
+              lineHeight: '14px',
+              '&:hover, &:focus': {
+                color: '#CD3185 !important',
+                borderColor: '#CD3185 !important',
+                outline: 'none',
+              },
+            }}
+          >
+            Log Out
+          </Button>
+        </Stack>
+      </Stack>
+    </Stack>
   );
 };
 

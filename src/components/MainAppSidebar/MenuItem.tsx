@@ -1,6 +1,9 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { CSSObject } from '@emotion/styled';
 import { SubMenu, MenuItem as UIMenuItem } from 'react-pro-sidebar';
+import { Stack, IconButton } from '@mui/material';
+
+import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 export type IMenuItem = {
   id: string;
@@ -8,7 +11,7 @@ export type IMenuItem = {
   icon?: ReactNode;
   rootStyles?: CSSObject;
   subMenu?: IMenuItem[];
-  onClick?: (id: string) => void;
+  onClick?: () => void;
 };
 
 export type MenuItemProps = {
@@ -22,11 +25,17 @@ export function MenuItem({
   activePath,
   onChangeActivePath,
 }: MenuItemProps) {
+  const [open, setOpen] = useState(false);
+
+  const toggleOpen = () => {
+    setOpen(!open);
+  };
+
   const handleClickSubMenu = () => {
     onChangeActivePath([item.id]);
 
     if (item.onClick) {
-      item.onClick(item.id);
+      item.onClick();
     }
   };
 
@@ -34,7 +43,7 @@ export function MenuItem({
     onChangeActivePath([item.id]);
 
     if (item.onClick) {
-      item.onClick(item.id);
+      item.onClick();
     }
   };
 
@@ -51,22 +60,31 @@ export function MenuItem({
 
   if (item.subMenu) {
     return (
-      <SubMenu
-        onClick={handleClickSubMenu}
-        label={item.label}
-        icon={item.icon}
-        rootStyles={item.rootStyles}
-        active={active}
-      >
-        {item.subMenu.map((sub) => (
-          <MenuItem
-            key={sub.id}
-            item={sub}
-            activePath={newActivePath}
-            onChangeActivePath={handleChangeActivePath}
-          />
-        ))}
-      </SubMenu>
+      <Stack direction="row" alignItems="flex-start">
+        <SubMenu
+          label={
+            <Stack direction="row" alignItems="center" gap="8px">
+              <div onClick={handleClickSubMenu}>{item.label}</div>
+              <IconButton className="text-inherit" onClick={toggleOpen}>
+                <AppIcon name={open ? 'arrowUp' : 'arrowDown'} fontSize={16} />
+              </IconButton>
+            </Stack>
+          }
+          icon={item.icon}
+          rootStyles={item.rootStyles}
+          active={active}
+          open={open}
+        >
+          {item.subMenu.map((sub) => (
+            <MenuItem
+              key={sub.id}
+              item={sub}
+              activePath={newActivePath}
+              onChangeActivePath={handleChangeActivePath}
+            />
+          ))}
+        </SubMenu>
+      </Stack>
     );
   }
 

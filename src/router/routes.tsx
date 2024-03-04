@@ -1,4 +1,4 @@
-import { RouteObject } from 'react-router-dom';
+import { RouteObject, Navigate } from 'react-router-dom';
 
 import AuthLayout from '@/layouts/AuthLayout';
 
@@ -26,7 +26,7 @@ const privateRoutes: RouteObject[] = [
     children: [
       {
         index: true,
-        element: <PortfolioPage />,
+        element: <Navigate to="/portfolio" replace />,
       },
       {
         path: 'portfolio',

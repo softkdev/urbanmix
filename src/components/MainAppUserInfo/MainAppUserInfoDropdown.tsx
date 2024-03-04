@@ -17,23 +17,27 @@ export function MainAppUserInfoDropdown() {
     <>
       <ButtonBase
         onClick={handleClick}
-        className="h-36 gap-8 rounded-lg border-white border-opacity-5 px-8 py-4"
+        className="h-36 gap-8 rounded-lg border border-white border-opacity-5 p-4"
         sx={{
           background: `linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.02) 100%), #0A0E15 !important`,
         }}
         disableRipple
       >
-        <AppIcon name="arrowDown" width={10} />
+        <AppIcon
+          name="arrowDown"
+          width={16}
+          className="pl-2 text-stone-200 text-opacity-80"
+        />
         <div className="rounded bg-purple-400">
-          <AppIcon name="avatar" width={29} />
+          <AppIcon name="avatar" fontSize={28} />
         </div>
       </ButtonBase>
-      <Popper open={open} anchorEl={anchorEl}>
+      <Popper open={open} anchorEl={anchorEl} placement="bottom-end">
         <Paper
           variant="outlined"
+          className="mt-4"
           sx={{
-            background:
-              'linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.05) 100%), #0A0E15',
+            background: '#161A21',
           }}
         >
           <MainAppUserInfo />
