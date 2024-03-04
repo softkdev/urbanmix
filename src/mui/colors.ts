@@ -56,6 +56,7 @@ const colors = {
 
   stroke: '#54EAFF',
   stroke2: '#DDE5EC',
+  stroke3: '#53565B',
 };
 
 export default colors;

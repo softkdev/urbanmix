@@ -486,17 +486,23 @@ const theme = createTheme({
     MuiTable: {
       styleOverrides: {
         root: {
-          borderRadius: 'inherit',
-          overflow: 'hidden',
           height: '100%',
         },
       },
     },
 
-    MuiTableHead: {
+    MuiTableRow: {
       styleOverrides: {
+        head: {
+          background:
+            'linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.08) 100%), #0A0E15;',
+        },
+
         root: {
-          // backgroundColor: '#F2F4F7',
+          borderBottom: `1px solid ${colors.stroke3}`,
+          ':last-of-type': {
+            borderBottom: 'none',
+          },
         },
       },
     },
@@ -504,7 +510,9 @@ const theme = createTheme({
     MuiTableBody: {
       styleOverrides: {
         root: {
-          // backgroundColor: '#fff',
+          borderTop: `1px solid ${colors.stroke3}`,
+          background:
+            'linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.03) 100%), #0A0E15;',
         },
       },
     },
@@ -512,14 +520,22 @@ const theme = createTheme({
     MuiTableCell: {
       styleOverrides: {
         head: {
-          fontSize: '12px !important',
+          color: '#E6E3E3',
+          fontSize: '16px !important',
+          lineHeight: '18px',
+          fontWeight: 500,
+          padding: '12px 0',
+          letterSpacing: '0.4px',
           backgroundColor: 'transparent',
         },
 
         root: {
-          padding: '16px 6px',
-          borderColor: colors.stroke,
-          color: 'white',
+          padding: '10px 0',
+          fontSize: '14px !important',
+          border: 'none',
+          color: '#E6E3E3CC',
+          backgroundColor: 'transparent',
+          letterSpacing: '0.35px',
 
           ':first-of-type': {
             paddingLeft: '16px',
