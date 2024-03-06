@@ -41,7 +41,7 @@ export function ProjectCard({
         <Link to={`/projects/${projectId}/${buildingId}/`}>
           <CardMedia
             component="img"
-            className="center flex h-[294px] w-full cursor-pointer rounded-md bg-white bg-opacity-10 object-contain p-24"
+            className="center flex h-[294px] w-full cursor-pointer rounded-md bg-white bg-opacity-10 object-cover"
             height="140"
             image={buildingImage}
             alt="green iguana"

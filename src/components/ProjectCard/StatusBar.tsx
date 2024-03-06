@@ -16,7 +16,7 @@ export function StatusBar({ units, percentage, status }: StatusBarProps) {
       title={
         <>
           <span
-            className="h-8 w-8 rounded-[1px]"
+            className="block h-8 w-8 rounded-[1px]"
             style={{ background: colorsByLeaseLifecycle[status] }}
           />
           {units} units | {percentage.toFixed(2)}%

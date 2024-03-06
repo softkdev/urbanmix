@@ -69,6 +69,8 @@ export function MainAppSidebar() {
         icon: <AppIcon name="portfolio" fontSize={16} />,
         rootStyles: {
           borderBottom: '1px solid rgba(255,255,255,0.12)',
+          paddingBottom: '12px',
+          paddingTop: '12px',
           maxHeight: '400px',
           overflowY: 'auto',
         },

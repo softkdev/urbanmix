@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
-import { Stack, Typography, IconButton } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { Stack, Typography, IconButton, Tooltip } from '@mui/material';
 import { twMerge } from 'tailwind-merge';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
@@ -18,6 +19,7 @@ const Portfolio = () => {
   const { setLeaseLifecycle } = useUIContext();
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
+  const navigate = useNavigate();
 
   const [viewMode, setViewMode] = useState<'card-list' | 'table'>('card-list');
   const [projects, setProjects] = useState<Project[]>([]);
@@ -50,6 +52,10 @@ const Portfolio = () => {
     };
   }, [setLeaseLifecycle]);
 
+  const handleClickRow = (id: string) => {
+    navigate(id);
+  };
+
   const rows: ITableRow[] = useMemo(() => {
     return projects.map((project) => {
       const totalUnits = Object.values(LeaseLifecycle).reduce(
@@ -65,33 +71,30 @@ const Portfolio = () => {
       const { affordableRent, marketRent } = project.buildings[0].unitSummary;
 
       return {
-        Projects: {
-          label: project.name,
-        },
-        Buildings: {
-          label: `${project.buildings.length}`,
-        },
-        'Affordable Units': {
-          label:
-            affordableRent.sumOfSQFT > 0
-              ? `${(
-                  affordableRent.sumOfAffordableRent / affordableRent.sumOfSQFT
-                ).toFixed(2)}/sqft`
-              : '',
-        },
-        'Units Market Rate': {
-          label:
-            marketRent.sumOfSQFT > 0
-              ? `${(
-                  marketRent.sumOfMarketRent / affordableRent.sumOfSQFT
-                ).toFixed(2)}/sqft`
-              : '',
-        },
-        Floors: {
-          label: `${project.buildings[0].floors || 0}`,
-        },
-        'Total units': {
-          label: `${totalUnits}`,
+        id: `/projects/${project.id}/${project.buildings[0].id}`,
+        data: {
+          Projects: {
+            label: project.name,
+          },
+          Buildings: {
+            label: `${project.buildings.length}`,
+          },
+          'Affordable Rate Units': {
+            label: `$${(
+              affordableRent.sumOfAffordableRent / affordableRent.sumOfSQFT
+            ).toFixed(2)}/sqft`,
+          },
+          'Market Rate Units': {
+            label: `$${(
+              marketRent.sumOfMarketRent / affordableRent.sumOfSQFT
+            ).toFixed(2)}/sqft`,
+          },
+          Floors: {
+            label: `${project.buildings[0].floors || 0}`,
+          },
+          'Total units': {
+            label: `${totalUnits}`,
+          },
         },
       } as ITableRow;
     });
@@ -100,8 +103,40 @@ const Portfolio = () => {
   const columns: ITableCell[] = [
     { label: 'Projects' },
     { label: 'Buildings' },
-    { label: 'Affordable Units' },
-    { label: 'Units Market Rate' },
+    {
+      label: 'Affordable Rate Units',
+      children: (
+        <Stack direction="row" alignItems="center" gap="4px">
+          Affordable Rate Units
+          <Tooltip
+            title="Avg. price per sqft of affordable units in the portfolio"
+            slotProps={{ tooltip: { className: '!max-w-[500px]' } }}
+            placement="top"
+          >
+            <div>
+              <AppIcon name="info" fontSize={14} />
+            </div>
+          </Tooltip>
+        </Stack>
+      ),
+    },
+    {
+      label: 'Market Rate Units',
+      children: (
+        <Stack direction="row" alignItems="center" gap="4px">
+          Market Rate Units
+          <Tooltip
+            title="Avg. price per sqft of market units in the portfolio"
+            placement="top"
+            slotProps={{ tooltip: { className: '!max-w-[500px]' } }}
+          >
+            <div>
+              <AppIcon name="info" fontSize={14} />
+            </div>
+          </Tooltip>
+        </Stack>
+      ),
+    },
     { label: 'Floors' },
     { label: 'Total units' },
   ];
@@ -122,7 +157,7 @@ const Portfolio = () => {
           {projects.length} results
         </Typography>
 
-        <Stack direction="row" alignItems="center" gap="24px">
+        <Stack direction="row" alignItems="center" gap="8px">
           <IconButton onClick={() => setViewMode('card-list')}>
             <AppIcon
               name="grid"
@@ -145,7 +180,7 @@ const Portfolio = () => {
       </Stack>
 
       {viewMode === 'table' ? (
-        <Table rows={rows} columns={columns} idColumnIndex={0} />
+        <Table rows={rows} columns={columns} onClickRow={handleClickRow} />
       ) : (
         <ProjectCardList projects={projects} />
       )}
