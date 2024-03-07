@@ -54,8 +54,6 @@ export function Table({
           `${id}-spacing-element`
         );
 
-        console.log(spacingElements.length);
-
         for (let i = 0; i < spacingElements.length; i += 1) {
           spacingElements[i].remove();
         }

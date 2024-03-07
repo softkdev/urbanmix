@@ -69,6 +69,8 @@ export function UnitsOverviewCard({
         },
       } as Record<string, ITableCell>;
 
+      const date = convertPseudoDateToRealDate(unit.leaseEndDate);
+
       const data = {
         Unit: {
           label: unit?.name || unit.id,
@@ -83,9 +85,7 @@ export function UnitsOverviewCard({
           label: `${unit.sqft}`,
         },
         'Lease End': {
-          label: dayjs(convertPseudoDateToRealDate(unit.leaseEndDate)).format(
-            'DD MMM YYYY'
-          ),
+          label: date ? dayjs(date).format('DD MMM YYYY') : '',
         },
         Rent: {
           label: `$${unit.affordable ? unit.actualRent : unit.marketRent}`,

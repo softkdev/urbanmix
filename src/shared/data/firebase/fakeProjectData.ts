@@ -273,6 +273,16 @@ function getFakeBuilding(projectId: string): Building {
         [LeaseLifecycle.LEASE]: {},
         [LeaseLifecycle.DONE]: {},
       },
+      affordableRent: {
+        sumOfAffordableRent: 0,
+        sumOfSQFT: 0,
+        units: 0,
+      },
+      marketRent: {
+        sumOfMarketRent: 0,
+        sumOfSQFT: 0,
+        units: 0,
+      },
     },
     floors: 10,
   };
