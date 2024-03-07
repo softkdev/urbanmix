@@ -9,7 +9,7 @@ import { LeaseLifecycle } from '@/shared/enums';
 
 import { ProjectCard } from './ProjectCard';
 
-function getStats(
+export function getStats(
   unitCnt: Record<LeaseLifecycle, Record<string, number>>
 ): Record<
   LeaseLifecycle,
