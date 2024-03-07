@@ -2,11 +2,11 @@ import { Stack, Button } from '@mui/material';
 import { LeaseLifecycle } from '@/shared/enums';
 
 export const colorsByLeaseLifecycle: Record<LeaseLifecycle, string> = {
-  NOTICE: '#FAFAFA',
-  INSPECT: '#C7A3F3',
-  TURNOVER: '#FF7295',
-  LEASE: '#F4AA6E',
-  DONE: '#8ED3CC',
+  NOTICE: '#C7A3F3',
+  INSPECT: '#FF7395',
+  TURNOVER: '#F4AB6F',
+  LEASE: '#8FD3CD',
+  DONE: '#FAFAFA',
 };
 
 export const bgColorsEndByLeaseLifeycycle: Record<LeaseLifecycle, string> = {
