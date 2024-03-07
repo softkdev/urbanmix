@@ -22,6 +22,7 @@ export function StatusBar({ units, percentage, status }: StatusBarProps) {
           {units} units | {percentage.toFixed(2)}%
         </>
       }
+      enterDelay={1000}
     >
       <div
         className="h-10 cursor-pointer rounded-sm"
