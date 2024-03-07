@@ -92,9 +92,9 @@ const theme = createTheme({
       lineHeight: '32px',
     },
     h4: {
-      fontSize: '19px',
+      fontSize: '20px',
       fontWeight: '500',
-      letterSpacing: '-0.38px',
+      letterSpacing: '0.5px',
     },
     h5: {
       fontSize: '16px',
@@ -482,8 +482,8 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           '& .MuiBreadcrumbs-separator': {
-            fontSize: '27px !important',
-            margin: '0 15px',
+            fontSize: '16px !important',
+            margin: '0 8px',
             paddingTop: '4px',
           },
         },
@@ -502,10 +502,10 @@ const theme = createTheme({
     MuiTableRow: {
       styleOverrides: {
         head: {
-          background:
-            'linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.08) 100%), #0A0E15;',
+          ':last-of-type': {
+            borderBottom: `1px solid ${colors.stroke3}!important`,
+          },
         },
-
         root: {
           borderBottom: `1px solid ${colors.stroke3}`,
           ':last-of-type': {
@@ -516,12 +516,11 @@ const theme = createTheme({
       },
     },
 
-    MuiTableBody: {
+    MuiTableHead: {
       styleOverrides: {
         root: {
-          borderTop: `1px solid ${colors.stroke3}`,
           background:
-            'linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.03) 100%), #0A0E15;',
+            'linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.08) 100%), #0A0E15;',
         },
       },
     },
@@ -545,14 +544,7 @@ const theme = createTheme({
           color: 'inherit',
           backgroundColor: 'transparent',
           letterSpacing: '0.35px',
-
-          ':first-of-type': {
-            paddingLeft: '32px',
-          },
-
-          ':last-of-type': {
-            paddingRight: '32px',
-          },
+          minWidth: 0,
         },
       },
     },

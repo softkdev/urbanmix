@@ -1,20 +1,20 @@
+import { useEffect, useCallback, useState, useContext, useMemo } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import {
-  useEffect,
-  useCallback,
-  useState,
-  useContext,
-  useMemo,
-  MouseEvent,
-} from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Button, IconButton, Popover, Stack } from '@mui/material';
+  Button,
+  IconButton,
+  Popover,
+  Stack,
+  Breadcrumbs,
+  Link as MLink,
+  Typography,
+} from '@mui/material';
+import { twMerge } from 'tailwind-merge';
 
-import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
 import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
 
-import AccordionLeaseLifecycleBar from '@/components/LeaseLifecycleBar/AccordionLeaseLifecycleBar';
-import { rowsByMenu } from '@/components/LeaseLifecycleBar/LeaseLifecycleTable/mockData';
+import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
@@ -22,6 +22,10 @@ import { useAuth } from '@/shared/context/AuthProvider';
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 
 import BuildingModel from '@/components/BuildingModel/BuildingModel';
+import { StatusInfo } from '@/components/UnitsOverviewCard/StatusInfo';
+import { UnitsOverviewCard } from '@/components/UnitsOverviewCard/UnitsOverviewCard';
+
+import { getStats } from '@/components/ProjectCard/ProjectCardList';
 
 import { Project, Unit } from '@/shared/interfaces/Project';
 import {
@@ -30,158 +34,14 @@ import {
   saveUnit,
 } from '@/shared/data/data_connector';
 
+import { LeaseLifecycle } from '@/shared/enums';
 import {
-  LeaseLifecycle,
-  NoticeSubState,
-  InspectSubState,
-  TurnoverSubState,
-  LeaseSubState,
-  DoneSubState,
-} from '@/shared/enums';
-import {
-  LeaseLifecycleBarConfig,
-  bathroomsColumn,
-  bedroomsColumn,
-  leaseEndColumn,
-  rentColumn,
-  sqftColumn,
-  unitIdColumn,
-  RowDataType,
   SubStateType,
   subStateMap,
-  goToUnitColumn,
 } from '@/components/LeaseLifecycleBar/config';
 import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
 
-const subStatusColumns = [
-  unitIdColumn,
-  bedroomsColumn,
-  bathroomsColumn,
-  sqftColumn,
-  leaseEndColumn,
-  rentColumn,
-  goToUnitColumn,
-];
-const subStatusActionColumnIds: string[] = [goToUnitColumn.id];
-
-export const config: LeaseLifecycleBarConfig = {
-  columns: subStatusColumns,
-  actionColumnIds: subStatusActionColumnIds,
-  tableMode: 'standard',
-  steps: [
-    {
-      id: LeaseLifecycle.NOTICE,
-      subSteps: [
-        {
-          id: NoticeSubState.SendRenewalOffer,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-        {
-          id: NoticeSubState.ScheduleMoveOut,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-      ],
-    },
-    {
-      id: LeaseLifecycle.INSPECT,
-      subSteps: [
-        {
-          id: InspectSubState.ScheduleInspection,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-        {
-          id: InspectSubState.ConditionReport,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-        {
-          id: InspectSubState.AssignGC,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-        {
-          id: InspectSubState.ScheduleTurnoverStart,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-      ],
-    },
-    {
-      id: LeaseLifecycle.TURNOVER,
-      subSteps: [
-        {
-          id: TurnoverSubState.Start,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-        {
-          id: TurnoverSubState.Complete,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-        {
-          id: TurnoverSubState.Pay,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-        {
-          id: TurnoverSubState.CompleteSignOff,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-      ],
-    },
-    {
-      id: LeaseLifecycle.LEASE,
-      subSteps: [
-        {
-          id: LeaseSubState.Publish,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-        {
-          id: LeaseSubState.Show,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-        {
-          id: LeaseSubState.SignContract,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-        {
-          id: LeaseSubState.ScheduleMoveIn,
-          columns: subStatusColumns,
-          actionColumnIds: subStatusActionColumnIds,
-          tableMode: 'standard',
-        },
-      ],
-    },
-    {
-      id: LeaseLifecycle.DONE,
-      subSteps: [],
-    },
-  ],
-};
-
-const Building = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
+export default function Building() {
   const { projectId, buildingId } = useParams<{
     projectId: string;
     buildingId: string;
@@ -192,10 +52,9 @@ const Building = () => {
   const { showAlert } = useAlert();
   const { userData } = useAuth();
 
+  const [collapsed, setCollapsed] = useState(true);
   const [project, setProject] = useState<Project | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
-  const [expandedStatus, setExpandedStatus] = useState<LeaseLifecycle[]>([]);
-  const [subMenu, setSubMenu] = useState<SubStateType | null>(null);
   const [selectedUnitIdsMap, setSelectedUnitIdsMap] = useState<
     Record<string, boolean>
   >({});
@@ -206,38 +65,6 @@ const Building = () => {
     currentState: LeaseLifecycle;
     currentSubState: SubStateType;
   } | null>(null);
-
-  useEffect(() => {
-    const state = searchParams.get('state');
-    const sub = searchParams.get('sub');
-
-    if (state) {
-      if (
-        !Object.values(LeaseLifecycle).find((item: string) => item === state)
-      ) {
-        return;
-      }
-
-      setExpandedStatus((prev) => [
-        ...prev.filter((item: string) => item !== state),
-        state as LeaseLifecycle,
-      ]);
-    }
-
-    if (sub) {
-      [
-        ...Object.values(NoticeSubState),
-        ...Object.values(InspectSubState),
-        ...Object.values(TurnoverSubState),
-        ...Object.values(LeaseSubState),
-        ...Object.values(DoneSubState),
-      ].forEach((item: string) => {
-        if (item === sub) {
-          setSubMenu(sub as SubStateType);
-        }
-      });
-    }
-  }, [searchParams]);
 
   useEffect(() => {
     if (projectId) {
@@ -298,58 +125,6 @@ const Building = () => {
     setLastSelectedProjectPage,
   ]);
 
-  const handleClickStatus = useCallback(
-    (status: LeaseLifecycle) => {
-      setSubMenu(null);
-
-      const exists = expandedStatus.find((item) => item === status);
-
-      if (exists) {
-        setExpandedStatus((prev) => [
-          ...prev.filter((item) => item !== status),
-        ]);
-
-        setSearchParams((prev) => {
-          prev.delete('state');
-          prev.delete('sub');
-
-          return prev;
-        });
-      } else {
-        setExpandedStatus((prev) => [...prev, status]);
-
-        setSearchParams((prev) => {
-          prev.set('state', status);
-          prev.delete('sub');
-
-          return prev;
-        });
-      }
-    },
-    [expandedStatus, setSearchParams]
-  );
-
-  const handleClickSubMenu = useCallback(
-    (subMenuInput: SubStateType) => {
-      if (subMenu === subMenuInput) {
-        setSubMenu(null);
-        setSearchParams((prev) => {
-          prev.delete('sub');
-
-          return prev;
-        });
-      } else {
-        setSubMenu(subMenuInput);
-        setSearchParams((prev) => {
-          prev.set('sub', subMenuInput);
-
-          return prev;
-        });
-      }
-    },
-    [setSearchParams, subMenu]
-  );
-
   const handleClickUnit = useCallback((unitId: string) => {
     setSelectedUnitIdsMap((prev) => {
       if (prev[unitId]) {
@@ -408,108 +183,13 @@ const Building = () => {
     [createLoading, project, showAlert, units]
   );
 
-  const handleClickMoreButton = useCallback(
-    (event: MouseEvent<HTMLButtonElement>, unit: Unit) => {
-      setAnchor({
-        element: event.currentTarget,
-        unit,
-        currentState: unit.currentState,
-        currentSubState: unit.currentSubState,
-      });
-    },
-    []
-  );
-
   const handleClosePopover = () => {
     setAnchor(null);
   };
 
   useEffect(() => {
-    if (units.length > 0) {
-      Object.values(LeaseLifecycle).forEach((v) => {
-        rowsByMenu[v] = units
-          .filter((unit) => unit.currentState === v)
-          .map(
-            (unit) =>
-              ({
-                key: unit.id || unit.name,
-                [unitIdColumn.id]: unit.name || unit.id,
-                [bedroomsColumn.id]: unit.numBedrooms,
-                [bathroomsColumn.id]: unit.numBathrooms,
-                [sqftColumn.id]: unit.sqft,
-                [leaseEndColumn.id]: new Date(),
-                [rentColumn.id]: 3200,
-                [goToUnitColumn.id]: (
-                  <IconButton onClick={(e) => handleClickMoreButton(e, unit)}>
-                    <MoreVertIcon sx={{ color: 'white' }} />
-                  </IconButton>
-                ),
-                selected: selectedUnitIdsMap[unit.id],
-              }) as RowDataType
-          );
-      });
-
-      [
-        NoticeSubState,
-        InspectSubState,
-        TurnoverSubState,
-        LeaseSubState,
-      ].forEach((subStateEnum) =>
-        Object.values(subStateEnum).forEach((v) => {
-          rowsByMenu[v as keyof typeof rowsByMenu] = units
-            .filter((unit) => unit.currentSubState === v)
-            .map(
-              (unit) =>
-                ({
-                  key: unit.id || unit.name,
-                  [unitIdColumn.id]: unit.name || unit.id,
-                  [bedroomsColumn.id]: unit.numBedrooms,
-                  [bathroomsColumn.id]: unit.numBathrooms,
-                  [sqftColumn.id]: unit.sqft,
-                  [leaseEndColumn.id]: new Date(),
-                  [rentColumn.id]: 3200,
-                  [goToUnitColumn.id]: (
-                    <IconButton onClick={(e) => handleClickMoreButton(e, unit)}>
-                      <MoreVertIcon sx={{ color: 'white' }} />
-                    </IconButton>
-                  ),
-                  selected: selectedUnitIdsMap[unit.id],
-                }) as RowDataType
-            );
-        })
-      );
-
-      setLeaseLifecycle({
-        mode: 'component',
-        component: (
-          <AccordionLeaseLifecycleBar
-            config={config}
-            rowsByMenu={rowsByMenu}
-            expandedStatus={expandedStatus}
-            subMenu={subMenu}
-            onClickStatus={handleClickStatus}
-            onClickSubStatus={handleClickSubMenu}
-            onClickRow={handleClickUnit}
-          />
-        ),
-      });
-    }
-
-    return () => {
-      setLeaseLifecycle({ mode: 'standard' });
-    };
-  }, [
-    expandedStatus,
-    handleClickMoreButton,
-    handleClickStatus,
-    handleClickSubMenu,
-    handleClickUnit,
-    project,
-    selectedUnitIdsMap,
-    setLeaseLifecycle,
-    subMenu,
-    units,
-  ]);
+    setLeaseLifecycle({ mode: 'none' });
+  }, [setLeaseLifecycle]);
 
   const selectedUnitIds = useMemo(() => {
     const tempIds: string[] = [];
@@ -564,38 +244,138 @@ const Building = () => {
     });
   };
 
-  const containerClasses =
-    expandedStatus.length === 0 && subMenu === null
-      ? 'left-[250px] w-[calc(100%-250px)]'
-      : 'left-[1100px] w-[calc(100%-1100px)]';
+  const unitsMap = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.values(LeaseLifecycle).map((v) => [
+          v,
+          units.filter((unit) => unit.currentState === v),
+        ])
+      ),
+    [units]
+  );
+
+  if (!project) {
+    return null;
+  }
+
+  const stats = getStats(project.buildings[0].unitSummary.unitCnt);
 
   const currentState = anchor ? anchor.currentState : LeaseLifecycle.NOTICE;
   const subStateList = Object.values(subStateMap[currentState]);
 
   return (
-    <div className="relative flex h-full w-full flex-col items-center justify-center border-red-500">
-      <div
-        className={`absolute flex h-full min-w-[500px] items-center justify-start ${containerClasses}`}
-      >
-        {project && project.buildings.length > 0 ? (
-          <BuildingModel
-            building={project?.buildings[0]}
-            units={units}
-            expandedStatus={expandedStatus}
-            subStatus={subMenu}
-            selectedUnitIds={selectedUnitIds}
-            onSelectUnit={handleClickUnit}
-            onChangeUnitStatus={handleChangeUnitStatus}
-          />
-        ) : null}
-        {userData?.isDev && (
-          <Link to={`/projects/${projectId}/${buildingId}/model`}>
-            <Button variant="outlined" className="absolute right-4 top-0">
-              Edit Project
-            </Button>
-          </Link>
-        )}
-      </div>
+    <Stack gap="16px" className="w-full min-w-[470px]">
+      <Stack gap="16px" className="sticky top-0 z-20 bg-gray-950 p-24">
+        <Breadcrumbs
+          aria-label="breadcrumb"
+          className="flex items-center text-stone-200 text-opacity-50"
+        >
+          <MLink
+            underline="hover"
+            fontSize={20}
+            color="#E6E3E380"
+            href="/portfolio"
+          >
+            Portfolio
+          </MLink>
+          <MLink underline="hover" fontSize={20} color="#E6E3E3">
+            {project?.name || ''}
+          </MLink>
+        </Breadcrumbs>
+
+        <Typography variant="caption" className="text-stone-200">
+          {units.length} units
+        </Typography>
+
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="flex-end"
+          className="min-w-[470px]"
+        >
+          <Stack
+            direction="row"
+            alignItems="flex-end"
+            gap="24px"
+            className="md:flex-col lg:flex-row"
+          >
+            {Object.values(LeaseLifecycle).map((v) => (
+              <StatusInfo
+                key={v}
+                units={stats[v].units}
+                percentage={stats[v].percentage}
+                status={v}
+                collapsed={false}
+              />
+            ))}
+          </Stack>
+
+          <Stack direction="row" alignItems="center" gap="24px">
+            <IconButton className="p-0" onClick={() => setCollapsed(true)}>
+              <AppIcon
+                name="layer"
+                className={twMerge([
+                  collapsed ? 'text-pink-600' : 'text-stone-200',
+                ])}
+                width={24}
+              />
+            </IconButton>
+            <IconButton className="p-0" onClick={() => setCollapsed(false)}>
+              <AppIcon
+                name="menu"
+                className={twMerge([
+                  !collapsed ? 'text-pink-600' : 'text-stone-200',
+                ])}
+                width={24}
+              />
+            </IconButton>
+          </Stack>
+        </Stack>
+      </Stack>
+
+      <Stack direction="row" gap="24px" className="w-full px-24 pb-24">
+        <Stack gap="16px">
+          {Object.values(LeaseLifecycle).map((v) => (
+            <UnitsOverviewCard
+              key={v}
+              statistic={{
+                units: stats[v].units,
+                percentage: stats[v].percentage,
+                status: v,
+              }}
+              units={unitsMap[v]}
+              collapsed={collapsed}
+            />
+          ))}
+        </Stack>
+
+        <div
+          className={twMerge(
+            'sticky top-[200px] flex h-[calc(100vh-220px)] items-center justify-start'
+          )}
+          style={{ width: `calc(100% - ${collapsed ? '240px' : '714px'})` }}
+        >
+          {project.buildings.length > 0 ? (
+            <BuildingModel
+              building={project.buildings[0]}
+              units={units}
+              expandedStatus={[]}
+              subStatus={null}
+              selectedUnitIds={selectedUnitIds}
+              onSelectUnit={handleClickUnit}
+              onChangeUnitStatus={handleChangeUnitStatus}
+            />
+          ) : null}
+          {userData?.isDev && (
+            <Link to={`/projects/${projectId}/${buildingId}/model`}>
+              <Button variant="outlined" className="absolute right-4 top-0">
+                Edit Project
+              </Button>
+            </Link>
+          )}
+        </div>
+      </Stack>
 
       <Popover
         open={Boolean(anchor)}
@@ -653,8 +433,6 @@ const Building = () => {
           </UnitStateForm>
         ) : null}
       </Popover>
-    </div>
+    </Stack>
   );
-};
-
-export default Building;
+}
