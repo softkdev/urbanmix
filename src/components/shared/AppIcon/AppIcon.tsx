@@ -12,6 +12,16 @@ import IconNavArrowLeft from '@/assets/images/icons/icon-nav-arrow-left.svg?reac
 import IconNavArrowRight from '@/assets/images/icons/icon-nav-arrow-right.svg?react';
 import IconVacancy from '@/assets/images/icons/icon-vacancy.svg?react';
 import IconNet from '@/assets/images/icons/icon-net.svg?react';
+import IconSearch from '@/assets/images/icons/icon-search.svg?react';
+import IconArrowDown from '@/assets/images/icons/icon-arrow-down.svg?react';
+import IconArrowUp from '@/assets/images/icons/icon-arrow-up.svg?react';
+import IconAvatar from '@/assets/images/icons/icon-avatar.svg?react';
+import IconPortfolio from '@/assets/images/icons/icon-portfolio.svg?react';
+import IconFile from '@/assets/images/icons/icon-file-text.svg?react';
+import IconEye from '@/assets/images/icons/icon-eye.svg?react';
+import IconTool from '@/assets/images/icons/icon-tool.svg?react';
+import IconGlobe from '@/assets/images/icons/icon-globe.svg?react';
+import IconBookMark from '@/assets/images/icons/icon-bookmark.svg?react';
 
 export const iconTypes = {
   loop: IconLoop,
@@ -27,6 +37,16 @@ export const iconTypes = {
   navArrowRight: IconNavArrowRight,
   vacancy: IconVacancy,
   net: IconNet,
+  search: IconSearch,
+  arrowDown: IconArrowDown,
+  arrowUp: IconArrowUp,
+  avatar: IconAvatar,
+  portfolio: IconPortfolio,
+  file: IconFile,
+  eye: IconEye,
+  tool: IconTool,
+  globe: IconGlobe,
+  bookMark: IconBookMark,
 };
 
 type Props = {

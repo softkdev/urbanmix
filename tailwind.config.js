@@ -48,7 +48,6 @@ export default {
   }),
   theme: {
     extend: {
-
       keyframes: {
         highlightNew: {
           from: { backgroundColor: '#b6bee3' },
@@ -62,7 +61,22 @@ export default {
         ...muiColors,
         charade: '#22212C',
         tuna: '#38384A',
-        gray: '#808080',
+        gray: {
+          950: '#0A0E15',
+        },
+        purple: {
+          400: '#B67BFF',
+        },
+        pink: {
+          600: '#CD3185',
+          500: '#EB29A4',
+        },
+        stone: {
+          200: '#E6E3E3',
+        },
+        zinc: {
+          100: '#F4F4F5',
+        },
         kimberly: '#7E84A8',
         waterloo: '#7C818F',
         'kimberly-2': '#6F79A6',
@@ -70,6 +84,7 @@ export default {
         neutral: {
           900: '#21212C',
         },
+        stroke: '#0A0E15',
       },
       backgroundImage: {
         'gray-gradient': 'linear-gradient(90deg, #02051B 10%, #38384A 90%)',

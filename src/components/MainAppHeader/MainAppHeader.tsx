@@ -1,26 +1,48 @@
-import MainAppLayoutPattern from '@/components/MainAppLayoutPattern/MainAppLayoutPattern';
-import MainAppNav from '@/components/MainAppNav/MainAppNav';
-import MainAppUserInfo from '@/components/MainAppUserInfo/MainAppUserInfo';
-import MainAppLogo from '@/components/MainAppLogo/MainAppLogo';
+import { Stack, Typography } from '@mui/material';
+import dayjs from 'dayjs';
 
-const MainAppHeader = () => {
-  const smallSlot = (
-    <div className="mt-33">
-      <MainAppLogo />
-    </div>
-  );
-  const largeSlot = (
-    <div className="flex w-full items-center justify-between">
-      <MainAppNav />
-      <MainAppUserInfo />
-    </div>
-  );
+import AppIcon from '@/components/shared/AppIcon/AppIcon';
+import { SearchInput } from '@/components/shared/Inputs/SearchInput';
+
+import { MainAppUserInfoDropdown } from '@/components/MainAppUserInfo/MainAppUserInfoDropdown';
+import { MainAppLogo } from '@/components/MainAppLogo/MainAppLogo';
+
+export function MainAppHeader() {
+  const today = dayjs().locale('en').format('DD MMM YYYY');
 
   return (
-    <div className="relative h-[93px] w-full shrink-0">
-      <MainAppLayoutPattern smallSlot={smallSlot} largeSlot={largeSlot} />
-    </div>
-  );
-};
+    <Stack
+      direction="row"
+      alignItems="center"
+      justifyContent="space-between"
+      className="h-[62px] w-full flex-shrink-0 border-b border-white border-opacity-10 bg-white bg-opacity-5 px-24"
+    >
+      <MainAppLogo />
 
-export default MainAppHeader;
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        gap="24px"
+      >
+        <Stack direction="row" alignItems="center" gap="8px">
+          <AppIcon
+            name="calendar"
+            width={17}
+            className="text-white text-opacity-80"
+          />
+          <Typography variant="caption" className="text-white text-opacity-60">
+            {today}
+          </Typography>
+        </Stack>
+
+        <SearchInput
+          className="w-[300px]"
+          placeholder="Search for projects, units, teams"
+        />
+
+        <MainAppUserInfoDropdown />
+      </Stack>
+    </Stack>
+  );
+}
