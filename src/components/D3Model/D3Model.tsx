@@ -93,7 +93,9 @@ export const D3Model = forwardRef<D3ModelHandle, D3ModelProps>(
           return;
         }
 
-        if (meshMaterialMap && meshId in meshMaterialMap) {
+        if (meshId.includes('window')) {
+          oMesh.material = materials.windowTrans;
+        } else if (meshMaterialMap && meshId in meshMaterialMap) {
           oMesh.material = meshMaterialMap[meshId];
         } else if (mode === 'transparent') {
           oMesh.material = materials.regularTrans;
