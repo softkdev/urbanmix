@@ -23,7 +23,7 @@ const regularTrans = new THREE.MeshStandardMaterial({
 const windowTrans = new THREE.MeshStandardMaterial({
   color: 'lightgray',
   transparent: true,
-  opacity: 0.6,
+  opacity: 0.7,
 });
 
 const hardTrans = new THREE.MeshStandardMaterial({

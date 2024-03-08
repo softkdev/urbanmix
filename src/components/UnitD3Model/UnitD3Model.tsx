@@ -22,8 +22,13 @@ import { D3Model, D3ModelHandle } from '../D3Model/D3Model';
 import { materials } from '../D3Model/materials';
 import { colorsByLeaseLifecycle } from '../LeaseLifecycleBar/LeaseStatusItem';
 
-function getFloorFromMeshId(meshId: string) {
-  const floor = parseInt(meshId.replace('apt_', '').replace('floor_', ''), 10);
+const regex = /^[a-zA-Z]+_(\d+)/;
+function getFloorFromMeshId(value: string) {
+  const meshId = value.trim();
+  let floor = parseInt(regex.exec(meshId)?.[1] || '', 10);
+  if (floor > 99) {
+    floor = Math.floor(floor / 100);
+  }
 
   if (Number.isNaN(floor)) {
     if (meshId === 'bottom_mesh') return 0;
@@ -114,9 +119,14 @@ export function UnitD3Model({ unit, buildingModelPath }: UnitD3ModelProps) {
 
     object.scene.traverse((o) => {
       const meshId = o.name;
+      const currentMesh = getFloorFromMeshId(meshId);
 
-      if (getFloorFromMeshId(meshId) <= currentFloor) {
-        sameFloorMeshIdsMap[meshId] = materials.regularTrans;
+      if (currentMesh <= currentFloor) {
+        if (!meshId.includes(unit?.meshId?.toString() || '')) {
+          sameFloorMeshIdsMap[meshId] = materials.regularTrans;
+        } else {
+          sameFloorMeshIdsMap[meshId] = materials.windowTrans;
+        }
       } else {
         sameFloorMeshIdsMap[meshId] = materials.hardTrans;
       }
