@@ -22,10 +22,11 @@ import { D3Model, D3ModelHandle } from '../D3Model/D3Model';
 import { materials } from '../D3Model/materials';
 import { colorsByLeaseLifecycle } from '../LeaseLifecycleBar/LeaseStatusItem';
 
-const REGEX = /(\d+)/;
-function getFloorFromMeshId(meshId: string) {
-  let floor = parseInt(meshId.match(REGEX)?.[0] || '', 10);
-  if (meshId.includes('apt_')) {
+const regex = /^[a-zA-Z]+_(\d+)/;
+function getFloorFromMeshId(value: string) {
+  const meshId = value.trim();
+  let floor = parseInt(regex.exec(meshId)?.[1] || '', 10);
+  if (floor > 99) {
     floor = Math.floor(floor / 100);
   }
 
