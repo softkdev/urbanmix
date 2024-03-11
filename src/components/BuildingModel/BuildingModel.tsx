@@ -321,7 +321,9 @@ export default function BuildingModel({
 
   const handleHoveredMeshId = useCallback((meshId: string | null) => {
     if (meshId && meshId.includes('apt_')) {
-      setHoveredMeshId(meshId);
+      if (!meshId.includes('window')) {
+        setHoveredMeshId(meshId);
+      }
     } else {
       setHoveredMeshId(null);
     }

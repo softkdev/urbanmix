@@ -1,14 +1,11 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
-
 import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
   Stack,
 } from '@mui/material';
-
 import { LeaseLifecycle } from '@/shared/enums';
-
 import { LeaseLifecycleBarConfig, RowDataType, SubStateType } from './config';
 import LeaseLifecycleTable from './LeaseLifecycleTable/LeaseLifecycleTable';
 import LeaseStatusItem, {
@@ -16,7 +13,6 @@ import LeaseStatusItem, {
   colorsByLeaseLifecycle,
 } from './LeaseStatusItem';
 import SubMenuItem from './SubMenuItem';
-
 import { TableColors } from './LeaseLifecycleTable/types';
 
 const statusBgColors: Record<LeaseLifecycle, string> = {
@@ -26,7 +22,6 @@ const statusBgColors: Record<LeaseLifecycle, string> = {
   LEASE: '#2D582C',
   DONE: '#999999',
 };
-
 const bgColors: Record<LeaseLifecycle, string> = {
   NOTICE: '#4D4D54',
   INSPECT: '#8E215C ',
@@ -44,7 +39,6 @@ type AccordionLeaseLifecycleBarProps = {
   onClickSubStatus(subMenu: SubStateType, menu?: LeaseLifecycle): void;
   onClickRow?(rowId: string): void;
 };
-
 const AccordionLeaseLifecycleBar = ({
   config,
   rowsByMenu,
@@ -55,12 +49,9 @@ const AccordionLeaseLifecycleBar = ({
   onClickRow,
 }: AccordionLeaseLifecycleBarProps) => {
   const ref = useRef<HTMLDivElement>(null);
-
   const [scrollbar, setScrollbar] = useState(false);
-
   useEffect(() => {
     const elem = ref.current;
-
     if (elem) {
       new ResizeObserver(() => {
         if (elem?.offsetHeight >= window.innerHeight - 450) {
@@ -94,12 +85,11 @@ const AccordionLeaseLifecycleBar = ({
       <div className="absolute top-1 -z-[1] flex h-[99%] w-26 justify-center rounded-full bg-tuna">
         <div className="-ml-1 h-full w-3 bg-kimberly-2" />
       </div>
-
       <Stack
         ref={ref}
         className={`max-h-[calc(100vh-400px)] ${
           scrollbar ? 'overflow-y-auto overflow-x-hidden' : 'overflow-hidden'
-        }`}
+        } ${expandedStatus.length === 0 ? 'max-w-[240px]' : ''}`}
       >
         {config.steps.map((step) => (
           <Accordion
@@ -124,7 +114,6 @@ const AccordionLeaseLifecycleBar = ({
                 variant={step.id}
               />
             </AccordionSummary>
-
             <AccordionDetails className="relative flex items-start justify-start p-0">
               <Stack className="pt-100 min-w-[240px] pt-20">
                 {step.subSteps.map((subStep) => (
@@ -151,7 +140,6 @@ const AccordionLeaseLifecycleBar = ({
                         selected={subMenu === subStep.id}
                       />
                     </AccordionSummary>
-
                     <AccordionDetails className="flex items-start justify-start p-0 pl-[250px]">
                       {subMenu ? (
                         <LeaseLifecycleTable
@@ -168,7 +156,6 @@ const AccordionLeaseLifecycleBar = ({
                   </Accordion>
                 ))}
               </Stack>
-
               {!subMenu && (
                 <LeaseLifecycleTable
                   colors={{
