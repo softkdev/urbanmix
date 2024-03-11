@@ -138,11 +138,12 @@ const GlobalSearchBar = () => {
       disableClearable
       forcePopupIcon={false}
       disablePortal
-      filterOptions={(options, { inputValue }) =>
-        matchSorter(options, inputValue, {
+      filterOptions={(options, { inputValue }) => {
+        const ret = matchSorter(options, inputValue, {
           keys: searchKeys,
-        })
-      }
+        });
+        return ret;
+      }}
       options={list}
       groupBy={() => '1'}
       renderGroup={(params) => (
@@ -196,7 +197,11 @@ const GlobalSearchBar = () => {
           }
         });
         return (
-          <li {...props} className="bg-black" key={`option-${option.id}`}>
+          <li
+            {...props}
+            className="bg-black"
+            key={`option-${option.projectId}-${option.id}`}
+          >
             <div className="flex justify-between rounded-[100px] bg-[#4A4E6B] pl-19 pr-20 text-sm">
               {gridRows.map((keyItem, index) => (
                 <ResultRow
@@ -249,7 +254,6 @@ const GlobalSearchBar = () => {
         borderRadius: '8px',
         background: `linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.02) 100%), #0A0E15 !important`,
         '& .MuiFormControl-root': { justifyContent: 'center' },
-        '& .MuiPaper-root': { backgroundColor: 'red' },
         '& input, & input::placeholder': {
           fontSize: '14px',
           color: '#6C6E73',
