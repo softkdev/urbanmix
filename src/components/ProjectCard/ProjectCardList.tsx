@@ -64,22 +64,12 @@ export function ProjectCardList({ projects }: ProjectCardListProps) {
     const rect = ref.current.getBoundingClientRect();
 
     const curWidth = rect.width;
-    const cardNum = Math.floor(curWidth / CARD_MIN_WIDTH);
+    const cardNum = Math.floor(
+      (curWidth + PADDING) / (CARD_MIN_WIDTH + PADDING)
+    );
 
-    const offset = (curWidth % CARD_MIN_WIDTH) - (cardNum - 1) * PADDING;
-
-    if (cardNum < projects.length) {
-      if (offset > 0) {
-        setWidth(CARD_MIN_WIDTH + Math.floor(offset / cardNum));
-      } else {
-        setWidth(
-          Math.floor((curWidth - (cardNum - 2) * PADDING) / (cardNum - 1))
-        );
-      }
-    } else {
-      setWidth(CARD_MIN_WIDTH);
-    }
-  }, [projects]);
+    setWidth((curWidth - (cardNum - 1) * PADDING) / cardNum);
+  }, []);
 
   useEffect(() => {
     handleResize();
