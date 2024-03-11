@@ -17,7 +17,9 @@ export function MainAppHeader() {
       justifyContent="space-between"
       className="h-[62px] w-full flex-shrink-0 border-b border-white border-opacity-10 bg-white bg-opacity-5 px-24"
     >
-      <MainAppLogo />
+      <div className="flex-shrink-0">
+        <MainAppLogo />
+      </div>
 
       <Stack
         direction="row"
@@ -25,10 +27,15 @@ export function MainAppHeader() {
         justifyContent="space-between"
         gap="24px"
       >
-        <Stack direction="row" alignItems="center" gap="8px">
+        <Stack
+          direction="row"
+          alignItems="center"
+          gap="8px"
+          className="hidden lg:flex"
+        >
           <AppIcon
             name="calendar"
-            width={17}
+            width={16}
             className="text-white text-opacity-80"
           />
           <Typography variant="caption" className="text-white text-opacity-60">

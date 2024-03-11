@@ -227,14 +227,14 @@ const theme = createTheme({
           '& input, & input::placeholder': {
             fontSize: '16px',
             lineHeight: '16px',
-            backgroundColor: colors.white,
+            backgroundColor: '#0A0E15',
             borderRadius: '4px',
             color: 'white',
           },
 
           '.MuiSelect-select': {
             padding: '8px 14px',
-            backgroundColor: colors.white,
+            backgroundColor: '#0A0E15',
             borderRadius: '4px',
           },
           '.MuiInputBase-sizeSmall': {
@@ -248,17 +248,20 @@ const theme = createTheme({
             padding: '9px 14px',
           },
 
+          '& .MuiFormLabel-root': {
+            color: colors.primary,
+          },
+
           '& fieldset': {
-            borderColor: colors.stroke2,
+            borderColor: colors.primary,
             transition: 'border .2s',
           },
 
           '.Mui-focused  fieldset': {
-            border: `none`,
-            color: `${colors.white}`,
+            color: `${colors.primary} !important`,
           },
           '&:hover .MuiInputBase-root:not(.Mui-focused) fieldset': {
-            borderColor: `${colors.white} !important`,
+            borderColor: `${colors.primary} !important`,
           },
         },
       },
@@ -339,10 +342,15 @@ const theme = createTheme({
     MuiTooltip: {
       styleOverrides: {
         tooltip: {
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
           padding: '8px 6px',
           borderRadius: '3px',
-          backgroundColor: 'black',
-          border: `1px solid ${colors.primary}`,
+          backgroundColor:
+            'linear-gradient(0deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.15) 100%), #0A0E15;',
+          color: '#E6E3E3',
+          border: `1px solid rgba(255, 255, 255, 0.2)`,
           fontSize: '12px',
           fontWeight: '400',
           lineHeight: '18px',
@@ -476,7 +484,7 @@ const theme = createTheme({
           '& .MuiBreadcrumbs-separator': {
             fontSize: '27px !important',
             margin: '0 15px',
-            paddingBottom: '4px',
+            paddingTop: '4px',
           },
         },
       },
@@ -486,17 +494,24 @@ const theme = createTheme({
     MuiTable: {
       styleOverrides: {
         root: {
-          borderRadius: 'inherit',
-          overflow: 'hidden',
           height: '100%',
         },
       },
     },
 
-    MuiTableHead: {
+    MuiTableRow: {
       styleOverrides: {
+        head: {
+          background:
+            'linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.08) 100%), #0A0E15;',
+        },
+
         root: {
-          // backgroundColor: '#F2F4F7',
+          borderBottom: `1px solid ${colors.stroke3}`,
+          ':last-of-type': {
+            borderBottom: 'none',
+          },
+          color: '#E6E3E3CC',
         },
       },
     },
@@ -504,7 +519,9 @@ const theme = createTheme({
     MuiTableBody: {
       styleOverrides: {
         root: {
-          // backgroundColor: '#fff',
+          borderTop: `1px solid ${colors.stroke3}`,
+          background:
+            'linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.03) 100%), #0A0E15;',
         },
       },
     },
@@ -512,21 +529,29 @@ const theme = createTheme({
     MuiTableCell: {
       styleOverrides: {
         head: {
-          fontSize: '12px !important',
+          color: '#E6E3E3',
+          fontSize: '16px !important',
+          lineHeight: '18px',
+          fontWeight: 500,
+          padding: '12px 0',
+          letterSpacing: '0.4px',
           backgroundColor: 'transparent',
         },
 
         root: {
-          padding: '16px 6px',
-          borderColor: colors.stroke,
-          color: 'white',
+          padding: '10px 0',
+          fontSize: '14px !important',
+          border: 'none',
+          color: 'inherit',
+          backgroundColor: 'transparent',
+          letterSpacing: '0.35px',
 
           ':first-of-type': {
-            paddingLeft: '16px',
+            paddingLeft: '32px',
           },
 
           ':last-of-type': {
-            paddingRight: '16px',
+            paddingRight: '32px',
           },
         },
       },

@@ -1,16 +1,31 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { Button, Typography } from '@mui/material';
+import { Button } from '@mui/material';
 
 import { useLoading } from '@/shared/context/UIContextProvider';
 
+import { getMigrationVersion } from '@/shared/data/data_connector';
 import {
   initializeUnitSummaries,
   migrateDBToV2,
 } from '@/shared/data/firebase/migrate';
+import { MigrationVersion } from '@/shared/interfaces/Migration';
+
+// This variable should be saved in the .env file in the future
+const MIGRATION_VERSION = 2;
 
 const MigrationPage = () => {
   const { createLoading } = useLoading();
+  const [version, setVersion] = useState<MigrationVersion | null>(null);
+
+  useEffect(() => {
+    getMigrationVersion().then((value) => {
+      if (value) {
+        setVersion(value);
+      }
+    });
+  }, []);
 
   const handleMigration = async () => {
     const loader = createLoading();
@@ -34,13 +49,11 @@ const MigrationPage = () => {
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-16">
-      <Typography>
-        Please migrate first, and click initalize unit summary button
-      </Typography>
-
-      <Button variant="contained" color="primary" onClick={handleMigration}>
-        Migrate V1 to V2
-      </Button>
+      {!version || version.version < MIGRATION_VERSION ? (
+        <Button variant="contained" color="primary" onClick={handleMigration}>
+          Migrate V1 to V2
+        </Button>
+      ) : null}
 
       <Button
         variant="contained"

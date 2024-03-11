@@ -1,32 +1,33 @@
 import { menuClasses, MenuItemStyles } from 'react-pro-sidebar';
-
-const normalColor = '#e6e3e3cc';
-const hoverColor = '#FB43A6';
-const selectedColor = '#CD3185';
+import colors from '@/mui/colors';
 
 export const menuItemStyles: MenuItemStyles = {
   root: {
     fontSize: '14px',
     fontWeight: 400,
-    color: normalColor,
+    color: colors.text,
   },
 
   icon: {
     color: 'inherit',
     [`&.${menuClasses.open}`]: {
-      color: selectedColor,
       fontWeight: 500,
     },
     [`&.${menuClasses.active}`]: {
       fontWeight: 500,
-      color: selectedColor,
     },
   },
 
   button: {
     paddingLeft: '14px',
+    [`&.${menuClasses.open}`]: {
+      color: colors.selected,
+    },
+    [`&.${menuClasses.active}`]: {
+      color: colors.selected,
+    },
     '&:hover': {
-      color: hoverColor,
+      color: colors.hovered,
       background: 'transparent',
     },
   },
@@ -35,16 +36,14 @@ export const menuItemStyles: MenuItemStyles = {
     color: 'inherit',
     [`&.${menuClasses.open}`]: {
       fontWeight: 500,
-      color: selectedColor,
     },
     [`&.${menuClasses.active}`]: {
       fontWeight: 500,
-      color: selectedColor,
     },
   },
 
   subMenuContent: {
-    paddingLeft: '42px',
+    paddingLeft: '56px',
     background:
       'linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.03) 100%), #0A0E15',
   },
@@ -53,11 +52,9 @@ export const menuItemStyles: MenuItemStyles = {
     color: 'inherit',
     [`&.${menuClasses.open}`]: {
       fontWeight: 500,
-      color: selectedColor,
     },
     [`&.${menuClasses.active}`]: {
       fontWeight: 500,
-      color: selectedColor,
     },
   },
 };

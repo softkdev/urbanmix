@@ -1,32 +1,44 @@
-import { useContext, useEffect, useLayoutEffect, useState } from 'react';
-import { Stack } from '@mui/material';
+import { useEffect, useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Stack, Typography, IconButton, Tooltip } from '@mui/material';
 import { twMerge } from 'tailwind-merge';
 
-import { useUIContext } from '@/shared/context/UIContextProvider';
+import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
-import ProjectSwiper from '@/components/ProjectSwiper/ProjectSwiper';
+import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
+import { ProjectCardList } from '@/components/ProjectCard';
 
-import { AppContextProvider } from '@/shared/context/AppContextProvider';
+import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
+import { useAlert } from '@/contexts/Alert/AlertContext';
+
+import { LeaseLifecycle } from '@/shared/enums';
+import { Project } from '@/shared/interfaces/Project';
+import { getProjects } from '@/shared/data/data_connector';
 
 const Portfolio = () => {
-  const { inspectMode } = useContext(AppContextProvider);
   const { setLeaseLifecycle } = useUIContext();
+  const { createLoading } = useLoading();
+  const { showAlert } = useAlert();
+  const navigate = useNavigate();
 
-  const [smView, setSmView] = useState(false);
+  const [viewMode, setViewMode] = useState<'card-list' | 'table'>('card-list');
+  const [projects, setProjects] = useState<Project[]>([]);
 
-  useLayoutEffect(() => {
-    const resize = () => {
-      if (window.innerHeight < 900) {
-        setSmView(true);
+  useEffect(() => {
+    const loader = createLoading();
+
+    loader.startLoading({ title: 'Loading Projects...' });
+
+    getProjects().then((value) => {
+      if (value && value.length > 0) {
+        setProjects(value);
       } else {
-        setSmView(false);
+        showAlert('Building not exists!', 'error');
       }
-    };
 
-    window.addEventListener('resize', resize);
-
-    resize();
-  }, []);
+      loader.stopLoading();
+    });
+  }, [showAlert, createLoading]);
 
   useEffect(() => {
     setLeaseLifecycle({
@@ -40,19 +52,139 @@ const Portfolio = () => {
     };
   }, [setLeaseLifecycle]);
 
+  const handleClickRow = (id: string) => {
+    navigate(id);
+  };
+
+  const rows: ITableRow[] = useMemo(() => {
+    return projects.map((project) => {
+      const totalUnits = Object.values(LeaseLifecycle).reduce(
+        (acc, item) =>
+          acc +
+          Object.values(project.buildings[0].unitSummary.unitCnt[item]).reduce(
+            (acc1, item1) => acc1 + item1,
+            0
+          ),
+        0
+      );
+
+      const { affordableRent, marketRent } = project.buildings[0].unitSummary;
+
+      return {
+        id: `/projects/${project.id}/${project.buildings[0].id}`,
+        data: {
+          Projects: {
+            label: project.name,
+          },
+          Buildings: {
+            label: `${project.buildings.length}`,
+          },
+          'Affordable Rate Units': {
+            label: `$${(
+              affordableRent.sumOfAffordableRent / affordableRent.sumOfSQFT
+            ).toFixed(2)}/sqft`,
+          },
+          'Market Rate Units': {
+            label: `$${(
+              marketRent.sumOfMarketRent / affordableRent.sumOfSQFT
+            ).toFixed(2)}/sqft`,
+          },
+          Floors: {
+            label: `${project.buildings[0].floors || 0}`,
+          },
+          'Total units': {
+            label: `${totalUnits}`,
+          },
+        },
+      } as ITableRow;
+    });
+  }, [projects]);
+
+  const columns: ITableCell[] = [
+    { label: 'Projects' },
+    { label: 'Buildings' },
+    {
+      label: 'Affordable Rate Units',
+      children: (
+        <Stack direction="row" alignItems="center" gap="4px">
+          Affordable Rate Units
+          <Tooltip
+            title="Avg. price per sqft of affordable units in the portfolio"
+            slotProps={{ tooltip: { className: '!max-w-[500px]' } }}
+            placement="top"
+          >
+            <div>
+              <AppIcon name="info" fontSize={14} />
+            </div>
+          </Tooltip>
+        </Stack>
+      ),
+    },
+    {
+      label: 'Market Rate Units',
+      children: (
+        <Stack direction="row" alignItems="center" gap="4px">
+          Market Rate Units
+          <Tooltip
+            title="Avg. price per sqft of market units in the portfolio"
+            placement="top"
+            slotProps={{ tooltip: { className: '!max-w-[500px]' } }}
+          >
+            <div>
+              <AppIcon name="info" fontSize={14} />
+            </div>
+          </Tooltip>
+        </Stack>
+      ),
+    },
+    { label: 'Floors' },
+    { label: 'Total units' },
+  ];
+
   return (
-    <div
-      className={twMerge(
-        'flex flex-col items-start justify-center',
-        'h-full min-h-[600px] w-[calc(100%-220px)] lg:w-[calc(100%-440px)]',
-        'ml-[220px] border-red-500 lg:mr-[220px]',
-        smView && 'justify-start'
-      )}
-    >
-      <Stack gap="30px" className="w-full min-w-[470px]">
-        <ProjectSwiper filter={inspectMode} />
+    <Stack gap="16px" className="w-full min-w-[470px] p-24">
+      <Typography variant="h4" className="text-stone-200">
+        Portfolio
+      </Typography>
+
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        gap="24px"
+      >
+        <Typography variant="caption" className="text-stone-200">
+          {projects.length} results
+        </Typography>
+
+        <Stack direction="row" alignItems="center" gap="8px">
+          <IconButton onClick={() => setViewMode('card-list')}>
+            <AppIcon
+              name="grid"
+              className={twMerge([
+                viewMode === 'card-list' ? 'text-pink-600' : 'text-stone-200',
+              ])}
+              width={24}
+            />
+          </IconButton>
+          <IconButton onClick={() => setViewMode('table')}>
+            <AppIcon
+              name="menu"
+              className={twMerge([
+                viewMode === 'table' ? 'text-pink-600' : 'text-stone-200',
+              ])}
+              width={24}
+            />
+          </IconButton>
+        </Stack>
       </Stack>
-    </div>
+
+      {viewMode === 'table' ? (
+        <Table rows={rows} columns={columns} onClickRow={handleClickRow} />
+      ) : (
+        <ProjectCardList projects={projects} />
+      )}
+    </Stack>
   );
 };
 
