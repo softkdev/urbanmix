@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
-import { Autocomplete, InputAdornment } from '@mui/material';
-import TextField from '@mui/material/TextField';
-import SearchIcon from '@mui/icons-material/Search';
+import { Autocomplete, InputAdornment, TextField } from '@mui/material';
 import { matchSorter } from 'match-sorter';
 import parse from 'autosuggest-highlight/parse';
 import match from 'autosuggest-highlight/match';
@@ -10,7 +8,9 @@ import { getProjects, getUnitsByProjectId } from '@/shared/data/data_connector';
 import { Project, Unit, Building } from '@/shared/interfaces/Project';
 import { SearchMixTypeItem } from '@/components/GlobalSearchBar/SearchMixTypeItem';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
+import { twMerge } from 'tailwind-merge';
 import ResultRow from './ResultRow';
+import AppIcon from '../shared/AppIcon/AppIcon';
 
 const GlobalSearchBar = () => {
   const [list, setList] = useState<SearchMixTypeItem[]>([]);
@@ -133,137 +133,136 @@ const GlobalSearchBar = () => {
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'flex-end',
-        backgroundColor: 'white',
-        borderRadius: 2,
-        borderWidth: 1,
-        borderColor: 'white',
-      }}
-    >
-      <Autocomplete
-        id="input-query"
-        disableClearable
-        forcePopupIcon={false}
-        size="small"
-        disablePortal
-        filterOptions={(options, { inputValue }) =>
-          matchSorter(options, inputValue, {
-            keys: searchKeys,
-          })
-        }
-        options={list}
-        groupBy={() => '1'}
-        renderGroup={(params) => (
+    <Autocomplete
+      id="input-query"
+      disableClearable
+      forcePopupIcon={false}
+      disablePortal
+      filterOptions={(options, { inputValue }) =>
+        matchSorter(options, inputValue, {
+          keys: searchKeys,
+        })
+      }
+      options={list}
+      groupBy={() => '1'}
+      renderGroup={(params) => (
+        <ul
+          className="flex min-w-[875px] flex-col gap-5 bg-black "
+          key={`group-${params.key}`}
+        >
           <div
-            className="flex min-w-[875px] flex-col gap-5 bg-black "
-            key={`group-${params.key}`}
+            key={`heade-${params.key}`}
+            className="flex justify-between rounded-[100px] bg-white pl-17 pr-43 text-sm"
           >
-            <div
-              key={`heade-${params.key}`}
-              className="flex justify-between rounded-[100px] bg-white pl-17 pr-43 text-sm"
-            >
-              {gridHeader.map((item, key) => (
-                <>
-                  {key > 0 && (
-                    <span
-                      className="my-3 w-1 bg-[#6F79A6]"
-                      key={`head-divider${item}`}
-                    />
-                  )}
-                  <div
-                    className="flex-1 text-center text-[#6F79A6] "
-                    key={`head-${item}`}
-                  >
-                    {item}
-                  </div>
-                </>
+            {gridHeader.map((item, key) => (
+              <>
+                {key > 0 && (
+                  <span
+                    className="my-3 w-1 bg-[#6F79A6]"
+                    key={`head-divider${item}`}
+                  />
+                )}
+                <div
+                  className="flex-1 text-center text-[#6F79A6] "
+                  key={`head-${item}`}
+                >
+                  {item}
+                </div>
+              </>
+            ))}
+          </div>
+          {params.children}
+        </ul>
+      )}
+      getOptionLabel={(option: SearchMixTypeItem) => option.unitId}
+      componentsProps={{
+        popper: {
+          placement: 'bottom-end',
+          className: 'min-w-[875px] bg-black',
+          style: {
+            width: 'fit-content',
+          },
+        },
+      }}
+      renderOption={(props, option, { inputValue }) => {
+        const parts: Record<
+          string,
+          Array<{ text: string; highlight: boolean }>
+        > = {};
+        searchKeys.forEach((key) => {
+          const value = option[key as keyof SearchMixTypeItem];
+          if (value != null && typeof value === 'string') {
+            parts[key] = queryMatches(value, inputValue);
+          }
+        });
+        return (
+          <li {...props} className="bg-black" key={`option-${option.id}`}>
+            <div className="flex justify-between rounded-[100px] bg-[#4A4E6B] pl-19 pr-20 text-sm">
+              {gridRows.map((keyItem, index) => (
+                <ResultRow
+                  key={`keyItem-${keyItem}`}
+                  index={index}
+                  keyItem={keyItem}
+                  searchKeys={searchKeys}
+                  parts={parts}
+                  option={option}
+                />
               ))}
             </div>
-            {params.children}
-          </div>
-        )}
-        getOptionLabel={(option: SearchMixTypeItem) => option.unitId}
-        componentsProps={{
-          popper: {
-            placement: 'bottom-end',
-            className: 'min-w-[875px] bg-black',
-            style: {
-              width: 'fit-content',
-            },
+          </li>
+        );
+      }}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          label=""
+          variant="standard"
+          placeholder="Search for projects, units, teams"
+          className={twMerge(
+            'flex h-36 w-[300px] items-center gap-16 rounded-lg px-12 leading-[14px] tracking-tight'
+          )}
+          size="small"
+          InputProps={{
+            ...params.InputProps,
+            startAdornment: (
+              <InputAdornment position="start">
+                <AppIcon
+                  name="search"
+                  width={16}
+                  className="text-white text-opacity-40"
+                />
+              </InputAdornment>
+            ),
+            disableUnderline: true,
+          }}
+        />
+      )}
+      slotProps={{
+        paper: {
+          sx: {
+            background: '#22212C',
+            padding: '0',
           },
-        }}
-        renderOption={(props, option, { inputValue }) => {
-          const parts: Record<
-            string,
-            Array<{ text: string; highlight: boolean }>
-          > = {};
-          searchKeys.forEach((key) => {
-            const value = option[key as keyof SearchMixTypeItem];
-            if (value != null && typeof value === 'string') {
-              parts[key] = queryMatches(value, inputValue);
-            }
-          });
-          return (
-            <li {...props} className="bg-black" key={`option-${option.id}`}>
-              <div className="flex justify-between rounded-[100px] bg-[#4A4E6B] pl-19 pr-20 text-sm">
-                {gridRows.map((keyItem, index) => (
-                  <ResultRow
-                    key={`keyItem-${keyItem}`}
-                    index={index}
-                    keyItem={keyItem}
-                    searchKeys={searchKeys}
-                    parts={parts}
-                    option={option}
-                  />
-                ))}
-              </div>
-            </li>
-          );
-        }}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            label=""
-            variant="standard"
-            size="small"
-            InputProps={{
-              ...params.InputProps,
-              startAdornment: (
-                <InputAdornment
-                  sx={{
-                    backgroundColor: 'white',
-                    height: '100%',
-                  }}
-                  position="start"
-                >
-                  <SearchIcon
-                    sx={{
-                      fill: 'black',
-                      backgroundColor: 'white',
-                    }}
-                  />
-                </InputAdornment>
-              ),
-              disableUnderline: true,
-            }}
-          />
-        )}
-        sx={{
-          backgroundColor: '#000  !important',
-          border: 'none',
-          minWidth: '300px',
-          '& input': {
-            margin: '0px 10px',
-            width: '100%',
-            color: 'white !important',
-            backgroundColor: '#000000 !important',
-          },
-        }}
-      />
-    </div>
+        },
+      }}
+      sx={{
+        borderRadius: '8px',
+        background: `linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.02) 100%), #0A0E15 !important`,
+        '& .MuiFormControl-root': { justifyContent: 'center' },
+        '& .MuiPaper-root': { backgroundColor: 'red' },
+        '& input, & input::placeholder': {
+          fontSize: '14px',
+          color: '#6C6E73',
+          fontWeight: 400,
+          lineHeight: '14px',
+          letterSpacing: '0.35px',
+          background: `linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.02) 100%), #0A0E15 !important`,
+        },
+        '& input': {
+          color: 'rgba(255,255,255,0.6)',
+        },
+      }}
+    />
   );
 };
 
