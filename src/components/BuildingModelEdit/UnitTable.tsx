@@ -2,7 +2,6 @@ import { MouseEvent, useState } from 'react';
 import {
   TableContainer,
   Table,
-  Paper,
   TableHead,
   TableRow,
   TableCell,
@@ -72,7 +71,7 @@ export function UnitTable({
 
   return (
     <TableContainer
-      component={Paper}
+      component="div"
       sx={{ maxHeight: 300, background: 'transparent' }}
     >
       <Table stickyHeader sx={{ minWidth: 600 }}>
