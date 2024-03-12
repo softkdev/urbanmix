@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { Autocomplete, InputAdornment, TextField } from '@mui/material';
 import { matchSorter } from 'match-sorter';
@@ -14,6 +15,7 @@ import AppIcon from '../shared/AppIcon/AppIcon';
 
 const GlobalSearchBar = () => {
   const [list, setList] = useState<SearchMixTypeItem[]>([]);
+  const navigate = useNavigate();
 
   const mapProjectsToSearchMixType = (
     projects: Project[],
@@ -190,6 +192,12 @@ const GlobalSearchBar = () => {
           string,
           Array<{ text: string; highlight: boolean }>
         > = {};
+
+        const handleClick = () => {
+          navigate(
+            `/projects/${option.projectId}/${option.buildingId}/units/${option.unitId}`
+          );
+        };
         searchKeys.forEach((key) => {
           const value = option[key as keyof SearchMixTypeItem];
           if (value != null && typeof value === 'string') {
@@ -199,10 +207,13 @@ const GlobalSearchBar = () => {
         return (
           <li
             {...props}
-            className="bg-black"
+            className="bg-black "
             key={`option-${option.projectId}-${option.id}`}
           >
-            <div className="flex justify-between rounded-[100px] bg-[#4A4E6B] pl-19 pr-20 text-sm">
+            <div
+              className="flex cursor-pointer justify-between rounded-[100px] bg-[#4A4E6B] pl-19 pr-20 text-sm hover:bg-[#b5b5b5]"
+              onClick={handleClick}
+            >
               {gridRows.map((keyItem, index) => (
                 <ResultRow
                   key={`keyItem-${keyItem}`}
