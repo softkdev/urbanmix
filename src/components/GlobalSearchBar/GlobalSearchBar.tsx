@@ -191,6 +191,11 @@ const GlobalSearchBar = () => {
           },
         },
       }}
+      onChange={(_event, _value, reason) => {
+        if (reason === 'clear') {
+          setSearchText('');
+        }
+      }}
       renderOption={(props, option, { inputValue }) => {
         const parts: Record<
           string,
@@ -245,6 +250,7 @@ const GlobalSearchBar = () => {
           onChange={(event) => {
             setSearchText(event.target.value);
           }}
+          onReset={() => setSearchText('')}
           InputProps={{
             ...params.InputProps,
             startAdornment: (
