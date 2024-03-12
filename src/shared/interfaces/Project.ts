@@ -107,6 +107,16 @@ export type Unit = {
 // unitCnt[LeaseLifecycle.Notice]['A'] = 10
 export type UnitSummary = {
   unitCnt: Record<LeaseLifecycle, Record<string, number>>;
+  affordableRent: {
+    sumOfAffordableRent: number;
+    sumOfSQFT: number;
+    units: number;
+  };
+  marketRent: {
+    sumOfMarketRent: number;
+    sumOfSQFT: number;
+    units: number;
+  };
 };
 
 export type CameraConfig = {

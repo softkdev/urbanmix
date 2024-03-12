@@ -1,6 +1,10 @@
 const colors = {
   white: '#FFF',
 
+  text: '#e6e3e3cc',
+  hovered: '#FB43A6',
+  selected: '#CD3185',
+
   primary: '#CD3185',
   'primary-900': '#F13CA6',
   'primary-800': '#E752A2',
@@ -56,6 +60,7 @@ const colors = {
 
   stroke: '#54EAFF',
   stroke2: '#DDE5EC',
+  stroke3: '#53565B',
 };
 
 export default colors;

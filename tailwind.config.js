@@ -61,8 +61,20 @@ export default {
         ...muiColors,
         charade: '#22212C',
         tuna: '#38384A',
+        blue: {
+          500: '#469CEB',
+        },
+        emerald: {
+          200: '#8ED3CC',
+        },
+        violet: {
+          300: '#C7A3F3',
+        },
         gray: {
           950: '#0A0E15',
+        },
+        teal: {
+          300: '#39FFED',
         },
         purple: {
           400: '#B67BFF',
@@ -77,13 +89,20 @@ export default {
         zinc: {
           100: '#F4F4F5',
         },
+        neutral: {
+          900: '#21212C',
+          50: '#FAFAFA',
+        },
+        orange: {
+          300: '#F4AA6E',
+        },
+        rose: {
+          400: '#FF7295',
+        },
         kimberly: '#7E84A8',
         waterloo: '#7C818F',
         'kimberly-2': '#6F79A6',
         mirage: '#151623',
-        neutral: {
-          900: '#21212C',
-        },
         stroke: '#0A0E15',
       },
       backgroundImage: {

@@ -13,6 +13,7 @@ import {
 } from '@/shared/data/firebase/helpers';
 
 import { Project, Unit, Inspection, Team } from '@/shared/interfaces/Project';
+import { MigrationVersion } from '@/shared/interfaces/Migration';
 import { reportAppError } from '@/shared/monitoring';
 
 import {
@@ -68,6 +69,7 @@ function getDatabase() {
       getFirebaseDocumentRef<Inspection>(
         `projects/${projectId}/units/${unitId}/inspections/${inspectionId}`
       ),
+    migration: getFirebaseDocumentRef<MigrationVersion>(`settings/migration`),
   };
 }
 
@@ -329,6 +331,16 @@ export async function deleteProjectImp(projectId: string): Promise<boolean> {
   }
 
   return deleteFirebaseDocument(getDatabase().project(projectId));
+}
+
+export async function getMigrationVersionImp(): Promise<MigrationVersion | null> {
+  return getFirebaseDocument(getDatabase().migration);
+}
+
+export async function saveMigrationVersionImp(
+  migrationVersionToSave: MigrationVersion
+): Promise<string | null> {
+  return setFirebaseDocument(getDatabase().migration, migrationVersionToSave);
 }
 
 export async function uploadGlbFileImp(

@@ -22,6 +22,10 @@ import IconEye from '@/assets/images/icons/icon-eye.svg?react';
 import IconTool from '@/assets/images/icons/icon-tool.svg?react';
 import IconGlobe from '@/assets/images/icons/icon-globe.svg?react';
 import IconBookMark from '@/assets/images/icons/icon-bookmark.svg?react';
+import IconGrid from '@/assets/images/icons/icon-grid.svg?react';
+import IconMenu from '@/assets/images/icons/icon-menu.svg?react';
+import IconInfo from '@/assets/images/icons/icon-info.svg?react';
+import IconLayer from '@/assets/images/icons/icon-layers.svg?react';
 
 export const iconTypes = {
   loop: IconLoop,
@@ -47,6 +51,10 @@ export const iconTypes = {
   tool: IconTool,
   globe: IconGlobe,
   bookMark: IconBookMark,
+  menu: IconMenu,
+  grid: IconGrid,
+  info: IconInfo,
+  layer: IconLayer,
 };
 
 type Props = {
