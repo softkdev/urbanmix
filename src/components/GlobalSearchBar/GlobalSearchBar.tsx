@@ -15,6 +15,7 @@ import AppIcon from '../shared/AppIcon/AppIcon';
 
 const GlobalSearchBar = () => {
   const [list, setList] = useState<SearchMixTypeItem[]>([]);
+  const [searchText, setSearchText] = useState('');
   const navigate = useNavigate();
 
   const mapProjectsToSearchMixType = (
@@ -137,24 +138,27 @@ const GlobalSearchBar = () => {
   return (
     <Autocomplete
       id="input-query"
-      disableClearable
       forcePopupIcon={false}
+      clearOnEscape
       disablePortal
       filterOptions={(options, { inputValue }) => {
-        const ret = matchSorter(options, inputValue, {
+        const ret = matchSorter(options, inputValue || searchText, {
           keys: searchKeys,
         });
         return ret;
       }}
       options={list}
+      isOptionEqualToValue={(option, value) =>
+        option.id === value.id && option.buildingId === value.buildingId
+      }
       groupBy={() => '1'}
       renderGroup={(params) => (
         <ul
           className="flex min-w-[875px] flex-col gap-5 bg-black "
-          key={`group-${params.key}`}
+          key={`group-${params.group}`}
         >
           <div
-            key={`heade-${params.key}`}
+            key={`heade-${params.group}`}
             className="flex justify-between rounded-[100px] bg-white pl-17 pr-43 text-sm"
           >
             {gridHeader.map((item, key) => (
@@ -238,6 +242,9 @@ const GlobalSearchBar = () => {
             'flex h-36 w-[300px] items-center gap-16 rounded-lg px-12 leading-[14px] tracking-tight'
           )}
           size="small"
+          onChange={(event) => {
+            setSearchText(event.target.value);
+          }}
           InputProps={{
             ...params.InputProps,
             startAdornment: (
