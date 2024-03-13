@@ -2,10 +2,10 @@ import { Stack, Typography } from '@mui/material';
 import dayjs from 'dayjs';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
-import { SearchInput } from '@/components/shared/Inputs/SearchInput';
 
 import { MainAppUserInfoDropdown } from '@/components/MainAppUserInfo/MainAppUserInfoDropdown';
 import { MainAppLogo } from '@/components/MainAppLogo/MainAppLogo';
+import GlobalSearchBar from '../GlobalSearchBar/GlobalSearchBar';
 
 export function MainAppHeader() {
   const today = dayjs().locale('en').format('DD MMM YYYY');
@@ -43,10 +43,7 @@ export function MainAppHeader() {
           </Typography>
         </Stack>
 
-        <SearchInput
-          className="w-[300px]"
-          placeholder="Search for projects, units, teams"
-        />
+        <GlobalSearchBar />
 
         <MainAppUserInfoDropdown />
       </Stack>
