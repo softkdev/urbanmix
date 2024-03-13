@@ -321,7 +321,9 @@ export default function BuildingModel({
 
   const handleHoveredMeshId = useCallback((meshId: string | null) => {
     if (meshId && meshId.includes('apt_')) {
-      setHoveredMeshId(meshId);
+      if (!meshId.includes('window')) {
+        setHoveredMeshId(meshId);
+      }
     } else {
       setHoveredMeshId(null);
     }
@@ -414,7 +416,6 @@ export default function BuildingModel({
               selectedMeshIds={selectedMeshIds}
               mode={d3ModelMode}
             />
-
             <OrbitControls
               target={building['3dData'].cameraConf.target}
               minDistance={building['3dData'].cameraConf.distance || 0}
@@ -425,8 +426,11 @@ export default function BuildingModel({
                 (building['3dData'].cameraConf.polarAngle || 0) * 1.2
               }
             />
-
             <Environment preset="sunset" />
+            <gridHelper
+              // eslint-disable-next-line react/no-unknown-property
+              args={[100, 100, 0xc1c1c1, 0x8d8d8d]}
+            />
           </Canvas>
         </Suspense>
       )}

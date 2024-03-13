@@ -2,10 +2,10 @@ import { Stack, Typography } from '@mui/material';
 import dayjs from 'dayjs';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
-import { SearchInput } from '@/components/shared/Inputs/SearchInput';
 
 import { MainAppUserInfoDropdown } from '@/components/MainAppUserInfo/MainAppUserInfoDropdown';
 import { MainAppLogo } from '@/components/MainAppLogo/MainAppLogo';
+import GlobalSearchBar from '../GlobalSearchBar/GlobalSearchBar';
 
 export function MainAppHeader() {
   const today = dayjs().locale('en').format('DD MMM YYYY');
@@ -17,7 +17,9 @@ export function MainAppHeader() {
       justifyContent="space-between"
       className="h-[62px] w-full flex-shrink-0 border-b border-white border-opacity-10 bg-white bg-opacity-5 px-24"
     >
-      <MainAppLogo />
+      <div className="flex-shrink-0">
+        <MainAppLogo />
+      </div>
 
       <Stack
         direction="row"
@@ -25,10 +27,15 @@ export function MainAppHeader() {
         justifyContent="space-between"
         gap="24px"
       >
-        <Stack direction="row" alignItems="center" gap="8px">
+        <Stack
+          direction="row"
+          alignItems="center"
+          gap="8px"
+          className="hidden lg:flex"
+        >
           <AppIcon
             name="calendar"
-            width={17}
+            width={16}
             className="text-white text-opacity-80"
           />
           <Typography variant="caption" className="text-white text-opacity-60">
@@ -36,10 +43,7 @@ export function MainAppHeader() {
           </Typography>
         </Stack>
 
-        <SearchInput
-          className="w-[300px]"
-          placeholder="Search for projects, units, teams"
-        />
+        <GlobalSearchBar />
 
         <MainAppUserInfoDropdown />
       </Stack>

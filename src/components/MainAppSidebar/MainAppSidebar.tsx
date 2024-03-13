@@ -120,7 +120,6 @@ export function MainAppSidebar() {
   return (
     <Sidebar
       collapsed={collapsed}
-      breakPoint="md"
       rootStyles={{
         height: '100%',
         border: 'none',

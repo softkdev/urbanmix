@@ -5,10 +5,12 @@ import {
   useRef,
   forwardRef,
   useImperativeHandle,
+  PointerEvent,
+  useCallback,
 } from 'react';
 import * as THREE from 'three';
 
-import { useLoader } from '@react-three/fiber';
+import { Intersection, ThreeEvent, useLoader } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EffectComposer, Outline } from '@react-three/postprocessing';
 import { BlendFunction } from 'postprocessing';
@@ -95,6 +97,8 @@ export const D3Model = forwardRef<D3ModelHandle, D3ModelProps>(
 
         if (meshMaterialMap && meshId in meshMaterialMap) {
           oMesh.material = meshMaterialMap[meshId];
+        } else if (meshId.includes('window')) {
+          oMesh.material = materials.windowTrans;
         } else if (mode === 'transparent') {
           oMesh.material = materials.regularTrans;
         } else if (mode === 'hardTransparent') {
@@ -115,25 +119,42 @@ export const D3Model = forwardRef<D3ModelHandle, D3ModelProps>(
       document.body.style.cursor = hoveredMeshId ? 'pointer' : 'auto';
     }, [hoveredMeshId]);
 
+    const getSearchResult = useCallback(
+      (objectItem: THREE.Object3D<THREE.Object3DEventMap> | undefined) => {
+        if (objectItem) {
+          setHoveredMeshId?.(objectItem.name);
+        } else {
+          setHoveredMeshId?.(null);
+        }
+      },
+      [setHoveredMeshId]
+    );
     return (
       <>
         <primitive
           ref={modelRef}
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          onPointerOver={(event: { [key: string]: any }) => {
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument
-            setHoveredMeshId?.(event.object.name);
+          onPointerMove={(event: ThreeEvent<PointerEvent>) => {
+            const layer = event.intersections;
+            if (layer.length === 1) {
+              getSearchResult(layer[0].object);
+            } else if (layer.length > 1) {
+              const foundedObject = layer.reduce<Intersection | undefined>(
+                (prev, current) => {
+                  if (prev) {
+                    return prev.distance < current.distance ? prev : current;
+                  }
+                  return current;
+                },
+                undefined
+              );
+              getSearchResult(foundedObject?.object);
+            }
           }}
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          onPointerOut={(event: any) => {
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+          onPointerOut={(event: ThreeEvent<PointerEvent>) => {
             event.stopPropagation();
             setHoveredMeshId?.(null);
           }}
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          onClick={(event: any) => {
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+          onClick={(event: ThreeEvent<MouseEvent>) => {
             event.stopPropagation();
           }}
           // eslint-disable-next-line react/no-unknown-property

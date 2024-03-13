@@ -20,6 +20,12 @@ const regularTrans = new THREE.MeshStandardMaterial({
   opacity: 0.1,
 });
 
+const windowTrans = new THREE.MeshStandardMaterial({
+  color: 'lightgray',
+  transparent: true,
+  opacity: 0.7,
+});
+
 const hardTrans = new THREE.MeshStandardMaterial({
   color: 'lightgray',
   transparent: true,
@@ -67,6 +73,7 @@ export const materials = {
   lease,
   hoveredColor,
   regularTrans,
+  windowTrans,
   hoveredColorTrans,
   selectionColor,
   selectedInspect,
