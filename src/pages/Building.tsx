@@ -1,45 +1,63 @@
 import { useEffect, useCallback, useState, useContext, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { twMerge } from 'tailwind-merge';
+
 import {
   Button,
-  IconButton,
   Popover,
   Stack,
   Breadcrumbs,
   Link as MLink,
   Typography,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
 } from '@mui/material';
-import { twMerge } from 'tailwind-merge';
 
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
 import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
 
-import AppIcon from '@/components/shared/AppIcon/AppIcon';
-
-import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
-import { useAuth } from '@/shared/context/AuthProvider';
-import { AppContextProvider } from '@/shared/context/AppContextProvider';
 
+import {
+  PortfolioFilterBar,
+  PortfolioHighlight,
+} from '@/components/PortfolioHighlights';
+import {
+  SubStateType,
+  subStateMap,
+} from '@/components/LeaseLifecycleBar/config';
 import BuildingModel from '@/components/BuildingModel/BuildingModel';
-import { StatusInfo } from '@/components/UnitsOverviewCard/StatusInfo';
-import { UnitsOverviewCard } from '@/components/UnitsOverviewCard/UnitsOverviewCard';
+import { UnitsTable } from '@/components/UnitsOverviewCard/UnitsTable';
+import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
+import { PortfolioFilterItem } from '@/components/PortfolioHighlights/PortfolioFilterBar';
 
-import { getStats } from '@/components/ProjectCard/ProjectCardList';
-
+import { useAuth } from '@/shared/context/AuthProvider';
 import { Project, Unit } from '@/shared/interfaces/Project';
+import { AppContextProvider } from '@/shared/context/AppContextProvider';
+import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import {
   getProjectById,
   getUnitsByProjectId,
   saveUnit,
 } from '@/shared/data/data_connector';
-
 import { LeaseLifecycle } from '@/shared/enums';
-import {
-  SubStateType,
-  subStateMap,
-} from '@/components/LeaseLifecycleBar/config';
-import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
+
+const filterItems: PortfolioFilterItem[] = [
+  {
+    type: 'Unit',
+    list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+  },
+  {
+    type: 'Occupancy',
+    list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+  },
+  {
+    type: 'Status',
+    list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+  },
+];
 
 export default function Building() {
   const { projectId, buildingId } = useParams<{
@@ -52,9 +70,10 @@ export default function Building() {
   const { showAlert } = useAlert();
   const { userData } = useAuth();
 
-  const [collapsed, setCollapsed] = useState(true);
   const [project, setProject] = useState<Project | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
+  const [isExpanded, setIsExpanded] = useState(false);
+
   const [selectedUnitIdsMap, setSelectedUnitIdsMap] = useState<
     Record<string, boolean>
   >({});
@@ -244,22 +263,9 @@ export default function Building() {
     });
   };
 
-  const unitsMap = useMemo(
-    () =>
-      Object.fromEntries(
-        Object.values(LeaseLifecycle).map((v) => [
-          v,
-          units.filter((unit) => unit.currentState === v),
-        ])
-      ),
-    [units]
-  );
-
   if (!project) {
     return null;
   }
-
-  const stats = getStats(project.buildings[0].unitSummary.unitCnt);
 
   const currentState = anchor ? anchor.currentState : LeaseLifecycle.NOTICE;
   const subStateList = Object.values(subStateMap[currentState]);
@@ -288,73 +294,61 @@ export default function Building() {
           {units.length} units
         </Typography>
 
-        <Stack
-          direction="row"
-          justifyContent="space-between"
-          alignItems="flex-end"
-          className="min-w-[470px]"
-        >
-          <Stack
-            direction="row"
-            alignItems="flex-end"
-            gap="24px"
-            className="md:flex-col lg:flex-row"
-          >
-            {Object.values(LeaseLifecycle).map((v) => (
-              <StatusInfo
-                key={v}
-                units={stats[v].units}
-                percentage={stats[v].percentage}
-                status={v}
-                collapsed={false}
-              />
-            ))}
-          </Stack>
+        <PortfolioFilterBar filterItems={filterItems} />
 
-          <Stack direction="row" alignItems="center" gap="24px">
-            <IconButton className="p-0" onClick={() => setCollapsed(true)}>
-              <AppIcon
-                name="layer"
-                className={twMerge([
-                  collapsed ? 'text-pink-600' : 'text-stone-200',
-                ])}
-                width={24}
-              />
-            </IconButton>
-            <IconButton className="p-0" onClick={() => setCollapsed(false)}>
-              <AppIcon
-                name="menu"
-                className={twMerge([
-                  !collapsed ? 'text-pink-600' : 'text-stone-200',
-                ])}
-                width={24}
-              />
-            </IconButton>
-          </Stack>
-        </Stack>
+        <Accordion
+          className="!mt-0 !bg-transparent !pb-0"
+          sx={{
+            '& .MuiButtonBase-root': {
+              paddingBottom: '0 !important',
+              minHeight: '30px',
+              borderBottom: '2px solid #e6e3e31f',
+            },
+            '& .Mui-expanded': {
+              minHeight: '30px',
+            },
+          }}
+          expanded={isExpanded}
+          onChange={(_e, expanded) => setIsExpanded(!!expanded)}
+        >
+          <AccordionSummary
+            expandIcon={<ExpandMoreIcon />}
+            aria-controls="panel1-content"
+            id="panel1-header"
+            className="!mb-0 justify-start gap-8 !border-b-2 !border-b-stone-200/10 !p-0 !pb-15"
+            sx={{
+              '& .MuiAccordionSummary-content': {
+                flexGrow: 0,
+                paddingTop: '14px',
+                paddingBottom: '12px',
+                margin: '0 !important',
+              },
+              '& .MuiSvgIcon-root': {
+                color: 'white',
+              },
+            }}
+          >
+            <Typography variant="body1" className="text-white">
+              Highlights
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails className="overflow-hidden !p-0">
+            <PortfolioHighlight type="accordion" />
+          </AccordionDetails>
+        </Accordion>
       </Stack>
 
       <Stack direction="row" gap="24px" className="w-full px-24 pb-24">
-        <Stack gap="16px">
-          {Object.values(LeaseLifecycle).map((v) => (
-            <UnitsOverviewCard
-              key={v}
-              statistic={{
-                units: stats[v].units,
-                percentage: stats[v].percentage,
-                status: v,
-              }}
-              units={unitsMap[v]}
-              collapsed={collapsed}
-            />
-          ))}
-        </Stack>
+        <UnitsTable units={units} />
 
         <div
           className={twMerge(
-            'sticky top-[200px] flex h-[calc(100vh-220px)] items-center justify-start'
+            'flex h-[calc(100vh-220px)] items-center justify-start'
           )}
-          style={{ width: `calc(100% - ${collapsed ? '240px' : '714px'})` }}
+          style={{
+            width: `calc(100% - 714px)`,
+            top: isExpanded ? '480px' : '250px',
+          }}
         >
           {project.buildings.length > 0 ? (
             <BuildingModel

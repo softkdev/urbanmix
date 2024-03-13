@@ -1,19 +1,23 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Stack, Typography, IconButton, Tooltip } from '@mui/material';
 import { twMerge } from 'tailwind-merge';
 
+import { Stack, Typography, IconButton, Tooltip } from '@mui/material';
+
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
-
-import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 import { ProjectCardList } from '@/components/ProjectCard';
-
-import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
-import { useAlert } from '@/contexts/Alert/AlertContext';
+import {
+  PortfolioFilterBar,
+  PortfolioFilterItem,
+  PortfolioHighlight,
+} from '@/components/PortfolioHighlights';
+import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 
 import { LeaseLifecycle } from '@/shared/enums';
 import { Project } from '@/shared/interfaces/Project';
 import { getProjects } from '@/shared/data/data_connector';
+import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
+import { useAlert } from '@/contexts/Alert/AlertContext';
 
 const Portfolio = () => {
   const { setLeaseLifecycle } = useUIContext();
@@ -141,11 +145,38 @@ const Portfolio = () => {
     { label: 'Total units' },
   ];
 
+  const filterItems: PortfolioFilterItem[] = [
+    {
+      type: 'Projects',
+      list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+    },
+    {
+      type: 'Housing',
+      list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+    },
+    {
+      type: 'Unit',
+      list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+    },
+    {
+      type: 'Occupancy',
+      list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+    },
+    {
+      type: 'Status',
+      list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+    },
+  ];
+
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
       <Typography variant="h4" className="text-stone-200">
         Portfolio
       </Typography>
+
+      <PortfolioFilterBar filterItems={filterItems} />
+
+      <PortfolioHighlight />
 
       <Stack
         direction="row"

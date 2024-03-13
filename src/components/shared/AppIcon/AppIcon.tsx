@@ -26,6 +26,9 @@ import IconGrid from '@/assets/images/icons/icon-grid.svg?react';
 import IconMenu from '@/assets/images/icons/icon-menu.svg?react';
 import IconInfo from '@/assets/images/icons/icon-info.svg?react';
 import IconLayer from '@/assets/images/icons/icon-layers.svg?react';
+import IconTrending from '@/assets/images/icons/icon-trending.svg?react';
+import IconSort from '@/assets/images/icons/icon-sort.svg?react';
+import DropArrow from '@/assets/images/icons/icon-droparrow.svg';
 
 export const iconTypes = {
   loop: IconLoop,
@@ -55,6 +58,9 @@ export const iconTypes = {
   grid: IconGrid,
   info: IconInfo,
   layer: IconLayer,
+  trending: IconTrending,
+  sort: IconSort,
+  dropArrow: DropArrow,
 };
 
 type Props = {

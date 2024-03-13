@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Stack, Card } from '@mui/material';
 import dayjs from 'dayjs';
@@ -11,6 +11,7 @@ import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 
 import { StatusBar } from './StatusBar';
 import { StatusInfo } from './StatusInfo';
+import { SortColumn } from '../PortfolioHighlights/PortfolioOverview/SortColumn';
 
 export const LeaseLifecyelLabel: Record<LeaseLifecycle, string> = {
   NOTICE: 'Renewal',
@@ -21,7 +22,6 @@ export const LeaseLifecyelLabel: Record<LeaseLifecycle, string> = {
 };
 
 type UnitsOverviewCardsProps = {
-  collapsed: boolean;
   statistic: {
     status: LeaseLifecycle;
     units: number;
@@ -31,48 +31,136 @@ type UnitsOverviewCardsProps = {
 };
 
 export function UnitsOverviewCard({
-  collapsed,
   statistic,
   units,
 }: UnitsOverviewCardsProps) {
   const navigate = useNavigate();
+  const [tblData, setTblData] = useState<Unit[]>(units);
+  const [sortKey, setSortKey] = useState<string>('id');
+  const [ascOrder, setAscOrder] = useState<boolean>(true);
+
   const { projectId, buildingId } = useParams<{
     projectId: string;
     buildingId: string;
   }>();
 
+  useEffect(() => {
+    setTblData((prevTblData) =>
+      [...prevTblData].sort((a, b) => {
+        if (
+          typeof a[sortKey as keyof typeof a] === 'number' &&
+          typeof b[sortKey as keyof typeof b] === 'number'
+        ) {
+          return ascOrder
+            ? (a[sortKey as keyof typeof a] as number) -
+                (b[sortKey as keyof typeof b] as number)
+            : (b[sortKey as keyof typeof b] as number) -
+                (a[sortKey as keyof typeof a] as number);
+        }
+
+        return ascOrder
+          ? (a[sortKey as keyof typeof a] as string).localeCompare(
+              b[sortKey as keyof typeof b] as string
+            )
+          : (b[sortKey as keyof typeof b] as string).localeCompare(
+              a[sortKey as keyof typeof a] as string
+            );
+      })
+    );
+  }, [sortKey, ascOrder]);
+
   const handleClickRow = (id: string) => {
     navigate(id);
   };
 
-  const columns: ITableCell[] = collapsed
-    ? [{ label: 'Unit' }, { label: 'Status' }]
-    : [
-        { label: 'Unit' },
-        { label: 'BR' },
-        { label: 'Bath' },
-        { label: 'sqft' },
-        { label: 'Lease End' },
-        { label: 'Rent' },
-        { label: 'Status' },
-      ];
+  const columns: ITableCell[] = [
+    {
+      label: 'Units',
+      children: (
+        <SortColumn
+          label="Units"
+          curKey={tblData[0].name ? 'name' : 'id'}
+          sortKey={sortKey}
+          setSortKey={setSortKey}
+          ascOrder={ascOrder}
+          setAscOrder={setAscOrder}
+        />
+      ),
+    },
+    {
+      label: 'BR',
+      children: (
+        <SortColumn
+          label="BR"
+          curKey="numBedrooms"
+          sortKey={sortKey}
+          setSortKey={setSortKey}
+          ascOrder={ascOrder}
+          setAscOrder={setAscOrder}
+        />
+      ),
+    },
+    {
+      label: 'Bath',
+      children: (
+        <SortColumn
+          label="Bath"
+          curKey="numBedrooms"
+          sortKey={sortKey}
+          setSortKey={setSortKey}
+          ascOrder={ascOrder}
+          setAscOrder={setAscOrder}
+        />
+      ),
+    },
+    {
+      label: 'sqft',
+      children: (
+        <SortColumn
+          label="sqft"
+          curKey="sqft"
+          sortKey={sortKey}
+          setSortKey={setSortKey}
+          ascOrder={ascOrder}
+          setAscOrder={setAscOrder}
+        />
+      ),
+    },
+    {
+      label: 'Lease End',
+      children: (
+        <SortColumn
+          label="Lease End"
+          curKey="numBedrooms"
+          sortKey={sortKey}
+          setSortKey={setSortKey}
+          ascOrder={ascOrder}
+          setAscOrder={setAscOrder}
+        />
+      ),
+    },
+    {
+      label: 'Rent',
+      children: (
+        <SortColumn
+          label="Rent"
+          curKey={tblData[0].affordable ? 'actualRent' : 'marketRent'}
+          sortKey={sortKey}
+          setSortKey={setSortKey}
+          ascOrder={ascOrder}
+          setAscOrder={setAscOrder}
+        />
+      ),
+    },
+    { label: 'Status' },
+  ];
 
   const rows: ITableRow[] = useMemo(() => {
-    return units.map((unit) => {
-      const collapsedData = {
-        Unit: {
-          label: unit?.name || unit.id,
-        },
-        Status: {
-          label: '40%',
-          children: <StatusBar percentage={40} status={statistic.status} />,
-        },
-      } as Record<string, ITableCell>;
-
+    return tblData.map((unit) => {
       const date = convertPseudoDateToRealDate(unit.leaseEndDate);
 
       const data = {
-        Unit: {
+        Units: {
           label: unit?.name || unit.id,
         },
         BR: {
@@ -92,23 +180,23 @@ export function UnitsOverviewCard({
         },
         Status: {
           label: '40%',
-          children: <StatusBar percentage={40} status={statistic.status} />,
+          children: <StatusBar status={statistic.status} />,
         },
       } as Record<string, ITableCell>;
 
       return {
         id: `/projects/${projectId}/${buildingId}/units/${unit.id}`,
-        data: collapsed ? collapsedData : data,
+        data,
       } as ITableRow;
     });
-  }, [units, statistic.status, projectId, buildingId, collapsed]);
+  }, [tblData, statistic.status, projectId, buildingId]);
 
   return (
     <Card
       variant="elevation"
       elevation={0}
       className="min-w-[318px] bg-white bg-opacity-5 p-16"
-      style={{ width: collapsed ? '240px' : '714px' }}
+      style={{ width: '714px' }}
     >
       <Stack gap="16px">
         <StatusInfo
@@ -116,13 +204,12 @@ export function UnitsOverviewCard({
           percentage={statistic.percentage}
           status={statistic.status}
           title={LeaseLifecyelLabel[statistic.status]}
-          collapsed={collapsed}
         />
         <Table
           rows={rows}
           columns={columns}
           stickyHeader
-          height="215px"
+          height="230px"
           px={8}
           onClickRow={handleClickRow}
         />
