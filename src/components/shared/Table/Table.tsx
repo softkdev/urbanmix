@@ -13,6 +13,7 @@ import { twMerge } from 'tailwind-merge';
 
 export type ITableCell = MuiTableCellProps & {
   label: string;
+  sortable?: boolean;
 };
 
 export type ITableRow = {
@@ -25,6 +26,8 @@ export type TableProps = MuiTableProps & {
   columns: ITableCell[];
   onClickRow?: (rowId: string) => void;
   height?: string;
+  headerHeight?: string;
+  rowHeight?: string;
   px?: number;
 };
 
@@ -34,6 +37,8 @@ export function Table({
   onClickRow,
   height,
   stickyHeader,
+  headerHeight,
+  rowHeight,
   px = 32,
   ...rest
 }: TableProps) {
@@ -94,7 +99,7 @@ export function Table({
   return (
     <TableContainer
       className="rounded-xl border border-white/20"
-      sx={{ maxHeight: height }}
+      sx={{ maxHeight: height, overflow: 'hidden' }}
     >
       <MuiTable
         ref={ref}
@@ -104,12 +109,22 @@ export function Table({
         <TableHead
           className={twMerge(stickyHeader && 'sticky top-0 z-10 flex w-full')}
         >
-          <TableRow className="flex w-full justify-between" sx={{ gap: `8px` }}>
+          <TableRow
+            className="flex w-full justify-between"
+            sx={{
+              gap: `8px`,
+              '& > .MuiTableCell-head': {
+                paddingTop: headerHeight ? '7px!important' : 'auto',
+              },
+            }}
+          >
             {columns.map((column, index) => (
               <TableCell
                 key={column.label}
                 {...column}
-                className={`flex ${id}-${index} ${column.className || ''}`}
+                className={`flex ${id}-${index} ${column.className || ''} ${
+                  headerHeight ? '!text-[12px]' : ''
+                }`}
                 sx={{
                   ':first-of-type': {
                     paddingLeft: `${px}px` || '32px',
@@ -117,6 +132,8 @@ export function Table({
                   ':last-of-type': {
                     paddingRight: `${px}px` || '32px',
                   },
+                  height: headerHeight,
+                  fontSize: headerHeight ? '12px' : '16px',
                 }}
               >
                 {column.children ? column.children : column.label}
@@ -124,7 +141,10 @@ export function Table({
             ))}
           </TableRow>
         </TableHead>
-        <TableBody>
+        <TableBody
+          className="!overflow-y-scroll"
+          style={{ maxHeight: '195px' }}
+        >
           {rows.map((row) => (
             <TableRow
               key={row.id}
@@ -135,6 +155,9 @@ export function Table({
                 cursor: onClickRow ? 'pointer' : '',
                 '&:hover': {
                   background: onClickRow ? 'rgba(255,255,255,0.12)' : '',
+                },
+                '& .MuiTableCell-body': {
+                  paddingTop: rowHeight ? '5px' : 'auto',
                 },
               }}
             >
@@ -150,9 +173,10 @@ export function Table({
                     ':last-of-type': {
                       paddingRight: `${px}px` || '32px',
                     },
+                    height: headerHeight,
                   }}
                 >
-                  {row.data[column.label].children
+                  {row.data[column.label] && row.data[column.label].children
                     ? row.data[column.label].children
                     : row.data[column.label].label}
                 </TableCell>
