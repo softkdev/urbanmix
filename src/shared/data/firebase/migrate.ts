@@ -52,12 +52,46 @@ export const initializeUnitSummaries = async () => {
     const affordableUnits = units.filter((unit) => unit.affordable);
     const marketUnits = units.filter((unit) => !unit.affordable);
 
+    const summariesByType: Record<
+      string,
+      { units: number; avgMarketPrice: number; avgAffordablePrice: number }
+    > = {};
+
+    units.forEach((unit) => {
+      const summary = summariesByType[unit.type];
+
+      if (summary) {
+        summariesByType[unit.type].units = summary.units
+          ? summary.units + 1
+          : 0;
+
+        if (unit.affordable) {
+          summariesByType[unit.type].avgAffordablePrice =
+            summary.avgAffordablePrice
+              ? summary.avgAffordablePrice + (unit.actualRent || 0)
+              : 0;
+        } else {
+          summariesByType[unit.type].avgMarketPrice = summary.avgMarketPrice
+            ? summary.avgMarketPrice + (unit.marketRent || 0)
+            : 0;
+        }
+      } else {
+        summariesByType[unit.type] = {
+          units: 1,
+          avgMarketPrice: !unit.affordable ? unit.marketRent || 0 : 0,
+          avgAffordablePrice: unit.affordable ? unit.actualRent || 0 : 0,
+        };
+      }
+    });
+
     const newProject: ProjectV2 = {
       ...project,
       buildings: [
         {
           ...project.buildings[0],
+
           unitSummary: {
+            summariesByType,
             unitCnt: {
               [LeaseLifecycle.NOTICE]: getUnitCntByTypes(
                 units,
@@ -170,6 +204,7 @@ export const migrateDBToV2 = async () => {
               sumOfMarketRent: 0,
               sumOfSQFT: 0,
             },
+            summariesByType: {},
           },
         },
       ],
