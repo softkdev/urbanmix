@@ -87,7 +87,7 @@ const theme = createTheme({
       lineHeight: '40px',
     },
     h3: {
-      fontSize: '24px',
+      fontSize: '25px',
       fontWeight: '600',
       lineHeight: '32px',
     },

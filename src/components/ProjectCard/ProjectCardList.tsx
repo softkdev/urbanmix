@@ -72,8 +72,13 @@ export function ProjectCardList({ projects }: ProjectCardListProps) {
   }, []);
 
   useEffect(() => {
-    handleResize();
-    window.addEventListener('resize', handleResize);
+    if (ref.current) {
+      const elem = ref.current;
+
+      new ResizeObserver(() => {
+        handleResize();
+      }).observe(elem);
+    }
   }, [handleResize]);
 
   return (
