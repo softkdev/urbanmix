@@ -6,11 +6,7 @@ import { Stack, Typography, IconButton, Tooltip } from '@mui/material';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import { ProjectCardList } from '@/components/ProjectCard';
-import {
-  PortfolioFilterBar,
-  PortfolioFilterItem,
-  PortfolioHighlight,
-} from '@/components/PortfolioHighlights';
+import { PortfolioHighlight } from '@/components/Highlights';
 import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 
 import { LeaseLifecycle } from '@/shared/enums';
@@ -18,6 +14,7 @@ import { Project } from '@/shared/interfaces/Project';
 import { getProjects } from '@/shared/data/data_connector';
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
+import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 
 const Portfolio = () => {
   const { setLeaseLifecycle } = useUIContext();
@@ -27,6 +24,19 @@ const Portfolio = () => {
 
   const [viewMode, setViewMode] = useState<'card-list' | 'table'>('card-list');
   const [projects, setProjects] = useState<Project[]>([]);
+  const [filters, setFilters] = useState<{
+    projectFilter: string[];
+    houseFilter: string[];
+    unitFilter: string[];
+    occupancyFilter: string[];
+    statusFilter: string[];
+  }>({
+    projectFilter: [],
+    houseFilter: [],
+    unitFilter: [],
+    occupancyFilter: [],
+    statusFilter: [],
+  });
 
   useEffect(() => {
     const loader = createLoading();
@@ -145,28 +155,109 @@ const Portfolio = () => {
     { label: 'Total units' },
   ];
 
-  const filterItems: PortfolioFilterItem[] = [
+  const unitSummaries = useMemo(
+    () => projects.map((project) => project.buildings[0].unitSummary),
+    [projects]
+  );
+
+  const filterItems: {
+    label: string;
+    items: Record<string, string>;
+    value: string[];
+    onChange: (value: string[]) => void;
+  }[] = [
     {
-      type: 'Projects',
-      list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+      label: 'Projects',
+      items: {
+        residential: 'Residential',
+        commerical: 'Commercial',
+        industrial: 'Industrial',
+        retail: 'Retail',
+      },
+      value: filters.projectFilter,
+      onChange: (selected: string[]) => {
+        setFilters((oldFilters) => ({
+          ...oldFilters,
+          projectFilter: selected,
+        }));
+      },
     },
     {
-      type: 'Housing',
-      list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+      label: 'Housing',
+      items: {
+        market: 'Market',
+        affordable: 'Affordable',
+        stabilized: 'Stabilized',
+      },
+      value: filters.houseFilter,
+      onChange: (selected: string[]) => {
+        setFilters((oldFilters) => ({
+          ...oldFilters,
+          houseFilter: selected,
+        }));
+      },
     },
     {
-      type: 'Unit',
-      list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+      label: 'Unit',
+      items: {
+        studio: 'Studio',
+        '1br': '1BR',
+        '2br': '2BR',
+        '3br': '3BR',
+      },
+      value: filters.unitFilter,
+      onChange: (selected: string[]) => {
+        setFilters((oldFilters) => ({
+          ...oldFilters,
+          unitFilter: selected,
+        }));
+      },
     },
     {
-      type: 'Occupancy',
-      list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+      label: 'Occupancy',
+      items: {
+        occupied: 'Occupied',
+        vacant: 'Vacant',
+      },
+      value: filters.occupancyFilter,
+      onChange: (selected: string[]) => {
+        setFilters((oldFilters) => ({
+          ...oldFilters,
+          occupancyFilter: selected,
+        }));
+      },
     },
     {
-      type: 'Status',
-      list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
+      label: 'Status',
+      items: {
+        [LeaseLifecycle.NOTICE]: 'Renewal',
+        [LeaseLifecycle.INSPECT]: 'Inspect',
+        [LeaseLifecycle.TURNOVER]: 'Make-Ready',
+        [LeaseLifecycle.LEASE]: 'Lease',
+      },
+      value: filters.statusFilter,
+      onChange: (selected: string[]) => {
+        setFilters((oldFilters) => ({
+          ...oldFilters,
+          statusFilter: selected,
+        }));
+      },
     },
   ];
+
+  const filteredProjects = useMemo(
+    () =>
+      projects.filter((project) => {
+        if (filters.projectFilter.length === 0) {
+          return true;
+        }
+
+        return filters.projectFilter.includes(
+          project.buildings[0].type.toLowerCase()
+        );
+      }),
+    [filters, projects]
+  );
 
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
@@ -174,9 +265,19 @@ const Portfolio = () => {
         Portfolio
       </Typography>
 
-      <PortfolioFilterBar filterItems={filterItems} />
+      <Stack direction="row" gap="16px" alignItems="center">
+        {filterItems.map((filter) => (
+          <FilterSelect
+            key={filter.label}
+            label={filter.label}
+            items={filter.items}
+            selected={filter.value}
+            onSelect={filter.onChange}
+          />
+        ))}
+      </Stack>
 
-      <PortfolioHighlight />
+      <PortfolioHighlight unitSummaries={unitSummaries} />
 
       <Stack
         direction="row"
@@ -213,7 +314,7 @@ const Portfolio = () => {
       {viewMode === 'table' ? (
         <Table rows={rows} columns={columns} onClickRow={handleClickRow} />
       ) : (
-        <ProjectCardList projects={projects} />
+        <ProjectCardList projects={filteredProjects} />
       )}
     </Stack>
   );
