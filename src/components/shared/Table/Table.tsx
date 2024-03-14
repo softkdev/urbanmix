@@ -1,4 +1,4 @@
-import { useRef, useEffect, useId } from 'react';
+import { useRef, useEffect, useState, useId, useMemo } from 'react';
 import {
   Table as MuiTable,
   TableProps as MuiTableProps,
@@ -10,6 +10,7 @@ import {
   TableContainer,
 } from '@mui/material';
 import { twMerge } from 'tailwind-merge';
+import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 export type ITableCell = MuiTableCellProps & {
   label: string;
@@ -34,17 +35,29 @@ export type TableProps = MuiTableProps & {
 export function Table({
   rows,
   columns,
-  onClickRow,
   height,
   stickyHeader,
   headerHeight,
   rowHeight,
   px = 32,
+  onClickRow,
   ...rest
 }: TableProps) {
   const id = useId();
 
   const ref = useRef<HTMLTableElement>(null);
+
+  const [sortKey, setSortKey] = useState<string>('');
+  const [ascOrder, setAscOrder] = useState<boolean>(true);
+
+  const tblRows = useMemo(() => {
+    if (!sortKey) return rows;
+    return rows.sort((a, b) => {
+      return ascOrder
+        ? a.data[sortKey].label.localeCompare(b.data[sortKey].label)
+        : b.data[sortKey].label.localeCompare(a.data[sortKey].label);
+    });
+  }, [rows, sortKey, ascOrder]);
 
   useEffect(() => {
     if (!ref.current) {
@@ -96,6 +109,14 @@ export function Table({
     };
   }, [columns, rows, id, px]);
 
+  const handleDir = (label: string) => {
+    if (sortKey === label) {
+      setAscOrder((prevOrder) => !prevOrder);
+    } else {
+      setSortKey(label);
+    }
+  };
+
   return (
     <TableContainer
       className="rounded-xl border border-white/20"
@@ -135,17 +156,16 @@ export function Table({
                   height: headerHeight,
                   fontSize: headerHeight ? '12px' : '16px',
                 }}
+                onClick={() => handleDir(column.label)}
               >
                 {column.children ? column.children : column.label}
+                {column.sortable ? <AppIcon name="sort" /> : null}
               </TableCell>
             ))}
           </TableRow>
         </TableHead>
-        <TableBody
-          className="!overflow-y-scroll"
-          style={{ maxHeight: '195px' }}
-        >
-          {rows.map((row) => (
+        <TableBody className="!overflow-y-scroll" style={{ maxHeight: height }}>
+          {tblRows.map((row) => (
             <TableRow
               key={row.id}
               className="flex w-full justify-between"

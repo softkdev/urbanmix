@@ -1,6 +1,6 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Card, Typography } from '@mui/material';
+import { Card } from '@mui/material';
 import dayjs from 'dayjs';
 
 import { LeaseLifecycle } from '@/shared/enums';
@@ -10,7 +10,6 @@ import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 
 import { StatusBar } from './StatusBar';
-import { SortColumn } from '../PortfolioHighlights/PortfolioOverview/SortColumn';
 
 export const LeaseLifecyelLabel: Record<LeaseLifecycle, string> = {
   NOTICE: 'Renewal',
@@ -26,9 +25,8 @@ type UnitsTablesProps = {
 
 export function UnitsTable({ units }: UnitsTablesProps) {
   const navigate = useNavigate();
-  const [tblData, setTblData] = useState<Unit[]>(units);
-  const [sortKey, setSortKey] = useState<string>('id');
-  const [ascOrder, setAscOrder] = useState<boolean>(true);
+  const ref = useRef<HTMLDivElement>(null);
+  const [height, setHight] = useState(250);
 
   const { projectId, buildingId } = useParams<{
     projectId: string;
@@ -36,29 +34,14 @@ export function UnitsTable({ units }: UnitsTablesProps) {
   }>();
 
   useEffect(() => {
-    setTblData((prevTblData) =>
-      [...prevTblData].sort((a, b) => {
-        if (
-          typeof a[sortKey as keyof typeof a] === 'number' &&
-          typeof b[sortKey as keyof typeof b] === 'number'
-        ) {
-          return ascOrder
-            ? (a[sortKey as keyof typeof a] as number) -
-                (b[sortKey as keyof typeof b] as number)
-            : (b[sortKey as keyof typeof b] as number) -
-                (a[sortKey as keyof typeof a] as number);
-        }
+    if (ref.current) {
+      const elem = ref.current;
 
-        return ascOrder
-          ? (a[sortKey as keyof typeof a] as string).localeCompare(
-              b[sortKey as keyof typeof b] as string
-            )
-          : (b[sortKey as keyof typeof b] as string).localeCompare(
-              a[sortKey as keyof typeof a] as string
-            );
-      })
-    );
-  }, [sortKey, ascOrder]);
+      new ResizeObserver(() => {
+        setHight(elem.clientHeight);
+      }).observe(elem);
+    }
+  }, []);
 
   const handleClickRow = (id: string) => {
     navigate(id);
@@ -67,87 +50,33 @@ export function UnitsTable({ units }: UnitsTablesProps) {
   const columns: ITableCell[] = [
     {
       label: 'Units',
-      children: (
-        <SortColumn
-          label="Units"
-          curKey={tblData[0].name ? 'name' : 'id'}
-          sortKey={sortKey}
-          setSortKey={setSortKey}
-          ascOrder={ascOrder}
-          setAscOrder={setAscOrder}
-        />
-      ),
+      sortable: true,
     },
     {
       label: 'BR',
-      children: (
-        <SortColumn
-          label="BR"
-          curKey="numBedrooms"
-          sortKey={sortKey}
-          setSortKey={setSortKey}
-          ascOrder={ascOrder}
-          setAscOrder={setAscOrder}
-        />
-      ),
+      sortable: true,
     },
     {
       label: 'Bath',
-      children: (
-        <SortColumn
-          label="Bath"
-          curKey="numBedrooms"
-          sortKey={sortKey}
-          setSortKey={setSortKey}
-          ascOrder={ascOrder}
-          setAscOrder={setAscOrder}
-        />
-      ),
+      sortable: true,
     },
     {
       label: 'sqft',
-      children: (
-        <SortColumn
-          label="sqft"
-          curKey="sqft"
-          sortKey={sortKey}
-          setSortKey={setSortKey}
-          ascOrder={ascOrder}
-          setAscOrder={setAscOrder}
-        />
-      ),
+      sortable: true,
     },
     {
       label: 'Lease End',
-      children: (
-        <SortColumn
-          label="Lease End"
-          curKey="numBedrooms"
-          sortKey={sortKey}
-          setSortKey={setSortKey}
-          ascOrder={ascOrder}
-          setAscOrder={setAscOrder}
-        />
-      ),
+      sortable: true,
     },
     {
       label: 'Rent',
-      children: (
-        <SortColumn
-          label="Rent"
-          curKey={tblData[0].affordable ? 'actualRent' : 'marketRent'}
-          sortKey={sortKey}
-          setSortKey={setSortKey}
-          ascOrder={ascOrder}
-          setAscOrder={setAscOrder}
-        />
-      ),
+      sortable: true,
     },
     { label: 'Status' },
   ];
 
   const rows: ITableRow[] = useMemo(() => {
-    return tblData.map((unit) => {
+    return units.map((unit) => {
       const date = convertPseudoDateToRealDate(unit.leaseEndDate);
 
       const data = {
@@ -170,7 +99,7 @@ export function UnitsTable({ units }: UnitsTablesProps) {
           label: `$${unit.affordable ? unit.actualRent : unit.marketRent}`,
         },
         Status: {
-          label: '40%',
+          label: unit.currentState,
           children: <StatusBar status={unit.currentState} />,
         },
       } as Record<string, ITableCell>;
@@ -180,24 +109,21 @@ export function UnitsTable({ units }: UnitsTablesProps) {
         data,
       } as ITableRow;
     });
-  }, [tblData, projectId, buildingId]);
+  }, [units, projectId, buildingId]);
 
   return (
     <Card
       variant="elevation"
       elevation={0}
-      className="h-fit min-w-[318px] bg-white bg-opacity-5 p-16"
+      className="h-full min-w-[318px] bg-white bg-opacity-5 p-16"
       style={{ width: '714px' }}
+      ref={ref}
     >
-      <Typography variant="caption" className="text-stone-200">
-        {units.length} units
-      </Typography>
-
       <Table
         rows={rows}
         columns={columns}
         stickyHeader
-        height="270px"
+        height={`${height - 32}px`}
         px={8}
         onClickRow={handleClickRow}
       />
