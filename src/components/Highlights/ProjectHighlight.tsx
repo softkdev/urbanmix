@@ -1,0 +1,174 @@
+import { useState, useMemo } from 'react';
+import { twMerge } from 'tailwind-merge';
+
+import {
+  Stack,
+  Typography,
+  Button,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+} from '@mui/material';
+
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+
+import { LeaseLifecycle } from '@/shared/enums';
+import { UnitSummary } from '@/shared/interfaces/Project';
+
+import ProjectOverview from './ProjectOverview/ProjectOverview';
+import OccupancyOverview from './OccupancyOverview/OccupancyOverview';
+import ActionOverview, { mockActions } from './ActionOverview/ActionOverview';
+import { HighlightCard } from './HighlightCard';
+
+export type ProjectHighlightProps = {
+  unitSummary: UnitSummary;
+};
+
+export function ProjectHighlight({ unitSummary }: ProjectHighlightProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const overviews = useMemo(() => {
+    const totalUnits =
+      unitSummary.affordableRent.units + unitSummary.marketRent.units;
+
+    const occupiedUnits = Object.values(
+      unitSummary.unitCnt[LeaseLifecycle.DONE]
+    ).reduce((acc, item) => acc + item, 0);
+    const occupancyPercentage = (occupiedUnits / totalUnits) * 100;
+
+    return [
+      {
+        id: 0,
+        title: 'Overview',
+        rightWidget: (
+          <Typography
+            variant="body2Medium"
+            className="tracking-[0.4px] text-stone-200/80"
+          >
+            {totalUnits} units
+          </Typography>
+        ),
+        content: (
+          <ProjectOverview
+            marketUnits={unitSummary.marketRent.units}
+            affordableUnits={unitSummary.affordableRent.units}
+            data={Object.keys(unitSummary.summariesByType).map((unitType) => ({
+              type: unitType,
+              units: unitSummary.summariesByType[unitType].units,
+              market: unitSummary.summariesByType[unitType].avgMarketPrice,
+              affordable:
+                unitSummary.summariesByType[unitType].avgAffordablePrice,
+            }))}
+          />
+        ),
+        className: 'flex-1',
+      },
+      {
+        id: 1,
+        title: 'Occupancy',
+        rightWidget: (
+          <Typography
+            variant="body2Medium"
+            className="tracking-[0.4px] text-stone-200/80"
+          >
+            {occupancyPercentage.toFixed(2)}%
+          </Typography>
+        ),
+        content: (
+          <OccupancyOverview
+            vacancyDays={102}
+            compare={8}
+            stats={Object.values(LeaseLifecycle).map((v) => ({
+              status: v,
+              units: Object.values(unitSummary.unitCnt[v]).reduce(
+                (acc, item) => acc + item,
+                0
+              ),
+            }))}
+          />
+        ),
+        className: 'w-fit',
+      },
+      {
+        id: 2,
+        title: (
+          <Stack direction="row" gap="8px" alignItems="center">
+            <Typography
+              variant="body2Medium"
+              className="font-semibold text-stone-200"
+            >
+              Action
+            </Typography>
+            <div className="rounded-sm bg-rose-600 px-3 py-1 text-[10px] text-white">
+              13
+            </div>
+          </Stack>
+        ),
+        rightWidget: (
+          <Button
+            variant="contained"
+            className="!h-[22px] !min-h-[20px] w-[70px] !bg-stone-200/80 p-4 text-xs font-medium leading-[14px] tracking-tight !text-gray-950"
+          >
+            View All
+          </Button>
+        ),
+        content: <ActionOverview actions={mockActions} />,
+        className: 'w-fit',
+      },
+    ];
+  }, [unitSummary]);
+
+  return (
+    <Accordion
+      className="!mt-0 !bg-transparent !pb-0"
+      sx={{
+        '& .MuiButtonBase-root': {
+          paddingBottom: '0 !important',
+          minHeight: '30px',
+          borderBottom: '2px solid #e6e3e31f',
+        },
+        '& .Mui-expanded': {
+          minHeight: '30px',
+        },
+      }}
+      expanded={isExpanded}
+      onChange={(_e, expanded) => setIsExpanded(!!expanded)}
+    >
+      <AccordionSummary
+        expandIcon={<ExpandMoreIcon />}
+        aria-controls="panel1-content"
+        id="panel1-header"
+        className="!mb-0 justify-start gap-8 !border-b-2 !border-b-stone-200/10 !p-0 !pb-15"
+        sx={{
+          '& .MuiAccordionSummary-content': {
+            flexGrow: 0,
+            paddingTop: '14px',
+            paddingBottom: '12px',
+            margin: '0 !important',
+          },
+          '& .MuiSvgIcon-root': {
+            color: 'white',
+          },
+        }}
+      >
+        <Typography variant="body1" className="text-white">
+          Highlights
+        </Typography>
+      </AccordionSummary>
+      <AccordionDetails className="overflow-hidden !p-0">
+        <Stack direction="row" gap="16px">
+          {overviews.map((overview) => (
+            <HighlightCard
+              key={overview.id}
+              title={overview.title}
+              rightWidget={overview.rightWidget}
+              className={twMerge('border-t-none', overview.className)}
+            >
+              {overview.content}
+            </HighlightCard>
+          ))}
+        </Stack>
+      </AccordionDetails>
+    </Accordion>
+  );
+}
