@@ -1,6 +1,5 @@
 import { useEffect, useCallback, useState, useContext, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { twMerge } from 'tailwind-merge';
 
 import {
   Button,
@@ -8,22 +7,13 @@ import {
   Stack,
   Breadcrumbs,
   Link as MLink,
-  Typography,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
 } from '@mui/material';
 
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
 import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import {
-  PortfolioFilterBar,
-  PortfolioHighlight,
-} from '@/components/PortfolioHighlights';
 import {
   SubStateType,
   subStateMap,
@@ -31,7 +21,7 @@ import {
 import BuildingModel from '@/components/BuildingModel/BuildingModel';
 import { UnitsTable } from '@/components/UnitsOverviewCard/UnitsTable';
 import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
-import { PortfolioFilterItem } from '@/components/PortfolioHighlights/PortfolioFilterBar';
+// import { PortfolioFilterItem } from '@/components/Highlights/PortfolioFilterBar';
 
 import { useAuth } from '@/shared/context/AuthProvider';
 import { Project, Unit } from '@/shared/interfaces/Project';
@@ -43,21 +33,8 @@ import {
   saveUnit,
 } from '@/shared/data/data_connector';
 import { LeaseLifecycle } from '@/shared/enums';
-
-const filterItems: PortfolioFilterItem[] = [
-  {
-    type: 'Unit',
-    list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
-  },
-  {
-    type: 'Occupancy',
-    list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
-  },
-  {
-    type: 'Status',
-    list: ['Residential', 'Commercial', 'Industrial', 'Retail'],
-  },
-];
+import { ProjectHighlight } from '@/components/Highlights/ProjectHighlight';
+import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 
 export default function Building() {
   const { projectId, buildingId } = useParams<{
@@ -72,7 +49,6 @@ export default function Building() {
 
   const [project, setProject] = useState<Project | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
-  const [isExpanded, setIsExpanded] = useState(false);
 
   const [selectedUnitIdsMap, setSelectedUnitIdsMap] = useState<
     Record<string, boolean>
@@ -84,6 +60,15 @@ export default function Building() {
     currentState: LeaseLifecycle;
     currentSubState: SubStateType;
   } | null>(null);
+  const [filters, setFilters] = useState<{
+    unitFilter: string[];
+    occupancyFilter: string[];
+    statusFilter: string[];
+  }>({
+    unitFilter: [],
+    occupancyFilter: [],
+    statusFilter: [],
+  });
 
   useEffect(() => {
     if (projectId) {
@@ -263,6 +248,95 @@ export default function Building() {
     });
   };
 
+  const filterItems = useMemo(
+    () =>
+      [
+        {
+          label: 'Unit',
+          items: project
+            ? Object.fromEntries(
+                Object.keys(
+                  project.buildings[0].unitSummary.summariesByType
+                ).map((key) => [key.toLowerCase(), key])
+              )
+            : {},
+          value: filters.unitFilter,
+          onChange: (selected: string[]) => {
+            setFilters((oldFilters) => ({
+              ...oldFilters,
+              unitFilter: selected,
+            }));
+          },
+        },
+        {
+          label: 'Occupancy',
+          items: {
+            occupied: 'Occupied',
+            vacant: 'Vacant',
+          },
+          value: filters.occupancyFilter,
+          onChange: (selected: string[]) => {
+            setFilters((oldFilters) => ({
+              ...oldFilters,
+              occupancyFilter: selected,
+            }));
+          },
+        },
+        {
+          label: 'Status',
+          items: {
+            [LeaseLifecycle.NOTICE]: 'Renewal',
+            [LeaseLifecycle.INSPECT]: 'Inspect',
+            [LeaseLifecycle.TURNOVER]: 'Make-Ready',
+            [LeaseLifecycle.LEASE]: 'Lease',
+          },
+          value: filters.statusFilter,
+          onChange: (selected: string[]) => {
+            setFilters((oldFilters) => ({
+              ...oldFilters,
+              statusFilter: selected,
+            }));
+          },
+        },
+      ] as {
+        label: string;
+        items: Record<string, string>;
+        value: string[];
+        onChange: (value: string[]) => void;
+      }[],
+    [filters.occupancyFilter, filters.statusFilter, filters.unitFilter, project]
+  );
+
+  const filteredUnits = useMemo(
+    () =>
+      units
+        .filter((unit) => {
+          if (filters.unitFilter.length > 0) {
+            return filters.unitFilter.includes(unit.type.toLowerCase());
+          }
+
+          return true;
+        })
+        .filter((unit) => {
+          if (filters.occupancyFilter.length > 0) {
+            const str =
+              unit.currentState === LeaseLifecycle.DONE ? 'occupied' : 'vacant';
+
+            return filters.occupancyFilter.includes(str);
+          }
+
+          return true;
+        })
+        .filter((unit) => {
+          if (filters.statusFilter.length > 0) {
+            return filters.statusFilter.includes(unit.currentState);
+          }
+
+          return true;
+        }),
+    [filters, units]
+  );
+
   if (!project) {
     return null;
   }
@@ -271,8 +345,8 @@ export default function Building() {
   const subStateList = Object.values(subStateMap[currentState]);
 
   return (
-    <Stack gap="16px" className="w-full min-w-[470px]">
-      <Stack gap="16px" className="sticky top-0 z-20 bg-gray-950 p-24">
+    <Stack gap="16px" className="h-full w-full min-w-[470px]">
+      <Stack gap="16px" className="z-20 bg-gray-950 p-24">
         <Breadcrumbs
           aria-label="breadcrumb"
           className="flex items-center text-stone-200 text-opacity-50"
@@ -290,64 +364,29 @@ export default function Building() {
           </MLink>
         </Breadcrumbs>
 
-        <Typography variant="caption" className="text-stone-200">
-          {units.length} units
-        </Typography>
+        <Stack direction="row" gap="16px" alignItems="center">
+          {filterItems.map((filter) => (
+            <FilterSelect
+              key={filter.label}
+              label={filter.label}
+              items={filter.items}
+              selected={filter.value}
+              onSelect={filter.onChange}
+            />
+          ))}
+        </Stack>
 
-        <PortfolioFilterBar filterItems={filterItems} />
-
-        <Accordion
-          className="!mt-0 !bg-transparent !pb-0"
-          sx={{
-            '& .MuiButtonBase-root': {
-              paddingBottom: '0 !important',
-              minHeight: '30px',
-              borderBottom: '2px solid #e6e3e31f',
-            },
-            '& .Mui-expanded': {
-              minHeight: '30px',
-            },
-          }}
-          expanded={isExpanded}
-          onChange={(_e, expanded) => setIsExpanded(!!expanded)}
-        >
-          <AccordionSummary
-            expandIcon={<ExpandMoreIcon />}
-            aria-controls="panel1-content"
-            id="panel1-header"
-            className="!mb-0 justify-start gap-8 !border-b-2 !border-b-stone-200/10 !p-0 !pb-15"
-            sx={{
-              '& .MuiAccordionSummary-content': {
-                flexGrow: 0,
-                paddingTop: '14px',
-                paddingBottom: '12px',
-                margin: '0 !important',
-              },
-              '& .MuiSvgIcon-root': {
-                color: 'white',
-              },
-            }}
-          >
-            <Typography variant="body1" className="text-white">
-              Highlights
-            </Typography>
-          </AccordionSummary>
-          <AccordionDetails className="overflow-hidden !p-0">
-            <PortfolioHighlight type="accordion" />
-          </AccordionDetails>
-        </Accordion>
+        <ProjectHighlight unitSummary={project.buildings[0].unitSummary} />
       </Stack>
 
-      <Stack direction="row" gap="24px" className="w-full px-24 pb-24">
-        <UnitsTable units={units} />
+      <Stack direction="row" gap="24px" className="w-full flex-1 px-24 pb-24">
+        <UnitsTable units={filteredUnits} />
 
-        <div
-          className={twMerge(
-            'flex h-[calc(100vh-220px)] items-center justify-start'
-          )}
+        <Stack
+          direction="row"
+          alignItems="center"
           style={{
             width: `calc(100% - 714px)`,
-            top: isExpanded ? '480px' : '250px',
           }}
         >
           {project.buildings.length > 0 ? (
@@ -368,7 +407,7 @@ export default function Building() {
               </Button>
             </Link>
           )}
-        </div>
+        </Stack>
       </Stack>
 
       <Popover
