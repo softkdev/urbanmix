@@ -1,5 +1,3 @@
-import * as React from 'react';
-
 import {
   Select,
   MenuItem,
@@ -12,53 +10,49 @@ import { twMerge } from 'tailwind-merge';
 import { SelectStatus } from './SelectStatus';
 import { DropArrowIcon } from '../Icons/DropArrowIcon';
 
-export type DropDownProps = {
+export type FilterSelectProps = {
   label: string;
-  list: string[];
+  items: Record<string, string>;
+  selected: string[];
+  onSelect(filter: string[]): void;
 };
 
-export function DropdownSelect({ label, list }: DropDownProps) {
-  const [selectedItems, setSelectedItems] = React.useState<string[]>([
-    `${label}: any`,
-  ]);
-
+export function FilterSelect({
+  label,
+  items,
+  selected,
+  onSelect,
+}: FilterSelectProps) {
   const handleRenderer = (sel: string[]) => {
-    if (sel.length === 1)
+    if (sel.includes('any'))
       return <SelectStatus label={`${label}: `} status="any" />;
-    if (sel.length === 2)
-      return <SelectStatus label={`${label}: `} status={sel[1]} />;
+    if (sel.length === 1)
+      return <SelectStatus label={`${label}: `} status={items[sel[0]]} />;
     return (
-      <SelectStatus
-        label={`${label}: `}
-        status={` ${sel.length - 1} selected`}
-      />
+      <SelectStatus label={`${label}: `} status={` ${sel.length} selected`} />
     );
   };
 
-  const handleChange = (event: SelectChangeEvent<typeof selectedItems>) => {
+  const handleChange = (event: SelectChangeEvent<typeof selected>) => {
     const {
       target: { value },
     } = event;
 
-    if (value.constructor === Array && value.length > 1) {
-      const newArr = value.filter((_val, index) => index !== 0);
-      setSelectedItems(newArr);
+    if (value.constructor === Array) {
+      onSelect(value.filter((item) => item !== 'any'));
     }
-
-    setSelectedItems(typeof value === 'string' ? value.split(',') : value);
   };
 
   return (
     <Select
       multiple
-      value={selectedItems}
+      value={selected.length > 0 ? selected : ['any']}
       onChange={handleChange}
-      renderValue={(selected) => handleRenderer(selected)}
+      renderValue={(value) => handleRenderer(value)}
       // eslint-disable-next-line react/no-unstable-nested-components
       IconComponent={(props) => <DropArrowIcon {...props} />}
       className={twMerge(
-        'h-[26px] w-fit border border-white/10 bg-white bg-opacity-10 p-0 text-sm text-stone-200/50',
-        selectedItems.length > 1 ? 'bg-[#1a2231]' : ''
+        'h-[26px] w-fit border border-white/10 bg-white bg-opacity-10 p-0 text-sm text-stone-200/50'
       )}
       MenuProps={{
         PaperProps: {
@@ -103,11 +97,11 @@ export function DropdownSelect({ label, list }: DropDownProps) {
         },
       }}
     >
-      {list.map((name) => (
+      {Object.entries(items).map(([key, value]) => (
         <MenuItem
-          key={name}
-          value={name}
-          className="bg-transparent text-[#E6E3E3] hover:bg-white/10"
+          key={key}
+          value={key}
+          className="bg-transparent text-stone-200 hover:bg-white/10"
           sx={{
             paddingRight: '17px !important',
             '&.Mui-selected': {
@@ -119,8 +113,7 @@ export function DropdownSelect({ label, list }: DropDownProps) {
           }}
         >
           <Checkbox
-            checked={selectedItems.indexOf(name) > -1}
-            defaultChecked
+            checked={selected.includes(key)}
             sx={{
               '& .MuiSvgIcon-root[data-testid="CheckBoxOutlineBlankIcon"]': {
                 color: 'transparent !important',
@@ -133,8 +126,7 @@ export function DropdownSelect({ label, list }: DropDownProps) {
             }}
           />
           <ListItemText
-            primary={name}
-            className=""
+            primary={value}
             sx={{
               '& .MuiTypography-root': { fontSize: '12px' },
               '& .MuiTypography-body1': { color: '#E6E3E3' },
