@@ -5,17 +5,17 @@ import { twMerge } from 'tailwind-merge';
 
 type HighlightCardProps = {
   title: ReactNode;
-  rightWidget: ReactNode;
+  rightWidget?: ReactNode;
   children?: ReactNode;
   className?: string;
 };
 
-export const HighlightCard = ({
+export function HighlightCard({
   title,
   rightWidget,
   children,
   className,
-}: HighlightCardProps) => {
+}: HighlightCardProps) {
   return (
     <Stack
       gap="16px"
@@ -38,4 +38,4 @@ export const HighlightCard = ({
       {children}
     </Stack>
   );
-};
+}
