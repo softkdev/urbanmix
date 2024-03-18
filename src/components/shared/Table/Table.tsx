@@ -48,7 +48,7 @@ export function Table({
   const ref = useRef<HTMLTableElement>(null);
 
   const [sortKey, setSortKey] = useState<string>('');
-  const [ascOrder, setAscOrder] = useState<boolean>(true);
+  const [ascOrder, setAscOrder] = useState<boolean | null>(null);
 
   const tblRows = useMemo(() => {
     if (!sortKey) return rows;
@@ -110,6 +110,11 @@ export function Table({
   }, [columns, rows, id, px]);
 
   const handleDir = (label: string) => {
+    if (ascOrder === null) {
+      setAscOrder(true);
+      return;
+    }
+
     if (sortKey === label) {
       setAscOrder((prevOrder) => !prevOrder);
     } else {
@@ -143,9 +148,9 @@ export function Table({
               <TableCell
                 key={column.label}
                 {...column}
-                className={`flex ${id}-${index} ${column.className || ''} ${
-                  headerHeight ? '!text-[12px]' : ''
-                }`}
+                className={`group flex cursor-pointer justify-start ${id}-${index} ${
+                  column.className || ''
+                } ${headerHeight ? '!text-[12px]' : ''}`}
                 sx={{
                   ':first-of-type': {
                     paddingLeft: `${px}px` || '32px',
@@ -159,7 +164,25 @@ export function Table({
                 onClick={() => handleDir(column.label)}
               >
                 {column.children ? column.children : column.label}
-                {column.sortable ? <AppIcon name="sort" /> : null}
+                {column.sortable ? (
+                  column.label === sortKey ? (
+                    <AppIcon
+                      name={
+                        ascOrder === null
+                          ? 'sort'
+                          : ascOrder
+                            ? 'sortAsc'
+                            : 'sortDesc'
+                      }
+                      className="opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 "
+                    />
+                  ) : (
+                    <AppIcon
+                      name="sort"
+                      className="opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 "
+                    />
+                  )
+                ) : null}
               </TableCell>
             ))}
           </TableRow>
