@@ -16,6 +16,7 @@ import {
   saveProject,
   getUnitsByProjectId,
   saveUnit,
+  deleteUnit,
 } from '@/shared/data/data_connector';
 
 const BuildingModelUpload = () => {
@@ -123,21 +124,16 @@ const BuildingModelUpload = () => {
         ],
       });
 
-      const changedUnits = parameters.units.filter((unit) => {
-        const exists = units.find((item) => item.id === unit.id);
-
-        if (exists) {
-          if (exists.name === unit.name && exists.meshId === unit.meshId) {
-            return false;
-          }
-        }
-
-        return true;
-      });
-
-      const promises = changedUnits.map(async (unit) => {
-        return saveUnit(project.id, unit);
-      });
+      const promises = [
+        ...parameters.units.map(async (unit) => {
+          return saveUnit(project.id, unit);
+        }),
+        ...units
+          .filter(
+            (unit) => !parameters.units.find((item) => item.id === unit.id)
+          )
+          .map((unit) => deleteUnit(project.id, unit.id)),
+      ];
 
       await Promise.allSettled(promises);
 

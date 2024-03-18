@@ -31,6 +31,7 @@ import { isFile } from '@/helpers/common';
 import { Building, Unit } from '@/shared/interfaces/Project';
 import { getFakeUnit } from '@/shared/data/firebase/fakeProjectData';
 import { reportAppError } from '@/shared/monitoring';
+import { LeaseLifecycle } from '@/shared/enums';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
@@ -43,8 +44,10 @@ import ModelParameters from './ModelParamers';
 import { IdAutocomplete } from './IdAutocomplete';
 import { UnitTable } from './UnitTable';
 import { Loader } from '../Loader/Loader';
+import { CsvHeaders } from './CsvHeaders';
 
 import { materials } from '../D3Model/materials';
+import { SubStateType } from '../LeaseLifecycleBar/config';
 
 export type Parameters = {
   file: string | File;
@@ -72,7 +75,9 @@ export default function BuildingModelEdit({
   const { openConfirm } = useUIContext();
   const object = useLoader(GLTFLoader, building.modelPath || '');
 
-  const [tabValue, setTabValue] = useState<'camera' | 'unit'>('camera');
+  const [tabValue, setTabValue] = useState<'camera' | 'unit' | 'bulk'>(
+    'camera'
+  );
   const [initialized, setInitialized] = useState<boolean>(false);
   const [hoveredMeshId, setHoveredMeshId] = useState<string | null>(null);
   const [menuParameters, setMenuParameters] = useState<{
@@ -80,6 +85,7 @@ export default function BuildingModelEdit({
     meshId: string;
   } | null>(null);
   const [openModal, setOpenModal] = useState<boolean>(false);
+  const [headersMap, setHeadersMap] = useState<Record<string, string>>({});
 
   const [parameters, setParameters] = useState<
     Omit<Parameters, 'file'> & { file: string | File | null }
@@ -232,18 +238,155 @@ export default function BuildingModelEdit({
   );
 
   const handleBulkUnitInserting = useCallback(
-    (bulk: { unitId: string; unitName: string; meshId: string }[]) => {
+    (rawRecords: string[][]) => {
       const newUnits: Unit[] = [];
-      bulk.forEach((data) => {
-        const newUnit = getFakeUnit(data.unitId, null, projectId, 1);
 
-        newUnit.name = data.unitName;
-        newUnit.meshId = data.meshId;
+      if (rawRecords.length > 0) {
+        const header = rawRecords[0];
+        const propertyMap: Record<number, string> = {};
 
-        unitIdsMapRef.current[newUnit.id] = newUnit.meshId;
+        header.forEach((item, index) => {
+          Object.entries(headersMap).forEach(([key, value]) => {
+            if (item.trim() === value.trim() && value.trim() !== '') {
+              propertyMap[index] = key;
+            }
+          });
+        });
 
-        newUnits.push(newUnit);
-      });
+        const bulkData = rawRecords.slice(1).map((item) => {
+          const data: Record<string, string> = {};
+
+          item.forEach((cell, index) => {
+            if (cell.trim() !== '') {
+              data[propertyMap[index]] = cell.trim();
+            }
+          });
+
+          return data;
+        });
+
+        bulkData.forEach((data) => {
+          const exist = parameters.units.find((unit) => unit.id === data.id);
+
+          const unit = exist || getFakeUnit(data.id, null, projectId, 1);
+
+          const newUnit: Unit = {
+            ...unit,
+            projectId: data.projectId ? data.projectId : unit.projectId,
+            buildingId: data.buildingId ? +data.buildingId : unit.buildingId,
+            name: data.name ? data.name : unit.name,
+            line: data.line ? data.line : unit.line,
+            type: data.type ? data.type : unit.type,
+            floor: data.floor ? +data.floor : unit.floor,
+            floorPlanPath: data.floorPlanPath
+              ? data.floorPlanPath
+              : unit.floorPlanPath,
+            coverImagePath: data.coverImagePath
+              ? data.coverImagePath
+              : unit.coverImagePath,
+            modelPath: data.modelPath ? data.modelPath : unit.modelPath,
+            currentState: data.currentState
+              ? (data.currentState as LeaseLifecycle)
+              : unit.currentState,
+            currentSubState: data.currentSubState
+              ? (data.currentSubState as SubStateType)
+              : unit.currentSubState,
+            meshId: data.meshId ? data.meshId : unit.meshId,
+            numBedrooms: data.numBedrooms
+              ? +data.numBedrooms
+              : unit.numBedrooms,
+            numBathrooms: data.numBathrooms
+              ? +data.numBathrooms
+              : unit.numBathrooms,
+            sqft: data.sqft ? +data.sqft : unit.sqft,
+            affordable: data.affordable
+              ? data.affordable !== 'Market'
+              : unit.affordable,
+            marketRent: data.marketRent
+              ? +data.marketRent.replace(/[, $]/g, '')
+              : unit.marketRent,
+
+            contractSignedDate: data.contractSignedDate
+              ? new Date(data.contractSignedDate)
+              : unit.contractSignedDate,
+            leaseStartDate: data.leaseStartDate
+              ? new Date(data.leaseStartDate)
+              : unit.leaseStartDate,
+            scheduledMoveInDate: data.scheduledMoveInDate
+              ? new Date(data.scheduledMoveInDate)
+              : unit.scheduledMoveInDate,
+            actualMoveInDate: data.actualMoveInDate
+              ? new Date(data.actualMoveInDate)
+              : unit.actualMoveInDate,
+
+            actualRent: data.actualRent
+              ? +data.actualRent.replace(/[, $]/g, '')
+              : unit.actualRent,
+            residentDeposit: data.residentDeposit
+              ? +data.residentDeposit.replace(/[, $]/g, '')
+              : unit.residentDeposit,
+            recurringCharges: data.recurringCharges
+              ? +data.recurringCharges
+              : unit.recurringCharges,
+
+            leaseEndDate: data.leaseEndDate
+              ? new Date(data.leaseEndDate)
+              : unit.leaseEndDate,
+            scheduledMoveOutDate: data.scheduledMoveOutDate
+              ? new Date(data.scheduledMoveOutDate)
+              : unit.scheduledMoveOutDate,
+            actualMoveOutDate: data.actualMoveOutDate
+              ? new Date(data.actualMoveOutDate)
+              : unit.actualMoveOutDate,
+
+            turnoverGCId: data.turnoverGCId
+              ? data.turnoverGCId
+              : unit.turnoverGCId,
+            turnoverSignOffDate: data.turnoverSignOffDate
+              ? new Date(data.turnoverSignOffDate)
+              : unit.turnoverSignOffDate,
+            scheduledTurnoverStartDate: data.scheduledTurnoverStartDate
+              ? new Date(data.scheduledTurnoverStartDate)
+              : unit.scheduledTurnoverStartDate,
+            actualTurnoverStartDate: data.actualTurnoverStartDate
+              ? new Date(data.actualTurnoverStartDate)
+              : unit.actualTurnoverStartDate,
+            scheduledTurnoverCompletionDate:
+              data.scheduledTurnoverCompletionDate
+                ? new Date(data.scheduledTurnoverCompletionDate)
+                : unit.scheduledTurnoverCompletionDate,
+            actualTurnoverCompletionDate: data.actualTurnoverCompletionDate
+              ? new Date(data.actualTurnoverCompletionDate)
+              : unit.actualTurnoverCompletionDate,
+            turnoverCost: data.turnoverCost
+              ? +data.turnoverCost.replace(/[, $]/g, '')
+              : unit.turnoverCost,
+            turnoverPaymentDate: data.turnoverPaymentDate
+              ? new Date(data.turnoverPaymentDate)
+              : unit.turnoverPaymentDate,
+
+            leasePublishDate: data.leasePublishDate
+              ? new Date(data.leasePublishDate)
+              : unit.leasePublishDate,
+            leaseOfficeId: data.leaseOfficeId
+              ? data.leaseOfficeId
+              : unit.leaseOfficeId,
+          };
+
+          if (newUnit.meshId) {
+            unitIdsMapRef.current[newUnit.id] = newUnit.meshId;
+          }
+
+          newUnits.push(newUnit);
+        });
+      }
+
+      console.log([
+        ...newUnits,
+        ...parameters.units.filter(
+          (unit) => !newUnits.find((item) => item.id === unit.id)
+        ),
+      ]);
 
       setParameters((prev) => ({
         ...prev,
@@ -255,7 +398,7 @@ export default function BuildingModelEdit({
         ],
       }));
     },
-    [projectId]
+    [headersMap, parameters.units, projectId]
   );
 
   const handleCloseModal = () => {
@@ -267,15 +410,8 @@ export default function BuildingModelEdit({
 
     try {
       const rawRecords = parse(csvText) as string[][];
-      handleBulkUnitInserting(
-        rawRecords
-          .filter((item) => item.length === 3)
-          .map((item) => ({
-            unitId: item[0],
-            unitName: item[1],
-            meshId: item[2],
-          }))
-      );
+
+      handleBulkUnitInserting(rawRecords);
 
       handleCloseModal();
     } catch (err) {
@@ -301,15 +437,8 @@ export default function BuildingModelEdit({
 
         try {
           const rawRecords = parse(reader.result as string) as string[][];
-          handleBulkUnitInserting(
-            rawRecords
-              .filter((item) => item.length === 3)
-              .map((item) => ({
-                unitId: item[0],
-                unitName: item[1],
-                meshId: item[2],
-              }))
-          );
+
+          handleBulkUnitInserting(rawRecords);
         } catch (err) {
           reportAppError(err as Error);
           showAlert('Failed at parsing csv file', 'error');
@@ -632,7 +761,7 @@ export default function BuildingModelEdit({
       className="h-[600px] w-full px-[200px]"
       gap="30px"
     >
-      <Stack gap="20px">
+      <Stack gap="20px" className="rounded-2xl bg-white/5 p-24">
         <Stack sx={{ borderBottom: '1px solid #333' }}>
           <Tabs value={tabValue} onChange={handleChangeTab}>
             <Tab
@@ -641,6 +770,7 @@ export default function BuildingModelEdit({
               sx={{ color: 'white' }}
             />
             <Tab label="Unit Names" value="unit" sx={{ color: 'white' }} />
+            <Tab label="Bulk Inserting" value="bulk" sx={{ color: 'white' }} />
           </Tabs>
         </Stack>
 
@@ -656,6 +786,17 @@ export default function BuildingModelEdit({
             />
           ) : null}
           {tabValue === 'unit' ? (
+            <Stack gap="24px">
+              <UnitTable
+                units={parameters.units}
+                meshIds={meshIdsRef.current}
+                onChangeCeil={handleChangeCeil}
+                onDelete={handleDelete}
+                onAddMore={handleAddMore}
+              />
+            </Stack>
+          ) : null}
+          {tabValue === 'bulk' ? (
             <Stack gap="24px">
               <Typography variant="caption" className="text-white">
                 Bulk inserting of units
@@ -677,13 +818,7 @@ export default function BuildingModelEdit({
                 </Button>
               </Stack>
 
-              <UnitTable
-                units={parameters.units}
-                meshIds={meshIdsRef.current}
-                onChangeCeil={handleChangeCeil}
-                onDelete={handleDelete}
-                onAddMore={handleAddMore}
-              />
+              <CsvHeaders headersMap={headersMap} onChange={setHeadersMap} />
             </Stack>
           ) : null}
         </Stack>
@@ -694,7 +829,7 @@ export default function BuildingModelEdit({
             onClick: handleSave,
           }}
           cancel={{
-            label: 'Rollback',
+            label: 'Cancel',
             onClick: handleInit,
           }}
         />
@@ -792,10 +927,10 @@ export default function BuildingModelEdit({
       </Menu>
 
       <Modal open={openModal} onClose={handleCloseModal}>
-        <Paper className="fixed left-1/2 top-1/2 w-[400px] -translate-x-1/2 -translate-y-1/2 bg-black p-[16px]">
+        <Paper className="fixed left-1/2 top-1/2 w-[400px] -translate-x-1/2 -translate-y-1/2 bg-gray-950 p-[16px]">
           <textarea
             ref={textareaRef}
-            className="w-full bg-transparent text-white"
+            className="w-full bg-transparent text-white/80"
             rows={5}
             placeholder="Paste csv..."
           />

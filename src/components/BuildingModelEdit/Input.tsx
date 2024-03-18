@@ -27,8 +27,8 @@ export function Input({ value, onChange }: InputProps) {
       }}
       onBlur={handleSave}
       sx={{
-        background: 'black',
-        '& input': { background: 'black', color: 'white' },
+        background: 'transparent',
+        '& input': { background: 'transparent', color: 'white' },
       }}
     />
   );
