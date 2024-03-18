@@ -1,13 +1,7 @@
 import { useEffect, useCallback, useState, useContext, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
-import {
-  Button,
-  Popover,
-  Stack,
-  Breadcrumbs,
-  Link as MLink,
-} from '@mui/material';
+import { Button, Popover, Stack } from '@mui/material';
 
 import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
 import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
@@ -21,7 +15,7 @@ import {
 import BuildingModel from '@/components/BuildingModel/BuildingModel';
 import { UnitsTable } from '@/components/UnitsOverviewCard/UnitsTable';
 import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
-// import { PortfolioFilterItem } from '@/components/Highlights/PortfolioFilterBar';
+import { Breadcrumbs } from '@/components/shared/Breadcrumbs/Breadcrumbs';
 
 import { useAuth } from '@/shared/context/AuthProvider';
 import { Project, Unit } from '@/shared/interfaces/Project';
@@ -344,42 +338,36 @@ export default function Building() {
   const currentState = anchor ? anchor.currentState : LeaseLifecycle.NOTICE;
   const subStateList = Object.values(subStateMap[currentState]);
 
+  const breadcrumbsPath = [
+    {
+      label: 'Portfolio',
+      href: '/portfolio',
+    },
+    {
+      label: project?.name || '',
+      href: window.location.href,
+    },
+  ];
+
   return (
-    <Stack gap="16px" className="h-full w-full min-w-[470px]">
-      <Stack gap="16px" className="z-20 bg-gray-950 p-24">
-        <Breadcrumbs
-          aria-label="breadcrumb"
-          className="flex items-center text-stone-200 text-opacity-50"
-        >
-          <MLink
-            underline="hover"
-            fontSize={20}
-            color="#E6E3E380"
-            href="/portfolio"
-          >
-            Portfolio
-          </MLink>
-          <MLink underline="hover" fontSize={20} color="#E6E3E3">
-            {project?.name || ''}
-          </MLink>
-        </Breadcrumbs>
+    <Stack gap="16px" className="h-full w-full min-w-[470px] p-24">
+      <Breadcrumbs paths={breadcrumbsPath} />
 
-        <Stack direction="row" gap="16px" alignItems="center">
-          {filterItems.map((filter) => (
-            <FilterSelect
-              key={filter.label}
-              label={filter.label}
-              items={filter.items}
-              selected={filter.value}
-              onSelect={filter.onChange}
-            />
-          ))}
-        </Stack>
-
-        <ProjectHighlight unitSummary={project.buildings[0].unitSummary} />
+      <Stack direction="row" gap="16px" alignItems="center">
+        {filterItems.map((filter) => (
+          <FilterSelect
+            key={filter.label}
+            label={filter.label}
+            items={filter.items}
+            selected={filter.value}
+            onSelect={filter.onChange}
+          />
+        ))}
       </Stack>
 
-      <Stack direction="row" gap="24px" className="w-full flex-1 px-24 pb-24">
+      <ProjectHighlight unitSummary={project.buildings[0].unitSummary} />
+
+      <Stack direction="row" gap="24px" className="flex-1">
         <UnitsTable units={filteredUnits} />
 
         <Stack
