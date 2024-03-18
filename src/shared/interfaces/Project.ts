@@ -117,6 +117,10 @@ export type UnitSummary = {
     sumOfSQFT: number;
     units: number;
   };
+  summariesByType: Record<
+    string,
+    { units: number; avgMarketPrice: number; avgAffordablePrice: number }
+  >;
 };
 
 export type CameraConfig = {

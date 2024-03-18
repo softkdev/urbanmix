@@ -283,6 +283,7 @@ function getFakeBuilding(projectId: string): Building {
         sumOfSQFT: 0,
         units: 0,
       },
+      summariesByType: {},
     },
     floors: 10,
   };

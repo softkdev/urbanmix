@@ -1,5 +1,5 @@
 import { useState, MouseEvent } from 'react';
-import { ButtonBase, Popper, Paper } from '@mui/material';
+import { ButtonBase, Popover } from '@mui/material';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import MainAppUserInfo from './MainAppUserInfo';
@@ -9,6 +9,10 @@ export function MainAppUserInfoDropdown() {
 
   const handleClick = (event: MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
   };
 
   const open = Boolean(anchorEl);
@@ -32,17 +36,27 @@ export function MainAppUserInfoDropdown() {
           <AppIcon name="avatar" fontSize={28} />
         </div>
       </ButtonBase>
-      <Popper open={open} anchorEl={anchorEl} placement="bottom-end">
-        <Paper
-          variant="outlined"
-          className="mt-4"
-          sx={{
-            background: '#161A21',
-          }}
-        >
-          <MainAppUserInfo />
-        </Paper>
-      </Popper>
+      <Popover
+        open={open}
+        onClose={handleClose}
+        anchorEl={anchorEl}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'right',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'right',
+        }}
+        slotProps={{
+          paper: {
+            className: '!border-gray-950 mt-4 bg-[#161A21]',
+            variant: 'outlined',
+          },
+        }}
+      >
+        <MainAppUserInfo />
+      </Popover>
     </>
   );
 }

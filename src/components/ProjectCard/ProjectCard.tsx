@@ -34,7 +34,7 @@ export function ProjectCard({
     <Card
       variant="elevation"
       elevation={0}
-      className="min-w-[318px] bg-white bg-opacity-5 p-18"
+      className="min-w-[318px] bg-white/5 p-18 hover:bg-white/10"
       style={{ width: `${width}px` }}
     >
       <Stack gap="16px">

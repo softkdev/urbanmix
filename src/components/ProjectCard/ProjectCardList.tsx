@@ -9,7 +9,7 @@ import { LeaseLifecycle } from '@/shared/enums';
 
 import { ProjectCard } from './ProjectCard';
 
-function getStats(
+export function getStats(
   unitCnt: Record<LeaseLifecycle, Record<string, number>>
 ): Record<
   LeaseLifecycle,
@@ -72,8 +72,13 @@ export function ProjectCardList({ projects }: ProjectCardListProps) {
   }, []);
 
   useEffect(() => {
-    handleResize();
-    window.addEventListener('resize', handleResize);
+    if (ref.current) {
+      const elem = ref.current;
+
+      new ResizeObserver(() => {
+        handleResize();
+      }).observe(elem);
+    }
   }, [handleResize]);
 
   return (

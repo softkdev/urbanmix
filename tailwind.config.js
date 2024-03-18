@@ -85,6 +85,7 @@ export default {
         },
         stone: {
           200: '#E6E3E3',
+          400: '#86C171',
         },
         zinc: {
           100: '#F4F4F5',

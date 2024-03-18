@@ -5,7 +5,7 @@ export const updateUnitSummaryByUpsertingUnit = (
   oldUnit: Unit | null,
   newUnit: Unit
 ): Project => {
-  const { unitCnt, affordableRent, marketRent } =
+  const { unitCnt, affordableRent, marketRent, summariesByType } =
     project.buildings[0].unitSummary;
 
   if (oldUnit) {
@@ -40,6 +40,31 @@ export const updateUnitSummaryByUpsertingUnit = (
         ? marketRent.sumOfSQFT - (oldUnit.sqft || 0)
         : 0;
     }
+
+    const summary = summariesByType[oldUnit.type];
+
+    if (summary) {
+      summariesByType[oldUnit.type].units = summary.units
+        ? summary.units - 1
+        : 0;
+
+      if (oldUnit.affordable) {
+        summariesByType[oldUnit.type].avgAffordablePrice =
+          summary.avgAffordablePrice
+            ? summary.avgAffordablePrice - (oldUnit.actualRent || 0)
+            : 0;
+      } else {
+        summariesByType[oldUnit.type].avgMarketPrice = summary.avgMarketPrice
+          ? summary.avgMarketPrice - (oldUnit.marketRent || 0)
+          : 0;
+      }
+    } else {
+      summariesByType[oldUnit.type] = {
+        units: 0,
+        avgMarketPrice: 0,
+        avgAffordablePrice: 0,
+      };
+    }
   }
 
   if (unitCnt[newUnit.currentState]) {
@@ -70,6 +95,29 @@ export const updateUnitSummaryByUpsertingUnit = (
     marketRent.sumOfSQFT = marketRent.sumOfSQFT
       ? marketRent.sumOfSQFT + (newUnit.sqft || 0)
       : newUnit.sqft || 0;
+  }
+
+  const summary = summariesByType[newUnit.type];
+
+  if (summary) {
+    summariesByType[newUnit.type].units = summary.units ? summary.units + 1 : 0;
+
+    if (newUnit.affordable) {
+      summariesByType[newUnit.type].avgAffordablePrice =
+        summary.avgAffordablePrice
+          ? summary.avgAffordablePrice + (newUnit.actualRent || 0)
+          : 0;
+    } else {
+      summariesByType[newUnit.type].avgMarketPrice = summary.avgMarketPrice
+        ? summary.avgMarketPrice + (newUnit.marketRent || 0)
+        : 0;
+    }
+  } else {
+    summariesByType[newUnit.type] = {
+      units: 1,
+      avgMarketPrice: !newUnit.affordable ? newUnit.marketRent || 0 : 0,
+      avgAffordablePrice: newUnit.affordable ? newUnit.actualRent || 0 : 0,
+    };
   }
 
   return project;

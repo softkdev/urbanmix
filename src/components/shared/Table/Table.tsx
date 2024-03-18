@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useId } from 'react';
+import { useRef, useEffect, useState, useId, useMemo } from 'react';
 import {
   Table as MuiTable,
   TableProps as MuiTableProps,
@@ -9,11 +9,12 @@ import {
   TableCellProps as MuiTableCellProps,
   TableContainer,
 } from '@mui/material';
-
-import colors from '@/mui/colors';
+import { twMerge } from 'tailwind-merge';
+import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 export type ITableCell = MuiTableCellProps & {
   label: string;
+  sortable?: boolean;
 };
 
 export type ITableRow = {
@@ -25,23 +26,57 @@ export type TableProps = MuiTableProps & {
   rows: ITableRow[];
   columns: ITableCell[];
   onClickRow?: (rowId: string) => void;
+  height?: string;
+  headerHeight?: string;
+  rowHeight?: string;
+  px?: number;
 };
 
-export function Table({ rows, columns, onClickRow }: TableProps) {
+export function Table({
+  rows,
+  columns,
+  height,
+  stickyHeader,
+  headerHeight,
+  rowHeight,
+  px = 32,
+  onClickRow,
+  ...rest
+}: TableProps) {
   const id = useId();
 
   const ref = useRef<HTMLTableElement>(null);
 
-  const [widths, setWidths] = useState<number[] | null>(null);
+  const [sortKey, setSortKey] = useState<string>('');
+  const [ascOrder, setAscOrder] = useState<boolean>(true);
+
+  const tblRows = useMemo(() => {
+    if (!sortKey) return rows;
+    return rows.sort((a, b) => {
+      return ascOrder
+        ? a.data[sortKey].label.localeCompare(b.data[sortKey].label)
+        : b.data[sortKey].label.localeCompare(a.data[sortKey].label);
+    });
+  }, [rows, sortKey, ascOrder]);
 
   useEffect(() => {
-    if (!ref.current || columns.length < 2) {
-      return;
+    if (!ref.current) {
+      return () => {};
     }
 
     const table = ref.current;
 
-    const tempWidths: number[] = [];
+    if (columns.length < 2 || rows.length === 0) {
+      return () => {
+        const spacingElements = table.getElementsByClassName(
+          `${id}-spacing-element`
+        );
+
+        for (let i = 0; i < spacingElements.length; i += 1) {
+          spacingElements[i].remove();
+        }
+      };
+    }
 
     for (let i = 0; i < columns.length; i += 1) {
       const elements = table.getElementsByClassName(`${id}-${i}`);
@@ -52,53 +87,116 @@ export function Table({ rows, columns, onClickRow }: TableProps) {
         maxWidth = Math.max(maxWidth, elements[j].clientWidth);
       }
 
-      tempWidths.push(maxWidth + 1);
+      for (let j = 0; j < elements.length; j += 1) {
+        const space = maxWidth - elements[j].clientWidth;
+        const newDiv = document.createElement('div');
+        newDiv.setAttribute('class', `${id}-spacing-element`);
+        newDiv.style.width = `${space}px`;
+        newDiv.style.height = `1px`;
+        newDiv.style.display = 'inline-block';
+        elements[j].appendChild(newDiv);
+      }
     }
 
-    setWidths(tempWidths);
-  }, [columns, id]);
+    return () => {
+      const spacingElements = table.getElementsByClassName(
+        `${id}-spacing-element`
+      );
+
+      for (let i = 0; i < spacingElements.length; i += 1) {
+        spacingElements[i].remove();
+      }
+    };
+  }, [columns, rows, id, px]);
+
+  const handleDir = (label: string) => {
+    if (sortKey === label) {
+      setAscOrder((prevOrder) => !prevOrder);
+    } else {
+      setSortKey(label);
+    }
+  };
 
   return (
-    <TableContainer className="rounded-xl border border-white/20">
-      <MuiTable ref={ref} className="!border-spacing-10">
-        <TableHead>
-          <TableRow className="flex justify-between" sx={{ gap: `8px` }}>
+    <TableContainer
+      className="rounded-xl border border-white/20"
+      sx={{ maxHeight: height, overflow: 'hidden' }}
+    >
+      <MuiTable
+        ref={ref}
+        className={twMerge(stickyHeader && 'relative flex w-full flex-col')}
+        {...rest}
+      >
+        <TableHead
+          className={twMerge(stickyHeader && 'sticky top-0 z-10 flex w-full')}
+        >
+          <TableRow
+            className="flex w-full justify-between"
+            sx={{
+              gap: `8px`,
+              '& > .MuiTableCell-head': {
+                paddingTop: headerHeight ? '7px!important' : 'auto',
+              },
+            }}
+          >
             {columns.map((column, index) => (
               <TableCell
                 key={column.label}
                 {...column}
-                className={`${id}-${index} ${column.className || ''}`}
+                className={`flex ${id}-${index} ${column.className || ''} ${
+                  headerHeight ? '!text-[12px]' : ''
+                }`}
                 sx={{
-                  width: widths && widths[index] ? widths[index] : 'inherit',
+                  ':first-of-type': {
+                    paddingLeft: `${px}px` || '32px',
+                  },
+                  ':last-of-type': {
+                    paddingRight: `${px}px` || '32px',
+                  },
+                  height: headerHeight,
+                  fontSize: headerHeight ? '12px' : '16px',
                 }}
+                onClick={() => handleDir(column.label)}
               >
                 {column.children ? column.children : column.label}
+                {column.sortable ? <AppIcon name="sort" /> : null}
               </TableCell>
             ))}
           </TableRow>
         </TableHead>
-        <TableBody>
-          {rows.map((row) => (
+        <TableBody className="!overflow-y-scroll" style={{ maxHeight: height }}>
+          {tblRows.map((row) => (
             <TableRow
               key={row.id}
-              className="flex justify-between"
+              className="flex w-full justify-between"
               onClick={() => onClickRow && onClickRow(row.id)}
               sx={{
                 gap: `8px`,
                 cursor: onClickRow ? 'pointer' : '',
-                '&:hover': { color: onClickRow ? colors.hovered : '' },
+                '&:hover': {
+                  background: onClickRow ? 'rgba(255,255,255,0.12)' : '',
+                },
+                '& .MuiTableCell-body': {
+                  paddingTop: rowHeight ? '5px' : 'auto',
+                },
               }}
             >
               {columns.map((column, index) => (
                 <TableCell
                   key={column.label}
                   {...row.data[column.label]}
-                  className={`${id}-${index} ${column.className || ''}`}
+                  className={`flex ${id}-${index} ${column.className || ''}`}
                   sx={{
-                    width: widths && widths[index] ? widths[index] : 'inherit',
+                    ':first-of-type': {
+                      paddingLeft: `${px}px` || '32px',
+                    },
+                    ':last-of-type': {
+                      paddingRight: `${px}px` || '32px',
+                    },
+                    height: headerHeight,
                   }}
                 >
-                  {row.data[column.label].children
+                  {row.data[column.label] && row.data[column.label].children
                     ? row.data[column.label].children
                     : row.data[column.label].label}
                 </TableCell>
