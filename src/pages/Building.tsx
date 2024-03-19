@@ -381,7 +381,7 @@ export default function Building() {
             <BuildingModel
               building={project.buildings[0]}
               units={units}
-              expandedStatus={[]}
+              expandedStatus={filters.statusFilter as LeaseLifecycle[]}
               subStatus={null}
               selectedUnitIds={selectedUnitIds}
               onSelectUnit={handleClickUnit}
