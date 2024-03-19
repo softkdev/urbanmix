@@ -28,6 +28,8 @@ import IconInfo from '@/assets/images/icons/icon-info.svg?react';
 import IconLayer from '@/assets/images/icons/icon-layers.svg?react';
 import IconTrending from '@/assets/images/icons/icon-trending.svg?react';
 import IconSort from '@/assets/images/icons/icon-sort.svg?react';
+import IconSortAsc from '@/assets/images/icons/icon-sort-asc.svg?react';
+import IconSortDesc from '@/assets/images/icons/icon-sort-desc.svg?react';
 import DropArrow from '@/assets/images/icons/icon-droparrow.svg';
 
 export const iconTypes = {
@@ -60,6 +62,8 @@ export const iconTypes = {
   layer: IconLayer,
   trending: IconTrending,
   sort: IconSort,
+  sortAsc: IconSortAsc,
+  sortDesc: IconSortDesc,
   dropArrow: DropArrow,
 };
 
