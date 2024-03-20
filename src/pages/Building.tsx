@@ -26,7 +26,8 @@ import {
   getUnitsByProjectId,
   saveUnit,
 } from '@/shared/data/data_connector';
-import { LeaseLifecycle } from '@/shared/enums';
+import { LeaseLifecycle, AnalyzingFilter } from '@/shared/enums';
+
 import { ProjectHighlight } from '@/components/Highlights/ProjectHighlight';
 import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 
@@ -58,10 +59,12 @@ export default function Building() {
     unitFilter: string[];
     occupancyFilter: string[];
     statusFilter: string[];
+    analyzeFilter: string[];
   }>({
     unitFilter: [],
     occupancyFilter: [],
     statusFilter: [],
+    analyzeFilter: [AnalyzingFilter.None],
   });
 
   useEffect(() => {
@@ -261,6 +264,7 @@ export default function Building() {
               unitFilter: selected,
             }));
           },
+          multiple: true,
         },
         {
           label: 'Occupancy',
@@ -275,6 +279,7 @@ export default function Building() {
               occupancyFilter: selected,
             }));
           },
+          multiple: true,
         },
         {
           label: 'Status',
@@ -291,14 +296,38 @@ export default function Building() {
               statusFilter: selected,
             }));
           },
+          multiple: true,
+        },
+        {
+          label: 'Analyze by',
+          items: {
+            [AnalyzingFilter.None]: 'None',
+            [AnalyzingFilter.Rent]: 'Rent',
+            [AnalyzingFilter.RentBySQFT]: 'Rent / SQFT',
+          },
+          value: filters.analyzeFilter,
+          onChange: (selected: string[]) => {
+            setFilters((oldFilters) => ({
+              ...oldFilters,
+              analyzeFilter: selected,
+            }));
+          },
+          multiple: false,
         },
       ] as {
         label: string;
         items: Record<string, string>;
         value: string[];
+        multiple: boolean;
         onChange: (value: string[]) => void;
       }[],
-    [filters.occupancyFilter, filters.statusFilter, filters.unitFilter, project]
+    [
+      filters.analyzeFilter,
+      filters.occupancyFilter,
+      filters.statusFilter,
+      filters.unitFilter,
+      project,
+    ]
   );
 
   const filteredUnits = useMemo(
@@ -353,16 +382,25 @@ export default function Building() {
     <Stack gap="16px" className="h-full w-full min-w-[470px] p-24">
       <Breadcrumbs paths={breadcrumbsPath} />
 
-      <Stack direction="row" gap="16px" alignItems="center">
-        {filterItems.map((filter) => (
-          <FilterSelect
-            key={filter.label}
-            label={filter.label}
-            items={filter.items}
-            selected={filter.value}
-            onSelect={filter.onChange}
-          />
-        ))}
+      <Stack direction="row" alignItems="center" justifyContent="space-between">
+        <Stack direction="row" gap="16px" alignItems="center">
+          {filterItems.map((filter) => (
+            <FilterSelect
+              key={filter.label}
+              label={filter.label}
+              items={filter.items}
+              multiple={filter.multiple}
+              selected={filter.value}
+              onSelect={filter.onChange}
+            />
+          ))}
+        </Stack>
+
+        {userData?.isDev && (
+          <Link to={`/projects/${projectId}/${buildingId}/model`}>
+            <Button variant="outlined">Edit Project</Button>
+          </Link>
+        )}
       </Stack>
 
       <ProjectHighlight unitSummary={project.buildings[0].unitSummary} />
@@ -383,18 +421,12 @@ export default function Building() {
               units={units}
               expandedStatus={filters.statusFilter as LeaseLifecycle[]}
               subStatus={null}
+              analyzingFilter={filters.analyzeFilter[0] as AnalyzingFilter}
               selectedUnitIds={selectedUnitIds}
               onSelectUnit={handleClickUnit}
               onChangeUnitStatus={handleChangeUnitStatus}
             />
           ) : null}
-          {userData?.isDev && (
-            <Link to={`/projects/${projectId}/${buildingId}/model`}>
-              <Button variant="outlined" className="absolute right-4 top-0">
-                Edit Project
-              </Button>
-            </Link>
-          )}
         </Stack>
       </Stack>
 
