@@ -25,6 +25,7 @@ export type ConditionReportItem = {
   condition: boolean | null;
   amount: number;
   quality: number;
+  group: string;
   images: {
     note: string;
     image: string;
@@ -162,4 +163,20 @@ export type Team = {
   name: string;
   users: TeamUser[];
   projectIds: string[];
+};
+
+export type ActionItem = {
+  id: string;
+  projectId: string;
+  buildingId: number;
+  unitId: string;
+  title: string;
+  description: string;
+  severtity: 'regular' | 'urgent';
+  dueDate: Date;
+  startDate: Date;
+  createDate: Date;
+  reminderFrequency: number;
+  status: 'done' | 'ignore' | 'active' | 'future';
+  category: 'inspect' | 'makeReady' | 'lease' | 'general';
 };

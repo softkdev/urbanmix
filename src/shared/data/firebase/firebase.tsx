@@ -12,7 +12,13 @@ import {
   generateDateTimeString,
 } from '@/shared/data/firebase/helpers';
 
-import { Project, Unit, Inspection, Team } from '@/shared/interfaces/Project';
+import {
+  Project,
+  Unit,
+  Inspection,
+  Team,
+  ActionItem,
+} from '@/shared/interfaces/Project';
 import { MigrationVersion } from '@/shared/interfaces/Migration';
 import { reportAppError } from '@/shared/monitoring';
 
@@ -70,6 +76,9 @@ function getDatabase() {
         `projects/${projectId}/units/${unitId}/inspections/${inspectionId}`
       ),
     migration: getFirebaseDocumentRef<MigrationVersion>(`settings/migration`),
+    actionItems: getFirebaseCollectionRef<ActionItem>('action_items'),
+    actionItem: (id: string) =>
+      getFirebaseDocumentRef<ActionItem>(`action_items/${id}`),
   };
 }
 
@@ -109,6 +118,51 @@ export async function saveTeamImp(teamToSave: Team): Promise<string | null> {
 
 export async function deleteTeamImp(name: string): Promise<boolean> {
   return deleteFirebaseDocument(getDatabase().project(name));
+}
+
+export async function getActionItemImp(id: string): Promise<ActionItem | null> {
+  return getFirebaseDocument(getDatabase().actionItem(id));
+}
+
+export async function saveActionItemImp(
+  actionItemToSave: ActionItem
+): Promise<string | null> {
+  return setFirebaseDocument(
+    getDatabase().actionItem(actionItemToSave.id),
+    actionItemToSave
+  );
+}
+
+export async function deleteActionItemImp(id: string): Promise<boolean> {
+  return deleteFirebaseDocument(getDatabase().actionItem(id));
+}
+
+export async function getActionsByUnitIdImp(
+  projectId: string,
+  buildingId: number,
+  unitId: string
+): Promise<ActionItem[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().actionItems,
+      where('projectId', '==', projectId),
+      where('buildingId', '==', buildingId),
+      where('unitId', '==', unitId),
+      orderBy('createDate')
+    )
+  );
+}
+
+export async function getActionsByProjectIdImp(
+  projectId: string
+): Promise<ActionItem[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().actionItems,
+      where('projectId', '==', projectId),
+      orderBy('createDate')
+    )
+  );
 }
 
 export async function getInspectionByIdImp(
