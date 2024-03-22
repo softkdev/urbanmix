@@ -35,7 +35,7 @@ const MainAppUserInfo = () => {
             </Stack>
 
             <Button
-              variant="contained"
+              variant="outlined"
               onClick={handleOpenTeamModal}
               className="w-fit"
               color="primary"
