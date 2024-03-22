@@ -12,6 +12,7 @@ import { DropArrowIcon } from '../Icons/DropArrowIcon';
 
 export type FilterSelectProps = {
   label: string;
+  multiple?: boolean;
   items: Record<string, string>;
   selected: string[];
   onSelect(filter: string[]): void;
@@ -20,6 +21,7 @@ export type FilterSelectProps = {
 export function FilterSelect({
   label,
   items,
+  multiple = true,
   selected,
   onSelect,
 }: FilterSelectProps) {
@@ -40,12 +42,14 @@ export function FilterSelect({
 
     if (value.constructor === Array) {
       onSelect(value.filter((item) => item !== 'any'));
+    } else if (value.constructor === String) {
+      onSelect([value]);
     }
   };
 
   return (
     <Select
-      multiple
+      multiple={multiple}
       value={selected.length > 0 ? selected : ['any']}
       onChange={handleChange}
       renderValue={(value) => handleRenderer(value)}
