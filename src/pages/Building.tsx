@@ -31,6 +31,7 @@ import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStat
 
 import { ProjectHighlight } from '@/components/Highlights/ProjectHighlight';
 import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
+import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 export default function Building() {
   const { projectId, buildingId } = useParams<{
@@ -370,11 +371,16 @@ export default function Building() {
 
   const breadcrumbsPath = [
     {
-      label: 'Portfolio',
+      label: 'ACME Portfolio',
       href: '/portfolio',
     },
     {
-      label: project?.name || '',
+      label: (
+        <Stack direction="row" gap="4px" alignItems="center">
+          {project?.name || ''}
+          <AppIcon name="info" />
+        </Stack>
+      ),
       href: window.location.href,
     },
   ];
