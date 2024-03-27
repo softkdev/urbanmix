@@ -34,19 +34,27 @@ const MainAppUserInfo = () => {
               </Typography>
             </Stack>
 
-            <Button
-              variant="outlined"
-              onClick={handleOpenTeamModal}
-              className="w-fit"
-              color="primary"
-              sx={{
-                color: '#E6E3E3CC !important',
-                borderColor: '#E6E3E3CC !important',
-              }}
-              startIcon={<Diversity1OutlinedIcon className="text-lg" />}
-            >
-              Manage Teams
-            </Button>
+            {userData?.isDev ? (
+              <Button
+                variant="outlined"
+                onClick={handleOpenTeamModal}
+                className="w-fit"
+                color="primary"
+                sx={{
+                  color: '#E6E3E3CC !important',
+                  borderColor: '#E6E3E3CC !important',
+                  lineHeight: '14px',
+                  '&:hover, &:focus': {
+                    color: '#CD3185 !important',
+                    borderColor: '#CD3185 !important',
+                    outline: 'none',
+                  },
+                }}
+                startIcon={<Diversity1OutlinedIcon className="text-lg" />}
+              >
+                Manage Teams
+              </Button>
+            ) : null}
 
             <Button
               variant="outlined"
