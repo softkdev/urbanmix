@@ -29,13 +29,15 @@ export function ConfirmButtons({
       direction="row"
       alignItems={alignItems || 'center'}
       justifyContent={justifyContent || 'space-between'}
-      gap={gap || '16px'}
+      gap={gap || '24px'}
+      className="h-[28px]"
     >
       <Button
         variant="contained"
         onClick={clickConfirm}
         color="primary"
         disabled={confirm.disabled}
+        className="h-full min-w-[92px] px-16"
       >
         {confirm.label}
       </Button>
@@ -44,6 +46,7 @@ export function ConfirmButtons({
         onClick={clickCancel}
         color="primary"
         disabled={cancel.disabled}
+        className="h-full min-w-[92px]"
       >
         {cancel.label}
       </Button>

@@ -120,6 +120,7 @@ export function getConditionReportItemTemplate(
         amount: 0,
         quality: 0,
         images: [],
+        group: '',
       })),
       ...BathRoomItems.map((name) => {
         const arr: ConditionReportItem[] = [];
@@ -132,6 +133,7 @@ export function getConditionReportItemTemplate(
             amount: 0,
             quality: 0,
             images: [],
+            group: '',
           });
         }
 
@@ -152,6 +154,7 @@ export function getConditionReportItemTemplate(
           amount: 0,
           quality: 0,
           images: [],
+          group: '',
         });
       }
 
@@ -168,6 +171,7 @@ export function getConditionReportItemTemplate(
           amount: 0,
           quality: 0,
           images: [],
+          group: '',
         });
       }
 
@@ -180,6 +184,7 @@ export function getConditionReportItemTemplate(
       amount: 0,
       quality: 0,
       images: [],
+      group: '',
     })),
     ...LivingRoom.map((name) => ({
       name,
@@ -188,6 +193,7 @@ export function getConditionReportItemTemplate(
       amount: 0,
       quality: 0,
       images: [],
+      group: '',
     })),
   ];
 }

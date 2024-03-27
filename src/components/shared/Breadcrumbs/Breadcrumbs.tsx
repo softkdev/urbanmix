@@ -15,7 +15,7 @@ export function Breadcrumbs({ paths }: BreadcrumbsProps) {
           key={path.label}
           underline="hover"
           fontSize={20}
-          color={index === paths.length - 1 ? '#E6E3E380' : '#E6E3E3'}
+          color={index !== paths.length - 1 ? '#E6E3E380' : '#E6E3E3'}
           href={path.href}
         >
           {path.label}
