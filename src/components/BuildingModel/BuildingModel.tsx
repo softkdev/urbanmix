@@ -4,17 +4,7 @@ import * as THREE from 'three';
 
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls } from '@react-three/drei';
-import {
-  Popover,
-  PopoverPosition,
-  Stack,
-  Button,
-  FormControl,
-  Typography,
-  Select,
-  MenuItem,
-} from '@mui/material';
-import { SelectChangeEvent } from '@mui/material/Select';
+import { Popover, PopoverPosition, Stack, Button } from '@mui/material';
 
 import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
 import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
@@ -44,6 +34,7 @@ export const leaseLifecycleStateToColor = {
 type BuildingModelProps = {
   building: Building;
   units: Unit[];
+  analyzingFilter: AnalyzingFilter;
   expandedStatus: LeaseLifecycle[];
   subStatus: SubStateType | null;
   selectedUnitIds: string[];
@@ -58,6 +49,7 @@ type BuildingModelProps = {
 export default function BuildingModel({
   building,
   units,
+  analyzingFilter,
   expandedStatus,
   subStatus,
   selectedUnitIds,
@@ -78,15 +70,6 @@ export default function BuildingModel({
     currentState: LeaseLifecycle;
     currentSubState: SubStateType;
   } | null>(null);
-  const [analyzeFilter, setAnalyzeFilter] = useState<AnalyzingFilter>(
-    AnalyzingFilter.None
-  );
-
-  const handleChangeAnalyzeFilter = (
-    event: SelectChangeEvent<AnalyzingFilter>
-  ) => {
-    setAnalyzeFilter(event.target.value as AnalyzingFilter);
-  };
 
   useEffect(() => {
     if (!building.modelPath) {
@@ -100,7 +83,7 @@ export default function BuildingModel({
 
     let tempD3ModelMode: 'standard' | 'transparent' = 'standard';
 
-    switch (analyzeFilter) {
+    switch (analyzingFilter) {
       case AnalyzingFilter.None: {
         const isChecklistEmpty = !expandedStatus || expandedStatus.length === 0;
 
@@ -274,7 +257,7 @@ export default function BuildingModel({
       meshMaterialMap: tempMeshMaterialMap,
       d3ModelMode: tempD3ModelMode,
     };
-  }, [analyzeFilter, units, expandedStatus, subStatus]);
+  }, [analyzingFilter, units, expandedStatus, subStatus]);
 
   const selectedMeshIds = useMemo(() => {
     const tempMap = new Map<string, boolean>();
@@ -379,32 +362,6 @@ export default function BuildingModel({
       alignItems="center"
       className="h-full w-full"
     >
-      <FormControl>
-        <Typography variant="caption2" className="uppercase text-white">
-          Analyze by
-        </Typography>
-        <Select
-          variant="outlined"
-          className="!bg-[rgba(255,255,255,0.2)] text-white"
-          size="small"
-          value={analyzeFilter}
-          onChange={handleChangeAnalyzeFilter}
-          MenuProps={{
-            slotProps: {
-              paper: {
-                className: 'bg-black',
-              },
-            },
-          }}
-        >
-          {Object.values(AnalyzingFilter).map((item) => (
-            <MenuItem value={item} key={item} className="text-white">
-              {item}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-
       {building.modelPath !== null && (
         <Suspense fallback={<Loader title="Rendering 3D..." center />}>
           <Canvas onClick={handleContextMenu(hoveredMeshId)}>
