@@ -15,6 +15,7 @@ import { getProjects } from '@/shared/data/data_connector';
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
+import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
 
 const Portfolio = () => {
   const { setLeaseLifecycle } = useUIContext();
@@ -229,12 +230,9 @@ const Portfolio = () => {
     },
     {
       label: 'Status',
-      items: {
-        [LeaseLifecycle.NOTICE]: 'Renewal',
-        [LeaseLifecycle.INSPECT]: 'Inspect',
-        [LeaseLifecycle.TURNOVER]: 'Make-Ready',
-        [LeaseLifecycle.LEASE]: 'Lease',
-      },
+      items: Object.fromEntries(
+        Object.values(LeaseLifecycle).map((v) => [v, labelsByLeaseLifecycle[v]])
+      ),
       value: filters.statusFilter,
       onChange: (selected: string[]) => {
         setFilters((oldFilters) => ({

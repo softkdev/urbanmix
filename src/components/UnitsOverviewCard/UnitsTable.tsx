@@ -3,21 +3,15 @@ import { useNavigate, useParams } from 'react-router';
 import { Card } from '@mui/material';
 import dayjs from 'dayjs';
 
-import { LeaseLifecycle } from '@/shared/enums';
 import { Unit } from '@/shared/interfaces/Project';
-import { convertPseudoDateToRealDate } from '@/helpers/common';
+import {
+  convertPseudoDateToRealDate,
+  getLongNumberStr,
+} from '@/helpers/common';
 
 import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 
 import { StatusBar } from './StatusBar';
-
-export const LeaseLifecyelLabel: Record<LeaseLifecycle, string> = {
-  NOTICE: 'Renewal',
-  INSPECT: 'Inspection',
-  TURNOVER: 'Make Ready',
-  LEASE: 'Lease',
-  DONE: 'Occupied',
-};
 
 type UnitsTablesProps = {
   units: Unit[];
@@ -96,7 +90,9 @@ export function UnitsTable({ units }: UnitsTablesProps) {
           label: date ? dayjs(date).format('DD MMM YYYY') : '',
         },
         Rent: {
-          label: `$${unit.affordable ? unit.actualRent : unit.marketRent}`,
+          label: `$${getLongNumberStr(
+            (unit.affordable ? unit.actualRent : unit.marketRent) || 0
+          )}`,
         },
         Status: {
           label: unit.currentState,

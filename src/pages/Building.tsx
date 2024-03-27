@@ -27,6 +27,7 @@ import {
   saveUnit,
 } from '@/shared/data/data_connector';
 import { LeaseLifecycle, AnalyzingFilter } from '@/shared/enums';
+import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
 
 import { ProjectHighlight } from '@/components/Highlights/ProjectHighlight';
 import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
@@ -283,12 +284,12 @@ export default function Building() {
         },
         {
           label: 'Status',
-          items: {
-            [LeaseLifecycle.NOTICE]: 'Renewal',
-            [LeaseLifecycle.INSPECT]: 'Inspect',
-            [LeaseLifecycle.TURNOVER]: 'Make-Ready',
-            [LeaseLifecycle.LEASE]: 'Lease',
-          },
+          items: Object.fromEntries(
+            Object.values(LeaseLifecycle).map((v) => [
+              v,
+              labelsByLeaseLifecycle[v],
+            ])
+          ),
           value: filters.statusFilter,
           onChange: (selected: string[]) => {
             setFilters((oldFilters) => ({
