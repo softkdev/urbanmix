@@ -1,0 +1,16 @@
+export const actionTitles = {
+  assignInspector: 'Assign Inspector',
+  scheduleInspection: 'Schedule Inspection',
+  planInspectionItems: 'Plan Inspection Items',
+  sendInspectionRequest: 'Send Inspection Request',
+  checkInOnInspectionProgress: 'Check in on inspection progress',
+  reviewInspectionReport: 'Review Inspection Report',
+  inspectionApproved: 'Inspection Approved',
+  assignTeam: 'Assign Team',
+  scheduleMakeReady: 'Schedule Make Ready',
+  generateMakeReadyPlan: 'Generate Make Ready Plan',
+  sendMakeReadyRequest: 'Send Make Ready Request',
+  checkInOnMakeReadyProgress: 'Check in on make ready progress',
+  reviewMakeReadyReport: 'Review Make Ready Report',
+  makeReadyApproved: 'Make Ready Approved',
+};

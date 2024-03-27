@@ -5,8 +5,6 @@ import {
   Project,
   Building,
   Unit,
-  Inspection,
-  ConditionReportItem,
   StateCompletionStatus,
 } from '@/shared/interfaces/Project';
 import {
@@ -15,7 +13,6 @@ import {
   LeaseSubState,
   NoticeSubState,
   TurnoverSubState,
-  InspectionStatus,
 } from '@/shared/enums';
 import { SubStateType } from '@/components/LeaseLifecycleBar/config';
 
@@ -80,57 +77,6 @@ function generateStateCompletionStatus(keys: string[]) {
       } as StateCompletionStatus,
     ])
   );
-}
-
-function getFakeConditionReportItem(): ConditionReportItem {
-  return {
-    name: faker.animal.cat(),
-    roomType: 'Living Room',
-    condition: Math.random() > 0.5,
-    quality: 2,
-    amount: 0,
-    images: [],
-  };
-}
-
-export function generateFakeConditionReportItems(
-  count: number
-): ConditionReportItem[] {
-  const FakeData: ConditionReportItem[] = [];
-
-  for (let i = 0; i < count; i += 1) {
-    FakeData.push(getFakeConditionReportItem());
-  }
-
-  return FakeData;
-}
-
-function getFakeInspection(unitId: string, buildingId: number): Inspection {
-  return {
-    id: uuidv4(),
-    unitId,
-    buildingId,
-    scheduledDate: faker.date.anytime(),
-    actualDate: null,
-    inspectorId: 'inspectorId',
-    status: InspectionStatus.Scheduled,
-    conditionReport: generateFakeConditionReportItems(5),
-    notes: '',
-  };
-}
-
-export function generateFakeInspections(
-  unitId: string,
-  buildingId: number,
-  count: number
-): Inspection[] {
-  const FakeData: Inspection[] = [];
-
-  for (let i = 0; i < count; i += 1) {
-    FakeData.push(getFakeInspection(unitId, buildingId));
-  }
-
-  return FakeData;
 }
 
 export function getFakeUnit(

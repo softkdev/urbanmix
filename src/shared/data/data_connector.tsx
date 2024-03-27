@@ -31,6 +31,8 @@ import {
   getActionItemImp,
   getActionsByProjectIdImp,
   getActionsByUnitIdImp,
+  getActionItemPayloadImp,
+  saveActionItemPayloadImp,
 } from '@/shared/data/firebase/firebase';
 
 import {
@@ -39,8 +41,21 @@ import {
   Inspection,
   Team,
   ActionItem,
+  ActionItemPayload,
 } from '@/shared/interfaces/Project';
 import { MigrationVersion } from '@/shared/interfaces/Migration';
+
+export const getActionItemPayload = async (
+  id: string
+): Promise<ActionItemPayload | null> => {
+  return getActionItemPayloadImp(id);
+};
+
+export const saveActionItemPayload = async (
+  actionItemPayloadToSave: ActionItemPayload
+): Promise<string | null> => {
+  return saveActionItemPayloadImp(actionItemPayloadToSave);
+};
 
 export const getActionItem = async (id: string): Promise<ActionItem | null> => {
   return getActionItemImp(id);

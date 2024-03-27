@@ -18,6 +18,7 @@ import {
   Inspection,
   Team,
   ActionItem,
+  ActionItemPayload,
 } from '@/shared/interfaces/Project';
 import { MigrationVersion } from '@/shared/interfaces/Migration';
 import { reportAppError } from '@/shared/monitoring';
@@ -79,6 +80,8 @@ function getDatabase() {
     actionItems: getFirebaseCollectionRef<ActionItem>('action_items'),
     actionItem: (id: string) =>
       getFirebaseDocumentRef<ActionItem>(`action_items/${id}`),
+    actionItemPayload: (id: string) =>
+      getFirebaseDocumentRef<ActionItemPayload>(`action_item_payloads/${id}`),
   };
 }
 
@@ -120,6 +123,21 @@ export async function deleteTeamImp(name: string): Promise<boolean> {
   return deleteFirebaseDocument(getDatabase().project(name));
 }
 
+export async function getActionItemPayloadImp(
+  id: string
+): Promise<ActionItemPayload | null> {
+  return getFirebaseDocument(getDatabase().actionItemPayload(id));
+}
+
+export async function saveActionItemPayloadImp(
+  actionItemPayloadToSave: ActionItemPayload
+): Promise<string | null> {
+  return setFirebaseDocument(
+    getDatabase().actionItemPayload(actionItemPayloadToSave.id),
+    actionItemPayloadToSave
+  );
+}
+
 export async function getActionItemImp(id: string): Promise<ActionItem | null> {
   return getFirebaseDocument(getDatabase().actionItem(id));
 }
@@ -148,7 +166,7 @@ export async function getActionsByUnitIdImp(
       where('projectId', '==', projectId),
       where('buildingId', '==', buildingId),
       where('unitId', '==', unitId),
-      orderBy('createDate')
+      orderBy('createDate', 'desc')
     )
   );
 }
@@ -160,7 +178,7 @@ export async function getActionsByProjectIdImp(
     query(
       getDatabase().actionItems,
       where('projectId', '==', projectId),
-      orderBy('createDate')
+      orderBy('createDate', 'desc')
     )
   );
 }
