@@ -14,6 +14,7 @@ import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 export type ITableCell = MuiTableCellProps & {
   label: string;
+  value?: number;
   sortable?: boolean;
 };
 
@@ -46,13 +47,25 @@ export function Table({
   const id = useId();
 
   const ref = useRef<HTMLTableElement>(null);
+  const bodyRef = useRef<HTMLTableSectionElement | null>(null);
 
+  const [hasScroll, setHasScroll] = useState(false);
   const [sortKey, setSortKey] = useState<string>('');
   const [ascOrder, setAscOrder] = useState<boolean | null>(null);
 
   const tblRows = useMemo(() => {
     if (!sortKey) return rows;
+
     return rows.sort((a, b) => {
+      if (
+        typeof a.data[sortKey]?.value === 'number' &&
+        typeof b.data[sortKey]?.value === 'number'
+      ) {
+        return ascOrder
+          ? (a.data[sortKey]?.value ?? 0) - (b.data[sortKey]?.value ?? 0)
+          : (b.data[sortKey]?.value ?? 0) - (a.data[sortKey]?.value ?? 0);
+      }
+
       return ascOrder
         ? a.data[sortKey].label.localeCompare(b.data[sortKey].label)
         : b.data[sortKey].label.localeCompare(a.data[sortKey].label);
@@ -109,6 +122,21 @@ export function Table({
     };
   }, [columns, rows, id, px]);
 
+  useEffect(() => {
+    const tblBody = bodyRef.current;
+
+    if (tblBody) {
+      const hasVerticalScrollbar = tblBody.scrollHeight > tblBody.clientHeight;
+      const hasHorizontalScrollbar = tblBody.scrollWidth > tblBody.clientWidth;
+
+      if (hasVerticalScrollbar || hasHorizontalScrollbar) {
+        setHasScroll(true);
+      } else {
+        setHasScroll(false);
+      }
+    }
+  }, [rows]);
+
   const handleDir = (label: string) => {
     if (ascOrder === null) {
       setAscOrder(true);
@@ -142,6 +170,7 @@ export function Table({
               '& > .MuiTableCell-head': {
                 paddingTop: headerHeight ? '7px!important' : 'auto',
               },
+              paddingRight: hasScroll ? '8px' : 'none',
             }}
           >
             {columns.map((column, index) => (
@@ -174,7 +203,7 @@ export function Table({
                             ? 'sortAsc'
                             : 'sortDesc'
                       }
-                      className="opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 "
+                      className="absolute right-0 opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100"
                     />
                   ) : (
                     <AppIcon
@@ -187,7 +216,11 @@ export function Table({
             ))}
           </TableRow>
         </TableHead>
-        <TableBody className="!overflow-y-scroll" style={{ maxHeight: height }}>
+        <TableBody
+          className="!overflow-y-auto"
+          ref={bodyRef}
+          style={{ maxHeight: height }}
+        >
           {tblRows.map((row) => (
             <TableRow
               key={row.id}

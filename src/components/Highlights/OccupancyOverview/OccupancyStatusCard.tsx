@@ -2,8 +2,10 @@ import { Stack, Typography } from '@mui/material';
 
 import { LeaseLifecycle } from '@/shared/enums';
 
-import { colorsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
-import { LeaseLifecyelLabel } from '@/components/UnitsOverviewCard/UnitsTable';
+import {
+  colorsByLeaseLifecycle,
+  labelsByLeaseLifecycle,
+} from '@/components/LeaseLifecycleBar/LeaseStatusItem';
 
 export type StatusBarProps = {
   status: LeaseLifecycle;
@@ -23,7 +25,7 @@ export default function OcupancyStatusCard({ status, units }: StatusBarProps) {
           variant="caption2"
           className="leading-tight tracking-tight text-stone-200/80"
         >
-          {LeaseLifecyelLabel[status]}
+          {labelsByLeaseLifecycle[status]}
         </Typography>
       </Stack>
 

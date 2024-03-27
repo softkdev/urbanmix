@@ -9,6 +9,7 @@ import {
 import { twMerge } from 'tailwind-merge';
 import { SelectStatus } from './SelectStatus';
 import { DropArrowIcon } from '../Icons/DropArrowIcon';
+import AppIcon from '../AppIcon/AppIcon';
 
 export type FilterSelectProps = {
   label: string;
@@ -61,14 +62,17 @@ export function FilterSelect({
       MenuProps={{
         PaperProps: {
           className:
-            'px-0 bg-gray-900 !rounded-md max-w-[250px] !w-fit border !border-white/40 mt-[8px] py-[6px]',
+            '!rounded-md max-w-[250px] !min-w-0 !w-fit border !border-white/40 mt-[8px] !p-16 flex flex-col gap-16',
           sx: {
+            width: 'fit-content',
+            minWidth: 'unset',
             '& .MuiList-root': {
               display: 'flex',
               flexDirection: 'column',
+              gap: '16px',
               padding: 0,
-              width: '100%',
-              minWidth: '100px',
+              width: 'fit-content',
+              minWidth: 'unset',
             },
             background:
               'linear-gradient(0deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.15) 100%), #0A0E15;',
@@ -90,6 +94,9 @@ export function FilterSelect({
         '& .MuiSvgIcon-root': {
           color: 'white',
         },
+        '&.Mui-focused': {
+          bgcolor: '#ffffff33 !important',
+        },
         '& .MuiSelect-select': {
           paddingLeft: '10px',
         },
@@ -107,33 +114,28 @@ export function FilterSelect({
           value={key}
           className="bg-transparent text-stone-200 hover:bg-white/10"
           sx={{
-            paddingRight: '17px !important',
+            padding: 0,
+            width: 'fit-content',
+            minWidth: 0,
             '&.Mui-selected': {
               backgroundColor: 'transparent',
             },
-            '&.Mui-selected:hover': {
-              backgroundColor: 'transparent',
+            '&.MuiButtonBase-root:hover': {
+              bgcolor: 'transparent !important',
             },
           }}
         >
           <Checkbox
             checked={selected.includes(key)}
-            sx={{
-              '& .MuiSvgIcon-root[data-testid="CheckBoxOutlineBlankIcon"]': {
-                color: 'transparent !important',
-                background: 'white',
-                padding: '4px!important',
-                borderRadius: '5px',
-                boxSizing: 'border-box',
-                border: '4px solid #343a47',
-              },
-            }}
+            icon={<AppIcon name="check" />}
+            checkedIcon={<AppIcon name="checked" />}
           />
           <ListItemText
             primary={value}
             sx={{
               '& .MuiTypography-root': { fontSize: '12px' },
               '& .MuiTypography-body1': { color: '#E6E3E3' },
+              '& .MuiListItemText-root': { minWidth: 0 },
             }}
           />
         </MenuItem>

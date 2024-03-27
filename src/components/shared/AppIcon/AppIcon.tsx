@@ -30,7 +30,9 @@ import IconTrending from '@/assets/images/icons/icon-trending.svg?react';
 import IconSort from '@/assets/images/icons/icon-sort.svg?react';
 import IconSortAsc from '@/assets/images/icons/icon-sort-asc.svg?react';
 import IconSortDesc from '@/assets/images/icons/icon-sort-desc.svg?react';
-import DropArrow from '@/assets/images/icons/icon-droparrow.svg';
+import IconDropArrow from '@/assets/images/icons/icon-droparrow.svg';
+import IconChecked from '@/assets/images/icons/icon-checkbox-checked.svg?react';
+import IconCheck from '@/assets/images/icons/icon-checkbox.svg?react';
 
 export const iconTypes = {
   loop: IconLoop,
@@ -64,7 +66,9 @@ export const iconTypes = {
   sort: IconSort,
   sortAsc: IconSortAsc,
   sortDesc: IconSortDesc,
-  dropArrow: DropArrow,
+  dropArrow: IconDropArrow,
+  checked: IconChecked,
+  check: IconCheck,
 };
 
 type Props = {

@@ -1,6 +1,14 @@
 import { Stack, Button } from '@mui/material';
 import { LeaseLifecycle } from '@/shared/enums';
 
+export const labelsByLeaseLifecycle: Record<LeaseLifecycle, string> = {
+  NOTICE: 'NOTICE',
+  INSPECT: 'INSPECT',
+  TURNOVER: 'MAKE READY',
+  LEASE: 'LEASE',
+  DONE: 'OCCUPIED',
+};
+
 export const colorsByLeaseLifecycle: Record<LeaseLifecycle, string> = {
   NOTICE: '#C7A3F3',
   INSPECT: '#FF7395',

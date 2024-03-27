@@ -13,12 +13,12 @@ export type TabListItem = {
 
 export const tabList: TabListItem[] = [
   {
-    tabId: 'action',
-    label: 'Action',
+    tabId: 'actions',
+    label: 'Actions',
     iconName: 'bookMark',
   },
   {
-    tabId: 'action',
+    tabId: 'inspection',
     label: 'Inspection',
     iconName: 'eye',
   },

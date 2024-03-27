@@ -3,21 +3,15 @@ import { useNavigate, useParams } from 'react-router';
 import { Card } from '@mui/material';
 import dayjs from 'dayjs';
 
-import { LeaseLifecycle } from '@/shared/enums';
 import { Unit } from '@/shared/interfaces/Project';
-import { convertPseudoDateToRealDate } from '@/helpers/common';
+import {
+  convertPseudoDateToRealDate,
+  getLongNumberStr,
+} from '@/helpers/common';
 
 import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 
 import { StatusBar } from './StatusBar';
-
-export const LeaseLifecyelLabel: Record<LeaseLifecycle, string> = {
-  NOTICE: 'Renewal',
-  INSPECT: 'Inspection',
-  TURNOVER: 'Make Ready',
-  LEASE: 'Lease',
-  DONE: 'Occupied',
-};
 
 type UnitsTablesProps = {
   units: Unit[];
@@ -84,19 +78,26 @@ export function UnitsTable({ units }: UnitsTablesProps) {
           label: unit?.name || unit.id,
         },
         BR: {
-          label: `${unit.numBedrooms}`,
+          label: `${Number.isNaN(unit.numBedrooms) ? '' : unit.numBedrooms}`,
+          value: unit.numBedrooms,
         },
         Bath: {
-          label: `${unit.numBathrooms}`,
+          label: `${Number.isNaN(unit.numBathrooms) ? '' : unit.numBathrooms}`,
+          value: unit.numBathrooms,
         },
         sqft: {
-          label: `${unit.sqft}`,
+          label: `${Number.isNaN(unit.sqft) ? '' : unit.sqft}`,
+          value: unit.sqft,
         },
         'Lease End': {
           label: date ? dayjs(date).format('DD MMM YYYY') : '',
+          value: date?.getTime(),
         },
         Rent: {
-          label: `$${unit.affordable ? unit.actualRent : unit.marketRent}`,
+          label: `$${getLongNumberStr(
+            (unit.affordable ? unit.actualRent : unit.marketRent) || 0
+          )}`,
+          value: unit.affordable ? unit.actualRent : unit.marketRent,
         },
         Status: {
           label: unit.currentState,
