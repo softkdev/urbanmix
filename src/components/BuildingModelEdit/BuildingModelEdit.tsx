@@ -44,7 +44,7 @@ import ModelParameters from './ModelParamers';
 import { IdAutocomplete } from './IdAutocomplete';
 import { UnitTable } from './UnitTable';
 import { Loader } from '../Loader/Loader';
-import { CsvHeaders } from './CsvHeaders';
+import { CsvHeaders, unitKeys } from './CsvHeaders';
 
 import { materials } from '../D3Model/materials';
 import { SubStateType } from '../LeaseLifecycleBar/config';
@@ -85,7 +85,9 @@ export default function BuildingModelEdit({
     meshId: string;
   } | null>(null);
   const [openModal, setOpenModal] = useState<boolean>(false);
-  const [headersMap, setHeadersMap] = useState<Record<string, string>>({});
+  const [headersMap, setHeadersMap] = useState<Record<string, string>>(
+    Object.fromEntries(unitKeys.map((v) => [v, v]))
+  );
 
   const [parameters, setParameters] = useState<
     Omit<Parameters, 'file'> & { file: string | File | null }

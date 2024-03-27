@@ -7,7 +7,7 @@ import {
   TextField,
 } from '@mui/material';
 
-const unitKeys = [
+export const unitKeys = [
   'id',
   'projectId',
   'buildingId',
