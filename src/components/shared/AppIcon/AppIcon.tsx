@@ -35,6 +35,8 @@ import IconClose from '@/assets/images/icons/icon-close.svg?react';
 import IconGoodCondition from '@/assets/images/icons/icon-contdition-good.svg?react';
 import IconBadCondition from '@/assets/images/icons/icon-contdition-bad.svg?react';
 import IconNoCondition from '@/assets/images/icons/icon-contdition-normal.svg?react';
+import IconChecked from '@/assets/images/icons/icon-checkbox-checked.svg?react';
+import IconCheck from '@/assets/images/icons/icon-checkbox.svg?react';
 
 export const iconTypes = {
   loop: IconLoop,
@@ -73,6 +75,8 @@ export const iconTypes = {
   good: IconGoodCondition,
   bad: IconBadCondition,
   noCond: IconNoCondition,
+  checked: IconChecked,
+  check: IconCheck,
 };
 
 type Props = {

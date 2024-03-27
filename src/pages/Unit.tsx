@@ -1,7 +1,7 @@
 /* eslint-disable no-continue */
 import { useEffect, useState, useContext, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { Stack, Modal, Box } from '@mui/material';
+import { Stack, Modal, Box, Typography } from '@mui/material';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
@@ -772,7 +772,7 @@ export default function UnitPage() {
 
   const paths = [
     {
-      label: 'Portfolio',
+      label: 'ACME Portfolio',
       href: '/portfolio',
     },
     {
@@ -797,10 +797,16 @@ export default function UnitPage() {
 
       <Stack direction="row" className="p-24 pt-0" gap="96px">
         <Stack className="max-h-[calc(100vh-340px)] w-[430px]">
-          <ActionsTabContent
-            actions={actions}
-            onClickActionItem={handleClickActionItem}
-          />
+          {tabKey === 'actions' ? (
+            <ActionsTabContent
+              actions={actions}
+              onClickActionItem={handleClickActionItem}
+            />
+          ) : (
+            <Typography variant="body1" className="text-gray-400">
+              Coming soon...
+            </Typography>
+          )}
         </Stack>
 
         <Stack

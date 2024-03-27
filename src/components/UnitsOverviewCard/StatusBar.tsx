@@ -1,7 +1,10 @@
 import { Typography } from '@mui/material';
 
 import { LeaseLifecycle } from '@/shared/enums';
-import { colorsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
+import {
+  colorsByLeaseLifecycle,
+  labelsByLeaseLifecycle,
+} from '@/components/LeaseLifecycleBar/LeaseStatusItem';
 
 export type StatusBarProps = {
   status: LeaseLifecycle;
@@ -20,7 +23,7 @@ export function StatusBar({ status }: StatusBarProps) {
         variant="caption2"
         className="w-fit"
         style={{ color: colorsByLeaseLifecycle[status] }}
-      >{`${status}`}</Typography>
+      >{`${labelsByLeaseLifecycle[status]}`}</Typography>
     </div>
   );
 }

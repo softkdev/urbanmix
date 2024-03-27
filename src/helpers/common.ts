@@ -65,3 +65,21 @@ export function hexToRgb(hex: string) {
       }
     : null;
 }
+
+export function getLongNumberStr(num: number) {
+  const numStr = num.toString().split('.');
+
+  const styledNum = [];
+
+  for (let i = 0; i < numStr[0].length; i += 1) {
+    if (i && i % 3 === 0) {
+      styledNum.unshift(',');
+    }
+
+    styledNum.unshift(numStr[0][numStr[0].length - i - 1]);
+  }
+
+  return numStr.length > 1
+    ? `${styledNum.join('')}.${numStr[1]}`
+    : styledNum.join('');
+}
