@@ -1,6 +1,6 @@
 import { useEffect, useState, useContext } from 'react';
 import { useParams } from 'react-router-dom';
-import { Stack } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
@@ -76,7 +76,7 @@ const UnitPage = () => {
 
   const paths = [
     {
-      label: 'Portfolio',
+      label: 'ACME Portfolio',
       href: '/portfolio',
     },
     {
@@ -101,7 +101,13 @@ const UnitPage = () => {
 
       <Stack direction="row" className="flex-1 p-24 pt-0" gap="96px">
         <Stack className="w-[430px]">
-          <ActionsTabContent />
+          {tabKey === 'actions' ? (
+            <ActionsTabContent />
+          ) : (
+            <Typography variant="body1" className="text-gray-400">
+              Coming soon...
+            </Typography>
+          )}
         </Stack>
 
         <Stack

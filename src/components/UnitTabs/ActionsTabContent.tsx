@@ -22,7 +22,7 @@ export function ActionsTabContent() {
             variant="body2Medium"
             className="font-semibold text-stone-200"
           >
-            Action
+            Actions
           </Typography>
           <div className="rounded-sm bg-rose-600 px-3 py-1 text-[10px] text-white">
             13
