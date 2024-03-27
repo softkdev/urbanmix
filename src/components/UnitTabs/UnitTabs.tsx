@@ -18,7 +18,7 @@ export const tabList: TabListItem[] = [
     iconName: 'bookMark',
   },
   {
-    tabId: 'action',
+    tabId: 'inspection',
     label: 'Inspection',
     iconName: 'eye',
   },
