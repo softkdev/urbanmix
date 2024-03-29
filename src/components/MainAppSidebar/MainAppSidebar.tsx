@@ -6,11 +6,7 @@ import { Stack } from '@mui/material';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import { ArrowIcon } from '@/components/shared/Icons/ArrowIcon';
 
-import { useLoading } from '@/shared/context/UIContextProvider';
-import { useAlert } from '@/contexts/Alert/AlertContext';
-
-import { Project } from '@/shared/interfaces/Project';
-import { getProjects } from '@/shared/data/data_connector';
+import { useProjects } from '@/shared/hooks/useProjects';
 
 import { menuItemStyles } from './theme';
 import { MenuItem, IMenuItem } from './MenuItem';
@@ -26,10 +22,7 @@ export function MainAppSidebar() {
   const [collapsed, setCollapsed] = useState(false);
 
   const [activePath, setActivePath] = useState<string[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
-
-  const { createLoading } = useLoading();
-  const { showAlert } = useAlert();
+  const projects = useProjects();
 
   useEffect(() => {
     const pathName = location.pathname;
@@ -44,22 +37,6 @@ export function MainAppSidebar() {
       setActivePath(['portfolio', projectId]);
     }
   }, [projectId, buildingId]);
-
-  useEffect(() => {
-    const loader = createLoading();
-
-    loader.startLoading({ title: 'Loading Projects...' });
-
-    getProjects().then((value) => {
-      if (value && value.length > 0) {
-        setProjects(value);
-      } else {
-        showAlert('Building not exists!', 'error');
-      }
-
-      loader.stopLoading();
-    });
-  }, [showAlert, createLoading]);
 
   const menuItems: IMenuItem[] = useMemo(() => {
     return [
