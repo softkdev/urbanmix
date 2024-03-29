@@ -15,7 +15,9 @@ import ProjectSlide, { filterColors } from './ProjectSlide';
 type ProjectSwiperProps = {
   filter?: LeaseLifecycle;
 };
-
+/**
+ * @deprecated
+ */
 const ProjectSwiper = ({ filter }: ProjectSwiperProps) => {
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();

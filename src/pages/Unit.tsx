@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Stack, Typography } from '@mui/material';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
-import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
+import { useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { Project, Unit } from '@/shared/interfaces/Project';
@@ -23,7 +23,7 @@ const UnitPage = () => {
   }>();
 
   const { setLastSelectedUnitPage } = useContext(AppContextProvider);
-  const { setLeaseLifecycle } = useUIContext();
+
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
 
@@ -69,10 +69,6 @@ const UnitPage = () => {
     createLoading,
     setLastSelectedUnitPage,
   ]);
-
-  useEffect(() => {
-    setLeaseLifecycle({ mode: 'none' });
-  }, [setLeaseLifecycle]);
 
   const paths = [
     {
