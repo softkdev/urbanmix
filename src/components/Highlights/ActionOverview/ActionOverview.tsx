@@ -48,7 +48,7 @@ export default function ActionOverview({ actions }: ActionOverviewProps) {
   return (
     <Stack
       gap="18px"
-      className="h-[155px] w-[306px] overflow-y-auto rounded-lg bg-white/[0.08] p-16"
+      className="h-[155px] w-full overflow-y-auto rounded-lg bg-white/[0.08] p-16"
     >
       {actions.map((action) => (
         <ActionInfoRow
