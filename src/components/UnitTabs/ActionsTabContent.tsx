@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { Stack, Typography } from '@mui/material';
+import { Stack, Typography, Button } from '@mui/material';
 
 import { ActionItem, ActionItemCategory } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
@@ -32,11 +32,13 @@ export function getActionColorByCategory(category: ActionItemCategory) {
 
 export type ActionsTabContentProps = {
   actions: ActionItem[];
+  onClickNewInspection(): void;
   onClickActionItem(id: string): void;
 };
 
 export function ActionsTabContent({
   actions,
+  onClickNewInspection,
   onClickActionItem,
 }: ActionsTabContentProps) {
   const filterItem = useMemo(
@@ -71,13 +73,23 @@ export function ActionsTabContent({
 
   return (
     <Stack gap="16px" className="h-full">
-      <FilterSelect
-        key={filterItem.label}
-        label={filterItem.label}
-        items={filterItem.items}
-        selected={filterItem.value}
-        onSelect={filterItem.onChange}
-      />
+      <Stack direction="row" alignItems="center" gap="16px">
+        <FilterSelect
+          key={filterItem.label}
+          label={filterItem.label}
+          items={filterItem.items}
+          selected={filterItem.value}
+          onSelect={filterItem.onChange}
+        />
+        <Button
+          variant="contained"
+          size="small"
+          className="px-8 py-0"
+          onClick={onClickNewInspection}
+        >
+          Start Inspection
+        </Button>
+      </Stack>
 
       <HighlightCard
         title={

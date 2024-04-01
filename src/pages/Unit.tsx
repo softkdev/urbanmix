@@ -741,6 +741,10 @@ export default function UnitPage() {
     setIsModalOpen(open);
   };
 
+  const handleClickNewInspection = () => {
+    handleInspectionRequiredEvent();
+  };
+
   const handleCancelActionItems = (ids: string[]) => {
     ids.forEach((id) => {
       const action = actions.find((item) => item.id === id);
@@ -800,6 +804,7 @@ export default function UnitPage() {
           {tabKey === 'actions' ? (
             <ActionsTabContent
               actions={actions}
+              onClickNewInspection={handleClickNewInspection}
               onClickActionItem={handleClickActionItem}
             />
           ) : (
