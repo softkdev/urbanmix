@@ -25,6 +25,7 @@ export type ConditionReportItem = {
   condition: boolean | null;
   amount: number;
   quality: number;
+  group: string;
   images: {
     note: string;
     image: string;
@@ -162,4 +163,71 @@ export type Team = {
   name: string;
   users: TeamUser[];
   projectIds: string[];
+};
+
+export type ActionItemCategory = 'inspect' | 'makeReady' | 'lease' | 'general';
+export type ActionItemStatus = 'done' | 'ignored' | 'active' | 'future';
+
+export type ActionItem = {
+  id: string;
+  projectId: string;
+  buildingId: number;
+  unitId: string;
+  title: string;
+  description: string;
+  severtity: 'regular' | 'urgent';
+  dueDate: Date;
+  startDate: Date;
+  updateDate: Date;
+  createDate: Date;
+  reminderFrequency: number; // number of days between reminders
+  status: ActionItemStatus;
+  category: ActionItemCategory;
+};
+
+// temporary solution for action item payload
+export type ActionItemPayload = {
+  id: string; // id is same as action_item_id
+  payload: unknown;
+};
+
+export type AssignInspectorPayload = {
+  relatedActionIds: string[];
+  inspectorId: string | null;
+  isReinspection: boolean;
+};
+
+export type ScheduleActionPayload = {
+  relatedActionIds: string[];
+  date: Date | null;
+  isReinspection: boolean;
+};
+
+export type ReportPlanActionPayload = {
+  relatedActionIds: string[];
+  data: ConditionReportItem[];
+  inspectionId: string | null;
+  isReinspection: boolean;
+};
+
+export type SendRequestActionPayload = {
+  assignInspectionId: string;
+  planInspectionItemId: string;
+  scheduleInspectionId: string;
+  inspectionId: string | null;
+  isReinspection: boolean;
+};
+
+export type CheckInOnProgressActionPayload = {
+  inspectionId: string;
+  isReinspection: boolean;
+};
+
+export type ReviewActionPayload = {
+  inspectionId: string;
+  isReinspection: boolean;
+};
+
+export type ApprovedActionPayload = {
+  inspectionId: string;
 };
