@@ -247,97 +247,97 @@ export default function Building() {
     });
   };
 
-  const filterItems = useMemo(
-    () =>
-      [
-        {
-          label: 'Unit',
-          items: project
-            ? Object.fromEntries(
-                Object.keys(
-                  project.buildings[0].unitSummary.summariesByType
-                ).map((key) => [key.toLowerCase(), key])
-              )
-            : {},
-          value: filters.unitFilter,
-          onChange: (selected: string[]) => {
-            setFilters((oldFilters) => ({
-              ...oldFilters,
-              unitFilter: selected,
-            }));
-          },
-          multiple: true,
+  const filterItems = useMemo(() => {
+    const unitType: Record<string, string> = {};
+
+    units.forEach((unit) => {
+      unitType[`${unit.numBedrooms}br`] = `${unit.numBedrooms} BR`;
+    });
+
+    unitType[`0br`] = 'Studio';
+
+    return [
+      {
+        label: 'Unit',
+        items: unitType,
+        value: filters.unitFilter,
+        onChange: (selected: string[]) => {
+          setFilters((oldFilters) => ({
+            ...oldFilters,
+            unitFilter: selected,
+          }));
         },
-        {
-          label: 'Occupancy',
-          items: {
-            occupied: 'Occupied',
-            vacant: 'Vacant',
-          },
-          value: filters.occupancyFilter,
-          onChange: (selected: string[]) => {
-            setFilters((oldFilters) => ({
-              ...oldFilters,
-              occupancyFilter: selected,
-            }));
-          },
-          multiple: true,
+        multiple: true,
+      },
+      {
+        label: 'Occupancy',
+        items: {
+          occupied: 'Occupied',
+          vacant: 'Vacant',
         },
-        {
-          label: 'Status',
-          items: Object.fromEntries(
-            Object.values(LeaseLifecycle).map((v) => [
-              v,
-              labelsByLeaseLifecycle[v],
-            ])
-          ),
-          value: filters.statusFilter,
-          onChange: (selected: string[]) => {
-            setFilters((oldFilters) => ({
-              ...oldFilters,
-              statusFilter: selected,
-            }));
-          },
-          multiple: true,
+        value: filters.occupancyFilter,
+        onChange: (selected: string[]) => {
+          setFilters((oldFilters) => ({
+            ...oldFilters,
+            occupancyFilter: selected,
+          }));
         },
-        {
-          label: 'Analyze by',
-          items: {
-            [AnalyzingFilter.None]: 'None',
-            [AnalyzingFilter.Rent]: 'Rent',
-            [AnalyzingFilter.RentBySQFT]: 'Rent / SQFT',
-          },
-          value: filters.analyzeFilter,
-          onChange: (selected: string[]) => {
-            setFilters((oldFilters) => ({
-              ...oldFilters,
-              analyzeFilter: selected,
-            }));
-          },
-          multiple: false,
+        multiple: true,
+      },
+      {
+        label: 'Status',
+        items: Object.fromEntries(
+          Object.values(LeaseLifecycle).map((v) => [
+            v,
+            labelsByLeaseLifecycle[v],
+          ])
+        ),
+        value: filters.statusFilter,
+        onChange: (selected: string[]) => {
+          setFilters((oldFilters) => ({
+            ...oldFilters,
+            statusFilter: selected,
+          }));
         },
-      ] as {
-        label: string;
-        items: Record<string, string>;
-        value: string[];
-        multiple: boolean;
-        onChange: (value: string[]) => void;
-      }[],
-    [
-      filters.analyzeFilter,
-      filters.occupancyFilter,
-      filters.statusFilter,
-      filters.unitFilter,
-      project,
-    ]
-  );
+        multiple: true,
+      },
+      {
+        label: 'Analyze by',
+        items: {
+          [AnalyzingFilter.None]: 'None',
+          [AnalyzingFilter.Rent]: 'Rent',
+          [AnalyzingFilter.RentBySQFT]: 'Rent / SQFT',
+        },
+        value: filters.analyzeFilter,
+        onChange: (selected: string[]) => {
+          setFilters((oldFilters) => ({
+            ...oldFilters,
+            analyzeFilter: selected,
+          }));
+        },
+        multiple: false,
+      },
+    ] as {
+      label: string;
+      items: Record<string, string>;
+      value: string[];
+      multiple: boolean;
+      onChange: (value: string[]) => void;
+    }[];
+  }, [
+    filters.analyzeFilter,
+    filters.occupancyFilter,
+    filters.statusFilter,
+    filters.unitFilter,
+    units,
+  ]);
 
   const filteredUnits = useMemo(
     () =>
       units
         .filter((unit) => {
           if (filters.unitFilter.length > 0) {
-            return filters.unitFilter.includes(unit.type.toLowerCase());
+            return filters.unitFilter.includes(`${unit.numBedrooms}br`);
           }
 
           return true;
@@ -410,7 +410,7 @@ export default function Building() {
         )}
       </Stack>
 
-      <ProjectHighlight unitSummary={project.buildings[0].unitSummary} />
+      <ProjectHighlight units={filteredUnits} />
 
       <Stack direction="row" gap="24px" className="flex-1">
         <UnitsTable units={filteredUnits} />
@@ -425,7 +425,7 @@ export default function Building() {
           {project.buildings.length > 0 ? (
             <BuildingModel
               building={project.buildings[0]}
-              units={units}
+              units={filteredUnits}
               expandedStatus={filters.statusFilter as LeaseLifecycle[]}
               subStatus={null}
               analyzingFilter={filters.analyzeFilter[0] as AnalyzingFilter}
