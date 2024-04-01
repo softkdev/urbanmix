@@ -751,9 +751,9 @@ export default function UnitPage() {
 
       saveActionItem({
         ...action,
-        status: 'ignore',
+        status: 'ignored',
       });
-      handleSaveAction({ ...action, status: 'ignore' });
+      handleSaveAction({ ...action, status: 'ignored' });
     });
 
     setActions((prev) => [
@@ -761,7 +761,7 @@ export default function UnitPage() {
         if (ids.includes(item.id)) {
           return {
             ...item,
-            status: 'ignore',
+            status: 'ignored',
           } as ActionItem;
         }
 

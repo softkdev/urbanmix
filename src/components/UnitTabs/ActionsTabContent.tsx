@@ -4,11 +4,14 @@ import { Stack, Typography } from '@mui/material';
 
 import { ActionItem, ActionItemCategory } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
+import { convertPseudoDateToRealDate } from '@/helpers/common';
 
 import ActionInfoRow from '../Highlights/ActionOverview/ActionInfoRow';
 import { HighlightCard } from '../Highlights/HighlightCard';
 import { FilterSelect } from '../shared/Selects/FilterSelect';
 import { colorsByLeaseLifecycle } from '../LeaseLifecycleBar/LeaseStatusItem';
+
+const today = new Date();
 
 export function getActionColorByCategory(category: ActionItemCategory) {
   switch (category) {
@@ -60,7 +63,8 @@ export function ActionsTabContent({
         id: action.id,
         color: getActionColorByCategory(action.category),
         actionInfo: action.title,
-        status: action.status,
+        overdue: today > (convertPseudoDateToRealDate(action.dueDate) || today),
+        completed: action.status === 'done' || action.status === 'ignored',
       })),
     [actions]
   );
@@ -99,10 +103,7 @@ export function ActionsTabContent({
             {actionItems.map((action) => (
               <ActionInfoRow
                 key={action.id}
-                id={action.id}
-                color={action.color}
-                actionInfo={action.actionInfo}
-                status={action.status}
+                {...action}
                 onClick={onClickActionItem}
               />
             ))}

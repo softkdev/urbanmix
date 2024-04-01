@@ -166,7 +166,7 @@ export type Team = {
 };
 
 export type ActionItemCategory = 'inspect' | 'makeReady' | 'lease' | 'general';
-export type ActionItemStatus = 'done' | 'ignore' | 'active' | 'future';
+export type ActionItemStatus = 'done' | 'ignored' | 'active' | 'future';
 
 export type ActionItem = {
   id: string;
@@ -180,7 +180,7 @@ export type ActionItem = {
   startDate: Date;
   updateDate: Date;
   createDate: Date;
-  reminderFrequency: number;
+  reminderFrequency: number; // number of days between reminders
   status: ActionItemStatus;
   category: ActionItemCategory;
 };

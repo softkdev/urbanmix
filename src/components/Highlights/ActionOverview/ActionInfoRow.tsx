@@ -1,25 +1,13 @@
-import { Typography, Stack, Chip } from '@mui/material';
+import { Typography, Stack } from '@mui/material';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
-import { ActionItemStatus } from '@/shared/interfaces/Project';
-
-function getColorByStatus(status: ActionItemStatus) {
-  if (status === 'active') {
-    return 'primary';
-  }
-
-  if (status === 'done') {
-    return 'success';
-  }
-
-  return 'default';
-}
 
 export type ActionInfoRowProps = {
   id: string;
   color: string;
   actionInfo: string;
-  status?: ActionItemStatus;
+  overdue?: boolean;
+  completed?: boolean;
   onClick?(id: string): void;
 };
 
@@ -27,7 +15,8 @@ export default function ActionInfoRow({
   id,
   color,
   actionInfo,
-  status,
+  overdue,
+  completed,
   onClick,
 }: ActionInfoRowProps) {
   const handleClick = () => {
@@ -35,6 +24,16 @@ export default function ActionInfoRow({
       onClick(id);
     }
   };
+
+  const labelCom = (
+    <Typography
+      variant="caption"
+      className="truncate leading-[14px] tracking-tight text-stone-200/80"
+      align="center"
+    >
+      {actionInfo}
+    </Typography>
+  );
 
   return (
     <Stack
@@ -45,21 +44,11 @@ export default function ActionInfoRow({
       className="cursor-pointer"
     >
       <AppIcon name="info" style={{ color }} />
-      <Typography
-        variant="caption"
-        className="truncate leading-[14px] tracking-tight text-stone-200/80"
-        align="center"
-      >
-        {actionInfo}
-      </Typography>
-      {status && (
-        <Chip
-          variant="outlined"
-          label={status}
-          size="small"
-          color={getColorByStatus(status)}
-          className="rounded-md"
-        />
+      {completed ? <del>{labelCom}</del> : labelCom}
+      {!completed && overdue && (
+        <div className="rounded bg-stone-200/20 px-4 py-2 text-[8px] font-semibold capitalize leading-[14px] tracking-tight text-stone-200">
+          overdue
+        </div>
       )}
     </Stack>
   );
