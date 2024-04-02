@@ -23,7 +23,7 @@ export const tabList: TabListItem[] = [
     iconName: 'eye',
   },
   {
-    tabId: 'make_ready',
+    tabId: 'makeReady',
     label: 'Make-Ready',
     iconName: 'tool',
     status: 2,
