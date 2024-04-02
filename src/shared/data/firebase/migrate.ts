@@ -239,6 +239,8 @@ export const migrateDBToV2 = async () => {
             ...report,
             group: '',
           })),
+          createDate: new Date(),
+          updateDate: new Date(),
         }))
       );
       console.timeEnd('started: inspection data');

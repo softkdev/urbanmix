@@ -37,6 +37,8 @@ export type Inspection = {
   unitId: string;
   buildingId: number;
   scheduledDate: Date | null;
+  updateDate: Date;
+  createDate: Date;
   actualDate: Date | null;
   inspectorId: string | null;
   status: InspectionStatus;

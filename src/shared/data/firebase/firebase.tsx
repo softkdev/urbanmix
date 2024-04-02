@@ -232,7 +232,11 @@ export async function getInspectionsByUnitIdImp(
   unitId: string
 ): Promise<Inspection[]> {
   return getFirebaseDocuments(
-    query(getDatabase().inspections(projectId, unitId))
+    query(
+      getDatabase().inspections(projectId, unitId),
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
   );
 }
 
