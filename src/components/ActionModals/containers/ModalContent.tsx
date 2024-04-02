@@ -9,52 +9,71 @@ import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 export type ModalContentProps = {
   actionCategory: ActionItemCategory;
+  closeComponent?: ReactNode;
   headerTitle: ReactNode;
   actionComponent: ReactNode;
+  background?: string;
+  width?: string;
+  height?: string;
+  padding?: string;
   onChangeModalOpen: (val: boolean) => void;
   children: ReactNode;
 };
 
 export function ModalContent({
   actionCategory,
+  closeComponent,
   headerTitle,
   actionComponent,
+  background,
+  width,
+  height,
+  padding,
   onChangeModalOpen,
   children,
 }: ModalContentProps) {
   return (
-    <Stack gap="16px" className="rounded-[10px] bg-gray-950 p-32 ">
-      <AppIcon
-        name="close"
-        className="absolute right-16 top-16 cursor-pointer text-stone-300"
-        onClick={() => onChangeModalOpen(false)}
-      />
+    <Stack
+      gap="24px"
+      className="relative rounded-[10px]"
+      sx={{
+        background: background || '#0A0E15',
+        width,
+        height,
+        padding: padding || '32px',
+      }}
+    >
+      {closeComponent || (
+        <AppIcon
+          name="close"
+          className="absolute right-16 top-16 cursor-pointer text-stone-300"
+          onClick={() => onChangeModalOpen(false)}
+        />
+      )}
 
-      <Stack direction="column" gap="24px">
-        <Stack direction="column" gap="8px">
-          <Stack direction="row" gap="4px" alignItems="center">
-            <AppIcon
-              name="info"
-              style={{ color: getActionColorByCategory(actionCategory) }}
-            />
-            <Typography
-              variant="caption2"
-              className="uppercase text-stone-200 text-opacity-80"
-            >
-              Action required
-            </Typography>
-          </Stack>
-
-          <Typography variant="h4" className="!text-white">
-            {headerTitle}
+      <Stack direction="column" gap="8px">
+        <Stack direction="row" gap="4px" alignItems="center">
+          <AppIcon
+            name="info"
+            style={{ color: getActionColorByCategory(actionCategory) }}
+          />
+          <Typography
+            variant="caption2"
+            className="uppercase text-stone-200 text-opacity-80"
+          >
+            Action required
           </Typography>
         </Stack>
 
-        {children}
+        <Typography variant="h4" className="!text-white">
+          {headerTitle}
+        </Typography>
+      </Stack>
 
-        <Stack direction="row" gap="24px">
-          {actionComponent}
-        </Stack>
+      {children}
+
+      <Stack direction="row" gap="24px">
+        {actionComponent}
       </Stack>
     </Stack>
   );

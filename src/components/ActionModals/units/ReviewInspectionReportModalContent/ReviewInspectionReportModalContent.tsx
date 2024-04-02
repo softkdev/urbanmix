@@ -9,10 +9,7 @@ import {
   ReviewActionPayload,
 } from '@/shared/interfaces/Project';
 import { InspectionStatus } from '@/shared/enums';
-import {
-  getInspectionById,
-  saveInspection,
-} from '@/shared/data/data_connector';
+import { getInspectionById } from '@/shared/data/data_connector';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
@@ -28,6 +25,7 @@ export type ReviewInspectionReportModalContentProps = {
   onApproveAction: (val: ReviewActionPayload) => void;
   onReinspectAction: () => void;
   onChangeModalOpen: (val: boolean) => void;
+  onSaveInspection: (inspection: Inspection) => void;
 };
 
 export function ReviewInspectionReportModalContent({
@@ -37,6 +35,7 @@ export function ReviewInspectionReportModalContent({
   onCancelAction,
   onApproveAction,
   onReinspectAction,
+  onSaveInspection,
   onChangeModalOpen,
 }: ReviewInspectionReportModalContentProps) {
   const [inspection, setInspection] = useState<Inspection | null>(null);
@@ -58,9 +57,10 @@ export function ReviewInspectionReportModalContent({
       return;
     }
 
-    saveInspection(action.projectId, action.unitId, {
+    onSaveInspection({
       ...inspection,
       status: InspectionStatus.Denied,
+      updateDate: new Date(),
     });
 
     onCancelAction([action.id]);
@@ -71,9 +71,10 @@ export function ReviewInspectionReportModalContent({
       return;
     }
 
-    saveInspection(action.projectId, action.unitId, {
+    onSaveInspection({
       ...inspection,
       status: InspectionStatus.Approved,
+      updateDate: new Date(),
     });
 
     onApproveAction({
@@ -86,9 +87,10 @@ export function ReviewInspectionReportModalContent({
       return;
     }
 
-    saveInspection(action.projectId, action.unitId, {
+    onSaveInspection({
       ...inspection,
-      status: InspectionStatus.RequireReinspection,
+      status: InspectionStatus.Denied,
+      updateDate: new Date(),
     });
 
     onReinspectAction();

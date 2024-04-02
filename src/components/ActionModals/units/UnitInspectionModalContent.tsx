@@ -1,5 +1,6 @@
 import { getActionItem } from '@/shared/data/data_connector';
 import {
+  Inspection,
   ActionItem,
   ActionItemPayload,
   AssignInspectorPayload,
@@ -12,7 +13,6 @@ import {
 } from '@/shared/interfaces/Project';
 import { actionTitles } from '@/shared/constants';
 import { createUnitAction } from '@/helpers/actions';
-import { getConditionReportItemTemplate } from '@/components/LeaseLifecycleBar/LeaseLifecycleModal/ScheduleInspectionModal';
 
 import { AssignInspectorModalContent } from './AssignInspectorModalContent/AssignInspectorModalContent';
 import { ScheduleInspectionModalContent } from './ScheduleInspectionModalContent/ScheduleInspectionModalContent';
@@ -23,26 +23,26 @@ import { ReviewInspectionReportModalContent } from './ReviewInspectionReportModa
 
 export type UnitInspectionModalContentProps = {
   unitName: string;
-  numBedrooms: number;
-  numBathrooms: number;
   actionItem: ActionItem;
   actionItemPayload: ActionItemPayload;
   onChangeModalOpen: (val: boolean) => void;
   onCancelAction: (ids: string[]) => void;
   onApproveAction: (payload: unknown) => Promise<void>;
   onSaveAction: (actionItem: ActionItem, payload?: unknown) => Promise<void>;
+  onReinspectAction(): void;
+  onSaveInspection(inspection: Inspection): void;
 };
 
 export function UnitInspectionModalContent({
   unitName,
-  numBedrooms,
-  numBathrooms,
   actionItem,
   actionItemPayload,
   onChangeModalOpen,
   onCancelAction,
   onApproveAction,
   onSaveAction,
+  onReinspectAction,
+  onSaveInspection,
 }: UnitInspectionModalContentProps) {
   const handleInspectionReadyToSend = async (
     ids: string[],
@@ -114,64 +114,12 @@ export function UnitInspectionModalContent({
   };
 
   const handleReinspectionEvent = () => {
-    const createUnitActionByTitle = (title: string) => {
-      return createUnitAction({
-        projectId: actionItem.projectId,
-        buildingId: actionItem.buildingId,
-        unitId: actionItem.unitId,
-        title,
-        description: '',
-        category: 'inspect',
-      });
-    };
-
-    const assignInspectorAction = createUnitActionByTitle(
-      actionTitles.assignInspector
-    );
-    const scheduleInspectionAction = createUnitActionByTitle(
-      actionTitles.scheduleInspection
-    );
-    const planInspectionAction = createUnitActionByTitle(
-      actionTitles.planInspectionItems
-    );
-
-    const actionIds = [
-      assignInspectorAction.id,
-      scheduleInspectionAction.id,
-      planInspectionAction.id,
-    ];
-
-    const assignInspectorPayload: AssignInspectorPayload = {
-      relatedActionIds: actionIds,
-      inspectorId: null,
-      isReinspection: true,
-    };
-
-    const scheduleActionPayload: ScheduleActionPayload = {
-      relatedActionIds: actionIds,
-      date: null,
-      isReinspection: true,
-    };
-
-    const planInspectionPayload: ReportPlanActionPayload = {
-      relatedActionIds: actionIds,
-      data: getConditionReportItemTemplate(numBedrooms, numBathrooms),
-      isReinspection: true,
-      inspectionId: null,
-    };
-
-    (
-      [
-        [assignInspectorAction, assignInspectorPayload],
-        [scheduleInspectionAction, scheduleActionPayload],
-        [planInspectionAction, planInspectionPayload],
-      ] as [ActionItem, unknown][]
-    ).forEach((data) => onSaveAction(data[0], data[1]));
-
     onSaveAction({
       ...actionItem,
       status: 'done',
     });
+
+    onReinspectAction();
 
     onChangeModalOpen(false);
   };
@@ -240,6 +188,7 @@ export function UnitInspectionModalContent({
         onCancelAction={onCancelAction}
         onApproveAction={onApproveAction}
         onChangeModalOpen={onChangeModalOpen}
+        onSaveInspection={onSaveInspection}
       />
     );
   }
@@ -264,6 +213,7 @@ export function UnitInspectionModalContent({
         action={actionItem}
         payload={actionItemPayload.payload as ReviewActionPayload}
         onCancelAction={onCancelAction}
+        onSaveInspection={onSaveInspection}
         onApproveAction={async (value: ReviewActionPayload) => {
           await onApproveAction(value);
           handleInspectionApprovedEvent(value.inspectionId);

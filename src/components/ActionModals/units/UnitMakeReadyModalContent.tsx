@@ -288,6 +288,7 @@ export function UnitMakeReadyModalContent({
         onCancelAction={onCancelAction}
         onApproveAction={onApproveAction}
         onChangeModalOpen={onChangeModalOpen}
+        onSaveInspection={() => {}}
       />
     );
   }
@@ -322,6 +323,7 @@ export function UnitMakeReadyModalContent({
             true
           )
         }
+        onSaveInspection={() => {}}
         onChangeModalOpen={onChangeModalOpen}
       />
     );
