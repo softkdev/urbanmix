@@ -14,7 +14,7 @@ import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 export type ITableCell = MuiTableCellProps & {
   label: string;
-  value?: number;
+  value?: number | string | Date;
   sortable?: boolean;
 };
 
@@ -57,18 +57,35 @@ export function Table({
     if (!sortKey) return rows;
 
     return rows.sort((a, b) => {
-      if (
-        typeof a.data[sortKey]?.value === 'number' &&
-        typeof b.data[sortKey]?.value === 'number'
-      ) {
-        return ascOrder
-          ? (a.data[sortKey]?.value ?? 0) - (b.data[sortKey]?.value ?? 0)
-          : (b.data[sortKey]?.value ?? 0) - (a.data[sortKey]?.value ?? 0);
+      const first = a.data[sortKey].value;
+      const second = b.data[sortKey].value;
+      const direction = ascOrder || ascOrder === null ? 1 : -1;
+
+      if (first === undefined && second === undefined) {
+        return 1 * direction;
       }
 
-      return ascOrder
-        ? a.data[sortKey].label.localeCompare(b.data[sortKey].label)
-        : b.data[sortKey].label.localeCompare(a.data[sortKey].label);
+      if (first === undefined && second !== undefined) {
+        return -1 * direction;
+      }
+
+      if (first !== undefined && second === undefined) {
+        return 1 * direction;
+      }
+
+      if (first === second) {
+        return 0;
+      }
+
+      if (first! > second!) {
+        return 1 * direction;
+      }
+
+      if (first! < second!) {
+        return -1 * direction;
+      }
+
+      return 0;
     });
   }, [rows, sortKey, ascOrder]);
 
@@ -173,47 +190,52 @@ export function Table({
               paddingRight: hasScroll ? '8px' : 'none',
             }}
           >
-            {columns.map((column, index) => (
-              <TableCell
-                key={column.label}
-                {...column}
-                className={`group flex cursor-pointer justify-start ${id}-${index} ${
-                  column.className || ''
-                } ${headerHeight ? '!text-[12px]' : ''}`}
-                sx={{
-                  ':first-of-type': {
-                    paddingLeft: `${px}px` || '32px',
-                  },
-                  ':last-of-type': {
-                    paddingRight: `${px}px` || '32px',
-                  },
-                  height: headerHeight,
-                  fontSize: headerHeight ? '12px' : '16px',
-                }}
-                onClick={() => handleDir(column.label)}
-              >
-                {column.children ? column.children : column.label}
-                {column.sortable ? (
-                  column.label === sortKey ? (
-                    <AppIcon
-                      name={
-                        ascOrder === null
-                          ? 'sort'
-                          : ascOrder
-                            ? 'sortAsc'
-                            : 'sortDesc'
-                      }
-                      className="absolute right-0 opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100"
-                    />
-                  ) : (
-                    <AppIcon
-                      name="sort"
-                      className="opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 "
-                    />
-                  )
-                ) : null}
-              </TableCell>
-            ))}
+            {columns.map(
+              (
+                { sortable, label, children, value, className, ...rest1 },
+                index
+              ) => (
+                <TableCell
+                  key={label}
+                  {...rest1}
+                  className={`group flex cursor-pointer justify-start ${id}-${index} ${
+                    className || ''
+                  } ${headerHeight ? '!text-[12px]' : ''}`}
+                  sx={{
+                    ':first-of-type': {
+                      paddingLeft: `${px}px` || '32px',
+                    },
+                    ':last-of-type': {
+                      paddingRight: `${px}px` || '32px',
+                    },
+                    height: headerHeight,
+                    fontSize: headerHeight ? '12px' : '16px',
+                  }}
+                  onClick={() => handleDir(label)}
+                >
+                  {children || label}
+                  {sortable ? (
+                    label === sortKey ? (
+                      <AppIcon
+                        name={
+                          ascOrder === null
+                            ? 'sort'
+                            : ascOrder
+                              ? 'sortAsc'
+                              : 'sortDesc'
+                        }
+                        className="absolute right-0 opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100"
+                      />
+                    ) : (
+                      <AppIcon
+                        name="sort"
+                        className="opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 "
+                      />
+                    )
+                  ) : null}
+                </TableCell>
+              )
+            )}
           </TableRow>
         </TableHead>
         <TableBody
