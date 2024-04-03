@@ -42,9 +42,13 @@ export type Action = {
 
 export type ActionOverviewProps = {
   actions: Action[];
+  onClick?(id: string): void;
 };
 
-export default function ActionOverview({ actions }: ActionOverviewProps) {
+export default function ActionOverview({
+  actions,
+  onClick,
+}: ActionOverviewProps) {
   return (
     <Stack
       gap="18px"
@@ -53,8 +57,10 @@ export default function ActionOverview({ actions }: ActionOverviewProps) {
       {actions.map((action) => (
         <ActionInfoRow
           key={action.id}
+          id={action.id}
           color={action.color}
           actionInfo={action.actionInfo}
+          onClick={onClick}
         />
       ))}
     </Stack>

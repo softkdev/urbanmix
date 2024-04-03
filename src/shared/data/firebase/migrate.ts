@@ -235,7 +235,10 @@ export const migrateDBToV2 = async () => {
         inspections.map((inspection) => ({
           ...inspection,
           buildingId: project.buildings[0].id,
-          conditionReport: inspection.conditionReport || [],
+          conditionReport: inspection.conditionReport.map((report) => ({
+            ...report,
+            group: '',
+          })),
         }))
       );
       console.timeEnd('started: inspection data');
