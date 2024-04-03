@@ -9,6 +9,7 @@ import BuildingModelPage from '@/pages/BuildingModel';
 import UnitPage from '@/pages/Unit';
 
 import BlockMobileUsagePage from '@/pages/BlockMobileUsage';
+import AccessDeniedPage from '@/pages/AccessDeniedPage';
 import NotFoundPage from '@/pages/NotFound';
 import MigrationPage from '@/pages/Migration';
 
@@ -29,6 +30,7 @@ const privateRoutes: RouteObject[] = [
         index: true,
         element: <Navigate to="/portfolio" replace />,
       },
+
       {
         path: 'portfolio',
         element: <PortfolioPage />,
@@ -55,6 +57,10 @@ const privateRoutes: RouteObject[] = [
         element: <MigrationPage />,
       },
     ],
+  },
+  {
+    path: 'access-denied',
+    element: <AccessDeniedPage />,
   },
 ];
 

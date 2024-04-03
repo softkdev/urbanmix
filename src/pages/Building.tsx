@@ -12,7 +12,7 @@ import { Breadcrumbs } from '@/components/shared/Breadcrumbs/Breadcrumbs';
 import { useAuth } from '@/shared/context/AuthProvider';
 import { Project, Unit } from '@/shared/interfaces/Project';
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
-import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
+import { useLoading } from '@/shared/context/UIContextProvider';
 import {
   getProjectById,
   getUnitsByProjectId,
@@ -25,12 +25,11 @@ import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 export default function Building() {
+  const navigate = useNavigate();
   const { projectId, buildingId } = useParams<{
     projectId: string;
     buildingId: string;
   }>();
-  const navigate = useNavigate();
-  const { setLeaseLifecycle } = useUIContext();
   const { setLastSelectedProjectPage } = useContext(AppContextProvider);
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
@@ -140,10 +139,6 @@ export default function Building() {
       };
     });
   }, []);
-
-  useEffect(() => {
-    setLeaseLifecycle({ mode: 'none' });
-  }, [setLeaseLifecycle]);
 
   const selectedUnitIds = useMemo(() => {
     const tempIds: string[] = [];

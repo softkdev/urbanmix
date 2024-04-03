@@ -6,11 +6,7 @@ import { Stack } from '@mui/material';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import { ArrowIcon } from '@/components/shared/Icons/ArrowIcon';
 
-import { useLoading } from '@/shared/context/UIContextProvider';
-import { useAlert } from '@/contexts/Alert/AlertContext';
-
-import { Project } from '@/shared/interfaces/Project';
-import { getProjects } from '@/shared/data/data_connector';
+import { useProjects } from '@/shared/hooks/useProjects';
 
 import { menuItemStyles } from './theme';
 import { MenuItem, IMenuItem } from './MenuItem';
@@ -26,10 +22,7 @@ export function MainAppSidebar() {
   const [collapsed, setCollapsed] = useState(false);
 
   const [activePath, setActivePath] = useState<string[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
-
-  const { createLoading } = useLoading();
-  const { showAlert } = useAlert();
+  const projects = useProjects();
 
   useEffect(() => {
     const pathName = location.pathname;
@@ -45,22 +38,6 @@ export function MainAppSidebar() {
     }
   }, [projectId, buildingId]);
 
-  useEffect(() => {
-    const loader = createLoading();
-
-    loader.startLoading({ title: 'Loading Projects...' });
-
-    getProjects().then((value) => {
-      if (value && value.length > 0) {
-        setProjects(value);
-      } else {
-        showAlert('Building not exists!', 'error');
-      }
-
-      loader.stopLoading();
-    });
-  }, [showAlert, createLoading]);
-
   const menuItems: IMenuItem[] = useMemo(() => {
     return [
       {
@@ -71,7 +48,7 @@ export function MainAppSidebar() {
           borderBottom: '1px solid rgba(255,255,255,0.12)',
           paddingBottom: '12px',
           paddingTop: '12px',
-          maxHeight: '400px',
+          // maxHeight: '700px',
           overflowY: 'auto',
         },
         subMenu: [
@@ -85,34 +62,9 @@ export function MainAppSidebar() {
         onClick: () => navigate('/portfolio'),
       },
       {
-        id: 'todoToday',
-        label: 'To-Do Today',
+        id: 'todo',
+        label: 'To-Do',
         icon: <AppIcon name="bookMark" fontSize={16} />,
-      },
-      {
-        id: 'calendar',
-        label: 'Calendar',
-        icon: <AppIcon name="calendar" fontSize={16} />,
-      },
-      {
-        id: 'renewal',
-        label: 'Renewal',
-        icon: <AppIcon name="file" fontSize={16} />,
-      },
-      {
-        id: 'inspection',
-        label: 'Inspection',
-        icon: <AppIcon name="eye" fontSize={16} />,
-      },
-      {
-        id: 'makeReady',
-        label: 'Make Ready',
-        icon: <AppIcon name="tool" fontSize={16} />,
-      },
-      {
-        id: 'marketing',
-        label: 'Marketing',
-        icon: <AppIcon name="globe" fontSize={16} />,
       },
     ];
   }, [navigate, projects]);

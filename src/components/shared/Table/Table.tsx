@@ -8,6 +8,7 @@ import {
   TableCell,
   TableCellProps as MuiTableCellProps,
   TableContainer,
+  Typography,
 } from '@mui/material';
 import { twMerge } from 'tailwind-merge';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
@@ -272,6 +273,11 @@ export function Table({
               ))}
             </TableRow>
           ))}
+          {tblRows.length === 0 ? (
+            <Typography variant="caption" className="pl-10 text-stone-200">
+              No data to display
+            </Typography>
+          ) : null}
         </TableBody>
       </MuiTable>
     </TableContainer>

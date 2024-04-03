@@ -23,7 +23,7 @@ export default function OccupancyOverview({
     <Stack direction="row" gap="16px" className="w-full">
       <VacancyCard vacancyDays={vacancyDays} compare={compare} />
 
-      <Stack gap="4px" className="w-[180px] rounded-lg bg-white/[0.08] p-10">
+      <Stack gap="4px" className="flex-1 rounded-lg bg-white/[0.08] p-10">
         {stats.map((stat) => (
           <OcupancyStatusCard
             status={stat.status}
