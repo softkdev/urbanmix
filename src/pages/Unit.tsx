@@ -723,10 +723,6 @@ export default function UnitPage() {
     })();
   }, [actions, buildingId, handleOverdueEvent, projectId, unit, unitId]);
 
-  useEffect(() => {
-    setLeaseLifecycle({ mode: 'none' });
-  }, [setLeaseLifecycle]);
-
   const handleClickActionItem = (actionId: string) => {
     setSelectedActionId(actionId);
     setIsModalOpen(true);

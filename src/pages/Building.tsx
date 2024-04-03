@@ -1,20 +1,12 @@
 import { useEffect, useCallback, useState, useContext, useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 
-import { Button, Popover, Stack } from '@mui/material';
-
-import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
-import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
+import { Button, Stack } from '@mui/material';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
-import {
-  SubStateType,
-  subStateMap,
-} from '@/components/LeaseLifecycleBar/config';
 import BuildingModel from '@/components/BuildingModel/BuildingModel';
 import { UnitsTable } from '@/components/UnitsOverviewCard/UnitsTable';
-import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs/Breadcrumbs';
 
 import { useAuth } from '@/shared/context/AuthProvider';
@@ -24,7 +16,6 @@ import { useLoading } from '@/shared/context/UIContextProvider';
 import {
   getProjectById,
   getUnitsByProjectId,
-  saveUnit,
 } from '@/shared/data/data_connector';
 import { LeaseLifecycle, AnalyzingFilter } from '@/shared/enums';
 import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
@@ -34,11 +25,11 @@ import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 export default function Building() {
+  const navigate = useNavigate();
   const { projectId, buildingId } = useParams<{
     projectId: string;
     buildingId: string;
   }>();
-
   const { setLastSelectedProjectPage } = useContext(AppContextProvider);
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
@@ -50,13 +41,8 @@ export default function Building() {
   const [selectedUnitIdsMap, setSelectedUnitIdsMap] = useState<
     Record<string, boolean>
   >({});
+  const [hoveredUnitId, setHoveredUnitId] = useState<string | null>(null);
 
-  const [anchor, setAnchor] = useState<{
-    element: HTMLElement;
-    unit: Unit;
-    currentState: LeaseLifecycle;
-    currentSubState: SubStateType;
-  } | null>(null);
   const [filters, setFilters] = useState<{
     unitFilter: string[];
     occupancyFilter: string[];
@@ -128,7 +114,18 @@ export default function Building() {
     setLastSelectedProjectPage,
   ]);
 
-  const handleClickUnit = useCallback((unitId: string) => {
+  const handleClickUnit = useCallback(
+    (unitId: string) => {
+      navigate(`units/${unitId}`);
+    },
+    [navigate]
+  );
+
+  const handleHoverUnit = useCallback((unitId: string | null) => {
+    setHoveredUnitId(unitId);
+  }, []);
+
+  const handleSelectUnit = useCallback((unitId: string) => {
     setSelectedUnitIdsMap((prev) => {
       if (prev[unitId]) {
         return {
@@ -136,59 +133,12 @@ export default function Building() {
           [unitId]: false,
         };
       }
-
       return {
         ...prev,
         [unitId]: true,
       };
     });
   }, []);
-
-  const handleChangeUnitStatus = useCallback(
-    async (
-      unitId: string,
-      newState: LeaseLifecycle,
-      newSubState?: SubStateType
-    ) => {
-      if (!project) {
-        return;
-      }
-
-      const selectedUnitIndex = units.findIndex((unit) => unit.id === unitId);
-
-      if (selectedUnitIndex === -1) {
-        return;
-      }
-
-      const loader = createLoading();
-
-      loader.startLoading({ title: 'Saving Unit State...' });
-
-      const selectedUnit = units[selectedUnitIndex];
-
-      const newUnit: Unit = {
-        ...selectedUnit,
-        currentState: newState,
-        currentSubState:
-          newSubState ||
-          (Object.values(subStateMap[newState])[0] as SubStateType),
-      };
-
-      setUnits([...units.map((unit) => (unit.id === unitId ? newUnit : unit))]);
-      const result = await saveUnit(project.id, newUnit);
-
-      loader.stopLoading();
-
-      if (!result) {
-        showAlert('Error at Updating Unit', 'error');
-      }
-    },
-    [createLoading, project, showAlert, units]
-  );
-
-  const handleClosePopover = () => {
-    setAnchor(null);
-  };
 
   const selectedUnitIds = useMemo(() => {
     const tempIds: string[] = [];
@@ -201,47 +151,6 @@ export default function Building() {
 
     return tempIds;
   }, [selectedUnitIdsMap]);
-
-  const handleChangeUnit = useCallback(() => {
-    if (!projectId || !buildingId || !anchor) {
-      return;
-    }
-
-    handleChangeUnitStatus(
-      anchor.unit.id,
-      anchor.currentState,
-      anchor.currentSubState
-    );
-
-    handleClosePopover();
-  }, [anchor, buildingId, handleChangeUnitStatus, projectId]);
-
-  const handleChangeCurrentState = (state: LeaseLifecycle) => {
-    setAnchor((prev) => {
-      if (prev) {
-        return {
-          ...prev,
-          currentState: state,
-          currentSubState: Object.values(subStateMap[state])[0] as SubStateType,
-        };
-      }
-
-      return null;
-    });
-  };
-
-  const handleChangeCurrentSubState = (subState: SubStateType) => {
-    setAnchor((prev) => {
-      if (prev) {
-        return {
-          ...prev,
-          currentSubState: subState,
-        };
-      }
-
-      return null;
-    });
-  };
 
   const filterItems = useMemo(
     () =>
@@ -362,9 +271,6 @@ export default function Building() {
     return null;
   }
 
-  const currentState = anchor ? anchor.currentState : LeaseLifecycle.NOTICE;
-  const subStateList = Object.values(subStateMap[currentState]);
-
   const breadcrumbsPath = [
     {
       label: 'ACME Portfolio',
@@ -409,7 +315,11 @@ export default function Building() {
       <ProjectHighlight unitSummary={project.buildings[0].unitSummary} />
 
       <Stack direction="row" gap="24px" className="flex-1">
-        <UnitsTable units={filteredUnits} />
+        <UnitsTable
+          units={filteredUnits}
+          onSelectUnit={handleSelectUnit}
+          hoveredUnitId={hoveredUnitId}
+        />
 
         <Stack
           direction="row"
@@ -427,68 +337,11 @@ export default function Building() {
               analyzingFilter={filters.analyzeFilter[0] as AnalyzingFilter}
               selectedUnitIds={selectedUnitIds}
               onSelectUnit={handleClickUnit}
-              onChangeUnitStatus={handleChangeUnitStatus}
+              onHoverUnit={handleHoverUnit}
             />
           ) : null}
         </Stack>
       </Stack>
-
-      <Popover
-        open={Boolean(anchor)}
-        anchorEl={anchor?.element}
-        onClose={handleClosePopover}
-        anchorOrigin={{
-          vertical: 'top',
-          horizontal: 'left',
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'left',
-        }}
-        slotProps={{
-          paper: {
-            className: 'bg-black',
-          },
-        }}
-      >
-        {anchor !== null ? (
-          <UnitStateForm
-            unitId={anchor.unit.id}
-            currentState={anchor.currentState}
-            currentSubState={anchor.currentSubState}
-            subStateList={subStateList}
-            onChangeCurrentState={handleChangeCurrentState}
-            onChangeCurrentSubState={handleChangeCurrentSubState}
-          >
-            <Stack
-              direction="row"
-              alignItems="center"
-              justifyContent="space-between"
-              gap="24px"
-            >
-              <Button
-                variant="contained"
-                endIcon={<ArrowRightAltIcon className="text-white" />}
-                fullWidth
-              >
-                <Link
-                  to={`/projects/${projectId}/${buildingId}/units/${anchor.unit.id}`}
-                >
-                  Details
-                </Link>
-              </Button>
-              <Button
-                variant="contained"
-                endIcon={<SaveAsOutlinedIcon className="text-white" />}
-                onClick={handleChangeUnit}
-                fullWidth
-              >
-                Save
-              </Button>
-            </Stack>
-          </UnitStateForm>
-        ) : null}
-      </Popover>
     </Stack>
   );
 }

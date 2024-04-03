@@ -21,6 +21,7 @@ export type ITableCell = MuiTableCellProps & {
 
 export type ITableRow = {
   id: string;
+  hovered?: boolean;
   data: Record<string, ITableCell>;
 };
 
@@ -28,6 +29,8 @@ export type TableProps = MuiTableProps & {
   rows: ITableRow[];
   columns: ITableCell[];
   onClickRow?: (rowId: string) => void;
+  onMouseLeaveRow?: (rowId: string) => void;
+  onMouseEnterRow?: (rowId: string) => void;
   height?: string;
   headerHeight?: string;
   rowHeight?: string;
@@ -43,6 +46,8 @@ export function Table({
   rowHeight,
   px = 32,
   onClickRow,
+  onMouseLeaveRow,
+  onMouseEnterRow,
   ...rest
 }: TableProps) {
   const id = useId();
@@ -225,12 +230,20 @@ export function Table({
           {tblRows.map((row) => (
             <TableRow
               key={row.id}
-              className="flex w-full justify-between"
+              className={twMerge(
+                'flex w-full justify-between',
+                row.hovered && 'MuiTableRow-hover'
+              )}
               onClick={() => onClickRow && onClickRow(row.id)}
+              onMouseEnter={() => onMouseEnterRow && onMouseEnterRow(row.id)}
+              onMouseLeave={() => onMouseLeaveRow && onMouseLeaveRow(row.id)}
               sx={{
                 gap: `8px`,
                 cursor: onClickRow ? 'pointer' : '',
                 '&:hover': {
+                  background: onClickRow ? 'rgba(255,255,255,0.12)' : '',
+                },
+                '&.MuiTableRow-hover': {
                   background: onClickRow ? 'rgba(255,255,255,0.12)' : '',
                 },
                 '& .MuiTableCell-body': {

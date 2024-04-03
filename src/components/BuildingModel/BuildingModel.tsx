@@ -1,24 +1,26 @@
-import { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import {
+  useEffect,
+  useState,
+  useMemo,
+  useCallback,
+  useRef,
+  Suspense,
+} from 'react';
 import * as THREE from 'three';
-
+import { twMerge } from 'tailwind-merge';
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls } from '@react-three/drei';
-import { Popover, PopoverPosition, Stack, Button } from '@mui/material';
-
-import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
-import SaveAsOutlinedIcon from '@mui/icons-material/SaveAsOutlined';
+import { Modal, Stack, Typography, Divider, IconButton } from '@mui/material';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { Building, Unit } from '@/shared/interfaces/Project';
 import { LeaseLifecycle, AnalyzingFilter } from '@/shared/enums';
-import {
-  SubStateType,
-  subStateMap,
-} from '@/components/LeaseLifecycleBar/config';
-import { UnitStateForm } from '@/components/UnitStateForm/UnitStateForm';
+import { SubStateType } from '@/components/LeaseLifecycleBar/config';
 import { Loader } from '@/components/Loader/Loader';
+import AppIcon from '@/components/shared/AppIcon/AppIcon';
+
+import floorPlanSrc from '@/assets/images/floor-plan.png';
 
 import { D3Model } from '../D3Model/D3Model';
 import { materials, getMaterialBetweenRedToGreen } from '../D3Model/materials';
@@ -39,11 +41,7 @@ type BuildingModelProps = {
   subStatus: SubStateType | null;
   selectedUnitIds: string[];
   onSelectUnit(unitId: string): void;
-  onChangeUnitStatus(
-    unitId: string,
-    newState: LeaseLifecycle,
-    newSubState?: SubStateType
-  ): void;
+  onHoverUnit(unitId: string | null): void;
 };
 
 export default function BuildingModel({
@@ -54,28 +52,37 @@ export default function BuildingModel({
   subStatus,
   selectedUnitIds,
   onSelectUnit,
-  onChangeUnitStatus,
+  onHoverUnit,
 }: BuildingModelProps) {
-  const { projectId, buildingId } = useParams<{
-    projectId: string;
-    buildingId: string;
-  }>();
-
   const { showAlert } = useAlert();
 
   const [hoveredMeshId, setHoveredMeshId] = useState<string | null>(null);
   const [anchor, setAnchor] = useState<{
-    position: PopoverPosition;
     unit: Unit;
-    currentState: LeaseLifecycle;
-    currentSubState: SubStateType;
   } | null>(null);
+
+  const cursorPosition = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   useEffect(() => {
     if (!building.modelPath) {
       showAlert('Not exists building model', 'error');
     }
   }, [building.modelPath, showAlert]);
+
+  useEffect(() => {
+    const mousePositionTracker = (e: MouseEvent) => {
+      cursorPosition.current = {
+        x: e.pageX,
+        y: e.pageY,
+      };
+    };
+
+    document.addEventListener('mousemove', mousePositionTracker);
+
+    return () => {
+      document.removeEventListener('mousemove', mousePositionTracker);
+    };
+  }, []);
 
   const { meshIdsMap, meshMaterialMap, d3ModelMode } = useMemo(() => {
     const tempMap = new Map<string, Unit>();
@@ -259,6 +266,30 @@ export default function BuildingModel({
     };
   }, [analyzingFilter, units, expandedStatus, subStatus]);
 
+  useEffect(() => {
+    if (!hoveredMeshId) {
+      return () => {};
+    }
+
+    const unit = meshIdsMap.get(hoveredMeshId);
+
+    if (!unit) {
+      return () => {};
+    }
+
+    const timer = setTimeout(() => {
+      setAnchor({
+        unit,
+      });
+    }, 1500);
+
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
+  }, [hoveredMeshId, meshIdsMap, onSelectUnit]);
+
   const selectedMeshIds = useMemo(() => {
     const tempMap = new Map<string, boolean>();
 
@@ -272,89 +303,45 @@ export default function BuildingModel({
       .filter((item) => item) as string[];
   }, [units, selectedUnitIds]);
 
-  const handleContextMenu =
-    (meshId: string | null) =>
-    (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-      if (!meshId) {
-        return;
-      }
+  const handleContextMenu = (meshId: string | null) => () => {
+    if (!meshId) {
+      return;
+    }
 
-      const unit = meshIdsMap.get(meshId);
+    const unit = meshIdsMap.get(meshId);
 
-      if (!unit) {
-        return;
-      }
+    if (!unit) {
+      return;
+    }
 
-      onSelectUnit(unit.id);
-
-      setAnchor({
-        position: {
-          top: event.clientY,
-          left: event.clientX,
-        },
-        unit,
-        currentState: unit.currentState,
-        currentSubState: unit.currentSubState,
-      });
-    };
+    onSelectUnit(unit.id);
+  };
 
   const handleClose = () => {
     setAnchor(null);
   };
 
-  const handleHoveredMeshId = useCallback((meshId: string | null) => {
-    if (meshId && meshId.includes('apt_')) {
-      if (!meshId.includes('window')) {
-        setHoveredMeshId(meshId);
+  const handleHoveredMeshId = useCallback(
+    (meshId: string | null) => {
+      if (meshId && meshId.includes('apt_')) {
+        if (!meshId.includes('window')) {
+          setHoveredMeshId(meshId);
+        }
+
+        const unit = meshIdsMap.get(meshId);
+
+        if (unit) {
+          onHoverUnit(unit.id);
+        } else {
+          onHoverUnit(null);
+        }
+      } else {
+        setHoveredMeshId(null);
+        onHoverUnit(null);
       }
-    } else {
-      setHoveredMeshId(null);
-    }
-  }, []);
-
-  const handleChangeUnit = useCallback(() => {
-    if (!projectId || !buildingId || !anchor) {
-      return;
-    }
-
-    onChangeUnitStatus(
-      anchor.unit.id,
-      anchor.currentState,
-      anchor.currentSubState
-    );
-
-    handleClose();
-  }, [anchor, buildingId, onChangeUnitStatus, projectId]);
-
-  const handleChangeCurrentState = (state: LeaseLifecycle) => {
-    setAnchor((prev) => {
-      if (prev) {
-        return {
-          ...prev,
-          currentState: state,
-          currentSubState: Object.values(subStateMap[state])[0] as SubStateType,
-        };
-      }
-
-      return null;
-    });
-  };
-
-  const handleChangeCurrentSubState = (subState: SubStateType) => {
-    setAnchor((prev) => {
-      if (prev) {
-        return {
-          ...prev,
-          currentSubState: subState,
-        };
-      }
-
-      return null;
-    });
-  };
-
-  const currentState = anchor ? anchor.currentState : LeaseLifecycle.NOTICE;
-  const subStateList = Object.values(subStateMap[currentState]);
+    },
+    [meshIdsMap, onHoverUnit]
+  );
 
   return (
     <Stack
@@ -391,55 +378,76 @@ export default function BuildingModel({
           </Canvas>
         </Suspense>
       )}
-      <Popover
-        open={Boolean(anchor)}
-        onClose={handleClose}
-        anchorReference="anchorPosition"
-        anchorPosition={anchor?.position}
-        slotProps={{
-          paper: {
-            className: 'bg-black',
-          },
-        }}
-      >
-        {anchor !== null ? (
-          <UnitStateForm
-            unitId={anchor.unit.id}
-            currentState={anchor.currentState}
-            currentSubState={anchor.currentSubState}
-            subStateList={subStateList}
-            onChangeCurrentState={handleChangeCurrentState}
-            onChangeCurrentSubState={handleChangeCurrentSubState}
+      <Modal open={Boolean(anchor)} onClose={handleClose}>
+        <Stack
+          gap="24px"
+          className={twMerge(
+            'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2',
+            'border-4 border-primary bg-[#0B0B0B] p-32'
+          )}
+        >
+          <img src={floorPlanSrc} />
+
+          <IconButton
+            className="absolute right-16 top-16"
+            onClick={() => onSelectUnit(anchor!.unit.id)}
           >
-            <Stack
-              direction="row"
-              alignItems="center"
-              justifyContent="space-between"
-              gap="24px"
-            >
-              <Button
-                variant="contained"
-                endIcon={<ArrowRightAltIcon className="text-white" />}
-                fullWidth
-              >
-                <Link
-                  to={`/projects/${projectId}/${buildingId}/units/${anchor.unit.id}`}
-                >
-                  Details
-                </Link>
-              </Button>
-              <Button
-                variant="contained"
-                endIcon={<SaveAsOutlinedIcon className="text-white" />}
-                onClick={handleChangeUnit}
-                fullWidth
-              >
-                Save
-              </Button>
+            <AppIcon
+              name="navArrowRight"
+              className="h-50 w-50 rounded-full border-[2px] border-primary text-primary"
+            />
+          </IconButton>
+
+          <Stack
+            gap="24px"
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+          >
+            <Stack gap="8px" className="flex-1">
+              <Typography variant="h1" className="text-stone-200">
+                Unit {anchor?.unit.name || anchor?.unit.id}
+              </Typography>
+              <Typography variant="caption" className="text-stone-200">
+                {`${anchor?.unit.numBedrooms || 0} bed | ${
+                  anchor?.unit.numBathrooms || 0
+                } bath`}
+              </Typography>
+              <Typography variant="caption" className="font-bold text-primary">
+                $ {anchor?.unit.marketRent || anchor?.unit.actualRent || 0}
+              </Typography>
             </Stack>
-          </UnitStateForm>
-        ) : null}
-      </Popover>
+
+            <Divider
+              orientation="vertical"
+              variant="middle"
+              flexItem
+              className="border-stone-200/20"
+            />
+
+            <Stack gap="8px" className="flex-1">
+              <Stack direction="row" gap="8px" alignItems="center">
+                <div className="h-8 w-8 rounded-full bg-primary" />
+                <Typography variant="caption" className="text-stone-200">
+                  Schedule Inspection
+                </Typography>
+              </Stack>
+              <Stack direction="row" gap="8px" alignItems="center">
+                <div className="h-8 w-8 rounded-full bg-primary" />
+                <Typography variant="caption" className="text-stone-200">
+                  Prepare documents
+                </Typography>
+              </Stack>
+              <Stack direction="row" gap="8px" alignItems="center">
+                <div className="h-8 w-8 rounded-full bg-primary" />
+                <Typography variant="caption" className="text-stone-200">
+                  Plan inspection
+                </Typography>
+              </Stack>
+            </Stack>
+          </Stack>
+        </Stack>
+      </Modal>
     </Stack>
   );
 }
