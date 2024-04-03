@@ -90,13 +90,13 @@ export function Autocomplete<
             display: 'flex',
             width: '100%',
             padding: 0,
-
             '& .MuiOutlinedInput-root': {
+              height: '30px',
               padding: 0,
               paddingRight: '0 !important',
               borderRadius: open ? '4px 4px 0 0' : '4px',
               background: '#22212C',
-              border: '1px solid #9099BF',
+              outline: '1px solid #E6E3E3CC',
               borderBottom: open ? 'none' : '1px solid #9099BF',
               borderColor: open ? '#CD3185' : '#9099BF',
               input: {
@@ -108,6 +108,12 @@ export function Autocomplete<
             },
             '& .MuiOutlinedInput-notchedOutline': {
               border: 'none',
+            },
+            '& .MuiInputBase-input': {
+              padding: '0 14px !important',
+            },
+            '& .MuiButtonBase-root': {
+              padding: '0 8px !important',
             },
           }}
         />

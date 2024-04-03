@@ -1,78 +1,126 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
-import { Stack, Typography } from '@mui/material';
+import { Stack, Typography, Button } from '@mui/material';
 
+import { ActionItem, ActionItemCategory } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
+import { convertPseudoDateToRealDate } from '@/helpers/common';
 
-import ActionOverview, {
-  mockActions,
-} from '../Highlights/ActionOverview/ActionOverview';
+import ActionInfoRow from '../Highlights/ActionOverview/ActionInfoRow';
 import { HighlightCard } from '../Highlights/HighlightCard';
 import { FilterSelect } from '../shared/Selects/FilterSelect';
+import { colorsByLeaseLifecycle } from '../LeaseLifecycleBar/LeaseStatusItem';
 
-export function ActionsTabContent() {
-  const [statusFilters, setStatusFilters] = useState<string[]>([]);
+const today = new Date();
 
-  const overview = useMemo(() => {
-    return {
-      id: 1,
-      title: (
-        <Stack direction="row" gap="8px" alignItems="center">
-          <Typography
-            variant="body2Medium"
-            className="font-semibold text-stone-200"
-          >
-            Actions
-          </Typography>
-          <div className="rounded-sm bg-rose-600 px-3 py-1 text-[10px] text-white">
-            13
-          </div>
-        </Stack>
-      ),
-      content: <ActionOverview actions={mockActions} />,
-      className: 'w-fit h-[170px] pt-12 gap-12',
-    };
-  }, []);
+export function getActionColorByCategory(category: ActionItemCategory) {
+  switch (category) {
+    case 'inspect': {
+      return colorsByLeaseLifecycle[LeaseLifecycle.INSPECT];
+    }
+    case 'makeReady': {
+      return colorsByLeaseLifecycle[LeaseLifecycle.TURNOVER];
+    }
+    case 'lease': {
+      return colorsByLeaseLifecycle[LeaseLifecycle.LEASE];
+    }
+    default: {
+      return colorsByLeaseLifecycle[LeaseLifecycle.DONE];
+    }
+  }
+}
 
+export type ActionsTabContentProps = {
+  actions: ActionItem[];
+  onClickNewInspection(): void;
+  onClickActionItem(id: string): void;
+};
+
+export function ActionsTabContent({
+  actions,
+  onClickNewInspection,
+  onClickActionItem,
+}: ActionsTabContentProps) {
   const filterItem = useMemo(
     () =>
       ({
         label: 'Status',
         items: {
-          [LeaseLifecycle.NOTICE]: 'Renewal',
-          [LeaseLifecycle.INSPECT]: 'Inspect',
-          [LeaseLifecycle.TURNOVER]: 'Make-Ready',
-          [LeaseLifecycle.LEASE]: 'Lease',
+          comingSoon: 'Comming soon...',
         },
-        value: statusFilters,
-        onChange: (selected: string[]) => {
-          setStatusFilters(selected);
-        },
+        value: [],
+        onChange: () => {},
       }) as {
         label: string;
         items: Record<string, string>;
         value: string[];
         onChange: (value: string[]) => void;
       },
-    [statusFilters]
+    []
+  );
+
+  const actionItems = useMemo(
+    () =>
+      actions.map((action) => ({
+        id: action.id,
+        color: getActionColorByCategory(action.category),
+        actionInfo: action.title,
+        overdue: today > (convertPseudoDateToRealDate(action.dueDate) || today),
+        completed: action.status === 'done' || action.status === 'ignored',
+      })),
+    [actions]
   );
 
   return (
-    <Stack direction="column" gap="16px">
-      <FilterSelect
-        key={filterItem.label}
-        label={filterItem.label}
-        items={filterItem.items}
-        selected={filterItem.value}
-        onSelect={filterItem.onChange}
-      />
+    <Stack gap="16px" className="h-full">
+      <Stack direction="row" alignItems="center" gap="16px">
+        <FilterSelect
+          key={filterItem.label}
+          label={filterItem.label}
+          items={filterItem.items}
+          selected={filterItem.value}
+          onSelect={filterItem.onChange}
+        />
+        <Button
+          variant="contained"
+          size="small"
+          className="px-8 py-0"
+          onClick={onClickNewInspection}
+        >
+          Start Inspection
+        </Button>
+      </Stack>
 
       <HighlightCard
-        key={overview.id}
-        title={overview.title}
-        className={overview.className}
+        title={
+          <Stack direction="row" gap="8px" alignItems="center">
+            <Typography
+              variant="body2Medium"
+              className="font-semibold text-stone-200"
+            >
+              Action
+            </Typography>
+            <div className="rounded-sm bg-rose-600 px-3 py-1 text-[10px] text-white">
+              {actions.length}
+            </div>
+          </Stack>
+        }
+        className="h-[calc(100%-36px)]"
       >
-        {overview.content}
+        {actionItems.length > 0 ? (
+          <Stack
+            gap="18px"
+            className="max-h-[calc(100%-32px)] overflow-auto rounded-[10px] bg-white/[0.08] p-16"
+          >
+            {actionItems.map((action) => (
+              <ActionInfoRow
+                key={action.id}
+                {...action}
+                onClick={onClickActionItem}
+              />
+            ))}
+          </Stack>
+        ) : null}
       </HighlightCard>
     </Stack>
   );

@@ -15,9 +15,15 @@ import { StatusBar } from './StatusBar';
 
 type UnitsTablesProps = {
   units: Unit[];
+  hoveredUnitId: string | null;
+  onSelectUnit(unitId: string): void;
 };
 
-export function UnitsTable({ units }: UnitsTablesProps) {
+export function UnitsTable({
+  units,
+  hoveredUnitId,
+  onSelectUnit,
+}: UnitsTablesProps) {
   const navigate = useNavigate();
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHight] = useState(250);
@@ -38,7 +44,7 @@ export function UnitsTable({ units }: UnitsTablesProps) {
   }, []);
 
   const handleClickRow = (id: string) => {
-    navigate(id);
+    navigate(`/projects/${projectId}/${buildingId}/units/${id}`);
   };
 
   const columns: ITableCell[] = [
@@ -106,11 +112,12 @@ export function UnitsTable({ units }: UnitsTablesProps) {
       } as Record<string, ITableCell>;
 
       return {
-        id: `/projects/${projectId}/${buildingId}/units/${unit.id}`,
+        id: unit.id,
+        hovered: hoveredUnitId && unit.id === hoveredUnitId ? true : undefined,
         data,
       } as ITableRow;
     });
-  }, [units, projectId, buildingId]);
+  }, [hoveredUnitId, units]);
 
   return (
     <Card
@@ -127,6 +134,8 @@ export function UnitsTable({ units }: UnitsTablesProps) {
         height={`${height - 32}px`}
         px={8}
         onClickRow={handleClickRow}
+        onMouseLeaveRow={onSelectUnit}
+        onMouseEnterRow={onSelectUnit}
       />
     </Card>
   );

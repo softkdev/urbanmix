@@ -30,7 +30,11 @@ import IconTrending from '@/assets/images/icons/icon-trending.svg?react';
 import IconSort from '@/assets/images/icons/icon-sort.svg?react';
 import IconSortAsc from '@/assets/images/icons/icon-sort-asc.svg?react';
 import IconSortDesc from '@/assets/images/icons/icon-sort-desc.svg?react';
-import IconDropArrow from '@/assets/images/icons/icon-droparrow.svg';
+import IconDropArrow from '@/assets/images/icons/icon-droparrow.svg?react';
+import IconClose from '@/assets/images/icons/icon-close.svg?react';
+import IconGoodCondition from '@/assets/images/icons/icon-contdition-good.svg?react';
+import IconBadCondition from '@/assets/images/icons/icon-contdition-bad.svg?react';
+import IconNoCondition from '@/assets/images/icons/icon-contdition-normal.svg?react';
 import IconChecked from '@/assets/images/icons/icon-checkbox-checked.svg?react';
 import IconCheck from '@/assets/images/icons/icon-checkbox.svg?react';
 
@@ -67,6 +71,10 @@ export const iconTypes = {
   sortAsc: IconSortAsc,
   sortDesc: IconSortDesc,
   dropArrow: IconDropArrow,
+  close: IconClose,
+  good: IconGoodCondition,
+  bad: IconBadCondition,
+  noCond: IconNoCondition,
   checked: IconChecked,
   check: IconCheck,
 };

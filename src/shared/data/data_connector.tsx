@@ -26,10 +26,64 @@ import {
   saveInspectionsImp,
   getMigrationVersionImp,
   saveMigrationVersionImp,
+  saveActionItemImp,
+  deleteActionItemImp,
+  getActionItemImp,
+  getActionsByProjectIdImp,
+  getActionsByUnitIdImp,
+  getActionItemPayloadImp,
+  saveActionItemPayloadImp,
 } from '@/shared/data/firebase/firebase';
 
-import { Project, Unit, Inspection, Team } from '@/shared/interfaces/Project';
+import {
+  Project,
+  Unit,
+  Inspection,
+  Team,
+  ActionItem,
+  ActionItemPayload,
+} from '@/shared/interfaces/Project';
 import { MigrationVersion } from '@/shared/interfaces/Migration';
+
+export const getActionItemPayload = async (
+  id: string
+): Promise<ActionItemPayload | null> => {
+  return getActionItemPayloadImp(id);
+};
+
+export const saveActionItemPayload = async (
+  actionItemPayloadToSave: ActionItemPayload
+): Promise<string | null> => {
+  return saveActionItemPayloadImp(actionItemPayloadToSave);
+};
+
+export const getActionItem = async (id: string): Promise<ActionItem | null> => {
+  return getActionItemImp(id);
+};
+
+export const saveActionItem = async (
+  actionItemToSave: ActionItem
+): Promise<string | null> => {
+  return saveActionItemImp(actionItemToSave);
+};
+
+export const deleteActionItem = async (id: string): Promise<boolean> => {
+  return deleteActionItemImp(id);
+};
+
+export const getActionsByUnitId = async (
+  projectId: string,
+  buildingId: number,
+  unitId: string
+): Promise<ActionItem[]> => {
+  return getActionsByUnitIdImp(projectId, buildingId, unitId);
+};
+
+export const getActionsByProjectId = async (
+  projectId: string
+): Promise<ActionItem[]> => {
+  return getActionsByProjectIdImp(projectId);
+};
 
 export const getUserDataById = async (
   userId: string

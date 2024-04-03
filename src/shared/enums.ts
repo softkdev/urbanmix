@@ -42,6 +42,7 @@ export enum InspectionStatus {
   PendingReview = 'Pending Review',
   RequireReinspection = 'Require Reinspection',
   Approved = 'Approved',
+  Denied = 'Denied',
 }
 
 export enum AnalyzingFilter {

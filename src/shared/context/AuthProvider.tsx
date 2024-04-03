@@ -20,7 +20,7 @@ import {
 } from 'firebase/auth';
 // import LogRocket from 'logrocket';
 import LogRocket from 'logrocket';
-import { getUserDataById, saveUser } from '../data/data_connector';
+import { getAllTeams, getUserDataById, saveUser } from '../data/data_connector';
 
 export interface AuthProviderProps {
   children: ReactNode | null;
@@ -39,6 +39,7 @@ export interface AuthContextModel {
   ) => Promise<UserCredential>;
   resetPassword: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
+  allowedProjectIds: string[];
 }
 
 export const AuthContext = createContext<AuthContextModel>(
@@ -54,6 +55,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const auth = getAuth();
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [userData, setUserData] = useState<UserData | null>(null);
+  const [allowedProjectIds, setAllowedProjectIds] = useState<string[]>([]);
 
   const signIn = useCallback(
     async (email: string, password: string): Promise<UserCredential> => {
@@ -65,7 +67,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         password
       );
       const fetchedUserData = await getUserDataById(userCredential.user.uid);
-      setUserData(userData);
+      setUserData(fetchedUserData);
       LogRocket.identify(userCredential.user.uid, {
         name: fetchedUserData?.fullName || '',
         email: fetchedUserData?.email || '',
@@ -75,7 +77,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setIsLoading(false);
       return userCredential;
     },
-    [auth, userData]
+    [auth]
   );
 
   const signUp = useCallback(
@@ -143,6 +145,36 @@ export function AuthProvider({ children }: AuthProviderProps) {
     });
   }, [auth, userData]);
 
+  useEffect(() => {
+    (async () => {
+      if (!user || !user.email) {
+        return;
+      }
+
+      const teams = await getAllTeams();
+
+      if (!teams) {
+        return;
+      }
+
+      const tempProjectIds: Record<string, boolean> = {};
+
+      const involvedTeams = teams.filter((team) =>
+        team.users.map((item) => item.email).includes(user.email!)
+      );
+
+      involvedTeams.forEach((team) => {
+        const projectIds = [...team.projectIds];
+
+        projectIds.forEach((id) => {
+          tempProjectIds[id] = true;
+        });
+      });
+
+      setAllowedProjectIds(Object.keys(tempProjectIds));
+    })();
+  }, [user]);
+
   const values = useMemo(
     () => ({
       isLoading,
@@ -153,8 +185,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
       signUp,
       resetPassword,
       signOut,
+      allowedProjectIds,
     }),
-    [isLoading, auth, user, userData, signIn, signUp, resetPassword, signOut]
+    [
+      isLoading,
+      auth,
+      user,
+      userData,
+      signIn,
+      signUp,
+      resetPassword,
+      signOut,
+      allowedProjectIds,
+    ]
   );
 
   return <AuthContext.Provider value={values}>{children}</AuthContext.Provider>;

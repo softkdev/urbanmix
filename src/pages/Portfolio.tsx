@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
 
@@ -10,21 +10,16 @@ import { PortfolioHighlight } from '@/components/Highlights';
 import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 
 import { LeaseLifecycle } from '@/shared/enums';
-import { Project } from '@/shared/interfaces/Project';
-import { getProjects } from '@/shared/data/data_connector';
-import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
-import { useAlert } from '@/contexts/Alert/AlertContext';
+
 import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
+import { useProjects } from '@/shared/hooks/useProjects';
 
 const Portfolio = () => {
-  const { setLeaseLifecycle } = useUIContext();
-  const { createLoading } = useLoading();
-  const { showAlert } = useAlert();
   const navigate = useNavigate();
+  const projects = useProjects();
 
   const [viewMode, setViewMode] = useState<'card-list' | 'table'>('card-list');
-  const [projects, setProjects] = useState<Project[]>([]);
   const [filters, setFilters] = useState<{
     projectFilter: string[];
     houseFilter: string[];
@@ -38,34 +33,6 @@ const Portfolio = () => {
     occupancyFilter: [],
     statusFilter: [],
   });
-
-  useEffect(() => {
-    const loader = createLoading();
-
-    loader.startLoading({ title: 'Loading Projects...' });
-
-    getProjects().then((value) => {
-      if (value && value.length > 0) {
-        setProjects(value);
-      } else {
-        showAlert('Building not exists!', 'error');
-      }
-
-      loader.stopLoading();
-    });
-  }, [showAlert, createLoading]);
-
-  useEffect(() => {
-    setLeaseLifecycle({
-      mode: 'none',
-    });
-
-    return () => {
-      setLeaseLifecycle({
-        mode: 'standard',
-      });
-    };
-  }, [setLeaseLifecycle]);
 
   const handleClickRow = (id: string) => {
     navigate(id);
@@ -284,7 +251,7 @@ const Portfolio = () => {
         gap="24px"
       >
         <Typography variant="caption" className="text-stone-200">
-          {projects.length} results
+          {filteredProjects.length} results
         </Typography>
 
         <Stack direction="row" alignItems="center" gap="8px">

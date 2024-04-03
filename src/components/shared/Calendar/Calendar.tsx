@@ -7,9 +7,10 @@ import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
 export type CalendarProps = {
   value: Date | null;
   onChange(value: Date | null): void;
+  disabled?: boolean;
 };
 
-export function Calendar({ value, onChange }: CalendarProps) {
+export function Calendar({ value, onChange, disabled }: CalendarProps) {
   const handleChange = (newValue: Dayjs | null) => {
     onChange(newValue ? newValue.toDate() : null);
   };
@@ -19,6 +20,7 @@ export function Calendar({ value, onChange }: CalendarProps) {
       <DateCalendar
         value={value ? dayjs(value) : null}
         onChange={handleChange}
+        disabled={disabled}
         slotProps={{
           day: {
             className: 'text-white',
@@ -43,11 +45,29 @@ export function Calendar({ value, onChange }: CalendarProps) {
           '& .MuiDayCalendar-weekDayLabel': {
             color: '#3E3B4F',
           },
-          '& .MuiPickersSlideTransition-root': {
-            minHeight: '200px',
+          '& .MuiPickersCalendarHeader-label': {
+            width: '100%',
+            fontSize: '14px',
+            fontWeight: '100 !important',
+          },
+          '& .MuiPickersCalendarHeader-labelContainer .MuiPickersFadeTransitionGroup-root':
+            {
+              width: '115px',
+            },
+          '& .MuiPickersCalendarHeader-root': {
+            marginTop: 0,
+            padding: 0,
+            display: 'flex',
+            justifyContent: 'space-between',
+          },
+          '& .MuiPickersFadeTransitionGroup-root': {
+            width: '270px',
+          },
+          '& .MuiDayCalendar-slideTransition': {
+            minHeight: '230px',
           },
         }}
-        className="h-[300px] bg-black text-white"
+        className="h-fit w-[270px] bg-gray-950 text-white"
       />
     </LocalizationProvider>
   );
