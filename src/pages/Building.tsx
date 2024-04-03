@@ -20,7 +20,7 @@ import { Breadcrumbs } from '@/components/shared/Breadcrumbs/Breadcrumbs';
 import { useAuth } from '@/shared/context/AuthProvider';
 import { Project, Unit } from '@/shared/interfaces/Project';
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
-import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
+import { useLoading } from '@/shared/context/UIContextProvider';
 import {
   getProjectById,
   getUnitsByProjectId,
@@ -38,7 +38,7 @@ export default function Building() {
     projectId: string;
     buildingId: string;
   }>();
-  const { setLeaseLifecycle } = useUIContext();
+
   const { setLastSelectedProjectPage } = useContext(AppContextProvider);
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
@@ -189,10 +189,6 @@ export default function Building() {
   const handleClosePopover = () => {
     setAnchor(null);
   };
-
-  useEffect(() => {
-    setLeaseLifecycle({ mode: 'none' });
-  }, [setLeaseLifecycle]);
 
   const selectedUnitIds = useMemo(() => {
     const tempIds: string[] = [];

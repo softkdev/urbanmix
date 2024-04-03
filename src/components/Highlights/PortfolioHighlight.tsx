@@ -124,7 +124,7 @@ export function PortfolioHighlight({ unitSummaries }: PortfolioHighlightProps) {
             }))}
           />
         ),
-        className: 'flex-1',
+        className: 'w-[40%]',
       },
       {
         id: 1,
@@ -150,7 +150,7 @@ export function PortfolioHighlight({ unitSummaries }: PortfolioHighlightProps) {
             }))}
           />
         ),
-        className: 'w-fit',
+        className: 'w-[30%]',
       },
       {
         id: 2,
@@ -176,7 +176,7 @@ export function PortfolioHighlight({ unitSummaries }: PortfolioHighlightProps) {
           </Button>
         ),
         content: <ActionOverview actions={mockActions} />,
-        className: 'w-fit',
+        className: 'w-[30%]',
       },
     ];
   }, [unitSummaries]);
