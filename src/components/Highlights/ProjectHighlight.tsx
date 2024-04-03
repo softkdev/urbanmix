@@ -13,7 +13,7 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import { LeaseLifecycle } from '@/shared/enums';
-import { UnitSummary } from '@/shared/interfaces/Project';
+import { Unit } from '@/shared/interfaces/Project';
 
 import ProjectOverview from './ProjectOverview/ProjectOverview';
 import OccupancyOverview from './OccupancyOverview/OccupancyOverview';
@@ -21,20 +21,49 @@ import ActionOverview, { mockActions } from './ActionOverview/ActionOverview';
 import { HighlightCard } from './HighlightCard';
 
 export type ProjectHighlightProps = {
-  unitSummary: UnitSummary;
+  units: Unit[];
 };
 
-export function ProjectHighlight({ unitSummary }: ProjectHighlightProps) {
+export function ProjectHighlight({ units }: ProjectHighlightProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const overviews = useMemo(() => {
-    const totalUnits =
-      unitSummary.affordableRent.units + unitSummary.marketRent.units;
+    const totalUnits = units.length;
+    const marketRentUnits = units.filter((unit) => !unit.affordable).length;
+    const affordableUnits = units.filter((unit) => unit.affordable).length;
 
-    const occupiedUnits = Object.values(
-      unitSummary.unitCnt[LeaseLifecycle.DONE]
-    ).reduce((acc, item) => acc + item, 0);
+    const occupiedUnits = units.filter(
+      (unit) => unit.currentState === LeaseLifecycle.DONE
+    ).length;
+
     const occupancyPercentage = (occupiedUnits / totalUnits) * 100;
+
+    const unitTypes: Record<string, string> = {};
+
+    units.forEach((unit) => {
+      unitTypes[`${unit.numBedrooms}br`] = `${unit.numBedrooms} BR`;
+    });
+
+    unitTypes[`0br`] = 'Studio';
+
+    const data = Object.keys(unitTypes).map((unitType) => {
+      const filteredUnits = units.filter(
+        (unit) => unitType === `${unit.numBedrooms}br`
+      );
+      const filteredMarketUnits = filteredUnits.filter(
+        (unit) => !unit.affordable
+      );
+      const filteredAffordableUnits = filteredUnits.filter(
+        (unit) => unit.affordable
+      );
+
+      return {
+        type: unitTypes[unitType],
+        units: filteredUnits.length,
+        market: filteredMarketUnits.length,
+        affordable: filteredAffordableUnits.length,
+      };
+    });
 
     return [
       {
@@ -50,15 +79,9 @@ export function ProjectHighlight({ unitSummary }: ProjectHighlightProps) {
         ),
         content: (
           <ProjectOverview
-            marketUnits={unitSummary.marketRent.units}
-            affordableUnits={unitSummary.affordableRent.units}
-            data={Object.keys(unitSummary.summariesByType).map((unitType) => ({
-              type: unitType,
-              units: unitSummary.summariesByType[unitType].units,
-              market: unitSummary.summariesByType[unitType].avgMarketPrice,
-              affordable:
-                unitSummary.summariesByType[unitType].avgAffordablePrice,
-            }))}
+            marketUnits={marketRentUnits}
+            affordableUnits={affordableUnits}
+            data={data}
           />
         ),
         className: 'w-[40%]',
@@ -80,10 +103,7 @@ export function ProjectHighlight({ unitSummary }: ProjectHighlightProps) {
             compare={8}
             stats={Object.values(LeaseLifecycle).map((v) => ({
               status: v,
-              units: Object.values(unitSummary.unitCnt[v]).reduce(
-                (acc, item) => acc + item,
-                0
-              ),
+              units: units.filter((unit) => unit.currentState === v).length,
             }))}
           />
         ),
@@ -116,7 +136,7 @@ export function ProjectHighlight({ unitSummary }: ProjectHighlightProps) {
         className: 'w-[30%]',
       },
     ];
-  }, [unitSummary]);
+  }, [units]);
 
   return (
     <Accordion
