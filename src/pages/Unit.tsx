@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import { Stack, Modal, Box, Typography } from '@mui/material';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
-import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
+import { useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import {
@@ -58,7 +58,7 @@ export default function UnitPage() {
   }>();
 
   const { setLastSelectedUnitPage } = useContext(AppContextProvider);
-  const { setLeaseLifecycle } = useUIContext();
+
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
 
@@ -772,10 +772,6 @@ export default function UnitPage() {
       }
     })();
   }, [actions, buildingId, handleOverdueEvent, projectId, unit, unitId]);
-
-  useEffect(() => {
-    setLeaseLifecycle({ mode: 'none' });
-  }, [setLeaseLifecycle]);
 
   const handleClickActionItem = (actionId: string) => {
     setSelectedActionId(actionId);

@@ -61,7 +61,7 @@ export function ProjectHighlight({ unitSummary }: ProjectHighlightProps) {
             }))}
           />
         ),
-        className: 'flex-1',
+        className: 'w-[40%]',
       },
       {
         id: 1,
@@ -87,7 +87,7 @@ export function ProjectHighlight({ unitSummary }: ProjectHighlightProps) {
             }))}
           />
         ),
-        className: 'w-fit',
+        className: 'w-[30%]',
       },
       {
         id: 2,
@@ -113,7 +113,7 @@ export function ProjectHighlight({ unitSummary }: ProjectHighlightProps) {
           </Button>
         ),
         content: <ActionOverview actions={mockActions} />,
-        className: 'w-fit',
+        className: 'w-[30%]',
       },
     ];
   }, [unitSummary]);

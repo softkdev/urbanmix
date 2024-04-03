@@ -1,7 +1,7 @@
 import { useEffect, useCallback, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
-import { useUIContext, useLoading } from '@/shared/context/UIContextProvider';
+import { useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { isFile, isString } from '@/helpers/common';
@@ -25,7 +25,6 @@ const BuildingModelUpload = () => {
     projectId: string;
     buildingId: string;
   }>();
-  const { setLeaseLifecycle } = useUIContext();
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
 
@@ -55,18 +54,6 @@ const BuildingModelUpload = () => {
       );
     }
   }, [projectId, buildingId, showAlert, createLoading]);
-
-  useEffect(() => {
-    setLeaseLifecycle({
-      mode: 'none',
-    });
-
-    return () => {
-      setLeaseLifecycle({
-        mode: 'standard',
-      });
-    };
-  }, [setLeaseLifecycle]);
 
   const handleChangeParameters = useCallback(
     async (parameters: Parameters) => {

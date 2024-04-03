@@ -6,15 +6,15 @@ import AddIcon from '@mui/icons-material/Add';
 import {
   getAllTeams,
   getAllUsers,
-  getProjects,
   saveTeam,
 } from '@/shared/data/data_connector';
 import { Project, Team, TeamUser } from '@/shared/interfaces/Project';
 
+import { UserRole } from '@/types/enums';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 import { useLoading } from '@/shared/context/UIContextProvider';
 import { useAuth } from '@/shared/context/AuthProvider';
-import { UserRole } from '@/types/enums';
+import { useProjects } from '@/shared/hooks/useProjects';
 
 import { TeamSelector } from './TeamSelector';
 import { NewTeamForm } from './NewTeamForm';
@@ -36,7 +36,7 @@ export function TeamsModal({ open, onClose }: TeamModalProps) {
 
   const [teams, setTeams] = useState<Team[]>([]);
   const [users, setUsers] = useState<UserData[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
+  const projects = useProjects(true);
 
   const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
   const [filteredTeams, setFilteredTeams] = useState<Team[]>([]);
@@ -80,22 +80,6 @@ export function TeamsModal({ open, onClose }: TeamModalProps) {
       }
 
       setTeams(value);
-    });
-  }, [createLoading, showAlert]);
-
-  useEffect(() => {
-    const loader = createLoading();
-    loader.startLoading({ title: 'Loading Projects...' });
-
-    getProjects().then((value) => {
-      loader.stopLoading();
-
-      if (value === null) {
-        showAlert('Failed at loading projects', 'error');
-        return;
-      }
-
-      setProjects(value);
     });
   }, [createLoading, showAlert]);
 
