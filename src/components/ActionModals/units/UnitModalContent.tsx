@@ -10,13 +10,9 @@ import {
   ActionItemPayload,
   Inspection,
   ReviewInspectionActionPayload,
-  AssignTeamPayload,
-  ScheduleMakeReadyActionPayload,
-  ReportMakeReadyPlanActionPayload,
   InspectionActionPayload,
 } from '@/shared/interfaces/Project';
 import { actionTitles } from '@/shared/constants';
-import { createUnitAction } from '@/helpers/actions';
 import { InspectionStatus } from '@/shared/enums';
 
 import { UnitInspectionModalContent } from './UnitInspectionModalContent';
@@ -33,6 +29,7 @@ export type UnitModalContentProps = {
   onSaveInspection: (inspection: Inspection) => void;
   onReinspectionAction(): void;
   onNewInspectionAction(): void;
+  onNewMakeReadyAction(): void;
 };
 
 export function UnitModalContent({
@@ -44,6 +41,7 @@ export function UnitModalContent({
   onReinspectionAction,
   onNewInspectionAction,
   onChangeModalOpen,
+  onNewMakeReadyAction,
 }: UnitModalContentProps) {
   const [approveModalOpen, setApproveModalOpen] = useState<boolean>(false);
 
@@ -106,79 +104,6 @@ export function UnitModalContent({
     setApproveModalOpen(false);
   };
 
-  const handleMakeReadyRequiredEvent = async (inspectionId: string) => {
-    if (!actionItem) {
-      return;
-    }
-
-    const inspection = await getInspectionById(
-      actionItem.projectId,
-      actionItem.unitId,
-      inspectionId
-    );
-
-    if (!inspection) {
-      return;
-    }
-
-    onSaveInspection({
-      ...inspection,
-      status: InspectionStatus.Approved,
-      updateDate: new Date(),
-    });
-
-    const createUnitActionByTitle = (title: string) => {
-      return createUnitAction({
-        projectId: actionItem.projectId,
-        buildingId: actionItem.buildingId,
-        unitId: actionItem.unitId,
-        title,
-        description: '',
-        category: 'makeReady',
-      });
-    };
-
-    const assignTeamAction = createUnitActionByTitle(actionTitles.assignTeam);
-    const scheduleMakeReadyAction = createUnitActionByTitle(
-      actionTitles.scheduleMakeReady
-    );
-    const generateMakeReadyPlanAction = createUnitActionByTitle(
-      actionTitles.generateMakeReadyPlan
-    );
-
-    const actionIds = [
-      assignTeamAction.id,
-      scheduleMakeReadyAction.id,
-      generateMakeReadyPlanAction.id,
-    ];
-
-    const assignTeamPayload: AssignTeamPayload = {
-      relatedActionIds: actionIds,
-      teamId: null,
-      inspectionId,
-    };
-
-    const scheduleMakeReadyActionPayload: ScheduleMakeReadyActionPayload = {
-      relatedActionIds: actionIds,
-      scheduledDate: null,
-      inspectionId,
-    };
-
-    const generateMakeReadyPlanPayload: ReportMakeReadyPlanActionPayload = {
-      relatedActionIds: actionIds,
-      data: inspection.conditionReport,
-      inspectionId,
-    };
-
-    (
-      [
-        [assignTeamAction, assignTeamPayload],
-        [scheduleMakeReadyAction, scheduleMakeReadyActionPayload],
-        [generateMakeReadyPlanAction, generateMakeReadyPlanPayload],
-      ] as [ActionItem, unknown][]
-    ).forEach((data) => onSaveAction(data[0], data[1]));
-  };
-
   const handleNewInspectionEvent = () => {
     onNewInspectionAction();
     onChangeModalOpen(false);
@@ -208,10 +133,24 @@ export function UnitModalContent({
         onIgnoreActions={handleInspectionApproveIgnore}
         onStartMakeReady={async () => {
           await handleApprove();
-          handleMakeReadyRequiredEvent(
+          onNewMakeReadyAction();
+
+          const inspection = await getInspectionById(
+            actionItem.projectId,
+            actionItem.unitId,
             (actionItemPayload.payload as ReviewInspectionActionPayload)
               .inspectionId
           );
+
+          if (!inspection) {
+            return;
+          }
+
+          onSaveInspection({
+            ...inspection,
+            status: InspectionStatus.Approved,
+            updateDate: new Date(),
+          });
           onChangeModalOpen(false);
           setApproveModalOpen(false);
         }}

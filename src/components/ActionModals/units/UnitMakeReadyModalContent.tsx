@@ -14,7 +14,6 @@ import {
   ReportMakeReadyPlanActionPayload,
   SendMakeReadyRequestActionPayload,
   CheckInOnMakeReadyProgressActionPayload,
-  MakeReadyActionPayload,
 } from '@/shared/interfaces/Project';
 import { actionTitles } from '@/shared/constants';
 import { createUnitAction } from '@/helpers/actions';
@@ -109,8 +108,6 @@ export function UnitMakeReadyModalContent({
 
     const checkPayload: SendMakeReadyRequestActionPayload = {
       teamId: (assignTeamPayload.payload as AssignTeamPayload).teamId!,
-      inspectionId: (assignTeamPayload?.payload as AssignTeamPayload)
-        .inspectionId,
       scheduledDate: (
         schedulePayload?.payload as ScheduleMakeReadyActionPayload
       ).scheduledDate!,
@@ -142,12 +139,12 @@ export function UnitMakeReadyModalContent({
   }) => {
     if (team && !scheduledDate) {
       await onApproveAction({
-        ...(actionItemPayload.payload as MakeReadyActionPayload),
+        ...(actionItemPayload.payload as AssignTeamPayload),
         teamId: team,
       });
     } else if (!team && scheduledDate) {
       await onApproveAction({
-        ...(actionItemPayload.payload as MakeReadyActionPayload),
+        ...(actionItemPayload.payload as ScheduleMakeReadyActionPayload),
         scheduledDate,
       });
     } else if (!team && !scheduledDate) {
@@ -234,7 +231,7 @@ export function UnitMakeReadyModalContent({
         }
         inspectorId={
           (actionItemPayload.payload as SendMakeReadyRequestActionPayload)
-            .inspectionId
+            .teamId
         }
         status={actionItem.status}
         onSubmit={handleApprove}
@@ -257,8 +254,8 @@ export function UnitMakeReadyModalContent({
           )!
         }
         inspectorId={
-          (actionItemPayload.payload as SendMakeReadyRequestActionPayload)
-            .inspectionId
+          (actionItemPayload.payload as CheckInOnMakeReadyProgressActionPayload)
+            .teamId
         }
         status={actionItem.status}
         onDone={handleApprove}
