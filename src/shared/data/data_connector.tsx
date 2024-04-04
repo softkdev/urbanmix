@@ -33,6 +33,10 @@ import {
   getActionsByUnitIdImp,
   getActionItemPayloadImp,
   saveActionItemPayloadImp,
+  findConsiderNewInspectionActionImp,
+  findScheduledInspectionsImp,
+  findCheckInOnInspectionProgressActionsImp,
+  findActionItemsByUnitIdAndTitleImp,
 } from '@/shared/data/firebase/firebase';
 
 import {
@@ -59,6 +63,46 @@ export const saveActionItemPayload = async (
 
 export const getActionItem = async (id: string): Promise<ActionItem | null> => {
   return getActionItemImp(id);
+};
+
+export const findConsiderNewInspectionAction = async (
+  projectId: string,
+  buildingId: number,
+  unitId: string,
+  updateDate: Date
+): Promise<ActionItem[]> => {
+  return findConsiderNewInspectionActionImp(
+    projectId,
+    buildingId,
+    unitId,
+    updateDate
+  );
+};
+
+export const findActionItemsByUnitIdAndTitle = async (
+  projectId: string,
+  buildingId: number,
+  unitId: string,
+  title: string
+): Promise<ActionItem[]> => {
+  return findActionItemsByUnitIdAndTitleImp(
+    projectId,
+    buildingId,
+    unitId,
+    title
+  );
+};
+
+export const findCheckInOnInspectionProgressActions = async (
+  projectId: string,
+  buildingId: number,
+  unitId: string
+): Promise<ActionItem[]> => {
+  return findCheckInOnInspectionProgressActionsImp(
+    projectId,
+    buildingId,
+    unitId
+  );
 };
 
 export const saveActionItem = async (
@@ -121,6 +165,19 @@ export const getInspectionById = async (
   inspectionId: string
 ): Promise<Inspection | null> => {
   return getInspectionByIdImp(projectId, unitId, inspectionId);
+};
+
+export const findScheduledInspection = async (
+  projectId: string,
+  unitId: string
+): Promise<Inspection | null> => {
+  const inspections = await findScheduledInspectionsImp(projectId, unitId);
+
+  if (inspections.length > 0) {
+    return inspections[0];
+  }
+
+  return null;
 };
 
 export const saveInspection = async (
