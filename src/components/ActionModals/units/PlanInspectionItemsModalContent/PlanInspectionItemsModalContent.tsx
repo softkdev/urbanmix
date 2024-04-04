@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import { Stack, Typography } from '@mui/material';
 
 import {
-  ActionItem,
+  ActionItemCategory,
   ConditionReportItem,
-  ReportPlanActionPayload,
+  ActionItemStatus,
 } from '@/shared/interfaces/Project';
 
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
@@ -14,35 +14,29 @@ import { InspectionAccordion } from '../InspectionAccordion';
 
 export type PlanInspectionItemsModalContentProps = {
   unitName: string;
-  action: ActionItem;
-  payload: ReportPlanActionPayload;
-  onCancelAction: (ids: string[]) => void;
-  onApproveAction: (val: ReportPlanActionPayload) => void;
+  category: ActionItemCategory;
+  isReinspection?: boolean;
+  data: ConditionReportItem[];
+  status: ActionItemStatus;
+  onApprove: () => void;
+  onSkip: () => void;
   onChangeModalOpen: (val: boolean) => void;
 };
 
 export function PlanInspectionItemsModalContent({
   unitName,
-  action,
-  payload,
-  onCancelAction,
-  onApproveAction,
+  category,
+  isReinspection,
+  data,
+  status,
+  onApprove,
+  onSkip,
   onChangeModalOpen,
 }: PlanInspectionItemsModalContentProps) {
-  const handleCancelAction = () => {
-    onCancelAction(payload.relatedActionIds);
-  };
-
-  const handleApprove = () => {
-    onApproveAction({
-      ...payload,
-    });
-  };
-
   const conditionReportsByRoomType = useMemo(() => {
     const conditionMap: Record<string, ConditionReportItem[]> = {};
 
-    payload.data.forEach((report) => {
+    data.forEach((report) => {
       const arr = conditionMap[report.roomType];
 
       if (arr) {
@@ -58,32 +52,28 @@ export function PlanInspectionItemsModalContent({
         roomType: key,
         conditionReport: conditionMap[key],
       }));
-  }, [payload]);
+  }, [data]);
 
-  const headerTitle = payload.isReinspection
-    ? `Plan ${
-        action.category === 'inspect' ? 'Reinspection' : 'Make Ready'
-      } Items`
-    : `Plan ${
-        action.category === 'inspect' ? 'Inspection' : 'Make Ready'
-      } Items`;
+  const headerTitle = isReinspection
+    ? `Plan ${category === 'inspect' ? 'Reinspection' : 'Make Ready'} Items`
+    : `Plan ${category === 'inspect' ? 'Inspection' : 'Make Ready'} Items`;
 
   return (
     <ModalContent
-      actionCategory={action.category}
+      actionCategory={category}
       onChangeModalOpen={onChangeModalOpen}
       headerTitle={headerTitle}
       actionComponent={
         <ConfirmButtons
           confirm={{
             label: 'Approve',
-            disabled: action.status !== 'active',
-            onClick: handleApprove,
+            disabled: status !== 'active',
+            onClick: onApprove,
           }}
           cancel={{
             label: 'Skip Task',
-            disabled: action.status !== 'active',
-            onClick: handleCancelAction,
+            disabled: status !== 'active',
+            onClick: onSkip,
           }}
           justifyContent="flex-end"
           gap="24px"

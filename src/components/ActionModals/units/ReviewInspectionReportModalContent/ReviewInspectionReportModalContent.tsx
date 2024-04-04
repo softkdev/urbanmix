@@ -1,109 +1,47 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Stack, Typography, Button } from '@mui/material';
 import dayjs from 'dayjs';
 
 import {
-  ActionItem,
-  Inspection,
+  ActionItemCategory,
   ConditionReportItem,
-  ReviewActionPayload,
+  ActionItemStatus,
 } from '@/shared/interfaces/Project';
-import { InspectionStatus } from '@/shared/enums';
-import { getInspectionById } from '@/shared/data/data_connector';
-import { convertPseudoDateToRealDate } from '@/helpers/common';
-
-import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
 
 import { ModalContent } from '../../containers/ModalContent';
 import { InspectionAccordion } from '../InspectionAccordion';
 
 export type ReviewInspectionReportModalContentProps = {
   unitName: string;
-  action: ActionItem;
-  payload: ReviewActionPayload;
-  onCancelAction: (ids: string[]) => void;
-  onApproveAction: (val: ReviewActionPayload) => void;
-  onReinspectAction: () => void;
+  category: ActionItemCategory;
+  isReinspection?: boolean;
+  conditionReports: ConditionReportItem[];
+  inspectorId: string;
+  submittedDate: Date;
+  status: ActionItemStatus;
+  onApprove: () => void;
+  onAskToReinspect?: () => void;
+  onSkip: () => void;
   onChangeModalOpen: (val: boolean) => void;
-  onSaveInspection: (inspection: Inspection) => void;
 };
 
 export function ReviewInspectionReportModalContent({
   unitName,
-  action,
-  payload,
-  onCancelAction,
-  onApproveAction,
-  onReinspectAction,
-  onSaveInspection,
+  category,
+  isReinspection,
+  conditionReports,
+  inspectorId,
+  submittedDate,
+  status,
+  onApprove,
+  onAskToReinspect,
+  onSkip,
   onChangeModalOpen,
 }: ReviewInspectionReportModalContentProps) {
-  const [inspection, setInspection] = useState<Inspection | null>(null);
-
-  useEffect(() => {
-    getInspectionById(
-      action.projectId,
-      action.unitId,
-      payload.inspectionId
-    ).then((value) => {
-      if (value) {
-        setInspection(value);
-      }
-    });
-  }, [action.projectId, action.unitId, payload.inspectionId]);
-
-  const handleCancelAction = () => {
-    if (!inspection) {
-      return;
-    }
-
-    onSaveInspection({
-      ...inspection,
-      status: InspectionStatus.Denied,
-      updateDate: new Date(),
-    });
-
-    onCancelAction([action.id]);
-  };
-
-  const handleApprove = () => {
-    if (!inspection) {
-      return;
-    }
-
-    onSaveInspection({
-      ...inspection,
-      status: InspectionStatus.Approved,
-      updateDate: new Date(),
-    });
-
-    onApproveAction({
-      ...payload,
-    });
-  };
-
-  const handleReinspect = () => {
-    if (!inspection) {
-      return;
-    }
-
-    onSaveInspection({
-      ...inspection,
-      status: InspectionStatus.Denied,
-      updateDate: new Date(),
-    });
-
-    onReinspectAction();
-  };
-
   const conditionReportsByRoomType = useMemo(() => {
     const conditionMap: Record<string, ConditionReportItem[]> = {};
 
-    if (!inspection) {
-      return [];
-    }
-
-    inspection.conditionReport.forEach((report) => {
+    conditionReports.forEach((report) => {
       const arr = conditionMap[report.roomType];
 
       if (arr) {
@@ -119,22 +57,15 @@ export function ReviewInspectionReportModalContent({
         roomType: key,
         conditionReport: conditionMap[key],
       }));
-  }, [inspection]);
+  }, [conditionReports]);
 
-  const summittedDate = convertPseudoDateToRealDate(action.createDate);
-  const inspectorId = inspection?.inspectorId;
-
-  if (!summittedDate || !inspectorId) {
-    return null;
-  }
-
-  const headerTitle = payload.isReinspection
-    ? `${action.category === 'inspect' ? 'Reinspection' : 'Make Ready'} Review`
-    : `${action.category === 'inspect' ? 'Inspection' : 'Make Ready'} Review`;
+  const headerTitle = isReinspection
+    ? `${category === 'inspect' ? 'Reinspection' : 'Make Ready'} Review`
+    : `${category === 'inspect' ? 'Inspection' : 'Make Ready'} Review`;
 
   return (
     <ModalContent
-      actionCategory={action.category}
+      actionCategory={category}
       onChangeModalOpen={onChangeModalOpen}
       headerTitle={headerTitle}
       actionComponent={
@@ -144,24 +75,33 @@ export function ReviewInspectionReportModalContent({
           alignItems="center"
           className="h-[28px]"
         >
-          <ConfirmButtons
-            confirm={{
-              label: 'Approve',
-              onClick: handleApprove,
-            }}
-            cancel={{
-              label: action.category === 'inspect' ? 'Reinspect' : 'Reject',
-              onClick: handleReinspect,
-            }}
-            justifyContent="flex-end"
-            gap="24px"
-          />
+          <Button
+            variant="contained"
+            onClick={onApprove}
+            color="primary"
+            disabled={status !== 'active'}
+            className="h-full min-w-[92px] px-16"
+          >
+            Approve
+          </Button>
+
+          {onAskToReinspect && (
+            <Button
+              variant="outlined"
+              onClick={onAskToReinspect}
+              color="primary"
+              disabled={status !== 'active'}
+              className="h-full min-w-[92px]"
+            >
+              Ask to Reinspect
+            </Button>
+          )}
 
           <Button
             variant="text"
-            onClick={handleCancelAction}
+            onClick={onSkip}
             color="primary"
-            disabled={action.status !== 'active'}
+            disabled={status !== 'active'}
             className="h-full min-w-0 !px-0 underline"
           >
             Skip Task
@@ -191,7 +131,7 @@ export function ReviewInspectionReportModalContent({
                 variant="caption"
                 className="font-thin text-stone-200 text-opacity-80"
               >
-                {dayjs(summittedDate).format('dddd, MMM DD, YYYY at h:mm A')}
+                {dayjs(submittedDate).format('dddd, MMM DD, YYYY at h:mm A')}
               </Typography>
             </Stack>
 
