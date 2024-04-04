@@ -1,125 +1,44 @@
-import { useEffect, useState } from 'react';
 import { Stack, Typography } from '@mui/material';
 import dayjs from 'dayjs';
-import { v4 as uuidv4 } from 'uuid';
 
 import {
-  ActionItem,
-  AssignInspectorPayload,
-  ReportPlanActionPayload,
-  ScheduleActionPayload,
-  SendRequestActionPayload,
+  ActionItemCategory,
+  ActionItemStatus,
 } from '@/shared/interfaces/Project';
-import {
-  getActionItemPayload,
-  saveInspection,
-} from '@/shared/data/data_connector';
-import { convertPseudoDateToRealDate } from '@/helpers/common';
-import { InspectionStatus } from '@/shared/enums';
 
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
 import { ModalContent } from '../../containers/ModalContent';
 
 export type SendInspectionRequestModalContentProps = {
   unitName: string;
-  action: ActionItem;
-  payload: SendRequestActionPayload;
-  onCancelAction: (ids: string[]) => void;
-  onApproveAction: (val: SendRequestActionPayload) => void;
+  category: ActionItemCategory;
+  isReinspection?: boolean;
+  inspectorId: string;
+  scheduledDate: Date;
+  status: ActionItemStatus;
+  onSubmit: () => void;
+  onSkip: () => void;
   onChangeModalOpen: (val: boolean) => void;
 };
 
 export function SendInspectionRequestModalContent({
   unitName,
-  action,
-  payload,
-  onCancelAction,
-  onApproveAction,
+  category,
+  isReinspection,
+  inspectorId,
+  scheduledDate,
+  status,
+  onSkip,
+  onSubmit,
   onChangeModalOpen,
 }: SendInspectionRequestModalContentProps) {
-  const [schedulePayload, setSchedulePayload] =
-    useState<ScheduleActionPayload | null>(null);
-  const [assignInspectorPayload, setAssignInspectorPayload] =
-    useState<AssignInspectorPayload | null>(null);
-  const [planInspectionPayload, setPlanInspectionPayload] =
-    useState<ReportPlanActionPayload | null>(null);
-
-  useEffect(() => {
-    getActionItemPayload(payload.assignInspectionId).then((value) => {
-      if (value) {
-        setAssignInspectorPayload(value.payload as AssignInspectorPayload);
-      }
-    });
-    getActionItemPayload(payload.scheduleInspectionId).then((value) => {
-      if (value) {
-        setSchedulePayload(value.payload as ScheduleActionPayload);
-      }
-    });
-    getActionItemPayload(payload.planInspectionItemId).then((value) => {
-      if (value) {
-        setPlanInspectionPayload(value.payload as ReportPlanActionPayload);
-      }
-    });
-  }, [
-    payload.assignInspectionId,
-    payload.planInspectionItemId,
-    payload.scheduleInspectionId,
-  ]);
-
-  const handleCancelAction = () => {
-    onCancelAction([
-      payload.assignInspectionId,
-      payload.planInspectionItemId,
-      payload.scheduleInspectionId,
-    ]);
-  };
-
-  const handleSubmit = () => {
-    const scheduledDate = convertPseudoDateToRealDate(schedulePayload?.date);
-    const inspectorId = assignInspectorPayload?.inspectorId;
-
-    if (!scheduledDate || !inspectorId || !planInspectionPayload) {
-      return;
-    }
-
-    const inspectionId = uuidv4();
-
-    saveInspection(action.projectId, action.unitId, {
-      id: inspectionId,
-      unitId: action.unitId,
-      buildingId: action.buildingId,
-      scheduledDate,
-      actualDate: null,
-      inspectorId,
-      status: InspectionStatus.Scheduled,
-      conditionReport: planInspectionPayload.data,
-      notes: '',
-    });
-
-    onApproveAction({
-      ...payload,
-      inspectionId,
-    });
-  };
-
-  const scheduledDate = convertPseudoDateToRealDate(schedulePayload?.date);
-  const inspectorId = assignInspectorPayload?.inspectorId;
-
-  if (!scheduledDate || !inspectorId) {
-    return null;
-  }
-
-  const headerTitle = payload.isReinspection
-    ? `Send ${
-        action.category === 'inspect' ? 'Reinspection' : 'Make Ready'
-      } Details`
-    : `Send ${
-        action.category === 'inspect' ? 'Inspection' : 'Make Ready'
-      } Details`;
+  const headerTitle = isReinspection
+    ? `Send ${category === 'inspect' ? 'Reinspection' : 'Make Ready'} Details`
+    : `Send ${category === 'inspect' ? 'Inspection' : 'Make Ready'} Details`;
 
   return (
     <ModalContent
-      actionCategory={action.category}
+      actionCategory={category}
       onChangeModalOpen={onChangeModalOpen}
       headerTitle={headerTitle}
       actionComponent={
@@ -127,15 +46,15 @@ export function SendInspectionRequestModalContent({
           confirm={{
             label: 'Submit',
             disabled:
-              action.status !== 'active' ||
+              status !== 'active' ||
               new Date(scheduledDate.toLocaleDateString()) <
                 new Date(new Date().toLocaleDateString()),
-            onClick: handleSubmit,
+            onClick: onSubmit,
           }}
           cancel={{
             label: 'Skip Task',
-            disabled: action.status !== 'active',
-            onClick: handleCancelAction,
+            disabled: status !== 'active',
+            onClick: onSkip,
           }}
           justifyContent="flex-end"
           gap="24px"

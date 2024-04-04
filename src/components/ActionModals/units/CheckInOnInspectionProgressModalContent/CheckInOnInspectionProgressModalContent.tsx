@@ -1,15 +1,11 @@
-import { useState, useEffect } from 'react';
 import { twMerge } from 'tailwind-merge';
 import dayjs from 'dayjs';
 import { Stack, Typography } from '@mui/material';
 
 import {
-  ActionItem,
-  CheckInOnProgressActionPayload,
-  Inspection,
+  ActionItemStatus,
+  ActionItemCategory,
 } from '@/shared/interfaces/Project';
-import { convertPseudoDateToRealDate } from '@/helpers/common';
-import { getInspectionById } from '@/shared/data/data_connector';
 
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
 
@@ -17,72 +13,47 @@ import { ModalContent } from '../../containers/ModalContent';
 
 export type CheckInOnInspectionProgressModalContentProps = {
   unitName: string;
-  action: ActionItem;
-  payload: CheckInOnProgressActionPayload;
-  onCancelAction: (ids: string[]) => void;
-  onApproveAction: (val: CheckInOnProgressActionPayload) => void;
+  category: ActionItemCategory;
+  isReinspection?: boolean;
+  inspectorId: string;
+  scheduledDate: Date;
+  status: ActionItemStatus;
+  onDone: () => void;
+  onSkip: () => void;
   onChangeModalOpen: (val: boolean) => void;
 };
 
 export function CheckInOnInspectionProgressModalContent({
   unitName,
-  action,
-  payload,
-  onCancelAction,
-  onApproveAction,
+  category,
+  isReinspection,
+  inspectorId,
+  scheduledDate,
+  status,
+  onDone,
+  onSkip,
   onChangeModalOpen,
 }: CheckInOnInspectionProgressModalContentProps) {
-  const [inspection, setInspection] = useState<Inspection | null>(null);
-
-  useEffect(() => {
-    getInspectionById(
-      action.projectId,
-      action.unitId,
-      payload.inspectionId
-    ).then((value) => {
-      if (value) {
-        setInspection(value);
-      }
-    });
-  }, [action.projectId, action.unitId, payload.inspectionId]);
-
-  const handleCancelAction = () => {
-    onCancelAction([action.id]);
-  };
-
-  const handleDone = () => {
-    onApproveAction({
-      ...payload,
-    });
-  };
-
-  const scheduledDate = convertPseudoDateToRealDate(inspection?.scheduledDate);
-  const inspectorId = inspection?.inspectorId;
-
-  if (!scheduledDate || !inspectorId) {
-    return null;
-  }
-
-  const headerTitle = payload.isReinspection
-    ? `${action.category === 'inspect' ? 'Reinspection' : 'Make Ready'} Status`
-    : `${action.category === 'inspect' ? 'Inspection' : 'Make Ready'} Status`;
+  const headerTitle = isReinspection
+    ? `${category === 'inspect' ? 'Reinspection' : 'Make Ready'} Status`
+    : `${category === 'inspect' ? 'Inspection' : 'Make Ready'} Status`;
 
   return (
     <ModalContent
-      actionCategory={action.category}
+      actionCategory={category}
       onChangeModalOpen={onChangeModalOpen}
       headerTitle={headerTitle}
       actionComponent={
         <ConfirmButtons
           confirm={{
             label: 'Done',
-            disabled: action.status !== 'active',
-            onClick: handleDone,
+            disabled: status !== 'active',
+            onClick: onDone,
           }}
           cancel={{
             label: 'Skip Task',
-            disabled: action.status !== 'active',
-            onClick: handleCancelAction,
+            disabled: status !== 'active',
+            onClick: onSkip,
           }}
           justifyContent="flex-end"
           gap="24px"

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Stack, Typography } from '@mui/material';
 
-import { ActionItem, ScheduleActionPayload } from '@/shared/interfaces/Project';
-import { convertPseudoDateToRealDate } from '@/helpers/common';
+import {
+  ActionItemCategory,
+  ActionItemStatus,
+} from '@/shared/interfaces/Project';
 
 import { Calendar } from '@/components/shared/Calendar/Calendar';
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
@@ -10,23 +12,25 @@ import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButton
 import { ModalContent } from '../../containers/ModalContent';
 
 export type ScheduleInspectionModalContentProps = {
-  action: ActionItem;
-  payload: ScheduleActionPayload;
-  onCancelAction: (ids: string[]) => void;
-  onApproveAction: (val: ScheduleActionPayload) => void;
+  category: ActionItemCategory;
+  isReinspection?: boolean;
+  scheduleDate: Date | null;
+  status: ActionItemStatus;
+  onSchedule: (date: Date) => void;
+  onSkip: () => void;
   onChangeModalOpen: (val: boolean) => void;
 };
 
 export function ScheduleInspectionModalContent({
-  action,
-  payload,
-  onCancelAction,
-  onApproveAction,
+  category,
+  isReinspection,
+  scheduleDate,
+  status,
+  onSchedule,
+  onSkip,
   onChangeModalOpen,
 }: ScheduleInspectionModalContentProps) {
-  const [date, setDate] = useState<Date>(
-    convertPseudoDateToRealDate(payload.date) || new Date()
-  );
+  const [date, setDate] = useState<Date>(scheduleDate || new Date());
 
   const handleChangeDate = (value: Date | null) => {
     const today = new Date();
@@ -41,39 +45,30 @@ export function ScheduleInspectionModalContent({
     }
   };
 
-  const handleCancelAction = () => {
-    onCancelAction(payload.relatedActionIds);
-  };
-
   const handleSchedule = () => {
-    onApproveAction({
-      ...payload,
-      date,
-    });
+    onSchedule(date);
   };
 
-  const headerTitle = payload.isReinspection
-    ? `Schedule ${
-        action.category === 'inspect' ? 'Reinspection' : 'Make Ready'
-      }`
-    : `Schedule ${action.category === 'inspect' ? 'Inspection' : 'Make Ready'}`;
+  const headerTitle = isReinspection
+    ? `Schedule ${category === 'inspect' ? 'Reinspection' : 'Make Ready'}`
+    : `Schedule ${category === 'inspect' ? 'Inspection' : 'Make Ready'}`;
 
   return (
     <ModalContent
-      actionCategory={action.category}
+      actionCategory={category}
       onChangeModalOpen={onChangeModalOpen}
       headerTitle={headerTitle}
       actionComponent={
         <ConfirmButtons
           confirm={{
             label: 'Schedule',
-            disabled: action.status !== 'active',
+            disabled: status !== 'active',
             onClick: handleSchedule,
           }}
           cancel={{
             label: 'Skip Task',
-            disabled: action.status !== 'active',
-            onClick: handleCancelAction,
+            disabled: status !== 'active',
+            onClick: onSkip,
           }}
         />
       }

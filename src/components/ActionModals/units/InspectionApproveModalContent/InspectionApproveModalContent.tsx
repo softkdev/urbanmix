@@ -1,6 +1,6 @@
 import { Stack, Button, Typography } from '@mui/material';
 
-import { ActionItem, ApprovedActionPayload } from '@/shared/interfaces/Project';
+import { ActionItem } from '@/shared/interfaces/Project';
 
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
 
@@ -9,9 +9,8 @@ import { ModalContent } from '../../containers/ModalContent';
 export type InspectionApproveModalContentProps = {
   unitName: string;
   action: ActionItem;
-  payload: ApprovedActionPayload;
-  onCancelAction: (ids: string[]) => void;
-  onApproveAction: (val: ApprovedActionPayload) => void;
+  onIgnoreActions: (ids: string[]) => void;
+  onStartMakeReady: () => void;
   onStartLeaseAction: () => void;
   onChangeModalOpen: (val: boolean) => void;
 };
@@ -19,20 +18,13 @@ export type InspectionApproveModalContentProps = {
 export function InspectionApproveModalContent({
   unitName,
   action,
-  payload,
-  onCancelAction,
-  onApproveAction,
+  onIgnoreActions,
+  onStartMakeReady,
   onStartLeaseAction,
   onChangeModalOpen,
 }: InspectionApproveModalContentProps) {
-  const handleCancelAction = () => {
-    onCancelAction([action.id]);
-  };
-
-  const handleApprove = () => {
-    onApproveAction({
-      ...payload,
-    });
+  const handleSkip = () => {
+    onIgnoreActions([action.id]);
   };
 
   const headerTitle = `${
@@ -57,15 +49,16 @@ export function InspectionApproveModalContent({
                 action.category === 'inspect'
                   ? 'Start Make Ready'
                   : 'Start Lease',
-              onClick: handleApprove,
+              onClick:
+                action.category === 'inspect'
+                  ? onStartMakeReady
+                  : onStartLeaseAction,
             }}
             cancel={{
               label:
                 action.category === 'inspect' ? 'Start Lease' : 'Skip Task',
               onClick:
-                action.category === 'inspect'
-                  ? onStartLeaseAction
-                  : handleCancelAction,
+                action.category === 'inspect' ? onStartLeaseAction : handleSkip,
             }}
             justifyContent="flex-end"
             gap="24px"
@@ -73,7 +66,7 @@ export function InspectionApproveModalContent({
           {action.category === 'inspect' ? (
             <Button
               variant="text"
-              onClick={handleCancelAction}
+              onClick={handleSkip}
               color="primary"
               disabled={action.status !== 'active'}
               className="h-full min-w-[92px] px-16"

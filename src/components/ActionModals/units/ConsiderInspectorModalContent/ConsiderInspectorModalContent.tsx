@@ -1,0 +1,57 @@
+import { Typography } from '@mui/material';
+
+import { ActionItem } from '@/shared/interfaces/Project';
+
+import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
+
+import { ModalContent } from '../../containers/ModalContent';
+
+export type ConsiderInspectorModalContentProps = {
+  unitName: string;
+  action: ActionItem;
+  onIgnoreActions: (ids: string[]) => void;
+  onApproveAction: () => void;
+  onChangeModalOpen: (val: boolean) => void;
+};
+
+export function ConsiderInspectorModalContent({
+  unitName,
+  action,
+  onIgnoreActions,
+  onApproveAction,
+  onChangeModalOpen,
+}: ConsiderInspectorModalContentProps) {
+  const handleSkip = () => {
+    onIgnoreActions([action.id]);
+    onChangeModalOpen(false);
+  };
+
+  return (
+    <ModalContent
+      actionCategory={action.category}
+      onChangeModalOpen={onChangeModalOpen}
+      headerTitle="Consider a new inspection"
+      actionComponent={
+        <ConfirmButtons
+          confirm={{
+            label: 'Start Inspection',
+            disabled: action.status !== 'active',
+            onClick: onApproveAction,
+          }}
+          cancel={{
+            label: 'Skip Task',
+            disabled: action.status !== 'active',
+            onClick: handleSkip,
+          }}
+        />
+      }
+    >
+      <Typography
+        variant="caption"
+        className="!font-thin text-stone-200 text-opacity-80"
+      >
+        Consider a new inspection for Unit {unitName}
+      </Typography>
+    </ModalContent>
+  );
+}

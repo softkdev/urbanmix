@@ -3,8 +3,8 @@ import { useState, SyntheticEvent } from 'react';
 import { Stack, Typography } from '@mui/material';
 
 import {
-  ActionItem,
-  AssignInspectorPayload,
+  ActionItemCategory,
+  ActionItemStatus,
 } from '@/shared/interfaces/Project';
 
 import { Autocomplete } from '@/components/shared/Autocomplete/Autocomplete';
@@ -20,24 +20,26 @@ const mockInspectors = [
 ];
 
 export type AssignInspectorModalContentProps = {
-  action: ActionItem;
-  payload: AssignInspectorPayload;
-  onCancelAction: (ids: string[]) => void;
-  onApproveAction: (val: AssignInspectorPayload) => void;
+  category: ActionItemCategory;
+  isReinspection?: boolean;
+  inspectorId: string | null;
+  status: ActionItemStatus;
+  onAssign: (inspectorId: string) => void;
+  onSkip: () => void;
   onChangeModalOpen: (val: boolean) => void;
 };
 
 export function AssignInspectorModalContent({
-  action,
-  payload,
-  onCancelAction,
-  onApproveAction,
+  category,
+  isReinspection,
+  inspectorId,
+  status,
+  onAssign,
+  onSkip,
   onChangeModalOpen,
 }: AssignInspectorModalContentProps) {
   const [inputValue, setInputValue] = useState('');
-  const [inspector, setInspector] = useState<string | null>(
-    payload.inspectorId
-  );
+  const [inspector, setInspector] = useState<string | null>(inspectorId);
 
   const handleChangeInspector = (
     _event: SyntheticEvent<Element, Event>,
@@ -54,44 +56,35 @@ export function AssignInspectorModalContent({
   };
 
   const handleAssign = () => {
-    if (!inspector) {
-      return;
+    if (inspector) {
+      onAssign(inspector);
     }
-
-    onApproveAction({
-      ...payload,
-      inspectorId: inspector,
-    });
   };
 
-  const handleCancelAction = () => {
-    onCancelAction(payload.relatedActionIds);
-  };
-
-  const headerTitle = payload.isReinspection
-    ? `Assign ${action.category === 'inspect' ? 'Inspector' : 'a Team'} ${
-        action.category === 'inspect' ? 'for Reinspection' : 'for Make Ready'
+  const headerTitle = isReinspection
+    ? `Assign ${category === 'inspect' ? 'Inspector' : 'a Team'} ${
+        category === 'inspect' ? 'for Reinspection' : 'for Make Ready'
       }`
     : `Assign ${
-        action.category === 'inspect' ? 'Inspector' : 'a Team for Make Ready'
+        category === 'inspect' ? 'Inspector' : 'a Team for Make Ready'
       }`;
 
   return (
     <ModalContent
-      actionCategory={action.category}
+      actionCategory={category}
       onChangeModalOpen={onChangeModalOpen}
       headerTitle={headerTitle}
       actionComponent={
         <ConfirmButtons
           confirm={{
             label: 'Assign',
-            disabled: action.status !== 'active' || inspector === null,
+            disabled: status !== 'active' || inspector === null,
             onClick: handleAssign,
           }}
           cancel={{
             label: 'Skip Task',
-            disabled: action.status !== 'active',
-            onClick: handleCancelAction,
+            disabled: status !== 'active',
+            onClick: onSkip,
           }}
         />
       }

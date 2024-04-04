@@ -37,6 +37,7 @@ export enum DoneSubState {
 }
 
 export enum InspectionStatus {
+  Draft = 'Draft',
   Scheduled = 'Scheduled',
   InProgress = 'In Progress',
   PendingReview = 'Pending Review',

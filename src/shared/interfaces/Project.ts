@@ -37,6 +37,8 @@ export type Inspection = {
   unitId: string;
   buildingId: number;
   scheduledDate: Date | null;
+  updateDate: Date;
+  createDate: Date;
   actualDate: Date | null;
   inspectorId: string | null;
   status: InspectionStatus;
@@ -191,43 +193,57 @@ export type ActionItemPayload = {
   payload: unknown;
 };
 
-export type AssignInspectorPayload = {
-  relatedActionIds: string[];
-  inspectorId: string | null;
+export type InspectionActionPayload = {
   isReinspection: boolean;
+  inspectionId: string;
 };
 
-export type ScheduleActionPayload = {
+export type AssignInspectorPayload = InspectionActionPayload & {
   relatedActionIds: string[];
-  date: Date | null;
-  isReinspection: boolean;
 };
 
-export type ReportPlanActionPayload = {
+export type ScheduleInspectionActionPayload = InspectionActionPayload & {
+  relatedActionIds: string[];
+};
+
+export type ReportInspectionPlanActionPayload = InspectionActionPayload & {
   relatedActionIds: string[];
   data: ConditionReportItem[];
-  inspectionId: string | null;
-  isReinspection: boolean;
 };
 
-export type SendRequestActionPayload = {
-  assignInspectionId: string;
-  planInspectionItemId: string;
-  scheduleInspectionId: string;
-  inspectionId: string | null;
-  isReinspection: boolean;
-};
+export type SendInspectionRequestActionPayload = InspectionActionPayload;
 
-export type CheckInOnProgressActionPayload = {
-  inspectionId: string;
-  isReinspection: boolean;
-};
+export type CheckInOnInspectionProgressActionPayload = InspectionActionPayload;
 
-export type ReviewActionPayload = {
-  inspectionId: string;
-  isReinspection: boolean;
-};
+export type ReviewInspectionActionPayload = InspectionActionPayload;
 
-export type ApprovedActionPayload = {
+export type MakeReadyActionPayload = {
   inspectionId: string;
 };
+
+export type AssignTeamPayload = MakeReadyActionPayload & {
+  relatedActionIds: string[];
+  teamId: string | null;
+};
+
+export type ScheduleMakeReadyActionPayload = MakeReadyActionPayload & {
+  relatedActionIds: string[];
+  scheduledDate: Date | null;
+};
+
+export type ReportMakeReadyPlanActionPayload = MakeReadyActionPayload & {
+  relatedActionIds: string[];
+  data: ConditionReportItem[];
+};
+
+export type SendMakeReadyRequestActionPayload = MakeReadyActionPayload & {
+  scheduledDate: Date;
+  teamId: string;
+};
+
+export type CheckInOnMakeReadyProgressActionPayload = MakeReadyActionPayload & {
+  scheduledDate: Date;
+  teamId: string;
+};
+
+export type ReviewMakeReadyActionPayload = MakeReadyActionPayload;

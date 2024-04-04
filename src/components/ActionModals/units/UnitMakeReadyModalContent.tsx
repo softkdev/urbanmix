@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import {
   getActionItem,
   getActionItemPayload,
@@ -6,18 +7,19 @@ import {
 import {
   ActionItem,
   ActionItemPayload,
-  AssignInspectorPayload,
-  CheckInOnProgressActionPayload,
-  ApprovedActionPayload,
-  ReviewActionPayload,
-  ReportPlanActionPayload,
-  ScheduleActionPayload,
-  SendRequestActionPayload,
+  Inspection,
+  AssignTeamPayload,
+  InspectionActionPayload,
+  ScheduleMakeReadyActionPayload,
+  ReportMakeReadyPlanActionPayload,
+  SendMakeReadyRequestActionPayload,
+  CheckInOnMakeReadyProgressActionPayload,
+  MakeReadyActionPayload,
 } from '@/shared/interfaces/Project';
 import { actionTitles } from '@/shared/constants';
 import { createUnitAction } from '@/helpers/actions';
+import { convertPseudoDateToRealDate } from '@/helpers/common';
 
-import { InspectionApproveModalContent } from './InspectionApproveModalContent/InspectionApproveModalContent';
 import { AssignInspectorModalContent } from './AssignInspectorModalContent/AssignInspectorModalContent';
 import { ScheduleInspectionModalContent } from './ScheduleInspectionModalContent/ScheduleInspectionModalContent';
 import { PlanInspectionItemsModalContent } from './PlanInspectionItemsModalContent/PlanInspectionItemsModalContent';
@@ -30,8 +32,9 @@ export type UnitMakeReadyModalContentProps = {
   actionItem: ActionItem;
   actionItemPayload: ActionItemPayload;
   onChangeModalOpen: (val: boolean) => void;
-  onCancelAction: (ids: string[]) => void;
-  onApproveAction: (payload: unknown) => Promise<void>;
+  onIgnoreActions: (ids: string[]) => void;
+  onApproveAction: (payload?: unknown) => Promise<void>;
+  onOpenApproveModal: () => void;
   onSaveAction: (actionItem: ActionItem, payload?: unknown) => Promise<void>;
 };
 
@@ -40,14 +43,24 @@ export function UnitMakeReadyModalContent({
   actionItem,
   actionItemPayload,
   onChangeModalOpen,
-  onCancelAction,
+  onIgnoreActions,
   onApproveAction,
+  onOpenApproveModal,
   onSaveAction,
 }: UnitMakeReadyModalContentProps) {
-  const handleMakeReadyReadyToSend = async (
-    ids: string[],
-    isReinspection: boolean
-  ) => {
+  const [inspection, setInspection] = useState<Inspection | null>(null);
+
+  useEffect(() => {
+    if ((actionItemPayload.payload as InspectionActionPayload).inspectionId) {
+      getInspectionById(
+        actionItem.projectId,
+        actionItem.unitId,
+        (actionItemPayload.payload as InspectionActionPayload).inspectionId
+      ).then((value) => setInspection(value));
+    }
+  }, [actionItem, actionItemPayload]);
+
+  const handleMakeReadyReadyToSend = async (ids: string[]) => {
     const actionPromises = ids.map((id: string) => {
       return getActionItem(id);
     });
@@ -76,9 +89,14 @@ export function UnitMakeReadyModalContent({
       return;
     }
 
-    const generateMakeReadyPlanActionPayload = await getActionItemPayload(
-      generateMakeReadyPlanAction.id
+    const assignTeamPayload = await getActionItemPayload(assignTeamAction.id);
+    const schedulePayload = await getActionItemPayload(
+      scheduleMakeReadyAction.id
     );
+
+    if (!assignTeamPayload || !schedulePayload) {
+      return;
+    }
 
     const sendMakeReadyAction = createUnitAction({
       projectId: actionItem.projectId,
@@ -89,135 +107,81 @@ export function UnitMakeReadyModalContent({
       category: 'makeReady',
     });
 
-    const checkPayload: SendRequestActionPayload = {
-      assignInspectionId: assignTeamAction.id,
-      planInspectionItemId: generateMakeReadyPlanAction.id,
-      scheduleInspectionId: scheduleMakeReadyAction.id,
-      inspectionId: (
-        generateMakeReadyPlanActionPayload?.payload as ReportPlanActionPayload
-      ).inspectionId,
-      isReinspection,
+    const checkPayload: SendMakeReadyRequestActionPayload = {
+      teamId: (assignTeamPayload.payload as AssignTeamPayload).teamId!,
+      inspectionId: (assignTeamPayload?.payload as AssignTeamPayload)
+        .inspectionId,
+      scheduledDate: (
+        schedulePayload?.payload as ScheduleMakeReadyActionPayload
+      ).scheduledDate!,
     };
 
     onSaveAction(sendMakeReadyAction, checkPayload);
   };
 
-  const handleMakeReadyRequiredEvent = async (
-    inspectionId: string,
-    rejected: boolean
-  ) => {
-    const inspection = await getInspectionById(
-      actionItem.projectId,
-      actionItem.unitId,
-      inspectionId
-    );
+  const handleSkip = () => {
+    const { relatedActionIds } = actionItemPayload.payload as {
+      relatedActionIds?: string[];
+    };
 
-    if (!inspection) {
-      return;
+    if (relatedActionIds) {
+      onIgnoreActions(relatedActionIds);
+    } else {
+      onIgnoreActions([actionItemPayload.id]);
     }
-
-    const createUnitActionByTitle = (title: string) => {
-      return createUnitAction({
-        projectId: actionItem.projectId,
-        buildingId: actionItem.buildingId,
-        unitId: actionItem.unitId,
-        title,
-        description: '',
-        category: 'makeReady',
-      });
-    };
-
-    const assignTeamAction = createUnitActionByTitle(actionTitles.assignTeam);
-    const scheduleMakeReadyAction = createUnitActionByTitle(
-      actionTitles.scheduleMakeReady
-    );
-    const generateMakeReadyPlanAction = createUnitActionByTitle(
-      actionTitles.generateMakeReadyPlan
-    );
-
-    const actionIds = [
-      assignTeamAction.id,
-      scheduleMakeReadyAction.id,
-      generateMakeReadyPlanAction.id,
-    ];
-
-    const assignTeamPayload: AssignInspectorPayload = {
-      relatedActionIds: actionIds,
-      inspectorId: null,
-      isReinspection: rejected,
-    };
-
-    const scheduleMakeReadyActionPayload: ScheduleActionPayload = {
-      relatedActionIds: actionIds,
-      date: null,
-      isReinspection: rejected,
-    };
-
-    const generateMakeReadyPlanPayload: ReportPlanActionPayload = {
-      relatedActionIds: actionIds,
-      data: inspection.conditionReport,
-      inspectionId,
-      isReinspection: rejected,
-    };
-
-    (
-      [
-        [assignTeamAction, assignTeamPayload],
-        [scheduleMakeReadyAction, scheduleMakeReadyActionPayload],
-        [generateMakeReadyPlanAction, generateMakeReadyPlanPayload],
-      ] as [ActionItem, unknown][]
-    ).forEach((data) => onSaveAction(data[0], data[1]));
 
     onChangeModalOpen(false);
   };
 
-  const handleMakeReadyApprovedEvent = (inspectionId: string) => {
-    const makeReadyApprovedAction = createUnitAction({
-      projectId: actionItem.projectId,
-      buildingId: actionItem.buildingId,
-      unitId: actionItem.unitId,
-      title: actionTitles.makeReadyApproved,
-      description: '',
-      category: 'makeReady',
-    });
+  const handlePrepareMakeReady = async ({
+    team,
+    scheduledDate,
+  }: {
+    team?: string;
+    scheduledDate?: Date;
+  }) => {
+    if (team && !scheduledDate) {
+      await onApproveAction({
+        ...(actionItemPayload.payload as MakeReadyActionPayload),
+        teamId: team,
+      });
+    } else if (!team && scheduledDate) {
+      await onApproveAction({
+        ...(actionItemPayload.payload as MakeReadyActionPayload),
+        scheduledDate,
+      });
+    } else if (!team && !scheduledDate) {
+      onApproveAction();
+    } else {
+      return;
+    }
 
-    const approvedPayload: ApprovedActionPayload = {
-      inspectionId,
-    };
+    handleMakeReadyReadyToSend(
+      (
+        actionItemPayload.payload as {
+          relatedActionIds: string[];
+        }
+      ).relatedActionIds
+    );
 
-    onSaveAction(makeReadyApprovedAction, approvedPayload);
+    onChangeModalOpen(false);
   };
 
-  if (actionItem.title === actionTitles.inspectionApproved) {
-    return (
-      <InspectionApproveModalContent
-        unitName={unitName}
-        action={actionItem}
-        payload={actionItemPayload.payload as ApprovedActionPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={async (value: ApprovedActionPayload) => {
-          await onApproveAction(value);
-          handleMakeReadyRequiredEvent(value.inspectionId, false);
-        }}
-        onStartLeaseAction={() => {}}
-        onChangeModalOpen={onChangeModalOpen}
-      />
-    );
-  }
+  const handleApprove = () => {
+    onApproveAction();
+    onChangeModalOpen(false);
+  };
 
   if (actionItem.title === actionTitles.assignTeam) {
     return (
       <AssignInspectorModalContent
-        action={actionItem}
-        payload={actionItemPayload.payload as AssignInspectorPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={async (value: AssignInspectorPayload) => {
-          await onApproveAction(value);
-          handleMakeReadyReadyToSend(
-            value.relatedActionIds,
-            value.isReinspection
-          );
-        }}
+        category={actionItem.category}
+        inspectorId={(actionItemPayload.payload as AssignTeamPayload).teamId}
+        status={actionItem.status}
+        onSkip={handleSkip}
+        onAssign={(inspector: string) =>
+          handlePrepareMakeReady({ team: inspector })
+        }
         onChangeModalOpen={onChangeModalOpen}
       />
     );
@@ -226,16 +190,16 @@ export function UnitMakeReadyModalContent({
   if (actionItem.title === actionTitles.scheduleMakeReady) {
     return (
       <ScheduleInspectionModalContent
-        action={actionItem}
-        payload={actionItemPayload.payload as ScheduleActionPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={async (value: ScheduleActionPayload) => {
-          await onApproveAction(value);
-          handleMakeReadyReadyToSend(
-            value.relatedActionIds,
-            value.isReinspection
-          );
-        }}
+        category={actionItem.category}
+        scheduleDate={convertPseudoDateToRealDate(
+          (actionItemPayload.payload as ScheduleMakeReadyActionPayload)
+            .scheduledDate
+        )}
+        status={actionItem.status}
+        onSkip={handleSkip}
+        onSchedule={(scheduledDate: Date) =>
+          handlePrepareMakeReady({ scheduledDate })
+        }
         onChangeModalOpen={onChangeModalOpen}
       />
     );
@@ -245,35 +209,13 @@ export function UnitMakeReadyModalContent({
     return (
       <PlanInspectionItemsModalContent
         unitName={unitName}
-        action={actionItem}
-        payload={actionItemPayload.payload as ReportPlanActionPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={async (value: ReportPlanActionPayload) => {
-          await onApproveAction(value);
-          handleMakeReadyReadyToSend(
-            value.relatedActionIds,
-            value.isReinspection
-          );
-        }}
-        onChangeModalOpen={onChangeModalOpen}
-      />
-    );
-  }
-
-  if (actionItem.title === actionTitles.generateMakeReadyPlan) {
-    return (
-      <PlanInspectionItemsModalContent
-        unitName={unitName}
-        action={actionItem}
-        payload={actionItemPayload.payload as ReportPlanActionPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={async (value: ReportPlanActionPayload) => {
-          await onApproveAction(value);
-          handleMakeReadyReadyToSend(
-            value.relatedActionIds,
-            value.isReinspection
-          );
-        }}
+        category={actionItem.category}
+        data={
+          (actionItemPayload.payload as ReportMakeReadyPlanActionPayload).data
+        }
+        status={actionItem.status}
+        onSkip={handleSkip}
+        onApprove={() => handlePrepareMakeReady({})}
         onChangeModalOpen={onChangeModalOpen}
       />
     );
@@ -283,10 +225,20 @@ export function UnitMakeReadyModalContent({
     return (
       <SendInspectionRequestModalContent
         unitName={unitName}
-        action={actionItem}
-        payload={actionItemPayload.payload as SendRequestActionPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={onApproveAction}
+        category={actionItem.category}
+        scheduledDate={
+          convertPseudoDateToRealDate(
+            (actionItemPayload.payload as SendMakeReadyRequestActionPayload)
+              .scheduledDate
+          )!
+        }
+        inspectorId={
+          (actionItemPayload.payload as SendMakeReadyRequestActionPayload)
+            .inspectionId
+        }
+        status={actionItem.status}
+        onSubmit={handleApprove}
+        onSkip={handleSkip}
         onChangeModalOpen={onChangeModalOpen}
       />
     );
@@ -296,48 +248,37 @@ export function UnitMakeReadyModalContent({
     return (
       <CheckInOnInspectionProgressModalContent
         unitName={unitName}
-        action={actionItem}
-        payload={actionItemPayload.payload as CheckInOnProgressActionPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={onApproveAction}
+        category={actionItem.category}
+        scheduledDate={
+          convertPseudoDateToRealDate(
+            (
+              actionItemPayload.payload as CheckInOnMakeReadyProgressActionPayload
+            ).scheduledDate
+          )!
+        }
+        inspectorId={
+          (actionItemPayload.payload as SendMakeReadyRequestActionPayload)
+            .inspectionId
+        }
+        status={actionItem.status}
+        onDone={handleApprove}
+        onSkip={handleSkip}
         onChangeModalOpen={onChangeModalOpen}
       />
     );
   }
 
-  if (actionItem.title === actionTitles.reviewMakeReadyReport) {
+  if (actionItem.title === actionTitles.reviewMakeReadyReport && inspection) {
     return (
       <ReviewInspectionReportModalContent
         unitName={unitName}
-        action={actionItem}
-        payload={actionItemPayload.payload as ReviewActionPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={async (value: ReviewActionPayload) => {
-          await onApproveAction(value);
-          handleMakeReadyApprovedEvent(value.inspectionId);
-        }}
-        onReinspectAction={() =>
-          handleMakeReadyRequiredEvent(
-            (actionItemPayload.payload as ReviewActionPayload).inspectionId,
-            true
-          )
-        }
-        onChangeModalOpen={onChangeModalOpen}
-      />
-    );
-  }
-
-  if (actionItem.title === actionTitles.makeReadyApproved) {
-    return (
-      <InspectionApproveModalContent
-        unitName={unitName}
-        action={actionItem}
-        payload={actionItemPayload.payload as ApprovedActionPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={async (value: ApprovedActionPayload) => {
-          await onApproveAction(value);
-        }}
-        onStartLeaseAction={() => {}}
+        category={actionItem.category}
+        conditionReports={inspection.conditionReport}
+        inspectorId={inspection.inspectorId!}
+        submittedDate={inspection.updateDate}
+        status={actionItem.status}
+        onSkip={handleSkip}
+        onApprove={onOpenApproveModal}
         onChangeModalOpen={onChangeModalOpen}
       />
     );

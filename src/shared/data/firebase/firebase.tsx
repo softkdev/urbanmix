@@ -22,6 +22,8 @@ import {
 } from '@/shared/interfaces/Project';
 import { MigrationVersion } from '@/shared/interfaces/Migration';
 import { reportAppError } from '@/shared/monitoring';
+import { actionTitles } from '@/shared/constants';
+import { InspectionStatus } from '@/shared/enums';
 
 import {
   updateUnitSummaryByDeletingUnit,
@@ -142,6 +144,63 @@ export async function getActionItemImp(id: string): Promise<ActionItem | null> {
   return getFirebaseDocument(getDatabase().actionItem(id));
 }
 
+export async function findConsiderNewInspectionActionImp(
+  projectId: string,
+  buildingId: number,
+  unitId: string,
+  updateDate: Date
+): Promise<ActionItem[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().actionItems,
+      where('projectId', '==', projectId),
+      where('buildingId', '==', buildingId),
+      where('unitId', '==', unitId),
+      where('title', '==', actionTitles.considerNewInspeciton),
+      where('updateDate', '>=', updateDate),
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
+  );
+}
+
+export async function findActionItemsByUnitIdAndTitleImp(
+  projectId: string,
+  buildingId: number,
+  unitId: string,
+  title: string
+): Promise<ActionItem[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().actionItems,
+      where('projectId', '==', projectId),
+      where('buildingId', '==', buildingId),
+      where('unitId', '==', unitId),
+      where('title', '==', title),
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
+  );
+}
+
+export async function findCheckInOnInspectionProgressActionsImp(
+  projectId: string,
+  buildingId: number,
+  unitId: string
+): Promise<ActionItem[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().actionItems,
+      where('projectId', '==', projectId),
+      where('buildingId', '==', buildingId),
+      where('unitId', '==', unitId),
+      where('title', '==', actionTitles.checkInOnInspectionProgress),
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
+  );
+}
+
 export async function saveActionItemImp(
   actionItemToSave: ActionItem
 ): Promise<string | null> {
@@ -166,6 +225,7 @@ export async function getActionsByUnitIdImp(
       where('projectId', '==', projectId),
       where('buildingId', '==', buildingId),
       where('unitId', '==', unitId),
+      orderBy('updateDate', 'desc'),
       orderBy('createDate', 'desc')
     )
   );
@@ -178,6 +238,7 @@ export async function getActionsByProjectIdImp(
     query(
       getDatabase().actionItems,
       where('projectId', '==', projectId),
+      orderBy('updateDate', 'desc'),
       orderBy('createDate', 'desc')
     )
   );
@@ -190,6 +251,21 @@ export async function getInspectionByIdImp(
 ): Promise<Inspection | null> {
   return getFirebaseDocument(
     getDatabase().inspection(projectId, unitId, inspectionId)
+  );
+}
+
+export async function findInspectionsByStatusImp(
+  projectId: string,
+  unitId: string,
+  status: InspectionStatus
+): Promise<Inspection[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().inspections(projectId, unitId),
+      where('status', '==', status),
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
   );
 }
 
@@ -232,7 +308,11 @@ export async function getInspectionsByUnitIdImp(
   unitId: string
 ): Promise<Inspection[]> {
   return getFirebaseDocuments(
-    query(getDatabase().inspections(projectId, unitId))
+    query(
+      getDatabase().inspections(projectId, unitId),
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
   );
 }
 

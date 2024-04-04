@@ -46,7 +46,7 @@ export function ActionsTabContent({
       ({
         label: 'Status',
         items: {
-          comingSoon: 'Comming soon...',
+          comingSoon: 'Coming soon...',
         },
         value: [],
         onChange: () => {},
@@ -72,7 +72,7 @@ export function ActionsTabContent({
   );
 
   return (
-    <Stack gap="16px" className="h-full">
+    <Stack gap="16px" className="h-full w-[430px]">
       <Stack direction="row" alignItems="center" gap="16px">
         <FilterSelect
           key={filterItem.label}
