@@ -13,6 +13,7 @@ export function InspectionStatusColumn({
   updateDate,
 }: InspectionStatusColumnProps) {
   const classNames: Record<InspectionStatus, string> = {
+    [InspectionStatus.Draft]: 'text-stone-200 bg-stone-200/20',
     [InspectionStatus.Scheduled]: 'text-emerald-400 bg-emerald-400/20',
     [InspectionStatus.InProgress]: 'text-sky-400 bg-sky-400/20',
     [InspectionStatus.PendingReview]: 'text-primary-400 bg-primary-400/20',

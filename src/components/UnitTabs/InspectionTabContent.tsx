@@ -6,7 +6,7 @@ import {
   ActionItem,
   ActionItemPayload,
   Inspection,
-  ReviewActionPayload,
+  ReviewInspectionActionPayload,
 } from '@/shared/interfaces/Project';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { getActionItemPayload } from '@/shared/data/data_connector';
@@ -25,6 +25,7 @@ export type InspectionTabContentProps = {
   reviewInspectionActions: ActionItem[];
   onSaveInspection(inspection: Inspection): void;
   onSaveAction: (actionItem: ActionItem, payload: unknown) => Promise<void>;
+  onIgnoreActions: (ids: string[]) => void;
   onReinspectAction: () => void;
 };
 
@@ -34,6 +35,7 @@ export function InspectionTabContent({
   reviewInspectionActions,
   onSaveInspection,
   onSaveAction,
+  onIgnoreActions,
   onReinspectAction,
 }: InspectionTabContentProps) {
   const [selectedInspection, setSelectedInspection] = useState<
@@ -73,7 +75,7 @@ export function InspectionTabContent({
     const payloadMap = new Map<string, string>();
 
     actionPayloads.forEach((actionPayload) => {
-      const payload = actionPayload.payload as ReviewActionPayload;
+      const payload = actionPayload.payload as ReviewInspectionActionPayload;
 
       payloadMap.set(payload.inspectionId, actionPayload.id);
     });
@@ -243,6 +245,7 @@ export function InspectionTabContent({
           onClose={handleClose}
           onReinspectAction={onReinspectAction}
           onSaveAction={onSaveAction}
+          onIgnoreActions={onIgnoreActions}
           onSaveInspection={onSaveInspection}
         />
       ) : (
