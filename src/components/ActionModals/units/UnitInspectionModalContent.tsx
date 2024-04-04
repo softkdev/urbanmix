@@ -1,18 +1,22 @@
-import { getActionItem } from '@/shared/data/data_connector';
+import { useEffect, useState } from 'react';
+
+import { getActionItem, getInspectionById } from '@/shared/data/data_connector';
 import {
   Inspection,
   ActionItem,
   ActionItemPayload,
+  InspectionActionPayload,
   AssignInspectorPayload,
-  CheckInOnProgressActionPayload,
-  ApprovedActionPayload,
-  ReviewActionPayload,
-  ReportPlanActionPayload,
-  ScheduleActionPayload,
-  SendRequestActionPayload,
+  ScheduleInspectionActionPayload,
+  ReportInspectionPlanActionPayload,
+  SendInspectionRequestActionPayload,
+  CheckInOnInspectionProgressActionPayload,
+  ReviewInspectionActionPayload,
 } from '@/shared/interfaces/Project';
 import { actionTitles } from '@/shared/constants';
 import { createUnitAction } from '@/helpers/actions';
+import { convertPseudoDateToRealDate } from '@/helpers/common';
+import { InspectionStatus } from '@/shared/enums';
 
 import { AssignInspectorModalContent } from './AssignInspectorModalContent/AssignInspectorModalContent';
 import { ScheduleInspectionModalContent } from './ScheduleInspectionModalContent/ScheduleInspectionModalContent';
@@ -26,11 +30,12 @@ export type UnitInspectionModalContentProps = {
   actionItem: ActionItem;
   actionItemPayload: ActionItemPayload;
   onChangeModalOpen: (val: boolean) => void;
-  onCancelAction: (ids: string[]) => void;
-  onApproveAction: (payload: unknown) => Promise<void>;
+  onIgnoreActions: (ids: string[]) => void;
+  onApproveAction: (payload?: unknown) => Promise<void>;
   onSaveAction: (actionItem: ActionItem, payload?: unknown) => Promise<void>;
   onReinspectAction(): void;
   onSaveInspection(inspection: Inspection): void;
+  onOpenApproveModal(): void;
 };
 
 export function UnitInspectionModalContent({
@@ -38,16 +43,33 @@ export function UnitInspectionModalContent({
   actionItem,
   actionItemPayload,
   onChangeModalOpen,
-  onCancelAction,
+  onIgnoreActions,
   onApproveAction,
   onSaveAction,
   onReinspectAction,
   onSaveInspection,
+  onOpenApproveModal,
 }: UnitInspectionModalContentProps) {
+  const [inspection, setInspection] = useState<Inspection | null>(null);
+
+  useEffect(() => {
+    if ((actionItemPayload.payload as InspectionActionPayload).inspectionId) {
+      getInspectionById(
+        actionItem.projectId,
+        actionItem.unitId,
+        (actionItemPayload.payload as InspectionActionPayload).inspectionId
+      ).then((value) => setInspection(value));
+    }
+  }, [actionItem, actionItemPayload]);
+
   const handleInspectionReadyToSend = async (
     ids: string[],
     isReinspection: boolean
   ) => {
+    if (!inspection) {
+      return;
+    }
+
     const actionPromises = ids.map((id: string) => {
       return getActionItem(id);
     });
@@ -85,58 +107,110 @@ export function UnitInspectionModalContent({
       category: 'inspect',
     });
 
-    const checkPayload: SendRequestActionPayload = {
-      assignInspectionId: assignInspectionAction.id,
-      planInspectionItemId: planInspectionAction.id,
-      scheduleInspectionId: scheduleInspectionAction.id,
-      inspectionId: null,
+    const checkPayload: SendInspectionRequestActionPayload = {
+      inspectionId: inspection.id,
       isReinspection,
     };
 
     onSaveAction(sendInspectionAction, checkPayload);
   };
 
-  const handleInspectionApprovedEvent = (inspectionId: string) => {
-    const inspectionApprovedAction = createUnitAction({
-      projectId: actionItem.projectId,
-      buildingId: actionItem.buildingId,
-      unitId: actionItem.unitId,
-      title: actionTitles.inspectionApproved,
-      description: '',
-      category: 'inspect',
-    });
-
-    const approvedPayload: ApprovedActionPayload = {
-      inspectionId,
-    };
-
-    onSaveAction(inspectionApprovedAction, approvedPayload);
+  const handleReinspectionEvent = () => {
+    onApproveAction();
+    onReinspectAction();
+    onChangeModalOpen(false);
   };
 
-  const handleReinspectionEvent = () => {
-    onSaveAction({
-      ...actionItem,
-      status: 'done',
-    });
+  const handleSkip = () => {
+    if (!inspection) {
+      return;
+    }
 
-    onReinspectAction();
+    const { relatedActionIds } = actionItemPayload.payload as {
+      relatedActionIds?: string[];
+    };
+
+    if (relatedActionIds) {
+      onIgnoreActions(relatedActionIds);
+    } else {
+      onIgnoreActions([actionItemPayload.id]);
+    }
+
+    onSaveInspection({
+      ...inspection,
+      status: InspectionStatus.Denied,
+      updateDate: new Date(),
+    });
 
     onChangeModalOpen(false);
   };
 
+  const handlePrepareInspection = async ({
+    inspector,
+    scheduleDate,
+  }: {
+    inspector?: string;
+    scheduleDate?: Date;
+  }) => {
+    if (!inspection) {
+      return;
+    }
+
+    onSaveInspection({
+      ...inspection,
+      inspectorId: inspector || inspection.inspectorId,
+      scheduledDate: scheduleDate || inspection.scheduledDate,
+      updateDate: new Date(),
+    });
+
+    await onApproveAction();
+
+    const { relatedActionIds, isReinspection } = actionItemPayload.payload as {
+      relatedActionIds: string[];
+      isReinspection: boolean;
+    };
+
+    handleInspectionReadyToSend(relatedActionIds, isReinspection);
+
+    onChangeModalOpen(false);
+  };
+
+  const handleSendInspectionRequest = async () => {
+    if (!inspection) {
+      return;
+    }
+
+    onSaveInspection({
+      ...inspection,
+      status: InspectionStatus.Scheduled,
+      updateDate: new Date(),
+    });
+
+    await onApproveAction();
+
+    onChangeModalOpen(false);
+  };
+
+  const handleApprove = () => {
+    onApproveAction();
+    onChangeModalOpen(false);
+  };
+
+  if (!inspection) {
+    return null;
+  }
+
   if (actionItem.title === actionTitles.assignInspector) {
     return (
       <AssignInspectorModalContent
-        action={actionItem}
-        payload={actionItemPayload.payload as AssignInspectorPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={async (value: AssignInspectorPayload) => {
-          await onApproveAction(value);
-          handleInspectionReadyToSend(
-            value.relatedActionIds,
-            value.isReinspection
-          );
-        }}
+        category={actionItem.category}
+        isReinspection={
+          (actionItemPayload.payload as AssignInspectorPayload).isReinspection
+        }
+        inspectorId={inspection.inspectorId}
+        status={actionItem.status}
+        onSkip={handleSkip}
+        onAssign={(inspector: string) => handlePrepareInspection({ inspector })}
         onChangeModalOpen={onChangeModalOpen}
       />
     );
@@ -145,16 +219,17 @@ export function UnitInspectionModalContent({
   if (actionItem.title === actionTitles.scheduleInspection) {
     return (
       <ScheduleInspectionModalContent
-        action={actionItem}
-        payload={actionItemPayload.payload as ScheduleActionPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={async (value: ScheduleActionPayload) => {
-          await onApproveAction(value);
-          handleInspectionReadyToSend(
-            value.relatedActionIds,
-            value.isReinspection
-          );
-        }}
+        category={actionItem.category}
+        isReinspection={
+          (actionItemPayload.payload as ScheduleInspectionActionPayload)
+            .isReinspection
+        }
+        scheduleDate={convertPseudoDateToRealDate(inspection.scheduledDate)}
+        status={actionItem.status}
+        onSkip={handleSkip}
+        onSchedule={(scheduleDate: Date) =>
+          handlePrepareInspection({ scheduleDate })
+        }
         onChangeModalOpen={onChangeModalOpen}
       />
     );
@@ -164,16 +239,17 @@ export function UnitInspectionModalContent({
     return (
       <PlanInspectionItemsModalContent
         unitName={unitName}
-        action={actionItem}
-        payload={actionItemPayload.payload as ReportPlanActionPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={async (value: ReportPlanActionPayload) => {
-          await onApproveAction(value);
-          handleInspectionReadyToSend(
-            value.relatedActionIds,
-            value.isReinspection
-          );
-        }}
+        category={actionItem.category}
+        isReinspection={
+          (actionItemPayload.payload as ReportInspectionPlanActionPayload)
+            .isReinspection
+        }
+        data={
+          (actionItemPayload.payload as ReportInspectionPlanActionPayload).data
+        }
+        status={actionItem.status}
+        onSkip={handleSkip}
+        onApprove={() => handlePrepareInspection({})}
         onChangeModalOpen={onChangeModalOpen}
       />
     );
@@ -183,12 +259,17 @@ export function UnitInspectionModalContent({
     return (
       <SendInspectionRequestModalContent
         unitName={unitName}
-        action={actionItem}
-        payload={actionItemPayload.payload as SendRequestActionPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={onApproveAction}
+        category={actionItem.category}
+        isReinspection={
+          (actionItemPayload.payload as SendInspectionRequestActionPayload)
+            .isReinspection
+        }
+        scheduledDate={convertPseudoDateToRealDate(inspection.scheduledDate)!}
+        inspectorId={inspection.inspectorId!}
+        status={actionItem.status}
+        onSubmit={handleSendInspectionRequest}
+        onSkip={handleSkip}
         onChangeModalOpen={onChangeModalOpen}
-        onSaveInspection={onSaveInspection}
       />
     );
   }
@@ -197,10 +278,17 @@ export function UnitInspectionModalContent({
     return (
       <CheckInOnInspectionProgressModalContent
         unitName={unitName}
-        action={actionItem}
-        payload={actionItemPayload.payload as CheckInOnProgressActionPayload}
-        onCancelAction={onCancelAction}
-        onApproveAction={onApproveAction}
+        category={actionItem.category}
+        isReinspection={
+          (
+            actionItemPayload.payload as CheckInOnInspectionProgressActionPayload
+          ).isReinspection
+        }
+        scheduledDate={convertPseudoDateToRealDate(inspection.scheduledDate)!}
+        inspectorId={inspection.inspectorId!}
+        status={actionItem.status}
+        onDone={handleApprove}
+        onSkip={handleSkip}
         onChangeModalOpen={onChangeModalOpen}
       />
     );
@@ -210,15 +298,18 @@ export function UnitInspectionModalContent({
     return (
       <ReviewInspectionReportModalContent
         unitName={unitName}
-        action={actionItem}
-        payload={actionItemPayload.payload as ReviewActionPayload}
-        onCancelAction={onCancelAction}
-        onSaveInspection={onSaveInspection}
-        onApproveAction={async (value: ReviewActionPayload) => {
-          await onApproveAction(value);
-          handleInspectionApprovedEvent(value.inspectionId);
-        }}
-        onReinspectAction={handleReinspectionEvent}
+        category={actionItem.category}
+        isReinspection={
+          (actionItemPayload.payload as ReviewInspectionActionPayload)
+            .isReinspection
+        }
+        conditionReports={inspection.conditionReport}
+        inspectorId={inspection.inspectorId!}
+        submittedDate={inspection.updateDate}
+        status={actionItem.status}
+        onSkip={handleSkip}
+        onApprove={onOpenApproveModal}
+        onAskToReinspect={handleReinspectionEvent}
         onChangeModalOpen={onChangeModalOpen}
       />
     );
