@@ -1,5 +1,5 @@
 /* eslint-disable no-continue */
-import { useEffect, useState, useContext, useCallback } from 'react';
+import { useEffect, useState, useContext, useCallback, ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { Stack, Modal, Box, Typography } from '@mui/material';
 
@@ -9,6 +9,7 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import {
   ActionItem,
+  Inspection,
   ActionItemPayload,
   AssignInspectorPayload,
   CheckInOnProgressActionPayload,
@@ -27,6 +28,8 @@ import {
   saveActionItem,
   saveActionItemPayload,
   getActionItemPayload,
+  getInspectionsByUnitId,
+  saveInspection,
 } from '@/shared/data/data_connector';
 
 import { convertPseudoDateToRealDate } from '@/helpers/common';
@@ -37,9 +40,11 @@ import { getConditionReportItemTemplate } from '@/components/LeaseLifecycleBar/L
 import { UnitD3Model } from '@/components/UnitD3Model/UnitD3Model';
 import { UnitOverview } from '@/components/UnitOverview/UnitOverview';
 import { UnitTabs, tabList } from '@/components/UnitTabs/UnitTabs';
-import { ActionsTabContent } from '@/components/UnitTabs/ActionsTabContent';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs/Breadcrumbs';
 import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
+
+import { ActionsTabContent } from '@/components/UnitTabs/ActionsTabContent';
+import { InspectionTabContent } from '@/components/UnitTabs/InspectionTabContent';
 
 const oneMonthGap = 31 * 24 * 60 * 60 * 1000;
 const threeDaysGap = 3 * 24 * 60 * 60 * 1000;
@@ -60,6 +65,7 @@ export default function UnitPage() {
   const [project, setProject] = useState<Project | null>(null);
   const [unit, setUnit] = useState<Unit | null>(null);
   const [actions, setActions] = useState<ActionItem[]>([]);
+  const [inspections, setInspections] = useState<Inspection[]>([]);
 
   const [tabKey, setTabKey] = useState<string>(tabList[0].tabId);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -97,65 +103,100 @@ export default function UnitPage() {
     []
   );
 
-  const handleInspectionRequiredEvent = useCallback(() => {
-    if (!unit || !projectId || !buildingId || !unitId) {
-      return;
-    }
+  const handleSaveInspection = useCallback(
+    async (inspection: Inspection) => {
+      if (!projectId || !unitId) {
+        return;
+      }
 
-    const createUnitActionByTitle = (title: string) => {
-      return createUnitAction({
-        projectId,
-        buildingId: +buildingId,
-        unitId,
-        title,
-        description: '',
-        category: 'inspect',
+      setInspections((prev) => {
+        const exist = prev.find((item) => item.id === inspection.id);
+
+        if (exist) {
+          return [
+            ...prev.map((item) => {
+              if (item.id === inspection.id) {
+                return inspection;
+              }
+
+              return item;
+            }),
+          ];
+        }
+
+        return [inspection, ...prev];
       });
-    };
 
-    const assignInspectorAction = createUnitActionByTitle(
-      actionTitles.assignInspector
-    );
-    const scheduleInspectionAction = createUnitActionByTitle(
-      actionTitles.scheduleInspection
-    );
-    const planInspectionAction = createUnitActionByTitle(
-      actionTitles.planInspectionItems
-    );
+      await saveInspection(projectId, unitId, inspection);
+    },
+    [projectId, unitId]
+  );
 
-    const actionIds = [
-      assignInspectorAction.id,
-      scheduleInspectionAction.id,
-      planInspectionAction.id,
-    ];
+  const handleInspectionRequiredEvent = useCallback(
+    (isReinspection: boolean) => {
+      if (!unit || !projectId || !buildingId || !unitId) {
+        return;
+      }
 
-    const assignInspectorPayload: AssignInspectorPayload = {
-      relatedActionIds: actionIds,
-      inspectorId: null,
-      isReinspection: false,
-    };
+      const createUnitActionByTitle = (title: string) => {
+        return createUnitAction({
+          projectId,
+          buildingId: +buildingId,
+          unitId,
+          title,
+          description: '',
+          category: 'inspect',
+        });
+      };
 
-    const scheduleActionPayload: ScheduleActionPayload = {
-      relatedActionIds: actionIds,
-      date: null,
-      isReinspection: false,
-    };
+      const assignInspectorAction = createUnitActionByTitle(
+        actionTitles.assignInspector
+      );
+      const scheduleInspectionAction = createUnitActionByTitle(
+        actionTitles.scheduleInspection
+      );
+      const planInspectionAction = createUnitActionByTitle(
+        actionTitles.planInspectionItems
+      );
 
-    const planInspectionPayload: ReportPlanActionPayload = {
-      relatedActionIds: actionIds,
-      data: getConditionReportItemTemplate(unit.numBedrooms, unit.numBathrooms),
-      isReinspection: false,
-      inspectionId: null,
-    };
+      const actionIds = [
+        assignInspectorAction.id,
+        scheduleInspectionAction.id,
+        planInspectionAction.id,
+      ];
 
-    (
-      [
-        [assignInspectorAction, assignInspectorPayload],
-        [scheduleInspectionAction, scheduleActionPayload],
-        [planInspectionAction, planInspectionPayload],
-      ] as [ActionItem, unknown][]
-    ).forEach((data) => handleSaveAction(data[0], data[1]));
-  }, [buildingId, handleSaveAction, projectId, unit, unitId]);
+      const assignInspectorPayload: AssignInspectorPayload = {
+        relatedActionIds: actionIds,
+        inspectorId: null,
+        isReinspection,
+      };
+
+      const scheduleActionPayload: ScheduleActionPayload = {
+        relatedActionIds: actionIds,
+        date: null,
+        isReinspection,
+      };
+
+      const planInspectionPayload: ReportPlanActionPayload = {
+        relatedActionIds: actionIds,
+        data: getConditionReportItemTemplate(
+          unit.numBedrooms,
+          unit.numBathrooms
+        ),
+        isReinspection,
+        inspectionId: null,
+      };
+
+      (
+        [
+          [assignInspectorAction, assignInspectorPayload],
+          [scheduleInspectionAction, scheduleActionPayload],
+          [planInspectionAction, planInspectionPayload],
+        ] as [ActionItem, unknown][]
+      ).forEach((data) => handleSaveAction(data[0], data[1]));
+    },
+    [buildingId, handleSaveAction, projectId, unit, unitId]
+  );
 
   const handleOverdueEvent = useCallback(
     (
@@ -225,6 +266,15 @@ export default function UnitPage() {
         actionLoader.stopLoading();
         setActions(value);
       });
+
+      const inspectionLoader = createLoading();
+
+      inspectionLoader.startLoading({ title: 'Loading inspections...' });
+
+      getInspectionsByUnitId(projectId, unitId).then((value) => {
+        inspectionLoader.stopLoading();
+        setInspections(value);
+      });
     } else {
       showAlert(
         'There is something wrong, please check your connectivity!',
@@ -281,7 +331,7 @@ export default function UnitPage() {
       return;
     }
 
-    handleInspectionRequiredEvent();
+    handleInspectionRequiredEvent(false);
   }, [
     unit,
     unitId,
@@ -738,7 +788,11 @@ export default function UnitPage() {
   };
 
   const handleClickNewInspection = () => {
-    handleInspectionRequiredEvent();
+    handleInspectionRequiredEvent(false);
+  };
+
+  const handleReInspectionAction = () => {
+    handleInspectionRequiredEvent(true);
   };
 
   const handleCancelActionItems = (ids: string[]) => {
@@ -785,6 +839,41 @@ export default function UnitPage() {
     },
   ];
 
+  const tabContent: Record<string, ReactNode> = {
+    actions: (
+      <ActionsTabContent
+        actions={actions}
+        onClickNewInspection={handleClickNewInspection}
+        onClickActionItem={handleClickActionItem}
+      />
+    ),
+    inspection:
+      unit && projectId && unitId ? (
+        <InspectionTabContent
+          unitName={unit.name || unit.id}
+          inspections={inspections}
+          onSaveAction={handleSaveAction}
+          onSaveInspection={handleSaveInspection}
+          onReinspectAction={handleReInspectionAction}
+          reviewInspectionActions={actions.filter(
+            (action) =>
+              action.title === actionTitles.reviewInspectionReport &&
+              action.status === 'active'
+          )}
+        />
+      ) : null,
+    makeReady: (
+      <Typography variant="body1" className="text-gray-400">
+        Coming soon...
+      </Typography>
+    ),
+    lease: (
+      <Typography variant="body1" className="text-gray-400">
+        Coming soon...
+      </Typography>
+    ),
+  };
+
   return (
     <Stack gap="24px" className="w-full min-w-[470px]">
       <Stack gap="24px" className="p-24 pb-0">
@@ -795,19 +884,9 @@ export default function UnitPage() {
 
       <UnitTabs tabKey={tabKey} setTabKey={setTabKey} />
 
-      <Stack direction="row" className="p-24 pt-0" gap="96px">
-        <Stack className="max-h-[calc(100vh-340px)] w-[430px]">
-          {tabKey === 'actions' ? (
-            <ActionsTabContent
-              actions={actions}
-              onClickNewInspection={handleClickNewInspection}
-              onClickActionItem={handleClickActionItem}
-            />
-          ) : (
-            <Typography variant="body1" className="text-gray-400">
-              Coming soon...
-            </Typography>
-          )}
+      <Stack direction="row" className="p-24 pt-0" gap="16px ">
+        <Stack className="max-h-[calc(100vh-340px)]">
+          {tabContent[tabKey]}
         </Stack>
 
         <Stack
@@ -832,12 +911,12 @@ export default function UnitPage() {
           {unit && selectedActionId ? (
             <UnitModalContent
               unitName={unit.name || unit.id}
-              numBedrooms={unit.numBedrooms}
-              numBathrooms={unit.numBathrooms}
               actionId={selectedActionId}
               onChangeModalOpen={handleChangeModal}
               onSaveAction={handleSaveAction}
+              onSaveInspection={handleSaveInspection}
               onCancelAction={handleCancelActionItems}
+              onReinspectionAction={handleReInspectionAction}
             />
           ) : null}
         </Box>

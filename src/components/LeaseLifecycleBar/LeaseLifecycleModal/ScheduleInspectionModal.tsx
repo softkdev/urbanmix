@@ -312,6 +312,8 @@ export function ScheduleInspectionModal({
         actualDate: null,
         inspectorId: inspector,
         status: InspectionStatus.Scheduled,
+        createDate: new Date(),
+        updateDate: new Date(),
         conditionReport: getConditionReportItemTemplate(
           unit.numBedrooms,
           unit.numBathrooms

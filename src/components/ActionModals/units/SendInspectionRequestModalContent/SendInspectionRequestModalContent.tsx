@@ -5,15 +5,13 @@ import { v4 as uuidv4 } from 'uuid';
 
 import {
   ActionItem,
+  Inspection,
   AssignInspectorPayload,
   ReportPlanActionPayload,
   ScheduleActionPayload,
   SendRequestActionPayload,
 } from '@/shared/interfaces/Project';
-import {
-  getActionItemPayload,
-  saveInspection,
-} from '@/shared/data/data_connector';
+import { getActionItemPayload } from '@/shared/data/data_connector';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { InspectionStatus } from '@/shared/enums';
 
@@ -26,6 +24,7 @@ export type SendInspectionRequestModalContentProps = {
   payload: SendRequestActionPayload;
   onCancelAction: (ids: string[]) => void;
   onApproveAction: (val: SendRequestActionPayload) => void;
+  onSaveInspection: (inspection: Inspection) => void;
   onChangeModalOpen: (val: boolean) => void;
 };
 
@@ -35,6 +34,7 @@ export function SendInspectionRequestModalContent({
   payload,
   onCancelAction,
   onApproveAction,
+  onSaveInspection,
   onChangeModalOpen,
 }: SendInspectionRequestModalContentProps) {
   const [schedulePayload, setSchedulePayload] =
@@ -84,13 +84,15 @@ export function SendInspectionRequestModalContent({
 
     const inspectionId = uuidv4();
 
-    saveInspection(action.projectId, action.unitId, {
+    onSaveInspection({
       id: inspectionId,
       unitId: action.unitId,
       buildingId: action.buildingId,
       scheduledDate,
       actualDate: null,
       inspectorId,
+      createDate: new Date(),
+      updateDate: new Date(),
       status: InspectionStatus.Scheduled,
       conditionReport: planInspectionPayload.data,
       notes: '',

@@ -25,16 +25,6 @@ export default function ActionInfoRow({
     }
   };
 
-  const labelCom = (
-    <Typography
-      variant="caption"
-      className="truncate leading-[14px] tracking-tight text-stone-200/80"
-      align="center"
-    >
-      {actionInfo}
-    </Typography>
-  );
-
   return (
     <Stack
       direction="row"
@@ -44,7 +34,14 @@ export default function ActionInfoRow({
       className="cursor-pointer"
     >
       <AppIcon name="info" style={{ color }} />
-      {completed ? <del>{labelCom}</del> : labelCom}
+      <Typography
+        variant="caption"
+        className="truncate leading-[14px] tracking-tight text-stone-200/80"
+        align="center"
+      >
+        {completed ? <del className="h-14">{actionInfo}</del> : actionInfo}
+      </Typography>
+
       {!completed && overdue && (
         <div className="rounded bg-stone-200/20 px-4 py-2 text-[8px] font-semibold capitalize leading-[14px] tracking-tight text-stone-200">
           overdue

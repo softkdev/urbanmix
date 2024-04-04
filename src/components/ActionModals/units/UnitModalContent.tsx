@@ -4,28 +4,32 @@ import {
   getActionItem,
   getActionItemPayload,
 } from '@/shared/data/data_connector';
-import { ActionItem, ActionItemPayload } from '@/shared/interfaces/Project';
+import {
+  ActionItem,
+  ActionItemPayload,
+  Inspection,
+} from '@/shared/interfaces/Project';
 
 import { UnitInspectionModalContent } from './UnitInspectionModalContent';
 import { UnitMakeReadyModalContent } from './UnitMakeReadyModalContent';
 
 export type UnitModalContentProps = {
   unitName: string;
-  numBedrooms: number;
-  numBathrooms: number;
   actionId: string;
   onChangeModalOpen: (val: boolean) => void;
   onCancelAction: (ids: string[]) => void;
   onSaveAction: (actionItem: ActionItem, payload: unknown) => Promise<void>;
+  onSaveInspection: (inspection: Inspection) => void;
+  onReinspectionAction(): void;
 };
 
 export function UnitModalContent({
   unitName,
-  numBedrooms,
-  numBathrooms,
   actionId,
   onCancelAction,
   onSaveAction,
+  onSaveInspection,
+  onReinspectionAction,
   onChangeModalOpen,
 }: UnitModalContentProps) {
   const [actionItem, setActionItem] = useState<ActionItem | null>(null);
@@ -77,12 +81,12 @@ export function UnitModalContent({
     <>
       <UnitInspectionModalContent
         unitName={unitName}
-        numBathrooms={numBathrooms}
-        numBedrooms={numBedrooms}
         actionItem={actionItem}
         actionItemPayload={actionItemPayload}
         onChangeModalOpen={onChangeModalOpen}
+        onReinspectAction={onReinspectionAction}
         onSaveAction={onSaveAction}
+        onSaveInspection={onSaveInspection}
         onApproveAction={handleApprove}
         onCancelAction={handleCancel}
       />

@@ -62,7 +62,7 @@ export function InspectionAccordionItemAccordion({
             alignItems: 'center',
             padding: '8.5px 12px',
             minHeight: '37px !important',
-            width: '734px',
+            width: '100%',
             '& .MuiAccordionSummary-content': {
               margin: '0 !important',
             },
