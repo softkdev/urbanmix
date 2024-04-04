@@ -14,6 +14,7 @@ import {
   ReportMakeReadyPlanActionPayload,
   SendMakeReadyRequestActionPayload,
   CheckInOnMakeReadyProgressActionPayload,
+  MakeReadyActionPayload,
 } from '@/shared/interfaces/Project';
 import { actionTitles } from '@/shared/constants';
 import { createUnitAction } from '@/helpers/actions';
@@ -112,7 +113,7 @@ export function UnitMakeReadyModalContent({
         .inspectionId,
       scheduledDate: (
         schedulePayload?.payload as ScheduleMakeReadyActionPayload
-      ).date!,
+      ).scheduledDate!,
     };
 
     onSaveAction(sendMakeReadyAction, checkPayload);
@@ -134,16 +135,26 @@ export function UnitMakeReadyModalContent({
 
   const handlePrepareMakeReady = async ({
     team,
-    scheduleDate,
+    scheduledDate,
   }: {
     team?: string;
-    scheduleDate?: Date;
+    scheduledDate?: Date;
   }) => {
-    await onApproveAction({
-      ...actionItemPayload,
-      teamId: team,
-      date: scheduleDate,
-    });
+    if (team && !scheduledDate) {
+      await onApproveAction({
+        ...(actionItemPayload.payload as MakeReadyActionPayload),
+        teamId: team,
+      });
+    } else if (!team && scheduledDate) {
+      await onApproveAction({
+        ...(actionItemPayload.payload as MakeReadyActionPayload),
+        scheduledDate,
+      });
+    } else if (!team && !scheduledDate) {
+      onApproveAction();
+    } else {
+      return;
+    }
 
     handleMakeReadyReadyToSend(
       (
@@ -181,12 +192,13 @@ export function UnitMakeReadyModalContent({
       <ScheduleInspectionModalContent
         category={actionItem.category}
         scheduleDate={convertPseudoDateToRealDate(
-          (actionItemPayload.payload as ScheduleMakeReadyActionPayload).date
+          (actionItemPayload.payload as ScheduleMakeReadyActionPayload)
+            .scheduledDate
         )}
         status={actionItem.status}
         onSkip={handleSkip}
-        onSchedule={(scheduleDate: Date) =>
-          handlePrepareMakeReady({ scheduleDate })
+        onSchedule={(scheduledDate: Date) =>
+          handlePrepareMakeReady({ scheduledDate })
         }
         onChangeModalOpen={onChangeModalOpen}
       />

@@ -106,7 +106,7 @@ export function ReviewInspectionReport({
 
     const scheduleMakeReadyActionPayload: ScheduleMakeReadyActionPayload = {
       relatedActionIds: actionIds,
-      date: null,
+      scheduledDate: null,
       inspectionId: inspection.id,
     };
 

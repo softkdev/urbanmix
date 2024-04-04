@@ -2,6 +2,7 @@
 import { useEffect, useState, useContext, useCallback, ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { Stack, Modal, Box, Typography } from '@mui/material';
+import { v4 as uuidv4 } from 'uuid';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useLoading } from '@/shared/context/UIContextProvider';
@@ -10,16 +11,13 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 import {
   ActionItem,
   Inspection,
-  ActionItemPayload,
   AssignInspectorPayload,
-  CheckInOnProgressActionPayload,
-  ReviewActionPayload,
-  ReportPlanActionPayload,
   Project,
-  ScheduleActionPayload,
-  SendRequestActionPayload,
   ActionItemCategory,
   Unit,
+  ScheduleInspectionActionPayload,
+  ReportInspectionPlanActionPayload,
+  CheckInOnInspectionProgressActionPayload,
 } from '@/shared/interfaces/Project';
 import {
   getProjectById,
@@ -30,8 +28,14 @@ import {
   getActionItemPayload,
   getInspectionsByUnitId,
   saveInspection,
+  findConsiderNewInspectionAction,
+  findScheduledInspection,
+  findDraftInspection,
+  findCheckInOnInspectionProgressActions,
+  findActionItemsByUnitIdAndTitle,
 } from '@/shared/data/data_connector';
 
+import { InspectionStatus } from '@/shared/enums';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { actionTitles } from '@/shared/constants';
 import { createUnitAction } from '@/helpers/actions';
@@ -48,7 +52,6 @@ import { InspectionTabContent } from '@/components/UnitTabs/InspectionTabContent
 
 const oneMonthGap = 31 * 24 * 60 * 60 * 1000;
 const threeDaysGap = 3 * 24 * 60 * 60 * 1000;
-const sevenDaysGap = 7 * 24 * 60 * 60 * 1000;
 
 export default function UnitPage() {
   const { projectId, buildingId, unitId } = useParams<{
@@ -165,26 +168,45 @@ export default function UnitPage() {
         planInspectionAction.id,
       ];
 
+      const inspectionId = uuidv4();
+
+      handleSaveInspection({
+        id: inspectionId,
+        unitId,
+        buildingId: +buildingId,
+        scheduledDate: null,
+        actualDate: null,
+        inspectorId: null,
+        createDate: new Date(),
+        updateDate: new Date(),
+        status: InspectionStatus.Draft,
+        conditionReport: getConditionReportItemTemplate(
+          unit.numBedrooms,
+          unit.numBathrooms
+        ),
+        notes: '',
+      });
+
       const assignInspectorPayload: AssignInspectorPayload = {
         relatedActionIds: actionIds,
-        inspectorId: null,
+        inspectionId,
         isReinspection,
       };
 
-      const scheduleActionPayload: ScheduleActionPayload = {
+      const scheduleActionPayload: ScheduleInspectionActionPayload = {
         relatedActionIds: actionIds,
-        date: null,
+        inspectionId,
         isReinspection,
       };
 
-      const planInspectionPayload: ReportPlanActionPayload = {
+      const planInspectionPayload: ReportInspectionPlanActionPayload = {
         relatedActionIds: actionIds,
+        isReinspection,
+        inspectionId,
         data: getConditionReportItemTemplate(
           unit.numBedrooms,
           unit.numBathrooms
         ),
-        isReinspection,
-        inspectionId: null,
       };
 
       (
@@ -195,7 +217,14 @@ export default function UnitPage() {
         ] as [ActionItem, unknown][]
       ).forEach((data) => handleSaveAction(data[0], data[1]));
     },
-    [buildingId, handleSaveAction, projectId, unit, unitId]
+    [
+      buildingId,
+      handleSaveAction,
+      handleSaveInspection,
+      projectId,
+      unit,
+      unitId,
+    ]
   );
 
   const handleOverdueEvent = useCallback(
@@ -218,7 +247,7 @@ export default function UnitPage() {
         category: actionCategory,
       });
 
-      const checkPayload: CheckInOnProgressActionPayload = {
+      const checkPayload: CheckInOnInspectionProgressActionPayload = {
         inspectionId,
         isReinspection,
       };
@@ -290,488 +319,122 @@ export default function UnitPage() {
     setLastSelectedUnitPage,
   ]);
 
-  // trigger inspection required event
+  // trigger inspection time event
   useEffect(() => {
-    if (!unit || !projectId || !buildingId || !unitId || !unit.leaseEndDate) {
-      return;
-    }
-
-    const today = new Date();
-    const leaseEndDate = convertPseudoDateToRealDate(unit.leaseEndDate);
-
-    if (!leaseEndDate) {
-      return;
-    }
-
-    const leaseEndMonthAgoDate = new Date(leaseEndDate.getTime() - oneMonthGap);
-
-    if (leaseEndMonthAgoDate > today) {
-      // It is not a month ago from today to rentEndDate.
-      return;
-    }
-
-    const exist = actions.find((action) => {
-      if (
-        action.title === actionTitles.scheduleInspection &&
-        action.status === 'active'
-      ) {
-        return true;
+    (async () => {
+      if (!unit || !projectId || !buildingId || !unitId || !unit.leaseEndDate) {
+        return;
       }
 
-      const actionCreateDate = convertPseudoDateToRealDate(action.createDate);
+      const today = new Date();
+      const leaseEndDate = convertPseudoDateToRealDate(unit.leaseEndDate);
 
-      if (actionCreateDate && actionCreateDate > leaseEndMonthAgoDate) {
-        return true;
+      if (!leaseEndDate) {
+        return;
       }
 
-      return false;
-    });
+      const leaseEndMonthAgoDate = new Date(
+        leaseEndDate.getTime() - oneMonthGap
+      );
 
-    if (exist) {
-      return;
-    }
+      if (leaseEndMonthAgoDate > today) {
+        // It is not a month ago from today to rentEndDate.
+        return;
+      }
 
-    handleInspectionRequiredEvent(false);
-  }, [
-    unit,
-    unitId,
-    projectId,
-    buildingId,
-    actions,
-    handleInspectionRequiredEvent,
-  ]);
+      const tempActions = await findConsiderNewInspectionAction(
+        projectId,
+        +buildingId,
+        unitId,
+        leaseEndMonthAgoDate
+      );
+
+      // Already created consider a new inspection action item
+      if (tempActions.length > 0) {
+        return;
+      }
+
+      handleSaveAction(
+        createUnitAction({
+          projectId,
+          buildingId: +buildingId,
+          unitId,
+          title: actionTitles.considerNewInspeciton,
+          description: '',
+          category: 'inspect',
+        })
+      );
+    })();
+  }, [buildingId, handleSaveAction, projectId, unit, unitId]);
 
   // trigger inspection overdue event
   useEffect(() => {
-    if (!unit || !projectId || !buildingId || !unitId) {
-      return;
-    }
-
-    const today = new Date();
-    const threeDaysAgo = new Date(today.getTime() - threeDaysGap);
-
     (async () => {
-      const {
-        lastSendInspectionRequest,
-        lastCheckInOnInspectionProgress,
-        lastInspectionReview,
-      } = actions.reduce<{
-        lastSendInspectionRequest: ActionItem | null;
-        lastCheckInOnInspectionProgress: ActionItem | null;
-        lastInspectionReview: ActionItem | null;
-      }>(
-        (acc, action) => {
-          const createDate = convertPseudoDateToRealDate(action.createDate);
+      if (!unit || !projectId || !buildingId || !unitId) {
+        return;
+      }
 
-          if (!createDate) {
-            return {
-              ...acc,
-            };
-          }
+      const today = new Date();
+      const threeDaysAgo = new Date(today.getTime() - threeDaysGap);
 
-          if (action.title === actionTitles.checkInOnInspectionProgress) {
-            if (!acc.lastCheckInOnInspectionProgress) {
-              return {
-                ...acc,
-                lastCheckInOnInspectionProgress: action,
-              };
-            }
-
-            const lastCheckInOnInspectionProgressCrateDate =
-              convertPseudoDateToRealDate(
-                acc.lastCheckInOnInspectionProgress.createDate
-              );
-
-            if (!lastCheckInOnInspectionProgressCrateDate) {
-              return {
-                ...acc,
-                lastCheckInOnInspectionProgress: action,
-              };
-            }
-
-            if (createDate > lastCheckInOnInspectionProgressCrateDate) {
-              return {
-                ...acc,
-                lastCheckInOnInspectionProgress: action,
-              };
-            }
-          } else if (
-            action.title === actionTitles.sendInspectionRequest &&
-            action.status === 'done'
-          ) {
-            if (!acc.lastSendInspectionRequest) {
-              return {
-                ...acc,
-                lastSendInspectionRequest: action,
-              };
-            }
-
-            const lastSendInspectionCrateDate = convertPseudoDateToRealDate(
-              acc.lastSendInspectionRequest.createDate
-            );
-
-            if (!lastSendInspectionCrateDate) {
-              return {
-                ...acc,
-                lastSendInspectionRequest: action,
-              };
-            }
-
-            if (createDate > lastSendInspectionCrateDate) {
-              return {
-                ...acc,
-                lastSendInspectionRequest: action,
-              };
-            }
-          } else if (action.title === actionTitles.reviewInspectionReport) {
-            if (!acc.lastInspectionReview) {
-              return {
-                ...acc,
-                lastInspectionReview: action,
-              };
-            }
-
-            const lastInspectionReviewCrateDate = convertPseudoDateToRealDate(
-              acc.lastInspectionReview.createDate
-            );
-
-            if (!lastInspectionReviewCrateDate) {
-              return {
-                ...acc,
-                lastInspectionReview: action,
-              };
-            }
-
-            if (createDate > lastInspectionReviewCrateDate) {
-              return {
-                ...acc,
-                lastInspectionReview: action,
-              };
-            }
-          }
-
-          return {
-            ...acc,
-          };
-        },
-        {
-          lastSendInspectionRequest: null,
-          lastCheckInOnInspectionProgress: null,
-          lastInspectionReview: null,
-        }
+      const scheduledInspection = await findScheduledInspection(
+        projectId,
+        unitId
       );
 
-      let sendActionItemPayload: ActionItemPayload | null = null;
-      let checkActionItemPayload: ActionItemPayload | null = null;
-      let reviewActionItemPayload: ActionItemPayload | null = null;
-
-      if (lastSendInspectionRequest) {
-        sendActionItemPayload = await getActionItemPayload(
-          lastSendInspectionRequest.id
-        );
+      if (!scheduledInspection) {
+        return;
       }
 
-      if (lastCheckInOnInspectionProgress) {
-        checkActionItemPayload = await getActionItemPayload(
-          lastCheckInOnInspectionProgress.id
-        );
-      }
-
-      if (lastInspectionReview) {
-        reviewActionItemPayload = await getActionItemPayload(
-          lastInspectionReview.id
-        );
-      }
-
-      if (sendActionItemPayload) {
-        const sendPayload =
-          sendActionItemPayload.payload as SendRequestActionPayload;
-
-        if (!sendPayload.inspectionId) {
-          return;
-        }
-
-        if (checkActionItemPayload && reviewActionItemPayload) {
-          const checkPayload =
-            checkActionItemPayload.payload as CheckInOnProgressActionPayload;
-          const reviewPayload =
-            reviewActionItemPayload.payload as ReviewActionPayload;
-
-          // already triggered
-          if (
-            sendPayload.inspectionId === checkPayload.inspectionId ||
-            sendPayload.inspectionId === reviewPayload.inspectionId
-          ) {
-            return;
-          }
-        } else if (checkActionItemPayload && !reviewActionItemPayload) {
-          const checkPayload =
-            checkActionItemPayload.payload as CheckInOnProgressActionPayload;
-
-          // already triggered
-          if (sendPayload.inspectionId === checkPayload.inspectionId) {
-            return;
-          }
-        } else if (!checkActionItemPayload && reviewActionItemPayload) {
-          const reviewPayload =
-            reviewActionItemPayload.payload as ReviewActionPayload;
-
-          // already triggered
-          if (sendPayload.inspectionId === reviewPayload.inspectionId) {
-            return;
-          }
-        }
-
-        const scheduleActionItemPayload = await getActionItemPayload(
-          sendPayload.scheduleInspectionId
-        );
-
-        if (!scheduleActionItemPayload) {
-          return;
-        }
-
-        const schedulePayload =
-          scheduleActionItemPayload.payload as ScheduleActionPayload;
-
-        if (!schedulePayload.date) {
-          return;
-        }
-
-        const schedulePayloadDate = convertPseudoDateToRealDate(
-          schedulePayload.date
-        );
-
-        // Still have to wait 3 days from due date
-        if (!schedulePayloadDate || schedulePayloadDate >= threeDaysAgo) {
-          return;
-        }
-
-        // Trigger check in on inspection progress action
-        handleOverdueEvent(
-          'lease',
-          actionTitles.checkInOnInspectionProgress,
-          sendPayload.inspectionId,
-          sendPayload.isReinspection
-        );
-      }
-    })();
-  }, [actions, buildingId, handleOverdueEvent, projectId, unit, unitId]);
-
-  // trigger make ready overdue event
-  useEffect(() => {
-    if (!unit || !projectId || !buildingId || !unitId) {
-      return;
-    }
-
-    const today = new Date();
-    const sevenDaysAgo = new Date(today.getTime() - sevenDaysGap);
-
-    (async () => {
-      const {
-        lastSendMakeReadyRequest,
-        lastCheckInOnMakeReadyProgress,
-        lastMakeReadyReview,
-      } = actions.reduce<{
-        lastSendMakeReadyRequest: ActionItem | null;
-        lastCheckInOnMakeReadyProgress: ActionItem | null;
-        lastMakeReadyReview: ActionItem | null;
-      }>(
-        (acc, action) => {
-          const createDate = convertPseudoDateToRealDate(action.createDate);
-
-          if (!createDate) {
-            return {
-              ...acc,
-            };
-          }
-
-          if (action.title === actionTitles.checkInOnMakeReadyProgress) {
-            if (!acc.lastCheckInOnMakeReadyProgress) {
-              return {
-                ...acc,
-                lastCheckInOnMakeReadyProgress: action,
-              };
-            }
-
-            const lastCheckInOnMakeReadyProgressCrateDate =
-              convertPseudoDateToRealDate(
-                acc.lastCheckInOnMakeReadyProgress.createDate
-              );
-
-            if (!lastCheckInOnMakeReadyProgressCrateDate) {
-              return {
-                ...acc,
-                lastCheckInOnMakeReadyProgress: action,
-              };
-            }
-
-            if (createDate > lastCheckInOnMakeReadyProgressCrateDate) {
-              return {
-                ...acc,
-                lastCheckInOnMakeReadyProgress: action,
-              };
-            }
-          } else if (
-            action.title === actionTitles.sendMakeReadyRequest &&
-            action.status === 'done'
-          ) {
-            if (!acc.lastSendMakeReadyRequest) {
-              return {
-                ...acc,
-                lastSendMakeReadyRequest: action,
-              };
-            }
-
-            const lastSendMakeReadyCrateDate = convertPseudoDateToRealDate(
-              acc.lastSendMakeReadyRequest.createDate
-            );
-
-            if (!lastSendMakeReadyCrateDate) {
-              return {
-                ...acc,
-                lastSendMakeReadyCrateDate: action,
-              };
-            }
-
-            if (createDate > lastSendMakeReadyCrateDate) {
-              return {
-                ...acc,
-                lastSendMakeReadyCrateDate: action,
-              };
-            }
-          } else if (action.title === actionTitles.reviewMakeReadyReport) {
-            if (!acc.lastMakeReadyReview) {
-              return {
-                ...acc,
-                lastMakeReadyReview: action,
-              };
-            }
-
-            const lastMakeReadyReviewCrateDate = convertPseudoDateToRealDate(
-              acc.lastMakeReadyReview.createDate
-            );
-
-            if (!lastMakeReadyReviewCrateDate) {
-              return {
-                ...acc,
-                lastMakeReadyReview: action,
-              };
-            }
-
-            if (createDate > lastMakeReadyReviewCrateDate) {
-              return {
-                ...acc,
-                lastMakeReadyReview: action,
-              };
-            }
-          }
-
-          return {
-            ...acc,
-          };
-        },
-        {
-          lastSendMakeReadyRequest: null,
-          lastCheckInOnMakeReadyProgress: null,
-          lastMakeReadyReview: null,
-        }
+      const scheduledDate = convertPseudoDateToRealDate(
+        scheduledInspection.scheduledDate
       );
 
-      let sendActionItemPayload: ActionItemPayload | null = null;
-      let checkActionItemPayload: ActionItemPayload | null = null;
-      let reviewActionItemPayload: ActionItemPayload | null = null;
-
-      if (lastSendMakeReadyRequest) {
-        sendActionItemPayload = await getActionItemPayload(
-          lastSendMakeReadyRequest.id
-        );
+      if (!scheduledDate) {
+        return;
       }
 
-      if (lastCheckInOnMakeReadyProgress) {
-        checkActionItemPayload = await getActionItemPayload(
-          lastCheckInOnMakeReadyProgress.id
-        );
+      if (scheduledDate > threeDaysAgo) {
+        // It is not a inspection overdue
+        return;
       }
 
-      if (lastMakeReadyReview) {
-        reviewActionItemPayload = await getActionItemPayload(
-          lastMakeReadyReview.id
+      const checkInActions = await findCheckInOnInspectionProgressActions(
+        projectId,
+        +buildingId,
+        unitId
+      );
+      const payloadPromises = checkInActions.map(async (action) =>
+        getActionItemPayload(action.id)
+      );
+
+      const payloads = await Promise.all(payloadPromises);
+
+      const exists = payloads.find((payload) => {
+        if (!payload) {
+          return false;
+        }
+
+        return (
+          (payload.payload as CheckInOnInspectionProgressActionPayload)
+            .inspectionId === scheduledInspection.id
         );
+      });
+
+      if (exists) {
+        // already exists CheckInOnInspectionProgress Action Item
+        return;
       }
 
-      if (sendActionItemPayload) {
-        const sendPayload =
-          sendActionItemPayload.payload as SendRequestActionPayload;
-
-        if (!sendPayload.inspectionId) {
-          return;
-        }
-
-        if (checkActionItemPayload && reviewActionItemPayload) {
-          const checkPayload =
-            checkActionItemPayload.payload as CheckInOnProgressActionPayload;
-          const reviewPayload =
-            reviewActionItemPayload.payload as ReviewActionPayload;
-
-          // already triggered
-          if (
-            sendPayload.inspectionId === checkPayload.inspectionId ||
-            sendPayload.inspectionId === reviewPayload.inspectionId
-          ) {
-            return;
-          }
-        } else if (checkActionItemPayload && !reviewActionItemPayload) {
-          const checkPayload =
-            checkActionItemPayload.payload as CheckInOnProgressActionPayload;
-
-          // already triggered
-          if (sendPayload.inspectionId === checkPayload.inspectionId) {
-            return;
-          }
-        } else if (!checkActionItemPayload && reviewActionItemPayload) {
-          const reviewPayload =
-            reviewActionItemPayload.payload as ReviewActionPayload;
-
-          // already triggered
-          if (sendPayload.inspectionId === reviewPayload.inspectionId) {
-            return;
-          }
-        }
-
-        const scheduleActionItemPayload = await getActionItemPayload(
-          sendPayload.scheduleInspectionId
-        );
-
-        if (!scheduleActionItemPayload) {
-          return;
-        }
-
-        const schedulePayload =
-          scheduleActionItemPayload.payload as ScheduleActionPayload;
-
-        if (!schedulePayload.date) {
-          return;
-        }
-
-        const schedulePayloadDate = convertPseudoDateToRealDate(
-          schedulePayload.date
-        );
-
-        // Still have to wait 3 days from due date
-        if (!schedulePayloadDate || schedulePayloadDate >= sevenDaysAgo) {
-          return;
-        }
-
-        // Trigger check in on inspection progress action
-        handleOverdueEvent(
-          'makeReady',
-          actionTitles.checkInOnMakeReadyProgress,
-          sendPayload.inspectionId,
-          sendPayload.isReinspection
-        );
-      }
+      // Trigger check in on inspection progress action
+      handleOverdueEvent(
+        'inspect',
+        actionTitles.checkInOnInspectionProgress,
+        scheduledInspection.id,
+        false
+      );
     })();
-  }, [actions, buildingId, handleOverdueEvent, projectId, unit, unitId]);
+  }, [buildingId, handleOverdueEvent, projectId, unit, unitId]);
 
   const handleClickActionItem = (actionId: string) => {
     setSelectedActionId(actionId);
@@ -787,7 +450,36 @@ export default function UnitPage() {
     setIsModalOpen(open);
   };
 
-  const handleClickNewInspection = () => {
+  const handleClickNewInspection = async () => {
+    if (!projectId || !buildingId || !unitId) {
+      return;
+    }
+
+    const exist = await findDraftInspection(projectId, unitId);
+
+    if (exist) {
+      showAlert('Draft inspection already exists!', 'info');
+      return;
+    }
+
+    const tempActions = await findActionItemsByUnitIdAndTitle(
+      projectId,
+      +buildingId,
+      unitId,
+      actionTitles.considerNewInspeciton
+    );
+
+    const promises = tempActions
+      .filter((action) => action.status === 'active')
+      .map(async (action) => {
+        return handleSaveAction({
+          ...action,
+          status: 'done',
+        });
+      });
+
+    await Promise.all(promises);
+
     handleInspectionRequiredEvent(false);
   };
 
@@ -795,7 +487,7 @@ export default function UnitPage() {
     handleInspectionRequiredEvent(true);
   };
 
-  const handleCancelActionItems = (ids: string[]) => {
+  const handleIgnoreActionItems = (ids: string[]) => {
     ids.forEach((id) => {
       const action = actions.find((item) => item.id === id);
 
@@ -854,6 +546,7 @@ export default function UnitPage() {
           inspections={inspections}
           onSaveAction={handleSaveAction}
           onSaveInspection={handleSaveInspection}
+          onIgnoreActions={handleIgnoreActionItems}
           onReinspectAction={handleReInspectionAction}
           reviewInspectionActions={actions.filter(
             (action) =>
@@ -915,8 +608,9 @@ export default function UnitPage() {
               onChangeModalOpen={handleChangeModal}
               onSaveAction={handleSaveAction}
               onSaveInspection={handleSaveInspection}
-              onCancelAction={handleCancelActionItems}
+              onIgnoreActions={handleIgnoreActionItems}
               onReinspectionAction={handleReInspectionAction}
+              onNewInspectionAction={handleClickNewInspection}
             />
           ) : null}
         </Box>

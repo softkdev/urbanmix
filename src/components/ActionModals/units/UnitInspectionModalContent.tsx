@@ -116,6 +116,15 @@ export function UnitInspectionModalContent({
   };
 
   const handleReinspectionEvent = () => {
+    if (!inspection) {
+      return;
+    }
+
+    onSaveInspection({
+      ...inspection,
+      status: InspectionStatus.Denied,
+      updateDate: new Date(),
+    });
     onApproveAction();
     onReinspectAction();
     onChangeModalOpen(false);

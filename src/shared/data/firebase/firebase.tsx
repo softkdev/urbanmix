@@ -254,14 +254,15 @@ export async function getInspectionByIdImp(
   );
 }
 
-export async function findScheduledInspectionsImp(
+export async function findInspectionsByStatusImp(
   projectId: string,
-  unitId: string
+  unitId: string,
+  status: InspectionStatus
 ): Promise<Inspection[]> {
   return getFirebaseDocuments(
     query(
       getDatabase().inspections(projectId, unitId),
-      where('status', '==', InspectionStatus.Scheduled),
+      where('status', '==', status),
       orderBy('updateDate', 'desc'),
       orderBy('createDate', 'desc')
     )

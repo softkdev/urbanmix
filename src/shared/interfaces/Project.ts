@@ -228,7 +228,7 @@ export type AssignTeamPayload = MakeReadyActionPayload & {
 
 export type ScheduleMakeReadyActionPayload = MakeReadyActionPayload & {
   relatedActionIds: string[];
-  date: Date | null;
+  scheduledDate: Date | null;
 };
 
 export type ReportMakeReadyPlanActionPayload = MakeReadyActionPayload & {

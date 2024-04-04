@@ -34,7 +34,7 @@ import {
   getActionItemPayloadImp,
   saveActionItemPayloadImp,
   findConsiderNewInspectionActionImp,
-  findScheduledInspectionsImp,
+  findInspectionsByStatusImp,
   findCheckInOnInspectionProgressActionsImp,
   findActionItemsByUnitIdAndTitleImp,
 } from '@/shared/data/firebase/firebase';
@@ -48,6 +48,7 @@ import {
   ActionItemPayload,
 } from '@/shared/interfaces/Project';
 import { MigrationVersion } from '@/shared/interfaces/Migration';
+import { InspectionStatus } from '../enums';
 
 export const getActionItemPayload = async (
   id: string
@@ -171,7 +172,28 @@ export const findScheduledInspection = async (
   projectId: string,
   unitId: string
 ): Promise<Inspection | null> => {
-  const inspections = await findScheduledInspectionsImp(projectId, unitId);
+  const inspections = await findInspectionsByStatusImp(
+    projectId,
+    unitId,
+    InspectionStatus.Scheduled
+  );
+
+  if (inspections.length > 0) {
+    return inspections[0];
+  }
+
+  return null;
+};
+
+export const findDraftInspection = async (
+  projectId: string,
+  unitId: string
+): Promise<Inspection | null> => {
+  const inspections = await findInspectionsByStatusImp(
+    projectId,
+    unitId,
+    InspectionStatus.Draft
+  );
 
   if (inspections.length > 0) {
     return inspections[0];
