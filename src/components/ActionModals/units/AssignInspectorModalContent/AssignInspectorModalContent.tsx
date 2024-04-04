@@ -85,6 +85,7 @@ export function AssignInspectorModalContent({
             label: 'Skip Task',
             disabled: status !== 'active',
             onClick: onSkip,
+            hidden: true,
           }}
         />
       }

@@ -74,6 +74,7 @@ export function PlanInspectionItemsModalContent({
             label: 'Skip Task',
             disabled: status !== 'active',
             onClick: onSkip,
+            hidden: true,
           }}
           justifyContent="flex-end"
           gap="24px"
