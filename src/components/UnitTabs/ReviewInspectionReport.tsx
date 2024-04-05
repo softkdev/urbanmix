@@ -78,6 +78,7 @@ export function ReviewInspectionReport({
         projectId: actionItem.projectId,
         buildingId: actionItem.buildingId,
         unitId: actionItem.unitId,
+        inspectionId: actionItem.inspectionId,
         title,
         description: '',
         category: 'makeReady',
