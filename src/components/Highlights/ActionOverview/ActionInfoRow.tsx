@@ -1,4 +1,5 @@
 import { Typography, Stack } from '@mui/material';
+import dayjs from 'dayjs';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
@@ -7,6 +8,7 @@ export type ActionInfoRowProps = {
   color: string;
   inspectionId: string;
   actionInfo: string;
+  dueDate: Date | null;
   overdue?: boolean;
   completed?: boolean;
   onClick?(id: string): void;
@@ -17,6 +19,7 @@ export default function ActionInfoRow({
   color,
   actionInfo,
   inspectionId,
+  dueDate,
   overdue,
   completed,
   onClick,
@@ -35,7 +38,8 @@ export default function ActionInfoRow({
 
   const displayInfo = () => (
     <>
-      <span className="underline">#{extractIdPrefix()}</span> {actionInfo}
+      <span className="underline">#{extractIdPrefix()}</span> {actionInfo} due{' '}
+      {dayjs(dueDate).format('DD MMM YYYY')}
     </>
   );
 

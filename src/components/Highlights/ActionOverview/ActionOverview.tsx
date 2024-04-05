@@ -40,6 +40,8 @@ export const mockActions = [
   },
 ];
 
+const mockDueDate = new Date();
+
 export type Action = {
   id: string;
   color: string;
@@ -68,6 +70,7 @@ export default function ActionOverview({
           color={action.color}
           inspectionId={action.inspectionId}
           actionInfo={action.actionInfo}
+          dueDate={mockDueDate}
           onClick={onClick}
         />
       ))}
