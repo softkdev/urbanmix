@@ -4,6 +4,7 @@ type ButtonType = {
   label: string;
   onClick: () => void;
   disabled?: boolean;
+  hidden?: boolean;
 };
 
 export type ConfirmButtonsProps = {
@@ -32,24 +33,28 @@ export function ConfirmButtons({
       gap={gap || '24px'}
       className="h-[28px]"
     >
-      <Button
-        variant="contained"
-        onClick={clickConfirm}
-        color="primary"
-        disabled={confirm.disabled}
-        className="h-full min-w-[92px] px-16"
-      >
-        {confirm.label}
-      </Button>
-      <Button
-        variant="outlined"
-        onClick={clickCancel}
-        color="primary"
-        disabled={cancel.disabled}
-        className="h-full min-w-[92px]"
-      >
-        {cancel.label}
-      </Button>
+      {!confirm.hidden ? (
+        <Button
+          variant="contained"
+          onClick={clickConfirm}
+          color="primary"
+          disabled={confirm.disabled}
+          className="h-full min-w-[92px] px-16"
+        >
+          {confirm.label}
+        </Button>
+      ) : null}
+      {!cancel.hidden ? (
+        <Button
+          variant="outlined"
+          onClick={clickCancel}
+          color="primary"
+          disabled={cancel.disabled}
+          className="h-full min-w-[92px]"
+        >
+          {cancel.label}
+        </Button>
+      ) : null}
     </Stack>
   );
 }
