@@ -33,7 +33,7 @@ export default function ActionInfoRow({
       onClick={handleClick}
       className="cursor-pointer"
     >
-      <AppIcon name="info" style={{ color }} />
+      <AppIcon name="exclamationMark" style={{ color }} />
       <Typography
         variant="caption"
         className="truncate leading-[14px] tracking-tight text-stone-200/80"
