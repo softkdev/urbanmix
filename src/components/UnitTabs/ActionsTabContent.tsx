@@ -65,6 +65,7 @@ export function ActionsTabContent({
         id: action.id,
         color: getActionColorByCategory(action.category),
         actionInfo: action.title,
+        inspectionId: action.inspectionId,
         overdue: today > (convertPseudoDateToRealDate(action.dueDate) || today),
         completed: action.status === 'done' || action.status === 'ignored',
       })),

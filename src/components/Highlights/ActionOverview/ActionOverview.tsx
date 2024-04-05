@@ -5,31 +5,37 @@ export const mockActions = [
   {
     id: '1',
     color: '#FF7395',
+    inspectionId: '33',
     actionInfo: 'Unit 2A > Schedule inspection',
   },
   {
     id: '2',
     color: '#C7A3F3',
+    inspectionId: '34',
     actionInfo: 'Unit 5B > Send renewal',
   },
   {
     id: '3',
     color: '#8FD3CD',
+    inspectionId: '35',
     actionInfo: 'Unit 11F > Send lease to leasing office',
   },
   {
     id: '4',
     color: '#F4AB6F',
+    inspectionId: '36',
     actionInfo: 'Unit 5B > Send make-ready request',
   },
   {
     id: '5',
     color: '#FF7395',
+    inspectionId: '38',
     actionInfo: 'Unit 2A > Schedule inspection',
   },
   {
     id: '6',
     color: '#FF7395',
+    inspectionId: '39',
     actionInfo: 'Unit 2A > Schedule inspection',
   },
 ];
@@ -37,6 +43,7 @@ export const mockActions = [
 export type Action = {
   id: string;
   color: string;
+  inspectionId: string;
   actionInfo: string;
 };
 
@@ -59,6 +66,7 @@ export default function ActionOverview({
           key={action.id}
           id={action.id}
           color={action.color}
+          inspectionId={action.inspectionId}
           actionInfo={action.actionInfo}
           onClick={onClick}
         />

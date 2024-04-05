@@ -5,6 +5,7 @@ import AppIcon from '@/components/shared/AppIcon/AppIcon';
 export type ActionInfoRowProps = {
   id: string;
   color: string;
+  inspectionId: string;
   actionInfo: string;
   overdue?: boolean;
   completed?: boolean;
@@ -15,6 +16,7 @@ export default function ActionInfoRow({
   id,
   color,
   actionInfo,
+  inspectionId,
   overdue,
   completed,
   onClick,
@@ -24,6 +26,18 @@ export default function ActionInfoRow({
       onClick(id);
     }
   };
+
+  const extractIdPrefix = () => {
+    return inspectionId?.startsWith('INS_')
+      ? inspectionId.slice(4)
+      : inspectionId;
+  };
+
+  const displayInfo = () => (
+    <>
+      <span className="underline">#{extractIdPrefix()}</span> {actionInfo}
+    </>
+  );
 
   return (
     <Stack
@@ -39,7 +53,11 @@ export default function ActionInfoRow({
         className="truncate leading-[14px] tracking-tight text-stone-200/80"
         align="center"
       >
-        {completed ? <del className="h-14">{actionInfo}</del> : actionInfo}
+        {completed ? (
+          <del className="h-14">{displayInfo()}</del>
+        ) : (
+          displayInfo()
+        )}
       </Typography>
 
       {!completed && overdue && (
