@@ -5,7 +5,7 @@ import { Stack, Modal, Box, Typography } from '@mui/material';
 import { v4 as uuidv4 } from 'uuid';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
-import { useLoading } from '@/shared/context/UIContextProvider';
+import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import {
@@ -67,6 +67,7 @@ export default function UnitPage() {
 
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
+  const { openConfirm } = useUIContext();
 
   const [project, setProject] = useState<Project | null>(null);
   const [unit, setUnit] = useState<Unit | null>(null);
@@ -230,8 +231,61 @@ export default function UnitPage() {
     ]
   );
 
-  const handleMakeReadyRequiredEvent = () => {
+  const handleMakeReadyRequiredEvent = async () => {
     if (!projectId || !buildingId || !unitId || !unit) {
+      return;
+    }
+
+    const scheduleActions = await findActionItemsByUnitIdAndTitle(
+      projectId,
+      +buildingId,
+      unitId,
+      actionTitles.scheduleMakeReady
+    );
+    const generateActions = await findActionItemsByUnitIdAndTitle(
+      projectId,
+      +buildingId,
+      unitId,
+      actionTitles.generateMakeReadyPlan
+    );
+    const assignActions = await findActionItemsByUnitIdAndTitle(
+      projectId,
+      +buildingId,
+      unitId,
+      actionTitles.assignTeam
+    );
+
+    const makeReadyActions = [
+      ...scheduleActions,
+      ...generateActions,
+      ...assignActions,
+    ];
+
+    if (makeReadyActions.find((action) => action.status === 'active')) {
+      const handleAction = async (value: boolean) => {
+        if (value === true) {
+          const promises = makeReadyActions
+            .filter((action) => action.status === 'active')
+            .map((data) =>
+              handleSaveAction({
+                ...data,
+                status: 'ignored',
+              })
+            );
+
+          await Promise.all(promises);
+
+          handleMakeReadyRequiredEvent();
+        }
+      };
+
+      openConfirm({
+        title: 'Confirm',
+        description:
+          'Make Ready actions are already exists. Are you sure you want to override the previous actions and begin a new one?',
+        onAction: handleAction,
+      });
+
       return;
     }
 
