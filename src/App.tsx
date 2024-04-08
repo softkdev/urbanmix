@@ -1,4 +1,3 @@
-import React from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { ThemeProvider } from '@emotion/react';
 import { CssBaseline, StyledEngineProvider } from '@mui/material';
@@ -34,22 +33,20 @@ const App = () => {
   const { value } = AppContext();
 
   return (
-    <React.StrictMode>
-      <StyledEngineProvider injectFirst>
-        <ThemeProvider theme={muiTheme}>
-          <AlertProvider>
-            <AuthProvider>
-              <AppContextProvider.Provider value={value}>
-                <UIContextProvider>
-                  <CssBaseline />
-                  <RouterProvider router={router} />
-                </UIContextProvider>
-              </AppContextProvider.Provider>
-            </AuthProvider>
-          </AlertProvider>
-        </ThemeProvider>
-      </StyledEngineProvider>
-    </React.StrictMode>
+    <StyledEngineProvider injectFirst>
+      <ThemeProvider theme={muiTheme}>
+        <AlertProvider>
+          <AuthProvider>
+            <AppContextProvider.Provider value={value}>
+              <UIContextProvider>
+                <CssBaseline />
+                <RouterProvider router={router} />
+              </UIContextProvider>
+            </AppContextProvider.Provider>
+          </AuthProvider>
+        </AlertProvider>
+      </ThemeProvider>
+    </StyledEngineProvider>
   );
 };
 
