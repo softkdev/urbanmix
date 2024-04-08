@@ -18,6 +18,9 @@ import Register from '@/containers/Auth/Register/Register';
 
 import PublicRoutes from '@/containers/PublicRoutes';
 import PrivateRoutes from '@/containers/PrivateRoutes';
+import TodoPortfolio from '@/pages/TodoPortfolio';
+import TodoBuildingPage from '@/pages/TodoBuildingPage';
+import TodoUnitPage from '@/pages/TodoUnitPage';
 
 const privateRoutes: RouteObject[] = [
   {
@@ -34,6 +37,23 @@ const privateRoutes: RouteObject[] = [
       {
         path: 'portfolio',
         element: <PortfolioPage />,
+      },
+      {
+        path: 'todo',
+        element: <TodoPortfolio />,
+      },
+      {
+        path: 'todo/:projectId/:buildingId',
+        children: [
+          {
+            index: true,
+            element: <TodoBuildingPage />,
+          },
+          {
+            path: 'units/:unitId',
+            element: <TodoUnitPage />,
+          },
+        ],
       },
       {
         path: 'projects/:projectId/:buildingId',
