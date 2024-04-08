@@ -11,7 +11,7 @@ export function DropArrowIcon({ height, width, ...rest }: SvgIconProps) {
       >
         <path
           d="M0.955322 1.48633L4.96368 5.74862L8.97205 1.48633"
-          stroke="#E6E3E3"
+          stroke="currentColor"
           strokeOpacity="0.8"
           strokeLinecap="round"
           strokeLinejoin="round"

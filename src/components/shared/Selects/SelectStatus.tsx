@@ -1,4 +1,5 @@
 import { Stack, Typography } from '@mui/material';
+import { twMerge } from 'tailwind-merge';
 
 export type SelectStatusProps = {
   label: string;
@@ -8,10 +9,13 @@ export type SelectStatusProps = {
 export function SelectStatus({ label, status }: SelectStatusProps) {
   return (
     <Stack direction="row" gap="4px">
-      <Typography variant="caption" className="text-gray-400">
+      <Typography
+        variant="caption"
+        className={twMerge('text-inherit opacity-50')}
+      >
         {label}
       </Typography>
-      <Typography variant="caption" className="text-white">
+      <Typography variant="caption" className={twMerge('text-inherit')}>
         {status}
       </Typography>
     </Stack>
