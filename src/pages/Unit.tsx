@@ -36,9 +36,10 @@ import {
   findDraftInspection,
   findCheckInOnInspectionProgressActions,
   findActionItemsByUnitIdAndTitle,
+  saveUnit,
 } from '@/shared/data/data_connector';
 
-import { InspectionStatus } from '@/shared/enums';
+import { InspectionStatus, LeaseLifecycle } from '@/shared/enums';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { actionTitles } from '@/shared/constants';
 import { createUnitAction } from '@/helpers/actions';
@@ -270,6 +271,7 @@ export default function UnitPage() {
               handleSaveAction({
                 ...data,
                 status: 'ignored',
+                updateDate: new Date(),
               })
             );
 
@@ -598,6 +600,37 @@ export default function UnitPage() {
     handleInspectionRequiredEvent(true);
   };
 
+  const handleMarkAsOccupied = (payload?: {
+    scheduledDate: Date;
+    rent: number;
+  }) => {
+    if (!unit || !projectId) {
+      return;
+    }
+
+    const newUnit = { ...unit };
+
+    if (payload) {
+      newUnit.actualMoveInDate = payload.scheduledDate;
+      newUnit.actualRent = payload.rent;
+    }
+
+    newUnit.currentState = LeaseLifecycle.DONE;
+
+    saveUnit(projectId, newUnit);
+    setUnit(newUnit);
+
+    actions
+      .filter((action) => action.status === 'active')
+      .forEach((action) =>
+        handleSaveAction({
+          ...action,
+          status: 'ignored',
+          updateDate: new Date(),
+        })
+      );
+  };
+
   const handleIgnoreActionItems = (ids: string[]) => {
     ids.forEach((id) => {
       const action = actions.find((item) => item.id === id);
@@ -606,11 +639,11 @@ export default function UnitPage() {
         return;
       }
 
-      saveActionItem({
+      handleSaveAction({
         ...action,
         status: 'ignored',
+        updateDate: new Date(),
       });
-      handleSaveAction({ ...action, status: 'ignored' });
     });
 
     setActions((prev) => [
@@ -649,6 +682,7 @@ export default function UnitPage() {
         onClickNewInspection={handleClickNewInspection}
         onClickActionItem={handleClickActionItem}
         onClickNewMakeReady={handleMakeReadyRequiredEvent}
+        onMarkAsOccupied={handleMarkAsOccupied}
       />
     ),
     inspection:
