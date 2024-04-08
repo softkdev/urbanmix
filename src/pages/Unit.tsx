@@ -5,19 +5,22 @@ import { Stack, Modal, Box, Typography } from '@mui/material';
 import { v4 as uuidv4 } from 'uuid';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
-import { useLoading } from '@/shared/context/UIContextProvider';
+import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import {
   ActionItem,
   Inspection,
-  AssignInspectorPayload,
   Project,
   ActionItemCategory,
   Unit,
+  AssignInspectorPayload,
   ScheduleInspectionActionPayload,
   ReportInspectionPlanActionPayload,
   CheckInOnInspectionProgressActionPayload,
+  AssignTeamPayload,
+  ScheduleMakeReadyActionPayload,
+  ReportMakeReadyPlanActionPayload,
 } from '@/shared/interfaces/Project';
 import {
   getProjectById,
@@ -64,6 +67,7 @@ export default function UnitPage() {
 
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
+  const { openConfirm } = useUIContext();
 
   const [project, setProject] = useState<Project | null>(null);
   const [unit, setUnit] = useState<Unit | null>(null);
@@ -226,6 +230,113 @@ export default function UnitPage() {
       unitId,
     ]
   );
+
+  const handleMakeReadyRequiredEvent = async () => {
+    if (!projectId || !buildingId || !unitId || !unit) {
+      return;
+    }
+
+    const scheduleActions = await findActionItemsByUnitIdAndTitle(
+      projectId,
+      +buildingId,
+      unitId,
+      actionTitles.scheduleMakeReady
+    );
+    const generateActions = await findActionItemsByUnitIdAndTitle(
+      projectId,
+      +buildingId,
+      unitId,
+      actionTitles.generateMakeReadyPlan
+    );
+    const assignActions = await findActionItemsByUnitIdAndTitle(
+      projectId,
+      +buildingId,
+      unitId,
+      actionTitles.assignTeam
+    );
+
+    const makeReadyActions = [
+      ...scheduleActions,
+      ...generateActions,
+      ...assignActions,
+    ];
+
+    if (makeReadyActions.find((action) => action.status === 'active')) {
+      const handleAction = async (value: boolean) => {
+        if (value === true) {
+          const promises = makeReadyActions
+            .filter((action) => action.status === 'active')
+            .map((data) =>
+              handleSaveAction({
+                ...data,
+                status: 'ignored',
+              })
+            );
+
+          await Promise.all(promises);
+
+          handleMakeReadyRequiredEvent();
+        }
+      };
+
+      openConfirm({
+        title: 'Confirm',
+        description:
+          'Make Ready actions are already exists. Are you sure you want to override the previous actions and begin a new one?',
+        onAction: handleAction,
+      });
+
+      return;
+    }
+
+    const createUnitActionByTitle = (title: string) => {
+      return createUnitAction({
+        projectId,
+        buildingId: +buildingId,
+        unitId,
+        title,
+        description: '',
+        category: 'makeReady',
+      });
+    };
+
+    const assignTeamAction = createUnitActionByTitle(actionTitles.assignTeam);
+    const scheduleMakeReadyAction = createUnitActionByTitle(
+      actionTitles.scheduleMakeReady
+    );
+    const generateMakeReadyPlanAction = createUnitActionByTitle(
+      actionTitles.generateMakeReadyPlan
+    );
+
+    const actionIds = [
+      assignTeamAction.id,
+      scheduleMakeReadyAction.id,
+      generateMakeReadyPlanAction.id,
+    ];
+
+    const assignTeamPayload: AssignTeamPayload = {
+      relatedActionIds: actionIds,
+      teamId: null,
+    };
+
+    const scheduleMakeReadyActionPayload: ScheduleMakeReadyActionPayload = {
+      relatedActionIds: actionIds,
+      scheduledDate: null,
+    };
+
+    const generateMakeReadyPlanPayload: ReportMakeReadyPlanActionPayload = {
+      relatedActionIds: actionIds,
+      data: getConditionReportItemTemplate(unit.numBedrooms, unit.numBathrooms),
+    };
+
+    (
+      [
+        [assignTeamAction, assignTeamPayload],
+        [scheduleMakeReadyAction, scheduleMakeReadyActionPayload],
+        [generateMakeReadyPlanAction, generateMakeReadyPlanPayload],
+      ] as [ActionItem, unknown][]
+    ).forEach((data) => handleSaveAction(data[0], data[1]));
+  };
 
   const handleOverdueEvent = useCallback(
     (
@@ -537,6 +648,7 @@ export default function UnitPage() {
         actions={actions}
         onClickNewInspection={handleClickNewInspection}
         onClickActionItem={handleClickActionItem}
+        onClickNewMakeReady={handleMakeReadyRequiredEvent}
       />
     ),
     inspection:
@@ -611,6 +723,7 @@ export default function UnitPage() {
               onIgnoreActions={handleIgnoreActionItems}
               onReinspectionAction={handleReInspectionAction}
               onNewInspectionAction={handleClickNewInspection}
+              onNewMakeReadyAction={handleMakeReadyRequiredEvent}
             />
           ) : null}
         </Box>
