@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Typography, Card, CardMedia, Stack } from '@mui/material';
+import { Typography, Card, CardMedia, Stack, Tooltip } from '@mui/material';
 
 import { LeaseLifecycle } from '@/shared/enums';
 
@@ -52,9 +52,12 @@ export function ProjectCard({
           <Typography variant="h4" className="font-semibold text-stone-200">
             {name}
           </Typography>
-          <Typography variant="body2" className="text-blue-500">
-            {address}
-          </Typography>
+
+          <Tooltip placement="bottom" className="z-[2000]" title={address}>
+            <Typography variant="body2" className="truncate text-blue-500">
+              {address}
+            </Typography>
+          </Tooltip>
         </Stack>
 
         <Stack direction="row" alignItems="center" gap="4px" className="w-full">

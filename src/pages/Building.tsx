@@ -1,7 +1,14 @@
-import { useEffect, useCallback, useState, useContext, useMemo } from 'react';
+import {
+  useEffect,
+  useCallback,
+  useState,
+  useContext,
+  useMemo,
+  Fragment,
+} from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 
-import { Button, Stack } from '@mui/material';
+import { Button, Stack, Divider } from '@mui/material';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
@@ -220,6 +227,7 @@ export default function Building() {
             analyzeFilter: selected,
           }));
         },
+        className: 'border-primary',
         multiple: false,
       },
     ] as {
@@ -228,6 +236,7 @@ export default function Building() {
       value: string[];
       multiple: boolean;
       onChange: (value: string[]) => void;
+      className?: string;
     }[];
   }, [
     filters.analyzeFilter,
@@ -292,16 +301,24 @@ export default function Building() {
       <Breadcrumbs paths={breadcrumbsPath} />
 
       <Stack direction="row" alignItems="center" justifyContent="space-between">
-        <Stack direction="row" gap="16px" alignItems="center">
-          {filterItems.map((filter) => (
-            <FilterSelect
-              key={filter.label}
-              label={filter.label}
-              items={filter.items}
-              multiple={filter.multiple}
-              selected={filter.value}
-              onSelect={filter.onChange}
-            />
+        <Stack direction="row" gap="8px" alignItems="center">
+          {filterItems.map((filter, index) => (
+            <Fragment key={filter.label}>
+              {index > 0 && (
+                <Divider
+                  orientation="vertical"
+                  className="h-16 border-white/10"
+                />
+              )}
+              <FilterSelect
+                label={filter.label}
+                items={filter.items}
+                multiple={filter.multiple}
+                selected={filter.value}
+                onSelect={filter.onChange}
+                className={filter.className}
+              />
+            </Fragment>
           ))}
         </Stack>
 

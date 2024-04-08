@@ -5,8 +5,8 @@ import {
   ListItemText,
   SelectChangeEvent,
 } from '@mui/material/';
-
 import { twMerge } from 'tailwind-merge';
+
 import { SelectStatus } from './SelectStatus';
 import { DropArrowIcon } from '../Icons/DropArrowIcon';
 import AppIcon from '../AppIcon/AppIcon';
@@ -17,6 +17,7 @@ export type FilterSelectProps = {
   items: Record<string, string>;
   selected: string[];
   onSelect(filter: string[]): void;
+  className?: string;
 };
 
 export function FilterSelect({
@@ -25,6 +26,7 @@ export function FilterSelect({
   multiple = true,
   selected,
   onSelect,
+  className,
 }: FilterSelectProps) {
   const handleRenderer = (sel: string[]) => {
     if (sel.includes('any'))
@@ -55,9 +57,12 @@ export function FilterSelect({
       onChange={handleChange}
       renderValue={(value) => handleRenderer(value)}
       // eslint-disable-next-line react/no-unstable-nested-components
-      IconComponent={(props) => <DropArrowIcon {...props} />}
+      IconComponent={(props) => (
+        <DropArrowIcon {...props} className={className || 'text-stone-200'} />
+      )}
       className={twMerge(
-        'h-[26px] w-fit border border-white/10 bg-white bg-opacity-10 p-0 text-sm text-stone-200/50'
+        'h-[26px] w-fit border border-white/10 bg-white bg-opacity-10 p-0 text-sm text-stone-200',
+        className
       )}
       MenuProps={{
         PaperProps: {
@@ -89,11 +94,7 @@ export function FilterSelect({
         },
       }}
       sx={{
-        color: '#fff',
         cursor: 'pointer',
-        '& .MuiSvgIcon-root': {
-          color: 'white',
-        },
         '&.Mui-focused': {
           bgcolor: '#ffffff33 !important',
         },
