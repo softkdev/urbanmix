@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import {
   useRef,
   useState,
@@ -68,28 +69,11 @@ export function UnitD3Model({ unit, buildingModelPath }: UnitD3ModelProps) {
 
       setTarget([center.x, center.y, center.z]);
 
-      const cameraPosition = orbitRef.current.object.position;
-
-      const deltaX = cameraPosition.x - center.x;
-      const deltaY = cameraPosition.y - center.y;
-      const deltaZ = cameraPosition.z - center.z;
-
-      const d = 10;
-      const distance = orbitRef.current.getDistance();
-
-      const newPosition = {
-        x: center.x + (d / distance) * deltaX,
-        y: center.y + (d / distance) * deltaY,
-        z: center.z + (d / distance) * deltaZ,
-      };
-
       orbitRef.current.object.position.set(
-        newPosition.x,
-        newPosition.y,
-        newPosition.z
+        center.x + 5,
+        center.y + 5,
+        center.z + 5
       );
-
-      orbitRef.current.setPolarAngle(Math.PI / 3);
     } else {
       setTimeout(() => {
         moveCameraToTarget(meshId);
@@ -102,6 +86,11 @@ export function UnitD3Model({ unit, buildingModelPath }: UnitD3ModelProps) {
       showAlert('Not exists building model', 'error');
       return;
     }
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (window as any).getModel = () => {
+      return orbitRef.current;
+    };
 
     setTimeout(() => {
       moveCameraToTarget(unit.meshId!);
