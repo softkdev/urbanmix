@@ -153,6 +153,7 @@ export type Project = {
   clientName: string;
   coverImagePath: string | null;
   buildings: Building[];
+  lastInspectionId: number;
 };
 
 export type TeamUser = {
@@ -175,6 +176,7 @@ export type ActionItem = {
   projectId: string;
   buildingId: number;
   unitId: string;
+  inspectionId: string;
   title: string;
   description: string;
   severtity: 'regular' | 'urgent';

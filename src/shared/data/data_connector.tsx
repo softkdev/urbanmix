@@ -37,6 +37,7 @@ import {
   findInspectionsByStatusImp,
   findCheckInOnInspectionProgressActionsImp,
   findActionItemsByUnitIdAndTitleImp,
+  createNewInspectionImp,
 } from '@/shared/data/firebase/firebase';
 
 import {
@@ -200,6 +201,14 @@ export const findDraftInspection = async (
   }
 
   return null;
+};
+
+export const createNewInspection = async (
+  projectId: string,
+  unitId: string,
+  inspectionToSave: Inspection
+): Promise<string | null> => {
+  return createNewInspectionImp(projectId, unitId, inspectionToSave);
 };
 
 export const saveInspection = async (
