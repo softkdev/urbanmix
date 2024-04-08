@@ -217,33 +217,33 @@ export type CheckInOnInspectionProgressActionPayload = InspectionActionPayload;
 
 export type ReviewInspectionActionPayload = InspectionActionPayload;
 
-export type MakeReadyActionPayload = {
-  inspectionId: string;
-};
-
-export type AssignTeamPayload = MakeReadyActionPayload & {
+export type AssignTeamPayload = {
   relatedActionIds: string[];
   teamId: string | null;
 };
 
-export type ScheduleMakeReadyActionPayload = MakeReadyActionPayload & {
+export type ScheduleMakeReadyActionPayload = {
   relatedActionIds: string[];
   scheduledDate: Date | null;
 };
 
-export type ReportMakeReadyPlanActionPayload = MakeReadyActionPayload & {
+export type ReportMakeReadyPlanActionPayload = {
   relatedActionIds: string[];
   data: ConditionReportItem[];
 };
 
-export type SendMakeReadyRequestActionPayload = MakeReadyActionPayload & {
+export type SendMakeReadyRequestActionPayload = {
   scheduledDate: Date;
   teamId: string;
 };
 
-export type CheckInOnMakeReadyProgressActionPayload = MakeReadyActionPayload & {
+export type CheckInOnMakeReadyProgressActionPayload = {
   scheduledDate: Date;
   teamId: string;
 };
 
-export type ReviewMakeReadyActionPayload = MakeReadyActionPayload;
+export type ReviewMakeReadyActionPayload = {
+  scheduledDate: Date;
+  teamId: string;
+  data: ConditionReportItem[];
+};

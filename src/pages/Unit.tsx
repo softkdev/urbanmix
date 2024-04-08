@@ -11,13 +11,16 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 import {
   ActionItem,
   Inspection,
-  AssignInspectorPayload,
   Project,
   ActionItemCategory,
   Unit,
+  AssignInspectorPayload,
   ScheduleInspectionActionPayload,
   ReportInspectionPlanActionPayload,
   CheckInOnInspectionProgressActionPayload,
+  AssignTeamPayload,
+  ScheduleMakeReadyActionPayload,
+  ReportMakeReadyPlanActionPayload,
 } from '@/shared/interfaces/Project';
 import {
   getProjectById,
@@ -226,6 +229,60 @@ export default function UnitPage() {
       unitId,
     ]
   );
+
+  const handleMakeReadyRequiredEvent = () => {
+    if (!projectId || !buildingId || !unitId || !unit) {
+      return;
+    }
+
+    const createUnitActionByTitle = (title: string) => {
+      return createUnitAction({
+        projectId,
+        buildingId: +buildingId,
+        unitId,
+        title,
+        description: '',
+        category: 'makeReady',
+      });
+    };
+
+    const assignTeamAction = createUnitActionByTitle(actionTitles.assignTeam);
+    const scheduleMakeReadyAction = createUnitActionByTitle(
+      actionTitles.scheduleMakeReady
+    );
+    const generateMakeReadyPlanAction = createUnitActionByTitle(
+      actionTitles.generateMakeReadyPlan
+    );
+
+    const actionIds = [
+      assignTeamAction.id,
+      scheduleMakeReadyAction.id,
+      generateMakeReadyPlanAction.id,
+    ];
+
+    const assignTeamPayload: AssignTeamPayload = {
+      relatedActionIds: actionIds,
+      teamId: null,
+    };
+
+    const scheduleMakeReadyActionPayload: ScheduleMakeReadyActionPayload = {
+      relatedActionIds: actionIds,
+      scheduledDate: null,
+    };
+
+    const generateMakeReadyPlanPayload: ReportMakeReadyPlanActionPayload = {
+      relatedActionIds: actionIds,
+      data: getConditionReportItemTemplate(unit.numBedrooms, unit.numBathrooms),
+    };
+
+    (
+      [
+        [assignTeamAction, assignTeamPayload],
+        [scheduleMakeReadyAction, scheduleMakeReadyActionPayload],
+        [generateMakeReadyPlanAction, generateMakeReadyPlanPayload],
+      ] as [ActionItem, unknown][]
+    ).forEach((data) => handleSaveAction(data[0], data[1]));
+  };
 
   const handleOverdueEvent = useCallback(
     (
@@ -537,6 +594,7 @@ export default function UnitPage() {
         actions={actions}
         onClickNewInspection={handleClickNewInspection}
         onClickActionItem={handleClickActionItem}
+        onClickNewMakeReady={handleMakeReadyRequiredEvent}
       />
     ),
     inspection:
@@ -611,6 +669,7 @@ export default function UnitPage() {
               onIgnoreActions={handleIgnoreActionItems}
               onReinspectionAction={handleReInspectionAction}
               onNewInspectionAction={handleClickNewInspection}
+              onNewMakeReadyAction={handleMakeReadyRequiredEvent}
             />
           ) : null}
         </Box>

@@ -32,14 +32,16 @@ export function getActionColorByCategory(category: ActionItemCategory) {
 
 export type ActionsTabContentProps = {
   actions: ActionItem[];
-  onClickNewInspection(): void;
   onClickActionItem(id: string): void;
+  onClickNewInspection(): void;
+  onClickNewMakeReady(): void;
 };
 
 export function ActionsTabContent({
   actions,
   onClickNewInspection,
   onClickActionItem,
+  onClickNewMakeReady,
 }: ActionsTabContentProps) {
   const filterItem = useMemo(
     () =>
@@ -82,12 +84,20 @@ export function ActionsTabContent({
           onSelect={filterItem.onChange}
         />
         <Button
-          variant="contained"
+          variant="outlined"
           size="small"
           className="px-8 py-0"
           onClick={onClickNewInspection}
         >
           Start Inspection
+        </Button>
+        <Button
+          variant="outlined"
+          size="small"
+          className="px-8 py-0"
+          onClick={onClickNewMakeReady}
+        >
+          Start Make Ready
         </Button>
       </Stack>
 

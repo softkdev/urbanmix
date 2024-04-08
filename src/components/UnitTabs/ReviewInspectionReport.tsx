@@ -101,19 +101,16 @@ export function ReviewInspectionReport({
     const assignTeamPayload: AssignTeamPayload = {
       relatedActionIds: actionIds,
       teamId: null,
-      inspectionId: inspection.id,
     };
 
     const scheduleMakeReadyActionPayload: ScheduleMakeReadyActionPayload = {
       relatedActionIds: actionIds,
       scheduledDate: null,
-      inspectionId: inspection.id,
     };
 
     const generateMakeReadyPlanPayload: ReportMakeReadyPlanActionPayload = {
       relatedActionIds: actionIds,
       data: inspection.conditionReport,
-      inspectionId: inspection.id,
     };
 
     (
