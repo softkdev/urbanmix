@@ -227,7 +227,7 @@ export default function Building() {
             analyzeFilter: selected,
           }));
         },
-        className: 'text-primary border-primary/50',
+        className: 'border-primary',
         multiple: false,
       },
     ] as {
