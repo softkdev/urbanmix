@@ -75,7 +75,6 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
     const row = rows.find((x) => x.id === id);
     const unitId = row?.data.Unit?.label;
     if (unitId) {
-      console.log('id', unitId);
       onSelectUnit(unitId);
     }
   };
