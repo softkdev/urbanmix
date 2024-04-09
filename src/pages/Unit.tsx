@@ -33,7 +33,7 @@ import {
   saveInspection,
   findConsiderNewInspectionAction,
   findScheduledInspection,
-  findDraftInspection,
+  findDraftInspections,
   findCheckInOnInspectionProgressActions,
   findActionItemsByUnitIdAndTitle,
   saveUnit,
@@ -568,9 +568,9 @@ export default function UnitPage() {
       return;
     }
 
-    const exist = await findDraftInspection(projectId, unitId);
+    const draftInspections = await findDraftInspections(projectId, unitId);
 
-    if (exist) {
+    if (draftInspections.length > 0) {
       showAlert('Draft inspection already exists!', 'info');
       return;
     }
@@ -600,11 +600,11 @@ export default function UnitPage() {
     handleInspectionRequiredEvent(true);
   };
 
-  const handleMarkAsOccupied = (payload?: {
+  const handleMarkAsOccupied = async (payload?: {
     scheduledDate: Date;
     rent: number;
   }) => {
-    if (!unit || !projectId) {
+    if (!unit || !projectId || !unitId) {
       return;
     }
 
@@ -629,6 +629,16 @@ export default function UnitPage() {
           updateDate: new Date(),
         })
       );
+
+    const draftInspections = await findDraftInspections(projectId, unitId);
+
+    draftInspections.forEach((draftInspection) =>
+      handleSaveInspection({
+        ...draftInspection,
+        status: InspectionStatus.Denied,
+        updateDate: new Date(),
+      })
+    );
   };
 
   const handleIgnoreActionItems = (ids: string[]) => {
