@@ -1,12 +1,20 @@
+import { useEffect, useState } from 'react';
 import { Typography, Stack } from '@mui/material';
 import dayjs from 'dayjs';
+
+import { getActionItemPayload } from '@/shared/data/data_connector';
+import {
+  ActionItemCategory,
+  ActionItemPayload,
+  InspectionActionPayload,
+} from '@/shared/interfaces/Project';
+import { getActionColorByCategory } from '@/helpers/common';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 export type ActionInfoRowProps = {
   id: string;
-  color: string;
-  inspectionId: string;
+  category: ActionItemCategory;
   actionInfo: string;
   dueDate: Date | null;
   overdue?: boolean;
@@ -16,14 +24,24 @@ export type ActionInfoRowProps = {
 
 export default function ActionInfoRow({
   id,
-  color,
+  category,
   actionInfo,
-  inspectionId,
   dueDate,
   overdue,
   completed,
   onClick,
 }: ActionInfoRowProps) {
+  const [actionItemPayload, setActionItemPayload] =
+    useState<ActionItemPayload | null>(null);
+
+  useEffect(() => {
+    if (category === 'inspect') {
+      getActionItemPayload(id).then((value) => {
+        setActionItemPayload(value);
+      });
+    }
+  }, [category, id]);
+
   const handleClick = () => {
     if (onClick) {
       onClick(id);
@@ -31,12 +49,21 @@ export default function ActionInfoRow({
   };
 
   const extractIdPrefix = () => {
-    return inspectionId?.startsWith('INS_')
-      ? inspectionId.slice(4)
-      : inspectionId;
+    if (!actionItemPayload) {
+      return '';
+    }
+
+    const { inspectionId } =
+      actionItemPayload.payload as InspectionActionPayload;
+
+    if (!inspectionId) {
+      return '';
+    }
+
+    return inspectionId.startsWith('INS_') ? inspectionId.slice(4) : '';
   };
 
-  const displayInfo = () => (
+  const displayInfo = (
     <>
       <span className="underline">#{extractIdPrefix()}</span> {actionInfo} due{' '}
       {dayjs(dueDate).format('DD MMM YYYY')}
@@ -48,20 +75,27 @@ export default function ActionInfoRow({
       direction="row"
       gap="12px"
       alignItems="center"
+      justifyContent="flex-start"
       onClick={handleClick}
       className="cursor-pointer"
     >
-      <AppIcon name="exclamationMark" style={{ color }} />
       <Typography
         variant="caption"
         className="truncate leading-[14px] tracking-tight text-stone-200/80"
         align="center"
       >
-        {completed ? (
-          <del className="h-14">{displayInfo()}</del>
-        ) : (
-          displayInfo()
-        )}
+        <AppIcon
+          name="exclamationMark"
+          width={16}
+          height={16}
+          style={{
+            color: getActionColorByCategory(category),
+            fontSize: 16,
+            display: 'inline-block',
+            marginRight: '12px',
+          }}
+        />
+        {completed ? <del className="h-14">{displayInfo}</del> : displayInfo}
       </Typography>
 
       {!completed && overdue && (

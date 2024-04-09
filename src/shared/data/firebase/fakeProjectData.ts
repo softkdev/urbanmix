@@ -153,6 +153,8 @@ export function getFakeUnit(
     leaseOfficeId: 'leaseOfficeId',
     shows: [],
 
+    lastInspectionId: 0,
+
     allStates: {
       [LeaseLifecycle.NOTICE]: generateStateCompletionStatus(
         Object.values(NoticeSubState)

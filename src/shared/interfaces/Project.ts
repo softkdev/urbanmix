@@ -96,6 +96,8 @@ export type Unit = {
   leaseOfficeId: string;
   shows: Show[];
 
+  lastInspectionId: number;
+
   allStates: {
     [LeaseLifecycle.NOTICE]: Record<NoticeSubState, StateCompletionStatus>;
     [LeaseLifecycle.INSPECT]: Record<InspectSubState, StateCompletionStatus>;
@@ -153,7 +155,6 @@ export type Project = {
   clientName: string;
   coverImagePath: string | null;
   buildings: Building[];
-  lastInspectionId: number;
 };
 
 export type TeamUser = {
@@ -176,7 +177,6 @@ export type ActionItem = {
   projectId: string;
   buildingId: number;
   unitId: string;
-  inspectionId: string;
   title: string;
   description: string;
   severtity: 'regular' | 'urgent';

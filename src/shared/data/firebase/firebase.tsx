@@ -532,13 +532,13 @@ export async function createNewInspectionImp(
   unitId: string,
   inspectionToSave: Inspection
 ): Promise<string | null> {
-  const projectRef = getDatabase().project(projectId);
+  const unitRef = getDatabase().unit(projectId, unitId);
   try {
     const newInspectionId = await runTransaction(
       getFirestore(),
       async (transaction) => {
-        const projectSnap = await transaction.get(projectRef);
-        const lastInspectionId = projectSnap.data()?.lastInspectionId || 0;
+        const unitSnap = await transaction.get(unitRef);
+        const lastInspectionId = unitSnap.data()?.lastInspectionId || 0;
         const nextInspectionId = `INS_${lastInspectionId + 1}`;
         const inspectionData = {
           ...inspectionToSave,
@@ -550,7 +550,7 @@ export async function createNewInspectionImp(
           nextInspectionId
         );
         transaction.set(inspectionRef, inspectionData);
-        transaction.update(projectRef, { lastInspectionId: increment(1) });
+        transaction.update(unitRef, { lastInspectionId: increment(1) });
         return nextInspectionId;
       }
     );

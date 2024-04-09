@@ -122,6 +122,8 @@ export default function UnitPage() {
           );
           return null;
         }
+
+        inspection.id = newId;
       } else {
         await saveInspection(projectId, unitId, inspection);
         newId = inspection.id;
@@ -178,7 +180,6 @@ export default function UnitPage() {
               projectId,
               buildingId: +buildingId,
               unitId,
-              inspectionId,
               title,
               description: '',
               category: 'inspect',
@@ -270,7 +271,6 @@ export default function UnitPage() {
         projectId,
         buildingId: +buildingId,
         unitId,
-        inspectionId,
         title,
         description: '',
         category: actionCategory,
@@ -388,7 +388,6 @@ export default function UnitPage() {
           projectId,
           buildingId: +buildingId,
           unitId,
-          inspectionId: '',
           title: actionTitles.considerNewInspeciton,
           description: '',
           category: 'inspect',
