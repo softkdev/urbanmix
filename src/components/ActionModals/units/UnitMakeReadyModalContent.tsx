@@ -102,7 +102,6 @@ export function UnitMakeReadyModalContent({
       projectId: actionItem.projectId,
       buildingId: actionItem.buildingId,
       unitId: actionItem.unitId,
-      inspectionId: actionItem.inspectionId,
       title: actionTitles.sendMakeReadyRequest,
       description: '',
       category: 'makeReady',

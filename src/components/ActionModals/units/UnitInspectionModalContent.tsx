@@ -102,7 +102,6 @@ export function UnitInspectionModalContent({
       projectId: actionItem.projectId,
       buildingId: actionItem.buildingId,
       unitId: actionItem.unitId,
-      inspectionId: actionItem.inspectionId,
       title: actionTitles.sendInspectionRequest,
       description: '',
       category: 'inspect',
