@@ -124,7 +124,7 @@ export function PortfolioHighlight({ unitSummaries }: PortfolioHighlightProps) {
             }))}
           />
         ),
-        className: 'w-[40%]',
+        className: 'w-[40%] min-w-[500px]',
       },
       {
         id: 1,
@@ -150,7 +150,7 @@ export function PortfolioHighlight({ unitSummaries }: PortfolioHighlightProps) {
             }))}
           />
         ),
-        className: 'w-[30%]',
+        className: 'w-[30%] min-w-[350px]',
       },
       {
         id: 2,
@@ -176,7 +176,7 @@ export function PortfolioHighlight({ unitSummaries }: PortfolioHighlightProps) {
           </Button>
         ),
         content: <ActionOverview actions={mockActions} />,
-        className: 'w-[30%]',
+        className: 'w-[30%] min-w-[350px]',
       },
     ];
   }, [unitSummaries]);
