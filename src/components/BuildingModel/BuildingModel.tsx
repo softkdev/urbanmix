@@ -14,8 +14,9 @@ import {
   Typography,
   Divider,
   IconButton,
-  Popper,
   ClickAwayListener,
+  Popover,
+  PopoverPosition,
 } from '@mui/material';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
@@ -25,8 +26,6 @@ import { LeaseLifecycle, AnalyzingFilter } from '@/shared/enums';
 import { SubStateType } from '@/components/LeaseLifecycleBar/config';
 import { Loader } from '@/components/Loader/Loader';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
-
-import floorPlanSrc from '@/assets/images/floor-plan.png';
 
 import { D3Model } from '../D3Model/D3Model';
 import { materials, getMaterialBetweenRedToGreen } from '../D3Model/materials';
@@ -66,6 +65,7 @@ export default function BuildingModel({
   const d3ModelRef = useRef<HTMLCanvasElement>(null);
   const [anchor, setAnchor] = useState<{
     unit: Unit;
+    position: PopoverPosition;
   } | null>(null);
 
   const cursorPosition = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -285,7 +285,13 @@ export default function BuildingModel({
     }
 
     const timer = setTimeout(() => {
-      setAnchor({ unit });
+      setAnchor({
+        position: {
+          top: cursorPosition.current.y,
+          left: cursorPosition.current.x,
+        },
+        unit,
+      });
     }, 500);
 
     return () => {
@@ -383,19 +389,21 @@ export default function BuildingModel({
           </Canvas>
         </Suspense>
       )}
-      <Popper
-        sx={{ zIndex: 1200 }}
+      <Popover
         open={Boolean(anchor)}
-        anchorEl={d3ModelRef.current}
-        placement="left"
+        anchorReference="anchorPosition"
+        anchorPosition={anchor?.position}
+        slotProps={{
+          paper: {
+            className: 'bg-black',
+          },
+        }}
       >
         <ClickAwayListener onClickAway={handleClose}>
           <Stack
             gap="24px"
             className="border-4 border-primary bg-[#0B0B0B] p-32"
           >
-            <img src={floorPlanSrc} />
-
             <IconButton
               className="absolute right-16 top-16"
               onClick={() => onSelectUnit(anchor!.unit.id)}
@@ -459,7 +467,7 @@ export default function BuildingModel({
             </Stack>
           </Stack>
         </ClickAwayListener>
-      </Popper>
+      </Popover>
     </Stack>
   );
 }
