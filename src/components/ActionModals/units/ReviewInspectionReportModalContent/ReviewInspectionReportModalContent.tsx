@@ -8,6 +8,8 @@ import {
   ActionItemStatus,
 } from '@/shared/interfaces/Project';
 
+import { useUIContext } from '@/shared/context/UIContextProvider';
+
 import { ModalContent } from '../../containers/ModalContent';
 import { InspectionAccordion } from '../InspectionAccordion';
 
@@ -38,6 +40,20 @@ export function ReviewInspectionReportModalContent({
   onSkip,
   onChangeModalOpen,
 }: ReviewInspectionReportModalContentProps) {
+  const { openConfirm } = useUIContext();
+
+  const handleSkip = () => {
+    openConfirm({
+      title: 'Confirm',
+      description: 'Are you sure?',
+      onAction: (value: boolean) => {
+        if (value) {
+          onSkip();
+        }
+      },
+    });
+  };
+
   const conditionReportsByRoomType = useMemo(() => {
     const conditionMap: Record<string, ConditionReportItem[]> = {};
 
@@ -99,7 +115,7 @@ export function ReviewInspectionReportModalContent({
 
           <Button
             variant="text"
-            onClick={onSkip}
+            onClick={handleSkip}
             color="primary"
             disabled={status !== 'active'}
             className="h-full min-w-0 !px-0 underline"

@@ -1,10 +1,16 @@
 import { Stack, Button } from '@mui/material';
 
+import { useUIContext } from '@/shared/context/UIContextProvider';
+
 type ButtonType = {
   label: string;
   onClick: () => void;
   disabled?: boolean;
   hidden?: boolean;
+  confirmDialog?: {
+    title: string;
+    description: string;
+  };
 };
 
 export type ConfirmButtonsProps = {
@@ -25,6 +31,40 @@ export function ConfirmButtons({
   const { onClick: clickConfirm } = confirm;
   const { onClick: clickCancel } = cancel;
 
+  const { openConfirm } = useUIContext();
+
+  const handleClickConfirm = () => {
+    if (confirm.confirmDialog) {
+      openConfirm({
+        title: confirm.confirmDialog.title,
+        description: confirm.confirmDialog.description,
+        onAction: (value: boolean) => {
+          if (value) {
+            clickConfirm();
+          }
+        },
+      });
+    } else {
+      clickConfirm();
+    }
+  };
+
+  const handleClickCancel = () => {
+    if (cancel.confirmDialog) {
+      openConfirm({
+        title: cancel.confirmDialog.title,
+        description: cancel.confirmDialog.description,
+        onAction: (value: boolean) => {
+          if (value) {
+            clickCancel();
+          }
+        },
+      });
+    } else {
+      clickCancel();
+    }
+  };
+
   return (
     <Stack
       direction="row"
@@ -36,7 +76,7 @@ export function ConfirmButtons({
       {!confirm.hidden ? (
         <Button
           variant="contained"
-          onClick={clickConfirm}
+          onClick={handleClickConfirm}
           color="primary"
           disabled={confirm.disabled}
           className="h-full min-w-[92px] px-16"
@@ -47,7 +87,7 @@ export function ConfirmButtons({
       {!cancel.hidden ? (
         <Button
           variant="outlined"
-          onClick={clickCancel}
+          onClick={handleClickCancel}
           color="primary"
           disabled={cancel.disabled}
           className="h-full min-w-[92px]"

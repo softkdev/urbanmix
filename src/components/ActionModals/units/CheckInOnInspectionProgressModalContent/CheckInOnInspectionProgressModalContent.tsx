@@ -54,6 +54,10 @@ export function CheckInOnInspectionProgressModalContent({
             label: 'Skip Task',
             disabled: status !== 'active',
             onClick: onSkip,
+            confirmDialog: {
+              title: 'Confirm',
+              description: 'Are you sure?',
+            },
           }}
           justifyContent="flex-end"
           gap="24px"

@@ -42,6 +42,10 @@ export function ConsiderInspectorModalContent({
             label: 'Skip Task',
             disabled: action.status !== 'active',
             onClick: handleSkip,
+            confirmDialog: {
+              title: 'Confirm',
+              description: 'Are you sure?',
+            },
           }}
         />
       }
