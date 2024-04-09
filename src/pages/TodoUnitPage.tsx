@@ -121,7 +121,7 @@ export default function TodoUnitPage() {
         <Breadcrumbs paths={breadcrumbsPath} />
       </Stack>
 
-      <TodoTabs setTabKey={setTabKey} tabKey={tabKey} />
+      <TodoTabs setTabKey={setTabKey} tabKey={tabKey} todoItems={todoItems} />
       <Stack gap="24px" direction="row" className="flex-1">
         <TodoTable actions={todoItems[tabKey] ?? []} />
         <Stack

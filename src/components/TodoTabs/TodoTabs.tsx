@@ -1,44 +1,51 @@
 import { Stack, Tab, Tabs } from '@mui/material';
+import { ActionItem } from '@/shared/interfaces/Project';
 import { BadgeTab } from './BadgeTab';
 
 type TodoTabsProps = {
   tabKey: string;
   setTabKey: (newValue: string) => void;
+  todoItems: Record<string, ActionItem[]>;
 };
 
 export type TodoTabListItem = {
   tabId: string;
   label: string;
-  rowCount: number;
+  rowCount?: number;
 };
 
 export const tabList: TodoTabListItem[] = [
   {
     tabId: 'allActions',
     label: 'View All Actions',
-    rowCount: 112,
   },
   {
     tabId: 'inspect',
     label: 'Inspection',
-    rowCount: 112,
   },
   {
     tabId: 'makeReady',
     label: 'Make Ready',
-    rowCount: 112,
   },
   {
     tabId: 'lease',
     label: 'Lease',
-    rowCount: 112,
   },
 ];
 
-export default function TodoTabs({ tabKey, setTabKey }: TodoTabsProps) {
+export default function TodoTabs({
+  tabKey,
+  setTabKey,
+  todoItems,
+}: TodoTabsProps) {
   const handleChange = (_event: React.SyntheticEvent, newValue: string) => {
     setTabKey(newValue);
   };
+
+  const tabListWithRowCount: TodoTabListItem[] = tabList.map((tab) => ({
+    ...tab,
+    rowCount: todoItems[tab.tabId]?.length ?? 0,
+  }));
 
   return (
     <Stack className="relative mt-[-7px] h-25 min-h-0">
@@ -62,7 +69,7 @@ export default function TodoTabs({ tabKey, setTabKey }: TodoTabsProps) {
           },
         }}
       >
-        {tabList.map((list) => (
+        {tabListWithRowCount.map((list) => (
           <Tab
             sx={{
               '&[aria-selected="false"]': {
@@ -77,7 +84,7 @@ export default function TodoTabs({ tabKey, setTabKey }: TodoTabsProps) {
                 backgroundColor: '#CD3185 !important',
               },
             }}
-            label={<BadgeTab label={list.label} status={list.rowCount} />}
+            label={<BadgeTab label={list.label} status={list.rowCount ?? 0} />}
             value={list.tabId}
             key={list.tabId}
           />

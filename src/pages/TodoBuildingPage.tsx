@@ -96,9 +96,8 @@ export default function TodoBuildingPage() {
     setTodoItems(filteredItems);
   }, [actionItems]);
 
-  const handleHoverUnit = useCallback((unitId: string | null) => {
-    const h = unitId;
-    // console.log('handleHoverUnit', unitId);
+  const handleHoverUnit = useCallback(() => {
+    // Placeholder function that does nothing
   }, []);
 
   const handleSelectUnit = useCallback((unitId: string) => {
@@ -166,7 +165,7 @@ export default function TodoBuildingPage() {
         />
       </Stack>
 
-      <TodoTabs setTabKey={setTabKey} tabKey={tabKey} />
+      <TodoTabs setTabKey={setTabKey} tabKey={tabKey} todoItems={todoItems} />
       <Stack gap="24px" direction="row" className="flex-1">
         <TodoTable
           actions={todoItems[tabKey] ?? []}

@@ -95,7 +95,7 @@ export default function TodoPortfolio() {
         elevation={0}
         className="h-full min-w-[318px] bg-white bg-opacity-5 p-16"
       >
-        <TodoTabs setTabKey={setTabKey} tabKey={tabKey} />
+        <TodoTabs setTabKey={setTabKey} tabKey={tabKey} todoItems={todoItems} />
         {actionItems && todoItems && (
           <TodoTable
             actions={todoItems[tabKey] ?? []}
