@@ -11,14 +11,17 @@ const Welcome: FC = () => {
     <div className="relative flex h-screen w-full items-center justify-center">
       <Lottie
         style={{
-          height: '100vh',
-          width: '100%',
+          height: '80vh',
+          width: '80%',
           cursor: 'auto',
           position: 'absolute',
-          left: '0',
+          left: '50%',
           top: '50%',
-          transform: 'translateY(-50%)',
+          transform: 'translateY(-50%) translateX(-50%)',
           opacity: '0.8',
+          filter: 'grayscale(60%)',
+          borderRadius: '20px',
+          overflow: 'hidden',
         }}
         animationData={animationData}
         autoPlay
