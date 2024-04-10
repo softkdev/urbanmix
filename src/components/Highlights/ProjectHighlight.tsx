@@ -84,7 +84,7 @@ export function ProjectHighlight({ units }: ProjectHighlightProps) {
             data={data}
           />
         ),
-        className: 'w-[40%]',
+        className: 'w-[40%] min-w-[500px]',
       },
       {
         id: 1,
@@ -107,7 +107,7 @@ export function ProjectHighlight({ units }: ProjectHighlightProps) {
             }))}
           />
         ),
-        className: 'w-[30%]',
+        className: 'w-[30%] min-w-[350px]',
       },
       {
         id: 2,
@@ -133,7 +133,7 @@ export function ProjectHighlight({ units }: ProjectHighlightProps) {
           </Button>
         ),
         content: <ActionOverview actions={mockActions} />,
-        className: 'w-[30%]',
+        className: 'w-[30%] min-w-[350px]',
       },
     ];
   }, [units]);

@@ -186,21 +186,11 @@ export const findScheduledInspection = async (
   return null;
 };
 
-export const findDraftInspection = async (
+export const findDraftInspections = async (
   projectId: string,
   unitId: string
-): Promise<Inspection | null> => {
-  const inspections = await findInspectionsByStatusImp(
-    projectId,
-    unitId,
-    InspectionStatus.Draft
-  );
-
-  if (inspections.length > 0) {
-    return inspections[0];
-  }
-
-  return null;
+): Promise<Inspection[]> => {
+  return findInspectionsByStatusImp(projectId, unitId, InspectionStatus.Draft);
 };
 
 export const createNewInspection = async (

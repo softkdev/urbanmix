@@ -4,19 +4,22 @@ import { useParams } from 'react-router-dom';
 import { Stack, Modal, Box, Typography } from '@mui/material';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
-import { useLoading } from '@/shared/context/UIContextProvider';
+import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import {
   ActionItem,
   Inspection,
-  AssignInspectorPayload,
   Project,
   ActionItemCategory,
   Unit,
+  AssignInspectorPayload,
   ScheduleInspectionActionPayload,
   ReportInspectionPlanActionPayload,
   CheckInOnInspectionProgressActionPayload,
+  AssignTeamPayload,
+  ScheduleMakeReadyActionPayload,
+  ReportMakeReadyPlanActionPayload,
 } from '@/shared/interfaces/Project';
 import {
   getProjectById,
@@ -29,13 +32,14 @@ import {
   saveInspection,
   findConsiderNewInspectionAction,
   findScheduledInspection,
-  findDraftInspection,
+  findDraftInspections,
   findCheckInOnInspectionProgressActions,
   findActionItemsByUnitIdAndTitle,
+  saveUnit,
   createNewInspection,
 } from '@/shared/data/data_connector';
 
-import { InspectionStatus } from '@/shared/enums';
+import { InspectionStatus, LeaseLifecycle } from '@/shared/enums';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { actionTitles } from '@/shared/constants';
 import { createUnitAction } from '@/helpers/actions';
@@ -64,6 +68,7 @@ export default function UnitPage() {
 
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
+  const { openConfirm } = useUIContext();
 
   const [project, setProject] = useState<Project | null>(null);
   const [unit, setUnit] = useState<Unit | null>(null);
@@ -255,6 +260,114 @@ export default function UnitPage() {
       unitId,
     ]
   );
+
+  const handleMakeReadyRequiredEvent = async () => {
+    if (!projectId || !buildingId || !unitId || !unit) {
+      return;
+    }
+
+    const scheduleActions = await findActionItemsByUnitIdAndTitle(
+      projectId,
+      +buildingId,
+      unitId,
+      actionTitles.scheduleMakeReady
+    );
+    const generateActions = await findActionItemsByUnitIdAndTitle(
+      projectId,
+      +buildingId,
+      unitId,
+      actionTitles.generateMakeReadyPlan
+    );
+    const assignActions = await findActionItemsByUnitIdAndTitle(
+      projectId,
+      +buildingId,
+      unitId,
+      actionTitles.assignTeam
+    );
+
+    const makeReadyActions = [
+      ...scheduleActions,
+      ...generateActions,
+      ...assignActions,
+    ];
+
+    if (makeReadyActions.find((action) => action.status === 'active')) {
+      const handleAction = async (value: boolean) => {
+        if (value === true) {
+          const promises = makeReadyActions
+            .filter((action) => action.status === 'active')
+            .map((data) =>
+              handleSaveAction({
+                ...data,
+                status: 'ignored',
+                updateDate: new Date(),
+              })
+            );
+
+          await Promise.all(promises);
+
+          handleMakeReadyRequiredEvent();
+        }
+      };
+
+      openConfirm({
+        title: 'Confirm',
+        description:
+          'Make Ready actions are already exists. Are you sure you want to override the previous actions and begin a new one?',
+        onAction: handleAction,
+      });
+
+      return;
+    }
+
+    const createUnitActionByTitle = (title: string) => {
+      return createUnitAction({
+        projectId,
+        buildingId: +buildingId,
+        unitId,
+        title,
+        description: '',
+        category: 'makeReady',
+      });
+    };
+
+    const assignTeamAction = createUnitActionByTitle(actionTitles.assignTeam);
+    const scheduleMakeReadyAction = createUnitActionByTitle(
+      actionTitles.scheduleMakeReady
+    );
+    const generateMakeReadyPlanAction = createUnitActionByTitle(
+      actionTitles.generateMakeReadyPlan
+    );
+
+    const actionIds = [
+      assignTeamAction.id,
+      scheduleMakeReadyAction.id,
+      generateMakeReadyPlanAction.id,
+    ];
+
+    const assignTeamPayload: AssignTeamPayload = {
+      relatedActionIds: actionIds,
+      teamId: null,
+    };
+
+    const scheduleMakeReadyActionPayload: ScheduleMakeReadyActionPayload = {
+      relatedActionIds: actionIds,
+      scheduledDate: null,
+    };
+
+    const generateMakeReadyPlanPayload: ReportMakeReadyPlanActionPayload = {
+      relatedActionIds: actionIds,
+      data: getConditionReportItemTemplate(unit.numBedrooms, unit.numBathrooms),
+    };
+
+    (
+      [
+        [assignTeamAction, assignTeamPayload],
+        [scheduleMakeReadyAction, scheduleMakeReadyActionPayload],
+        [generateMakeReadyPlanAction, generateMakeReadyPlanPayload],
+      ] as [ActionItem, unknown][]
+    ).forEach((data) => handleSaveAction(data[0], data[1]));
+  };
 
   const handleOverdueEvent = useCallback(
     (
@@ -484,9 +597,9 @@ export default function UnitPage() {
       return;
     }
 
-    const exist = await findDraftInspection(projectId, unitId);
+    const draftInspections = await findDraftInspections(projectId, unitId);
 
-    if (exist) {
+    if (draftInspections.length > 0) {
       showAlert('Draft inspection already exists!', 'info');
       return;
     }
@@ -516,6 +629,47 @@ export default function UnitPage() {
     handleInspectionRequiredEvent(true);
   };
 
+  const handleMarkAsOccupied = async (payload?: {
+    scheduledDate: Date;
+    rent: number;
+  }) => {
+    if (!unit || !projectId || !unitId) {
+      return;
+    }
+
+    const newUnit = { ...unit };
+
+    if (payload) {
+      newUnit.actualMoveInDate = payload.scheduledDate;
+      newUnit.actualRent = payload.rent;
+    }
+
+    newUnit.currentState = LeaseLifecycle.DONE;
+
+    saveUnit(projectId, newUnit);
+    setUnit(newUnit);
+
+    actions
+      .filter((action) => action.status === 'active')
+      .forEach((action) =>
+        handleSaveAction({
+          ...action,
+          status: 'ignored',
+          updateDate: new Date(),
+        })
+      );
+
+    const draftInspections = await findDraftInspections(projectId, unitId);
+
+    draftInspections.forEach((draftInspection) =>
+      handleSaveInspection({
+        ...draftInspection,
+        status: InspectionStatus.Denied,
+        updateDate: new Date(),
+      })
+    );
+  };
+
   const handleIgnoreActionItems = (ids: string[]) => {
     ids.forEach((id) => {
       const action = actions.find((item) => item.id === id);
@@ -524,11 +678,11 @@ export default function UnitPage() {
         return;
       }
 
-      saveActionItem({
+      handleSaveAction({
         ...action,
         status: 'ignored',
+        updateDate: new Date(),
       });
-      handleSaveAction({ ...action, status: 'ignored' });
     });
 
     setActions((prev) => [
@@ -566,6 +720,8 @@ export default function UnitPage() {
         actions={actions}
         onClickNewInspection={handleClickNewInspection}
         onClickActionItem={handleClickActionItem}
+        onClickNewMakeReady={handleMakeReadyRequiredEvent}
+        onMarkAsOccupied={handleMarkAsOccupied}
       />
     ),
     inspection:
@@ -640,6 +796,7 @@ export default function UnitPage() {
               onIgnoreActions={handleIgnoreActionItems}
               onReinspectionAction={handleReInspectionAction}
               onNewInspectionAction={handleClickNewInspection}
+              onNewMakeReadyAction={handleMakeReadyRequiredEvent}
             />
           ) : null}
         </Box>

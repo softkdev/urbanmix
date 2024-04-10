@@ -56,6 +56,10 @@ export function SendInspectionRequestModalContent({
             disabled: status !== 'active',
             onClick: onSkip,
             hidden: true,
+            confirmDialog: {
+              title: 'Confirm',
+              description: 'Are you sure?',
+            },
           }}
           justifyContent="flex-end"
           gap="24px"

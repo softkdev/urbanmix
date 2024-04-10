@@ -86,6 +86,10 @@ export function AssignInspectorModalContent({
             disabled: status !== 'active',
             onClick: onSkip,
             hidden: true,
+            confirmDialog: {
+              title: 'Confirm',
+              description: 'Are you sure?',
+            },
           }}
         />
       }
