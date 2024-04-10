@@ -71,6 +71,10 @@ export function ScheduleInspectionModalContent({
             label: 'Skip Task',
             disabled: status !== 'active' || readonly,
             onClick: onSkip,
+            confirmDialog: {
+              title: 'Confirm',
+              description: 'Are you sure?',
+            },
           }}
         />
       }

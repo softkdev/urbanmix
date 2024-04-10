@@ -2,6 +2,8 @@ import { Stack, Button, Typography } from '@mui/material';
 
 import { ActionItem } from '@/shared/interfaces/Project';
 
+import { useUIContext } from '@/shared/context/UIContextProvider';
+
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
 
 import { ModalContent } from '../../containers/ModalContent';
@@ -25,8 +27,18 @@ export function InspectionApproveModalContent({
   onStartLeaseAction,
   onChangeModalOpen,
 }: InspectionApproveModalContentProps) {
+  const { openConfirm } = useUIContext();
+
   const handleSkip = () => {
-    onIgnoreActions([action.id]);
+    openConfirm({
+      title: 'Confirm',
+      description: 'Are you sure?',
+      onAction: (value: boolean) => {
+        if (value) {
+          onIgnoreActions([action.id]);
+        }
+      },
+    });
   };
 
   const headerTitle = `${

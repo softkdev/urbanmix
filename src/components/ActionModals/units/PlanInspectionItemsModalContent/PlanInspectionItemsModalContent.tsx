@@ -77,6 +77,10 @@ export function PlanInspectionItemsModalContent({
             disabled: status !== 'active' || readonly,
             onClick: onSkip,
             hidden: true,
+            confirmDialog: {
+              title: 'Confirm',
+              description: 'Are you sure?',
+            },
           }}
           justifyContent="flex-end"
           gap="24px"

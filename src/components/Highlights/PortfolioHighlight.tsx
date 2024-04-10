@@ -147,7 +147,7 @@ export function PortfolioHighlight({
             }))}
           />
         ),
-        className: 'w-[40%]',
+        className: 'w-[40%] min-w-[500px]',
       },
       {
         id: 1,
@@ -173,7 +173,7 @@ export function PortfolioHighlight({
             }))}
           />
         ),
-        className: 'w-[30%]',
+        className: 'w-[30%] min-w-[350px]',
       },
       {
         id: 2,
@@ -199,7 +199,7 @@ export function PortfolioHighlight({
           </Button>
         ),
         content: <ActionOverview actions={actionItems} />,
-        className: 'w-[30%]',
+        className: 'w-[30%] min-w-[350px]',
       },
     ];
   }, [actionItems, unitSummaries]);
