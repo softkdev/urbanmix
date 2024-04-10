@@ -1,7 +1,7 @@
 import { Typography } from '@mui/material';
 
 import { ActionItemCategory } from '@/shared/interfaces/Project';
-import { getActionColorByCategory } from '../UnitTabs/ActionsTabContent';
+import { getActionColorByCategory } from '@/helpers/common';
 
 export const labelsByActionItemCategory: Record<ActionItemCategory, string> = {
   inspect: 'Inspection',

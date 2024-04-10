@@ -891,6 +891,7 @@ export default function UnitPage() {
               onReinspectionAction={handleReInspectionAction}
               onNewInspectionAction={handleClickNewInspection}
               onNewMakeReadyAction={handleMakeReadyRequiredEvent}
+              onSetNewTenant={handleMarkAsOccupied}
             />
           ) : null}
         </Box>

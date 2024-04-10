@@ -89,7 +89,7 @@ export function ActionsTabContent({
         direction="row"
         alignItems="center"
         gap="16px"
-        className="z-20 w-[620px]"
+        className="z-20 w-[800px]"
       >
         <FilterSelect
           key={filterItem.label}
