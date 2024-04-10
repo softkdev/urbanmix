@@ -38,6 +38,7 @@ import {
   findCheckInOnInspectionProgressActionsImp,
   findActionItemsByUnitIdAndTitleImp,
   createNewInspectionImp,
+  getActionsImp,
 } from '@/shared/data/firebase/firebase';
 
 import {
@@ -129,6 +130,10 @@ export const getActionsByProjectId = async (
   projectId: string
 ): Promise<ActionItem[]> => {
   return getActionsByProjectIdImp(projectId);
+};
+
+export const getActions = async (): Promise<ActionItem[]> => {
+  return getActionsImp();
 };
 
 export const getUserDataById = async (
