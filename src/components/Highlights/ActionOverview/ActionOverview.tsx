@@ -8,41 +8,12 @@ const mockDueDate = new Date();
 export type Action = {
   id: string;
   category: ActionItemCategory;
+  suffix?: string;
   actionInfo: string;
+  overdue: boolean;
+  dueDate: Date | null;
+  completed: boolean;
 };
-
-export const mockActions: Action[] = [
-  {
-    id: '1',
-    category: 'inspect',
-    actionInfo: 'Unit 2A > Schedule inspection',
-  },
-  {
-    id: '2',
-    category: 'makeReady',
-    actionInfo: 'Unit 5B > Send renewal',
-  },
-  {
-    id: '3',
-    category: 'inspect',
-    actionInfo: 'Unit 11F > Send lease to leasing office',
-  },
-  {
-    id: '4',
-    category: 'lease',
-    actionInfo: 'Unit 5B > Send make-ready request',
-  },
-  {
-    id: '5',
-    category: 'general',
-    actionInfo: 'Unit 2A > Schedule inspection',
-  },
-  {
-    id: '6',
-    category: 'inspect',
-    actionInfo: 'Unit 2A > Schedule inspection',
-  },
-];
 
 export type ActionOverviewProps = {
   actions: Action[];
@@ -62,6 +33,7 @@ export default function ActionOverview({
         <ActionInfoRow
           key={action.id}
           id={action.id}
+          suffix={action.suffix}
           category={action.category}
           actionInfo={action.actionInfo}
           dueDate={mockDueDate}

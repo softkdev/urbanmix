@@ -13,19 +13,42 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import { LeaseLifecycle } from '@/shared/enums';
-import { Unit } from '@/shared/interfaces/Project';
+import { Unit, ActionItem } from '@/shared/interfaces/Project';
+import { convertPseudoDateToRealDate } from '@/helpers/common';
 
 import ProjectOverview from './ProjectOverview/ProjectOverview';
 import OccupancyOverview from './OccupancyOverview/OccupancyOverview';
-import ActionOverview, { mockActions } from './ActionOverview/ActionOverview';
+import ActionOverview from './ActionOverview/ActionOverview';
 import { HighlightCard } from './HighlightCard';
+
+const today = new Date();
 
 export type ProjectHighlightProps = {
   units: Unit[];
+  actions: ActionItem[];
+  onClickActionItem: (actionId: string) => void;
 };
 
-export function ProjectHighlight({ units }: ProjectHighlightProps) {
+export function ProjectHighlight({
+  units,
+  actions,
+  onClickActionItem,
+}: ProjectHighlightProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+
+  const actionItems = useMemo(
+    () =>
+      actions.map((action) => ({
+        id: action.id,
+        category: action.category,
+        suffix: `Unit ${action.unitId} >  `,
+        actionInfo: action.title,
+        overdue: today > (convertPseudoDateToRealDate(action.dueDate) || today),
+        dueDate: convertPseudoDateToRealDate(action.dueDate),
+        completed: action.status === 'done' || action.status === 'ignored',
+      })),
+    [actions]
+  );
 
   const overviews = useMemo(() => {
     const totalUnits = units.length;
@@ -120,7 +143,7 @@ export function ProjectHighlight({ units }: ProjectHighlightProps) {
               Action
             </Typography>
             <div className="rounded-sm bg-rose-600 px-3 py-1 text-[10px] text-white">
-              13
+              {actionItems.length}
             </div>
           </Stack>
         ),
@@ -132,11 +155,13 @@ export function ProjectHighlight({ units }: ProjectHighlightProps) {
             View All
           </Button>
         ),
-        content: <ActionOverview actions={mockActions} />,
+        content: (
+          <ActionOverview actions={actionItems} onClick={onClickActionItem} />
+        ),
         className: 'w-[30%]',
       },
     ];
-  }, [units]);
+  }, [actionItems, onClickActionItem, units]);
 
   return (
     <Accordion
