@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import dayjs from 'dayjs';
 import { Card } from '@mui/material';
 
 import { ActionItem } from '@/shared/interfaces/Project';
 
 import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
+import { convertPseudoDateToRealDate } from '@/helpers/common';
+import { useProjects } from '@/shared/hooks/useProjects';
 import { ProcessBar } from './ProcessBar';
 
 type TodoTableProps = {
@@ -15,6 +18,7 @@ type TodoTableProps = {
 export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHight] = useState(250);
+  const projects = useProjects();
 
   useEffect(() => {
     if (ref.current) {
@@ -35,16 +39,29 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
       sortable: true,
     },
     {
-      label: 'Priority',
+      label: 'Date',
+      sortable: true,
+    },
+    {
+      label: 'Project',
+      sortable: true,
     },
     {
       label: 'Unit',
       sortable: true,
     },
+    {
+      label: 'Priority',
+    },
   ];
 
   const rows: ITableRow[] = useMemo(() => {
     return actions.map((item) => {
+      const date = item.dueDate
+        ? convertPseudoDateToRealDate(item.dueDate)
+        : null;
+      const projectName =
+        projects.find((x) => x.id === item.projectId)?.name || '';
       const data = {
         Process: {
           label: item.category,
@@ -52,6 +69,12 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
         },
         Action: {
           label: item.title,
+        },
+        Date: {
+          label: date ? dayjs(date).format('MM.DD.YYYY') : '',
+        },
+        Project: {
+          label: projectName,
         },
         Priority: {
           label: item.severtity,
@@ -66,7 +89,7 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
         data,
       } as ITableRow;
     });
-  }, [actions]);
+  }, [actions, projects]);
 
   const onActionItemHovered = (id: string) => {
     if (!onSelectUnit) {
