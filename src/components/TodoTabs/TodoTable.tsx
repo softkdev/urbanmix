@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
-import { Card } from '@mui/material';
+import { Card, LinearProgress } from '@mui/material';
 
 import { ActionItem } from '@/shared/interfaces/Project';
 
@@ -51,7 +51,7 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
       sortable: true,
     },
     {
-      label: 'Priority',
+      label: 'Progress',
     },
   ];
 
@@ -76,8 +76,16 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
         Project: {
           label: projectName,
         },
-        Priority: {
-          label: item.severtity,
+        Progress: {
+          label: 'dawda',
+          children: (
+            <div className="m-auto w-full p-2">
+              <LinearProgress
+                variant="determinate"
+                value={Math.random() * 100}
+              />
+            </div>
+          ),
         },
         Unit: {
           label: item.unitId,
