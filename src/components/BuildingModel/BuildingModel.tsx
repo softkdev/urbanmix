@@ -7,10 +7,17 @@ import {
   Suspense,
 } from 'react';
 import * as THREE from 'three';
-import { twMerge } from 'tailwind-merge';
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls } from '@react-three/drei';
-import { Modal, Stack, Typography, Divider, IconButton } from '@mui/material';
+import {
+  Stack,
+  Typography,
+  Divider,
+  IconButton,
+  ClickAwayListener,
+  Popover,
+  PopoverPosition,
+} from '@mui/material';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
@@ -19,8 +26,6 @@ import { LeaseLifecycle, AnalyzingFilter } from '@/shared/enums';
 import { SubStateType } from '@/components/LeaseLifecycleBar/config';
 import { Loader } from '@/components/Loader/Loader';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
-
-import floorPlanSrc from '@/assets/images/floor-plan.png';
 
 import { D3Model } from '../D3Model/D3Model';
 import { materials, getMaterialBetweenRedToGreen } from '../D3Model/materials';
@@ -57,8 +62,10 @@ export default function BuildingModel({
   const { showAlert } = useAlert();
 
   const [hoveredMeshId, setHoveredMeshId] = useState<string | null>(null);
+  const d3ModelRef = useRef<HTMLCanvasElement>(null);
   const [anchor, setAnchor] = useState<{
     unit: Unit;
+    position: PopoverPosition;
   } | null>(null);
 
   const cursorPosition = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -279,9 +286,13 @@ export default function BuildingModel({
 
     const timer = setTimeout(() => {
       setAnchor({
+        position: {
+          top: cursorPosition.current.y,
+          left: cursorPosition.current.x,
+        },
         unit,
       });
-    }, 1500);
+    }, 500);
 
     return () => {
       if (timer) {
@@ -351,7 +362,7 @@ export default function BuildingModel({
     >
       {building.modelPath !== null && (
         <Suspense fallback={<Loader title="Rendering 3D..." center />}>
-          <Canvas onClick={handleContextMenu(hoveredMeshId)}>
+          <Canvas onClick={handleContextMenu(hoveredMeshId)} ref={d3ModelRef}>
             <D3Model
               url={building.modelPath}
               meshMaterialMap={meshMaterialMap}
@@ -378,76 +389,85 @@ export default function BuildingModel({
           </Canvas>
         </Suspense>
       )}
-      <Modal open={Boolean(anchor)} onClose={handleClose}>
-        <Stack
-          gap="24px"
-          className={twMerge(
-            'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2',
-            'border-4 border-primary bg-[#0B0B0B] p-32'
-          )}
-        >
-          <img src={floorPlanSrc} />
-
-          <IconButton
-            className="absolute right-16 top-16"
-            onClick={() => onSelectUnit(anchor!.unit.id)}
-          >
-            <AppIcon
-              name="navArrowRight"
-              className="h-50 w-50 rounded-full border-[2px] border-primary text-primary"
-            />
-          </IconButton>
-
+      <Popover
+        open={Boolean(anchor)}
+        anchorReference="anchorPosition"
+        anchorPosition={anchor?.position}
+        slotProps={{
+          paper: {
+            className: 'bg-black',
+          },
+        }}
+      >
+        <ClickAwayListener onClickAway={handleClose}>
           <Stack
             gap="24px"
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
+            className="border-4 border-primary bg-[#0B0B0B] p-32"
           >
-            <Stack gap="8px" className="flex-1">
-              <Typography variant="h1" className="text-stone-200">
-                Unit {anchor?.unit.name || anchor?.unit.id}
-              </Typography>
-              <Typography variant="caption" className="text-stone-200">
-                {`${anchor?.unit.numBedrooms || 0} bed | ${
-                  anchor?.unit.numBathrooms || 0
-                } bath`}
-              </Typography>
-              <Typography variant="caption" className="font-bold text-primary">
-                $ {anchor?.unit.marketRent || anchor?.unit.actualRent || 0}
-              </Typography>
-            </Stack>
+            <IconButton
+              className="absolute right-16 top-16"
+              onClick={() => onSelectUnit(anchor!.unit.id)}
+            >
+              <AppIcon
+                name="navArrowRight"
+                className="h-50 w-50 rounded-full border-[2px] border-primary text-primary"
+              />
+            </IconButton>
 
-            <Divider
-              orientation="vertical"
-              variant="middle"
-              flexItem
-              className="border-stone-200/20"
-            />
-
-            <Stack gap="8px" className="flex-1">
-              <Stack direction="row" gap="8px" alignItems="center">
-                <div className="h-8 w-8 rounded-full bg-primary" />
+            <Stack
+              gap="24px"
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+            >
+              <Stack gap="8px" className="flex-1">
+                <Typography variant="h1" className="text-stone-200">
+                  Unit {anchor?.unit.name || anchor?.unit.id}
+                </Typography>
                 <Typography variant="caption" className="text-stone-200">
-                  Schedule Inspection
+                  {`${anchor?.unit.numBedrooms || 0} bed | ${
+                    anchor?.unit.numBathrooms || 0
+                  } bath`}
+                </Typography>
+                <Typography
+                  variant="caption"
+                  className="font-bold text-primary"
+                >
+                  $ {anchor?.unit.marketRent || anchor?.unit.actualRent || 0}
                 </Typography>
               </Stack>
-              <Stack direction="row" gap="8px" alignItems="center">
-                <div className="h-8 w-8 rounded-full bg-primary" />
-                <Typography variant="caption" className="text-stone-200">
-                  Prepare documents
-                </Typography>
-              </Stack>
-              <Stack direction="row" gap="8px" alignItems="center">
-                <div className="h-8 w-8 rounded-full bg-primary" />
-                <Typography variant="caption" className="text-stone-200">
-                  Plan inspection
-                </Typography>
+
+              <Divider
+                orientation="vertical"
+                variant="middle"
+                flexItem
+                className="border-stone-200/20"
+              />
+
+              <Stack gap="8px" className="flex-1">
+                <Stack direction="row" gap="8px" alignItems="center">
+                  <div className="h-8 w-8 rounded-full bg-primary" />
+                  <Typography variant="caption" className="text-stone-200">
+                    Schedule Inspection
+                  </Typography>
+                </Stack>
+                <Stack direction="row" gap="8px" alignItems="center">
+                  <div className="h-8 w-8 rounded-full bg-primary" />
+                  <Typography variant="caption" className="text-stone-200">
+                    Prepare documents
+                  </Typography>
+                </Stack>
+                <Stack direction="row" gap="8px" alignItems="center">
+                  <div className="h-8 w-8 rounded-full bg-primary" />
+                  <Typography variant="caption" className="text-stone-200">
+                    Plan inspection
+                  </Typography>
+                </Stack>
               </Stack>
             </Stack>
           </Stack>
-        </Stack>
-      </Modal>
+        </ClickAwayListener>
+      </Popover>
     </Stack>
   );
 }
