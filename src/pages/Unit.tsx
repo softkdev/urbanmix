@@ -35,8 +35,8 @@ import {
   findDraftInspections,
   findCheckInOnInspectionProgressActions,
   findActionItemsByUnitIdAndTitle,
-  saveUnit,
   createNewInspection,
+  updateUnit,
 } from '@/shared/data/data_connector';
 
 import { InspectionStatus, LeaseLifecycle } from '@/shared/enums';
@@ -79,8 +79,42 @@ export default function UnitPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
 
+  const handleUpdateUnit = useCallback(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    async (updateData: Record<string, any>) => {
+      if (!projectId || !unitId) {
+        return;
+      }
+
+      await updateUnit(projectId, unitId, updateData);
+
+      setUnit((old) => {
+        if (!old) {
+          return null;
+        }
+
+        const newUnit: Record<string, unknown> = { ...old };
+        Object.keys(updateData).forEach((key) => {
+          newUnit[key] = updateData[key];
+        });
+
+        return newUnit as Unit;
+      });
+    },
+    [projectId, unitId]
+  );
+
   const handleSaveAction = useCallback(
     async (actionItem: ActionItem, payload?: unknown) => {
+      await saveActionItem(actionItem);
+
+      if (payload) {
+        await saveActionItemPayload({
+          id: actionItem.id,
+          payload,
+        });
+      }
+
       setActions((prev) => {
         const exist = prev.find((item) => item.id === actionItem.id);
 
@@ -98,15 +132,6 @@ export default function UnitPage() {
 
         return [actionItem, ...prev];
       });
-
-      await saveActionItem(actionItem);
-
-      if (payload) {
-        await saveActionItemPayload({
-          id: actionItem.id,
-          payload,
-        });
-      }
     },
     []
   );
@@ -229,6 +254,10 @@ export default function UnitPage() {
             ),
           };
 
+          handleUpdateUnit({
+            currentState: LeaseLifecycle.INSPECT,
+          });
+
           (
             [
               [assignInspectorAction, assignInspectorPayload],
@@ -254,6 +283,7 @@ export default function UnitPage() {
       buildingId,
       handleSaveAction,
       handleSaveInspection,
+      handleUpdateUnit,
       projectId,
       showAlert,
       unit,
@@ -359,6 +389,10 @@ export default function UnitPage() {
       relatedActionIds: actionIds,
       data: getConditionReportItemTemplate(unit.numBedrooms, unit.numBathrooms),
     };
+
+    handleUpdateUnit({
+      currentState: LeaseLifecycle.TURNOVER,
+    });
 
     (
       [
@@ -637,17 +671,16 @@ export default function UnitPage() {
       return;
     }
 
-    const newUnit = { ...unit };
+    const unitUpdate: Record<string, unknown> = {};
 
     if (payload) {
-      newUnit.actualMoveInDate = payload.scheduledDate;
-      newUnit.actualRent = payload.rent;
+      unitUpdate.actualMoveInDate = payload.scheduledDate;
+      unitUpdate.actualRent = payload.rent;
     }
 
-    newUnit.currentState = LeaseLifecycle.DONE;
+    unitUpdate.currentState = LeaseLifecycle.DONE;
 
-    saveUnit(projectId, newUnit);
-    setUnit(newUnit);
+    handleUpdateUnit(unitUpdate);
 
     actions
       .filter((action) => action.status === 'active')
