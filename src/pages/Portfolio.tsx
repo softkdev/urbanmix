@@ -227,7 +227,7 @@ const Portfolio = () => {
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
       <Typography variant="h4" className="text-stone-200">
-        ACME Portfolio
+        Porfolio
       </Typography>
 
       <Stack direction="row" gap="16px" alignItems="center">

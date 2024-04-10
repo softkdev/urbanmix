@@ -145,7 +145,7 @@ export default function TodoBuildingPage() {
       href: '/todo',
     },
     {
-      label: 'ACME Portfolio',
+      label: 'Porfolio',
       href: '/todo',
     },
     {

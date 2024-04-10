@@ -18,7 +18,7 @@ export default function VacancyCard({
       className="h-[155px] w-[160px] rounded-lg bg-white/[0.08] p-10"
     >
       <Typography variant="h3" className="text-stone-200" align="center">
-        ~{vacancyDays}
+        {vacancyDays}
       </Typography>
       <Typography
         variant="caption2"
