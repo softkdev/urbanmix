@@ -1,8 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
 
 import { Stack, Typography, IconButton, Tooltip } from '@mui/material';
+
+import { ActionItem, Project } from '@/shared/interfaces/Project';
+import { getActions } from '@/shared/data/data_connector';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import { ProjectCardList } from '@/components/ProjectCard';
@@ -33,6 +36,13 @@ const Portfolio = () => {
     occupancyFilter: [],
     statusFilter: [],
   });
+  const [actionItems, setActionItems] = useState<ActionItem[]>([]);
+
+  useEffect(() => {
+    getActions().then((value) => {
+      setActionItems(value);
+    });
+  }, []);
 
   const handleClickRow = (id: string) => {
     navigate(id);
@@ -224,6 +234,29 @@ const Portfolio = () => {
     [filters, projects]
   );
 
+  const filteredActionItems = useMemo(() => {
+    const projectMap = new Map<string, Project>();
+
+    filteredProjects.map((project) => projectMap.set(project.id, project));
+
+    return actionItems
+      .map((action) => {
+        const project = projectMap.get(action.projectId);
+
+        if (!project) {
+          return null;
+        }
+
+        return {
+          ...action,
+          project,
+        };
+      })
+      .filter((action) => !!action) as (ActionItem & {
+      project: Project;
+    })[];
+  }, [actionItems, filteredProjects]);
+
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
       <Typography variant="h4" className="text-stone-200">
@@ -242,7 +275,10 @@ const Portfolio = () => {
         ))}
       </Stack>
 
-      <PortfolioHighlight unitSummaries={unitSummaries} />
+      <PortfolioHighlight
+        unitSummaries={unitSummaries}
+        actions={filteredActionItems}
+      />
 
       <Stack
         direction="row"

@@ -16,6 +16,7 @@ export type ActionInfoRowProps = {
   id: string;
   category: ActionItemCategory;
   actionInfo: string;
+  suffix?: string;
   dueDate: Date | null;
   overdue?: boolean;
   completed?: boolean;
@@ -26,6 +27,7 @@ export default function ActionInfoRow({
   id,
   category,
   actionInfo,
+  suffix,
   dueDate,
   overdue,
   completed,
@@ -65,6 +67,7 @@ export default function ActionInfoRow({
 
   const displayInfo = (
     <>
+      {suffix || ''}
       <span className="underline">#{extractIdPrefix()}</span> {actionInfo} due{' '}
       {dayjs(dueDate).format('DD MMM YYYY')}
     </>
