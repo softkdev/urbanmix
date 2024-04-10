@@ -587,6 +587,9 @@ export default function UnitPage() {
   };
 
   const handleChangeModal = (open: boolean) => {
+    if (open === false) {
+      setSelectedActionId(null);
+    }
     setIsModalOpen(open);
   };
 

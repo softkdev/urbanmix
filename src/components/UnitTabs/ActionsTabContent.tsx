@@ -58,7 +58,12 @@ export function ActionsTabContent({
 
   return (
     <Stack gap="16px" className="h-full w-[430px]">
-      <Stack direction="row" alignItems="center" gap="16px">
+      <Stack
+        direction="row"
+        alignItems="center"
+        gap="16px"
+        className="z-20 w-[720px]"
+      >
         <FilterSelect
           key={filterItem.label}
           label={filterItem.label}
