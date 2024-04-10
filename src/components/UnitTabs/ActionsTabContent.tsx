@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
-import { Stack, Typography, Button } from '@mui/material';
+import { Stack, Typography, Button, Modal, Box } from '@mui/material';
 
 import { ActionItem, ActionItemCategory } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
@@ -10,6 +10,7 @@ import ActionInfoRow from '../Highlights/ActionOverview/ActionInfoRow';
 import { HighlightCard } from '../Highlights/HighlightCard';
 import { FilterSelect } from '../shared/Selects/FilterSelect';
 import { colorsByLeaseLifecycle } from '../LeaseLifecycleBar/LeaseStatusItem';
+import { MarkAsOccupiedModalContent } from './MarkAsOccupiedModalContent';
 
 const today = new Date();
 
@@ -35,6 +36,7 @@ export type ActionsTabContentProps = {
   onClickActionItem(id: string): void;
   onClickNewInspection(): void;
   onClickNewMakeReady(): void;
+  onMarkAsOccupied(data?: { scheduledDate: Date; rent: number }): void;
 };
 
 export function ActionsTabContent({
@@ -42,7 +44,30 @@ export function ActionsTabContent({
   onClickNewInspection,
   onClickActionItem,
   onClickNewMakeReady,
+  onMarkAsOccupied,
 }: ActionsTabContentProps) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleClickMarkAsOccupied = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleChangeModal = (open: boolean) => {
+    setIsModalOpen(open);
+  };
+
+  const handleSubmit = (scheduledDate: Date, rent: number) => {
+    onMarkAsOccupied({ scheduledDate, rent });
+  };
+
+  const handleSkip = () => {
+    onMarkAsOccupied();
+  };
+
   const filterItem = useMemo(
     () =>
       ({
@@ -75,7 +100,12 @@ export function ActionsTabContent({
 
   return (
     <Stack gap="16px" className="h-full w-[430px]">
-      <Stack direction="row" alignItems="center" gap="16px">
+      <Stack
+        direction="row"
+        alignItems="center"
+        gap="16px"
+        className="z-20 w-[620px]"
+      >
         <FilterSelect
           key={filterItem.label}
           label={filterItem.label}
@@ -98,6 +128,14 @@ export function ActionsTabContent({
           onClick={onClickNewMakeReady}
         >
           Start Make Ready
+        </Button>
+        <Button
+          variant="outlined"
+          size="small"
+          className="px-8 py-0"
+          onClick={handleClickMarkAsOccupied}
+        >
+          Mark as Occupied
         </Button>
       </Stack>
 
@@ -132,6 +170,18 @@ export function ActionsTabContent({
           </Stack>
         ) : null}
       </HighlightCard>
+      <Modal open={isModalOpen} onClose={handleCloseModal}>
+        <Box
+          component="div"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border border-stone-200 border-opacity-[0.15] shadow outline-none"
+        >
+          <MarkAsOccupiedModalContent
+            onSubmit={handleSubmit}
+            onSkip={handleSkip}
+            onChangeModalOpen={handleChangeModal}
+          />
+        </Box>
+      </Modal>
     </Stack>
   );
 }
