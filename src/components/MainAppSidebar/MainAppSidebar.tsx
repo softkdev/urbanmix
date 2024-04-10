@@ -65,6 +65,7 @@ export function MainAppSidebar() {
         id: 'todo',
         label: 'To-Do',
         icon: <AppIcon name="bookMark" fontSize={16} />,
+        onClick: () => navigate('/todo'),
       },
     ];
   }, [navigate, projects]);

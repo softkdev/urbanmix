@@ -518,3 +518,40 @@ export async function uploadGlbFileImp(
 
   return null;
 }
+
+export async function getActionItemsImp(): Promise<ActionItem[]> {
+  return getFirebaseDocuments(query(getDatabase().actionItems));
+}
+
+export async function getActionItemsByBuildingIdImp(
+  projectId: string,
+  buildingId: number
+): Promise<ActionItem[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().actionItems,
+      where('projectId', '==', projectId),
+      where('buildingId', '==', buildingId),
+      orderBy('unitId', 'asc'),
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
+  );
+}
+
+export async function getActionItemsByUnitIdImp(
+  projectId: string,
+  buildingId: number,
+  unitId: string
+): Promise<ActionItem[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().actionItems,
+      where('projectId', '==', projectId),
+      where('buildingId', '==', buildingId),
+      where('unitId', '==', unitId),
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
+  );
+}
