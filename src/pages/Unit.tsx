@@ -36,6 +36,7 @@ import {
   findDraftInspections,
   findCheckInOnInspectionProgressActions,
   findActionItemsByUnitIdAndTitle,
+  findActionItemsByUnitIdAndCategory,
   saveUnit,
 } from '@/shared/data/data_connector';
 
@@ -338,6 +339,65 @@ export default function UnitPage() {
         [generateMakeReadyPlanAction, generateMakeReadyPlanPayload],
       ] as [ActionItem, unknown][]
     ).forEach((data) => handleSaveAction(data[0], data[1]));
+  };
+
+  const handleStartLeaseRequired = async () => {
+    if (!projectId || !buildingId || !unitId || !unit) {
+      return;
+    }
+
+    const leaseActions = await findActionItemsByUnitIdAndCategory(
+      projectId,
+      +buildingId,
+      unitId,
+      'lease'
+    );
+
+    if (leaseActions.find((action) => action.status === 'active')) {
+      const handleAction = async (value: boolean) => {
+        if (value === true) {
+          const promises = leaseActions
+            .filter((action) => action.status === 'active')
+            .map((data) =>
+              handleSaveAction({
+                ...data,
+                status: 'ignored',
+                updateDate: new Date(),
+              })
+            );
+
+          await Promise.all(promises);
+
+          handleStartLeaseRequired();
+        }
+      };
+
+      openConfirm({
+        title: 'Confirm',
+        description:
+          'Lease actions are already exists. Are you sure you want to override the previous actions and begin a new one?',
+        onAction: handleAction,
+      });
+
+      return;
+    }
+
+    const createUnitActionByTitle = (title: string) => {
+      return createUnitAction({
+        projectId,
+        buildingId: +buildingId,
+        unitId,
+        title,
+        description: '',
+        category: 'lease',
+      });
+    };
+
+    const generateMarketPackageAction = createUnitActionByTitle(
+      actionTitles.generateMarketingPackage
+    );
+
+    handleSaveAction(generateMarketPackageAction);
   };
 
   const handleOverdueEvent = useCallback(
@@ -692,6 +752,7 @@ export default function UnitPage() {
         onClickNewInspection={handleClickNewInspection}
         onClickActionItem={handleClickActionItem}
         onClickNewMakeReady={handleMakeReadyRequiredEvent}
+        onClickNewLease={handleStartLeaseRequired}
         onMarkAsOccupied={handleMarkAsOccupied}
       />
     ),

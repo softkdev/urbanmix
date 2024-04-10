@@ -19,6 +19,7 @@ import {
   Team,
   ActionItem,
   ActionItemPayload,
+  ActionItemCategory,
 } from '@/shared/interfaces/Project';
 import { MigrationVersion } from '@/shared/interfaces/Migration';
 import { reportAppError } from '@/shared/monitoring';
@@ -177,6 +178,25 @@ export async function findActionItemsByUnitIdAndTitleImp(
       where('buildingId', '==', buildingId),
       where('unitId', '==', unitId),
       where('title', '==', title),
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
+  );
+}
+
+export async function findActionItemsByUnitIdAndCategoryImp(
+  projectId: string,
+  buildingId: number,
+  unitId: string,
+  category: ActionItemCategory
+): Promise<ActionItem[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().actionItems,
+      where('projectId', '==', projectId),
+      where('buildingId', '==', buildingId),
+      where('unitId', '==', unitId),
+      where('category', '==', category),
       orderBy('updateDate', 'desc'),
       orderBy('createDate', 'desc')
     )

@@ -37,6 +37,7 @@ import {
   findInspectionsByStatusImp,
   findCheckInOnInspectionProgressActionsImp,
   findActionItemsByUnitIdAndTitleImp,
+  findActionItemsByUnitIdAndCategoryImp,
   getActionItemsImp,
   getActionItemsByBuildingIdImp,
   getActionItemsByUnitIdImp,
@@ -49,6 +50,7 @@ import {
   Team,
   ActionItem,
   ActionItemPayload,
+  ActionItemCategory,
 } from '@/shared/interfaces/Project';
 import { MigrationVersion } from '@/shared/interfaces/Migration';
 import { InspectionStatus } from '../enums';
@@ -94,6 +96,20 @@ export const findActionItemsByUnitIdAndTitle = async (
     buildingId,
     unitId,
     title
+  );
+};
+
+export const findActionItemsByUnitIdAndCategory = async (
+  projectId: string,
+  buildingId: number,
+  unitId: string,
+  category: ActionItemCategory
+): Promise<ActionItem[]> => {
+  return findActionItemsByUnitIdAndCategoryImp(
+    projectId,
+    buildingId,
+    unitId,
+    category
   );
 };
 
