@@ -2,34 +2,16 @@ import { useMemo, useState } from 'react';
 
 import { Stack, Typography, Button, Modal, Box } from '@mui/material';
 
-import { ActionItem, ActionItemCategory } from '@/shared/interfaces/Project';
-import { LeaseLifecycle } from '@/shared/enums';
+import { ActionItem } from '@/shared/interfaces/Project';
+
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 
 import ActionInfoRow from '../Highlights/ActionOverview/ActionInfoRow';
 import { HighlightCard } from '../Highlights/HighlightCard';
 import { FilterSelect } from '../shared/Selects/FilterSelect';
-import { colorsByLeaseLifecycle } from '../LeaseLifecycleBar/LeaseStatusItem';
 import { MarkAsOccupiedModalContent } from './MarkAsOccupiedModalContent';
 
 const today = new Date();
-
-export function getActionColorByCategory(category: ActionItemCategory) {
-  switch (category) {
-    case 'inspect': {
-      return colorsByLeaseLifecycle[LeaseLifecycle.INSPECT];
-    }
-    case 'makeReady': {
-      return colorsByLeaseLifecycle[LeaseLifecycle.TURNOVER];
-    }
-    case 'lease': {
-      return colorsByLeaseLifecycle[LeaseLifecycle.LEASE];
-    }
-    default: {
-      return colorsByLeaseLifecycle[LeaseLifecycle.DONE];
-    }
-  }
-}
 
 export type ActionsTabContentProps = {
   actions: ActionItem[];
@@ -90,9 +72,10 @@ export function ActionsTabContent({
     () =>
       actions.map((action) => ({
         id: action.id,
-        color: getActionColorByCategory(action.category),
+        category: action.category,
         actionInfo: action.title,
         overdue: today > (convertPseudoDateToRealDate(action.dueDate) || today),
+        dueDate: convertPseudoDateToRealDate(action.dueDate),
         completed: action.status === 'done' || action.status === 'ignored',
       })),
     [actions]

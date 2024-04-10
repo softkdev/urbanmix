@@ -96,6 +96,8 @@ export type Unit = {
   leaseOfficeId: string;
   shows: Show[];
 
+  lastInspectionId: number;
+
   allStates: {
     [LeaseLifecycle.NOTICE]: Record<NoticeSubState, StateCompletionStatus>;
     [LeaseLifecycle.INSPECT]: Record<InspectSubState, StateCompletionStatus>;

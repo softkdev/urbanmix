@@ -1,5 +1,14 @@
 import { FirebaseApp, initializeApp } from 'firebase/app';
-import { query, where, orderBy, limit } from 'firebase/firestore';
+import {
+  query,
+  where,
+  orderBy,
+  limit,
+  runTransaction,
+  getFirestore,
+  increment,
+  updateDoc,
+} from 'firebase/firestore';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import {
   getFirebaseCollectionRef,
@@ -376,6 +385,16 @@ export async function getUnitsByBuildingIdImp(
   );
 }
 
+export function updateUnitImp(
+  projectId: string,
+  unitId: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  update: Record<string, any>
+): Promise<void> {
+  const unitRef = getDatabase().unit(projectId, unitId);
+  return updateDoc(unitRef, update);
+}
+
 export async function saveUnitImp(
   projectId: string,
   unitToSave: Unit
@@ -516,6 +535,45 @@ export async function uploadGlbFileImp(
     reportAppError(err as Error);
   }
 
+  return null;
+}
+
+export async function createNewInspectionImp(
+  projectId: string,
+  unitId: string,
+  inspectionToSave: Inspection
+): Promise<string | null> {
+  const unitRef = getDatabase().unit(projectId, unitId);
+  try {
+    const newInspectionId = await runTransaction(
+      getFirestore(),
+      async (transaction) => {
+        const unitSnap = await transaction.get(unitRef);
+        const unitData = unitSnap.data();
+        const lastInspectionId = unitData?.lastInspectionId || 0;
+        const nextInspectionId = `INS_${lastInspectionId + 1}`;
+        const inspectionData = {
+          ...inspectionToSave,
+          id: nextInspectionId,
+        };
+        const inspectionRef = getDatabase().inspection(
+          projectId,
+          unitId,
+          nextInspectionId
+        );
+
+        transaction.set(inspectionRef, inspectionData);
+        transaction.update(unitRef, {
+          lastInspectionId: increment(1),
+        });
+
+        return nextInspectionId;
+      }
+    );
+    return newInspectionId;
+  } catch (err) {
+    reportAppError(err as Error);
+  }
   return null;
 }
 

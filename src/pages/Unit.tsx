@@ -2,7 +2,6 @@
 import { useEffect, useState, useContext, useCallback, ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { Stack, Modal, Box, Typography } from '@mui/material';
-import { v4 as uuidv4 } from 'uuid';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
@@ -36,7 +35,8 @@ import {
   findDraftInspections,
   findCheckInOnInspectionProgressActions,
   findActionItemsByUnitIdAndTitle,
-  saveUnit,
+  createNewInspection,
+  updateUnit,
 } from '@/shared/data/data_connector';
 
 import { InspectionStatus, LeaseLifecycle } from '@/shared/enums';
@@ -79,8 +79,42 @@ export default function UnitPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
 
+  const handleUpdateUnit = useCallback(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    async (updateData: Record<string, any>) => {
+      if (!projectId || !unitId) {
+        return;
+      }
+
+      await updateUnit(projectId, unitId, updateData);
+
+      setUnit((old) => {
+        if (!old) {
+          return null;
+        }
+
+        const newUnit: Record<string, unknown> = { ...old };
+        Object.keys(updateData).forEach((key) => {
+          newUnit[key] = updateData[key];
+        });
+
+        return newUnit as Unit;
+      });
+    },
+    [projectId, unitId]
+  );
+
   const handleSaveAction = useCallback(
     async (actionItem: ActionItem, payload?: unknown) => {
+      await saveActionItem(actionItem);
+
+      if (payload) {
+        await saveActionItemPayload({
+          id: actionItem.id,
+          payload,
+        });
+      }
+
       setActions((prev) => {
         const exist = prev.find((item) => item.id === actionItem.id);
 
@@ -98,23 +132,31 @@ export default function UnitPage() {
 
         return [actionItem, ...prev];
       });
-
-      await saveActionItem(actionItem);
-
-      if (payload) {
-        await saveActionItemPayload({
-          id: actionItem.id,
-          payload,
-        });
-      }
     },
     []
   );
 
   const handleSaveInspection = useCallback(
-    async (inspection: Inspection) => {
+    async (inspection: Inspection): Promise<string | null> => {
       if (!projectId || !unitId) {
-        return;
+        return null;
+      }
+      let newId: string | null = null;
+
+      if (inspection.id === '') {
+        newId = await createNewInspection(projectId, unitId, inspection);
+        if (!newId) {
+          showAlert(
+            'There is something wrong, please check your connectivity!',
+            'error'
+          );
+          return null;
+        }
+
+        inspection.id = newId;
+      } else {
+        await saveInspection(projectId, unitId, inspection);
+        newId = inspection.id;
       }
 
       setInspections((prev) => {
@@ -126,107 +168,124 @@ export default function UnitPage() {
               if (item.id === inspection.id) {
                 return inspection;
               }
-
               return item;
             }),
           ];
         }
-
         return [inspection, ...prev];
       });
 
-      await saveInspection(projectId, unitId, inspection);
+      return newId;
     },
-    [projectId, unitId]
+    [projectId, showAlert, unitId]
   );
 
   const handleInspectionRequiredEvent = useCallback(
-    (isReinspection: boolean) => {
+    async (isReinspection: boolean) => {
       if (!unit || !projectId || !buildingId || !unitId) {
         return;
       }
 
-      const createUnitActionByTitle = (title: string) => {
-        return createUnitAction({
-          projectId,
-          buildingId: +buildingId,
+      try {
+        const inspectionId = await handleSaveInspection({
+          id: '',
           unitId,
-          title,
-          description: '',
-          category: 'inspect',
+          buildingId: +buildingId,
+          scheduledDate: null,
+          actualDate: null,
+          inspectorId: null,
+          createDate: new Date(),
+          updateDate: new Date(),
+          status: InspectionStatus.Draft,
+          conditionReport: getConditionReportItemTemplate(
+            unit.numBedrooms,
+            unit.numBathrooms
+          ),
+          notes: '',
         });
-      };
 
-      const assignInspectorAction = createUnitActionByTitle(
-        actionTitles.assignInspector
-      );
-      const scheduleInspectionAction = createUnitActionByTitle(
-        actionTitles.scheduleInspection
-      );
-      const planInspectionAction = createUnitActionByTitle(
-        actionTitles.planInspectionItems
-      );
+        if (inspectionId !== null) {
+          const createUnitActionByTitle = (title: string) => {
+            return createUnitAction({
+              projectId,
+              buildingId: +buildingId,
+              unitId,
+              title,
+              description: '',
+              category: 'inspect',
+            });
+          };
 
-      const actionIds = [
-        assignInspectorAction.id,
-        scheduleInspectionAction.id,
-        planInspectionAction.id,
-      ];
+          const assignInspectorAction = createUnitActionByTitle(
+            actionTitles.assignInspector
+          );
+          const scheduleInspectionAction = createUnitActionByTitle(
+            actionTitles.scheduleInspection
+          );
+          const planInspectionAction = createUnitActionByTitle(
+            actionTitles.planInspectionItems
+          );
 
-      const inspectionId = uuidv4();
+          const actionIds = [
+            assignInspectorAction.id,
+            scheduleInspectionAction.id,
+            planInspectionAction.id,
+          ];
 
-      handleSaveInspection({
-        id: inspectionId,
-        unitId,
-        buildingId: +buildingId,
-        scheduledDate: null,
-        actualDate: null,
-        inspectorId: null,
-        createDate: new Date(),
-        updateDate: new Date(),
-        status: InspectionStatus.Draft,
-        conditionReport: getConditionReportItemTemplate(
-          unit.numBedrooms,
-          unit.numBathrooms
-        ),
-        notes: '',
-      });
+          const assignInspectorPayload: AssignInspectorPayload = {
+            relatedActionIds: actionIds,
+            inspectionId,
+            isReinspection,
+          };
 
-      const assignInspectorPayload: AssignInspectorPayload = {
-        relatedActionIds: actionIds,
-        inspectionId,
-        isReinspection,
-      };
+          const scheduleActionPayload: ScheduleInspectionActionPayload = {
+            relatedActionIds: actionIds,
+            inspectionId,
+            isReinspection,
+          };
 
-      const scheduleActionPayload: ScheduleInspectionActionPayload = {
-        relatedActionIds: actionIds,
-        inspectionId,
-        isReinspection,
-      };
+          const planInspectionPayload: ReportInspectionPlanActionPayload = {
+            relatedActionIds: actionIds,
+            isReinspection,
+            inspectionId,
+            data: getConditionReportItemTemplate(
+              unit.numBedrooms,
+              unit.numBathrooms
+            ),
+          };
 
-      const planInspectionPayload: ReportInspectionPlanActionPayload = {
-        relatedActionIds: actionIds,
-        isReinspection,
-        inspectionId,
-        data: getConditionReportItemTemplate(
-          unit.numBedrooms,
-          unit.numBathrooms
-        ),
-      };
+          handleUpdateUnit({
+            currentState: LeaseLifecycle.INSPECT,
+          });
 
-      (
-        [
-          [assignInspectorAction, assignInspectorPayload],
-          [scheduleInspectionAction, scheduleActionPayload],
-          [planInspectionAction, planInspectionPayload],
-        ] as [ActionItem, unknown][]
-      ).forEach((data) => handleSaveAction(data[0], data[1]));
+          (
+            [
+              [assignInspectorAction, assignInspectorPayload],
+              [scheduleInspectionAction, scheduleActionPayload],
+              [planInspectionAction, planInspectionPayload],
+            ] as [ActionItem, unknown][]
+          ).forEach((data) => handleSaveAction(data[0], data[1]));
+        } else {
+          showAlert(
+            'There is something wrong, please check your connectivity!',
+            'error'
+          );
+        }
+      } catch (error) {
+        console.error('Error handling inspection event:', error);
+        showAlert(
+          'An error occurred while handling the inspection event',
+          'error'
+        );
+      }
     },
     [
       buildingId,
       handleSaveAction,
       handleSaveInspection,
+      handleUpdateUnit,
       projectId,
+      showAlert,
       unit,
       unitId,
     ]
@@ -330,6 +389,10 @@ export default function UnitPage() {
       relatedActionIds: actionIds,
       data: getConditionReportItemTemplate(unit.numBedrooms, unit.numBathrooms),
     };
+
+    handleUpdateUnit({
+      currentState: LeaseLifecycle.TURNOVER,
+    });
 
     (
       [
@@ -608,17 +671,16 @@ export default function UnitPage() {
       return;
     }
 
-    const newUnit = { ...unit };
+    const unitUpdate: Record<string, unknown> = {};
 
     if (payload) {
-      newUnit.actualMoveInDate = payload.scheduledDate;
-      newUnit.actualRent = payload.rent;
+      unitUpdate.actualMoveInDate = payload.scheduledDate;
+      unitUpdate.actualRent = payload.rent;
     }
 
-    newUnit.currentState = LeaseLifecycle.DONE;
+    unitUpdate.currentState = LeaseLifecycle.DONE;
 
-    saveUnit(projectId, newUnit);
-    setUnit(newUnit);
+    handleUpdateUnit(unitUpdate);
 
     actions
       .filter((action) => action.status === 'active')

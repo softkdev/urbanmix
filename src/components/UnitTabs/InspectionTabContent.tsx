@@ -8,7 +8,10 @@ import {
   Inspection,
   ReviewInspectionActionPayload,
 } from '@/shared/interfaces/Project';
-import { convertPseudoDateToRealDate } from '@/helpers/common';
+import {
+  convertPseudoDateToRealDate,
+  getActionColorByCategory,
+} from '@/helpers/common';
 import { getActionItemPayload } from '@/shared/data/data_connector';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
@@ -16,8 +19,6 @@ import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 import { InspectionStatusColumn } from './InspectionStatusColumn';
 import { ReviewInspectionReport } from './ReviewInspectionReport';
-
-import { getActionColorByCategory } from './ActionsTabContent';
 
 export type InspectionTabContentProps = {
   unitName: string;
@@ -143,7 +144,9 @@ export function InspectionTabContent({
 
       const data: Record<string, ITableCell> = {
         ID: {
-          label: inspection.id,
+          label: inspection.id.startsWith('INS_')
+            ? inspection.id.slice(4)
+            : inspection.id,
           value: inspection.id,
           children: (
             <div>
@@ -154,7 +157,9 @@ export function InspectionTabContent({
               >
                 <Stack direction="row" alignItems="center" gap="4px">
                   <Typography variant="caption" className="text-stone-200/80">
-                    {inspection.id.slice(0, 4)}...
+                    {inspection.id.startsWith('INS_')
+                      ? `#${inspection.id.slice(4)}`
+                      : `${inspection.id.slice(0, 4)}...`}
                   </Typography>
                   {inspection.action && (
                     <AppIcon
