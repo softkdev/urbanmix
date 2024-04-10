@@ -5,10 +5,11 @@ import { Autocomplete, InputAdornment, TextField } from '@mui/material';
 import { matchSorter } from 'match-sorter';
 import parse from 'autosuggest-highlight/parse';
 import match from 'autosuggest-highlight/match';
-import { getProjects, getUnitsByProjectId } from '@/shared/data/data_connector';
+import { getUnitsByProjectId } from '@/shared/data/data_connector';
 import { Project, Unit, Building } from '@/shared/interfaces/Project';
 import { SearchMixTypeItem } from '@/components/GlobalSearchBar/SearchMixTypeItem';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
+import { useProjects } from '@/shared/hooks/useProjects';
 import { twMerge } from 'tailwind-merge';
 import ResultRow from './ResultRow';
 import AppIcon from '../shared/AppIcon/AppIcon';
@@ -17,6 +18,7 @@ const GlobalSearchBar = () => {
   const [list, setList] = useState<SearchMixTypeItem[]>([]);
   const [searchText, setSearchText] = useState('');
   const navigate = useNavigate();
+  const allowedProjects = useProjects();
 
   const mapProjectsToSearchMixType = (
     projects: Project[],
@@ -76,10 +78,9 @@ const GlobalSearchBar = () => {
   useEffect(() => {
     const fetcheData = async () => {
       try {
-        const projects = await getProjects();
         const units: Unit[] = [];
 
-        const promises = projects.map(async (project) =>
+        const promises = allowedProjects.map(async (project) =>
           getUnitsByProjectId(project.id)
         );
 
@@ -87,9 +88,9 @@ const GlobalSearchBar = () => {
           units.push(...values.reduce((acc, item) => [...acc, ...item], []));
         });
 
-        if (projects !== null) {
+        if (allowedProjects) {
           const result: SearchMixTypeItem[] = mapProjectsToSearchMixType(
-            projects,
+            allowedProjects,
             units
           );
           setList(result);
@@ -100,12 +101,12 @@ const GlobalSearchBar = () => {
     };
 
     fetcheData();
-  }, []);
+  }, [allowedProjects]);
 
   const searchKeys = ['project', 'building', 'unit'];
   const gridHeader = [
     'Project',
-    'Building',
+    // 'Building',
     'Unit ID',
     // 'BR',
     // 'Baths',
@@ -117,7 +118,7 @@ const GlobalSearchBar = () => {
 
   const gridRows = [
     'project',
-    'building',
+    // 'building',
     'unit',
     // 'br',
     // 'baths',
