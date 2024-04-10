@@ -282,7 +282,7 @@ export default function Building() {
 
   const breadcrumbsPath = [
     {
-      label: 'ACME Portfolio',
+      label: 'Porfolio',
       href: '/portfolio',
     },
     {

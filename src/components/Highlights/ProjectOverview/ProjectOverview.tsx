@@ -42,10 +42,10 @@ export default function ProjectOverview({
               label: `${item.units}`,
             },
             Market: {
-              label: `~ $${(item.market / item.units).toFixed(2)}`,
+              label: `$${(item.market / item.units).toFixed(2)}`,
             },
             Affordable: {
-              label: `~ $${(item.affordable / item.units).toFixed(2)}`,
+              label: `$${(item.affordable / item.units).toFixed(2)}`,
             },
           } as Record<string, ITableCell>,
         } as ITableRow;
