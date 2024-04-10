@@ -17,7 +17,7 @@ export type ModalContentProps = {
   height?: string;
   padding?: string;
   onChangeModalOpen: (val: boolean) => void;
-  children: ReactNode;
+  children?: ReactNode;
 };
 
 export function ModalContent({
