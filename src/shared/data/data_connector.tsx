@@ -39,6 +39,9 @@ import {
   findActionItemsByUnitIdAndTitleImp,
   createNewInspectionImp,
   updateUnitImp,
+  getActionItemsImp,
+  getActionItemsByBuildingIdImp,
+  getActionItemsByUnitIdImp,
 } from '@/shared/data/firebase/firebase';
 
 import {
@@ -333,4 +336,23 @@ export const uploadGlbFile = (
   buildingId: string
 ): Promise<string | null> => {
   return uploadGlbFileImp(file, projectId, buildingId);
+};
+
+export const getActionItems = async (): Promise<ActionItem[]> => {
+  return getActionItemsImp();
+};
+
+export const getActionItemsByBuildingId = async (
+  projectId: string,
+  buildingId: number
+): Promise<ActionItem[]> => {
+  return getActionItemsByBuildingIdImp(projectId, buildingId);
+};
+
+export const getActionItemsByUnitId = async (
+  projectId: string,
+  buildingId: number,
+  unitId: string
+): Promise<ActionItem[]> => {
+  return getActionItemsByUnitIdImp(projectId, buildingId, unitId);
 };
