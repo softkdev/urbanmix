@@ -264,7 +264,7 @@ export default function UnitPage() {
 
     if (makeReadyActions.find((action) => action.status === 'active')) {
       const handleAction = async (value: boolean) => {
-        if (value === true) {
+        if (value) {
           const promises = makeReadyActions
             .filter((action) => action.status === 'active')
             .map((data) =>
@@ -672,7 +672,7 @@ export default function UnitPage() {
 
   const paths = [
     {
-      label: 'ACME Portfolio',
+      label: 'Porfolio',
       href: '/portfolio',
     },
     {
