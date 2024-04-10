@@ -37,15 +37,19 @@ export default function ProjectOverview({
           data: {
             Type: {
               label: item.type,
+              value: item.type,
             },
             Units: {
               label: `${item.units}`,
+              value: item.units,
             },
             Market: {
               label: `$${(item.market / item.units).toFixed(2)}`,
+              value: item.market / item.units,
             },
             Affordable: {
               label: `$${(item.affordable / item.units).toFixed(2)}`,
+              value: item.affordable / item.units,
             },
           } as Record<string, ITableCell>,
         } as ITableRow;
