@@ -26,6 +26,7 @@ import { CheckInOnInspectionProgressModalContent } from './CheckInOnInspectionPr
 import { ReviewInspectionReportModalContent } from './ReviewInspectionReportModalContent/ReviewInspectionReportModalContent';
 
 export type UnitInspectionModalContentProps = {
+  readonly?: boolean;
   unitName: string;
   actionItem: ActionItem;
   actionItemPayload: ActionItemPayload;
@@ -39,6 +40,7 @@ export type UnitInspectionModalContentProps = {
 };
 
 export function UnitInspectionModalContent({
+  readonly,
   unitName,
   actionItem,
   actionItemPayload,
@@ -212,6 +214,7 @@ export function UnitInspectionModalContent({
   if (actionItem.title === actionTitles.assignInspector) {
     return (
       <AssignInspectorModalContent
+        readonly={readonly}
         category={actionItem.category}
         isReinspection={
           (actionItemPayload.payload as AssignInspectorPayload).isReinspection
@@ -228,6 +231,7 @@ export function UnitInspectionModalContent({
   if (actionItem.title === actionTitles.scheduleInspection) {
     return (
       <ScheduleInspectionModalContent
+        readonly={readonly}
         category={actionItem.category}
         isReinspection={
           (actionItemPayload.payload as ScheduleInspectionActionPayload)
@@ -247,6 +251,7 @@ export function UnitInspectionModalContent({
   if (actionItem.title === actionTitles.planInspectionItems) {
     return (
       <PlanInspectionItemsModalContent
+        readonly={readonly}
         unitName={unitName}
         category={actionItem.category}
         isReinspection={
@@ -267,6 +272,7 @@ export function UnitInspectionModalContent({
   if (actionItem.title === actionTitles.sendInspectionRequest) {
     return (
       <SendInspectionRequestModalContent
+        readonly={readonly}
         unitName={unitName}
         category={actionItem.category}
         isReinspection={
@@ -286,6 +292,7 @@ export function UnitInspectionModalContent({
   if (actionItem.title === actionTitles.checkInOnInspectionProgress) {
     return (
       <CheckInOnInspectionProgressModalContent
+        readonly={readonly}
         unitName={unitName}
         category={actionItem.category}
         isReinspection={
@@ -306,6 +313,7 @@ export function UnitInspectionModalContent({
   if (actionItem.title === actionTitles.reviewInspectionReport) {
     return (
       <ReviewInspectionReportModalContent
+        readonly={readonly}
         unitName={unitName}
         category={actionItem.category}
         isReinspection={

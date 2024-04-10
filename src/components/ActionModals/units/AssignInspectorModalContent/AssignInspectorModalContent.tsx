@@ -21,6 +21,7 @@ const mockInspectors = [
 
 export type AssignInspectorModalContentProps = {
   category: ActionItemCategory;
+  readonly?: boolean;
   isReinspection?: boolean;
   inspectorId: string | null;
   status: ActionItemStatus;
@@ -31,6 +32,7 @@ export type AssignInspectorModalContentProps = {
 
 export function AssignInspectorModalContent({
   category,
+  readonly,
   isReinspection,
   inspectorId,
   status,
@@ -78,12 +80,12 @@ export function AssignInspectorModalContent({
         <ConfirmButtons
           confirm={{
             label: 'Assign',
-            disabled: status !== 'active' || inspector === null,
+            disabled: status !== 'active' || inspector === null || readonly,
             onClick: handleAssign,
           }}
           cancel={{
             label: 'Skip Task',
-            disabled: status !== 'active',
+            disabled: status !== 'active' || readonly,
             onClick: onSkip,
             hidden: true,
           }}

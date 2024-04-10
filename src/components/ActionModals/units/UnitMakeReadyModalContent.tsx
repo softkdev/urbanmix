@@ -27,6 +27,7 @@ import { CheckInOnInspectionProgressModalContent } from './CheckInOnInspectionPr
 import { ReviewInspectionReportModalContent } from './ReviewInspectionReportModalContent/ReviewInspectionReportModalContent';
 
 export type UnitMakeReadyModalContentProps = {
+  readonly?: boolean;
   unitName: string;
   actionItem: ActionItem;
   actionItemPayload: ActionItemPayload;
@@ -38,6 +39,7 @@ export type UnitMakeReadyModalContentProps = {
 };
 
 export function UnitMakeReadyModalContent({
+  readonly,
   unitName,
   actionItem,
   actionItemPayload,
@@ -172,6 +174,7 @@ export function UnitMakeReadyModalContent({
   if (actionItem.title === actionTitles.assignTeam) {
     return (
       <AssignInspectorModalContent
+        readonly={readonly}
         category={actionItem.category}
         inspectorId={(actionItemPayload.payload as AssignTeamPayload).teamId}
         status={actionItem.status}
@@ -187,6 +190,7 @@ export function UnitMakeReadyModalContent({
   if (actionItem.title === actionTitles.scheduleMakeReady) {
     return (
       <ScheduleInspectionModalContent
+        readonly={readonly}
         category={actionItem.category}
         scheduleDate={convertPseudoDateToRealDate(
           (actionItemPayload.payload as ScheduleMakeReadyActionPayload)
@@ -205,6 +209,7 @@ export function UnitMakeReadyModalContent({
   if (actionItem.title === actionTitles.generateMakeReadyPlan) {
     return (
       <PlanInspectionItemsModalContent
+        readonly={readonly}
         unitName={unitName}
         category={actionItem.category}
         data={
@@ -221,6 +226,7 @@ export function UnitMakeReadyModalContent({
   if (actionItem.title === actionTitles.sendMakeReadyRequest) {
     return (
       <SendInspectionRequestModalContent
+        readonly={readonly}
         unitName={unitName}
         category={actionItem.category}
         scheduledDate={
@@ -244,6 +250,7 @@ export function UnitMakeReadyModalContent({
   if (actionItem.title === actionTitles.checkInOnMakeReadyProgress) {
     return (
       <CheckInOnInspectionProgressModalContent
+        readonly={readonly}
         unitName={unitName}
         category={actionItem.category}
         scheduledDate={
@@ -268,6 +275,7 @@ export function UnitMakeReadyModalContent({
   if (actionItem.title === actionTitles.reviewMakeReadyReport && inspection) {
     return (
       <ReviewInspectionReportModalContent
+        readonly={readonly}
         unitName={unitName}
         category={actionItem.category}
         conditionReports={inspection.conditionReport}

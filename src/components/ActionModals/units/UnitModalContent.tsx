@@ -21,7 +21,8 @@ import { InspectionApproveModalContent } from './InspectionApproveModalContent/I
 import { ConsiderInspectorModalContent } from './ConsiderInspectorModalContent/ConsiderInspectorModalContent';
 
 export type UnitModalContentProps = {
-  unitName: string;
+  readonly?: boolean;
+  unitName?: string;
   actionId: string;
   onChangeModalOpen: (val: boolean) => void;
   onIgnoreActions: (ids: string[]) => void;
@@ -33,6 +34,7 @@ export type UnitModalContentProps = {
 };
 
 export function UnitModalContent({
+  readonly,
   unitName,
   actionId,
   onIgnoreActions,
@@ -112,11 +114,12 @@ export function UnitModalContent({
   if (actionItem && actionItem.title === actionTitles.considerNewInspeciton) {
     return (
       <ConsiderInspectorModalContent
-        unitName={unitName}
+        unitName={unitName || actionItem.unitId}
         action={actionItem}
         onIgnoreActions={onIgnoreActions}
         onApproveAction={handleNewInspectionEvent}
         onChangeModalOpen={onChangeModalOpen}
+        readonly={readonly}
       />
     );
   }
@@ -128,7 +131,7 @@ export function UnitModalContent({
   if (approveModalOpen) {
     return (
       <InspectionApproveModalContent
-        unitName={unitName}
+        unitName={unitName || actionItem.unitId}
         action={actionItem}
         onIgnoreActions={handleInspectionApproveIgnore}
         onStartMakeReady={async () => {
@@ -182,7 +185,7 @@ export function UnitModalContent({
   return (
     <>
       <UnitInspectionModalContent
-        unitName={unitName}
+        unitName={unitName || actionItem.unitId}
         actionItem={actionItem}
         actionItemPayload={actionItemPayload}
         onChangeModalOpen={onChangeModalOpen}
@@ -194,7 +197,7 @@ export function UnitModalContent({
         onOpenApproveModal={() => setApproveModalOpen(true)}
       />
       <UnitMakeReadyModalContent
-        unitName={unitName}
+        unitName={unitName || actionItem.unitId}
         actionItem={actionItem}
         actionItemPayload={actionItemPayload}
         onChangeModalOpen={onChangeModalOpen}

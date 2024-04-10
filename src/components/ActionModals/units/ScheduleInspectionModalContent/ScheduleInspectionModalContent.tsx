@@ -12,6 +12,7 @@ import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButton
 import { ModalContent } from '../../containers/ModalContent';
 
 export type ScheduleInspectionModalContentProps = {
+  readonly?: boolean;
   category: ActionItemCategory;
   isReinspection?: boolean;
   scheduleDate: Date | null;
@@ -22,6 +23,7 @@ export type ScheduleInspectionModalContentProps = {
 };
 
 export function ScheduleInspectionModalContent({
+  readonly,
   category,
   isReinspection,
   scheduleDate,
@@ -62,12 +64,12 @@ export function ScheduleInspectionModalContent({
         <ConfirmButtons
           confirm={{
             label: 'Schedule',
-            disabled: status !== 'active',
+            disabled: status !== 'active' || readonly,
             onClick: handleSchedule,
           }}
           cancel={{
             label: 'Skip Task',
-            disabled: status !== 'active',
+            disabled: status !== 'active' || readonly,
             onClick: onSkip,
           }}
         />
