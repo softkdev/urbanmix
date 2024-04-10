@@ -38,6 +38,7 @@ import {
   findCheckInOnInspectionProgressActionsImp,
   findActionItemsByUnitIdAndTitleImp,
   createNewInspectionImp,
+  updateUnitImp,
 } from '@/shared/data/firebase/firebase';
 
 import {
@@ -244,6 +245,15 @@ export const getUnitById = async (
   unitId: string
 ): Promise<Unit | null> => {
   return getUnitByIdImp(projectId, unitId);
+};
+
+export const updateUnit = async (
+  projectId: string,
+  unitId: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  updateData: Record<string, any>
+): Promise<void> => {
+  return updateUnitImp(projectId, unitId, updateData);
 };
 
 export const saveUnit = async (

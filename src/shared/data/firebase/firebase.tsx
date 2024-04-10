@@ -7,6 +7,7 @@ import {
   runTransaction,
   getFirestore,
   increment,
+  updateDoc,
 } from 'firebase/firestore';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import {
@@ -384,6 +385,16 @@ export async function getUnitsByBuildingIdImp(
   );
 }
 
+export function updateUnitImp(
+  projectId: string,
+  unitId: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  update: Record<string, any>
+): Promise<void> {
+  const unitRef = getDatabase().unit(projectId, unitId);
+  return updateDoc(unitRef, update);
+}
+
 export async function saveUnitImp(
   projectId: string,
   unitToSave: Unit
@@ -538,7 +549,8 @@ export async function createNewInspectionImp(
       getFirestore(),
       async (transaction) => {
         const unitSnap = await transaction.get(unitRef);
-        const lastInspectionId = unitSnap.data()?.lastInspectionId || 0;
+        const unitData = unitSnap.data();
+        const lastInspectionId = unitData?.lastInspectionId || 0;
         const nextInspectionId = `INS_${lastInspectionId + 1}`;
         const inspectionData = {
           ...inspectionToSave,
@@ -549,8 +561,12 @@ export async function createNewInspectionImp(
           unitId,
           nextInspectionId
         );
+
         transaction.set(inspectionRef, inspectionData);
-        transaction.update(unitRef, { lastInspectionId: increment(1) });
+        transaction.update(unitRef, {
+          lastInspectionId: increment(1),
+        });
+
         return nextInspectionId;
       }
     );
