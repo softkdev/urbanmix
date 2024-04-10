@@ -12,6 +12,7 @@ import {
   getDoc,
   DocumentReference,
   setDoc,
+  updateDoc,
   deleteDoc,
   writeBatch,
 } from 'firebase/firestore';
@@ -95,6 +96,21 @@ export async function setFirebaseDocument<T>(
     return docRef.id;
   } catch (err) {
     reportAppError(err as Error, 'Error saving document');
+    return null;
+  }
+}
+
+export async function updateFirebaseDocument(
+  docRef: DocumentReference,
+  data: unknown
+) {
+  try {
+    const cleanData = replaceUndefinedWithNull(data);
+    // @ts-ignore
+    await updateDoc(docRef, cleanData);
+    return docRef.id;
+  } catch (err) {
+    reportAppError(err as Error, 'Error updating document');
     return null;
   }
 }

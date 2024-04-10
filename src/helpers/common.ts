@@ -1,3 +1,7 @@
+import { LeaseLifecycle } from '@/shared/enums';
+import { colorsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
+import { ActionItemCategory } from '@/shared/interfaces/Project';
+
 // Select/Deselect options in checkbox list. Returns a list of selected options
 export const getSelectedOptions = (options: string[], id: string) => {
   const newOptions = [...options];
@@ -82,4 +86,21 @@ export function getLongNumberStr(num: number) {
   return numStr.length > 1
     ? `${styledNum.join('')}.${numStr[1]}`
     : styledNum.join('');
+}
+
+export function getActionColorByCategory(category: ActionItemCategory) {
+  switch (category) {
+    case 'inspect': {
+      return colorsByLeaseLifecycle[LeaseLifecycle.INSPECT];
+    }
+    case 'makeReady': {
+      return colorsByLeaseLifecycle[LeaseLifecycle.TURNOVER];
+    }
+    case 'lease': {
+      return colorsByLeaseLifecycle[LeaseLifecycle.LEASE];
+    }
+    default: {
+      return colorsByLeaseLifecycle[LeaseLifecycle.DONE];
+    }
+  }
 }

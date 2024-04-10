@@ -3,7 +3,7 @@ import { ReactNode } from 'react';
 import { Stack, Typography } from '@mui/material';
 
 import { ActionItemCategory } from '@/shared/interfaces/Project';
-import { getActionColorByCategory } from '@/components/UnitTabs/ActionsTabContent';
+import { getActionColorByCategory } from '@/helpers/common';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 

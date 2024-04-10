@@ -185,10 +185,6 @@ export function ReviewInspectionReport({
   );
   const inspectorId = inspection?.inspectorId;
 
-  if (!summittedDate || !inspectorId) {
-    return null;
-  }
-
   return (
     <>
       <ModalContent
@@ -247,7 +243,9 @@ export function ReviewInspectionReport({
               variant="caption"
               className="font-thin text-stone-200 text-opacity-80"
             >
-              {dayjs(summittedDate).format('dddd, MMM DD, YYYY at h:mm A')}
+              {summittedDate
+                ? dayjs(summittedDate).format('dddd, MMM DD, YYYY at h:mm A')
+                : 'No schedule'}
             </Typography>
           </Stack>
 
@@ -259,7 +257,7 @@ export function ReviewInspectionReport({
               variant="caption"
               className="font-thin text-stone-200 text-opacity-80"
             >
-              {inspectorId}
+              {inspectorId || 'No inspector'}
             </Typography>
           </Stack>
         </Stack>
