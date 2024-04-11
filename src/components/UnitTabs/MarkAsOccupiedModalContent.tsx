@@ -17,8 +17,21 @@ export function MarkAsOccupiedModalContent({
   onSubmit,
   onChangeModalOpen,
 }: MarkAsOccupiedModalContentProps) {
-  const [date, setDate] = useState<Date | null>(null);
+  const [date, setDate] = useState<Date>(new Date());
   const [rent, setRent] = useState<number | null>(null);
+
+  const handleChangeDate = (value: Date | null) => {
+    const today = new Date();
+
+    if (
+      !value ||
+      new Date(value.toDateString()) <= new Date(today.toDateString())
+    ) {
+      setDate(new Date());
+    } else {
+      setDate(value);
+    }
+  };
 
   const handleChangeRent: ChangeEventHandler<HTMLInputElement> = (e) => {
     setRent(!Number.isNaN(e.currentTarget.value) ? +e.currentTarget.value : 0);
@@ -65,7 +78,7 @@ export function MarkAsOccupiedModalContent({
           Choose a date:
         </Typography>
 
-        <Calendar value={date} onChange={setDate} />
+        <Calendar value={date} onChange={handleChangeDate} />
       </Stack>
 
       <Stack gap="8px">

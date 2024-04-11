@@ -273,7 +273,7 @@ export default function Building() {
 
   const breadcrumbsPath = [
     {
-      label: 'ACME Portfolio',
+      label: 'Porfolio',
       href: '/portfolio',
     },
     {
@@ -375,6 +375,7 @@ export default function Building() {
               onReinspectionAction={() => {}}
               onNewInspectionAction={() => {}}
               onNewMakeReadyAction={() => {}}
+              onSetNewTenant={() => {}}
             />
           ) : null}
         </Box>

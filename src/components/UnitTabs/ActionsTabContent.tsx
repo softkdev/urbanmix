@@ -18,6 +18,7 @@ export type ActionsTabContentProps = {
   onClickActionItem(id: string): void;
   onClickNewInspection(): void;
   onClickNewMakeReady(): void;
+  onClickNewLease(): void;
   onMarkAsOccupied(data?: { scheduledDate: Date; rent: number }): void;
 };
 
@@ -26,6 +27,7 @@ export function ActionsTabContent({
   onClickNewInspection,
   onClickActionItem,
   onClickNewMakeReady,
+  onClickNewLease,
   onMarkAsOccupied,
 }: ActionsTabContentProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -87,7 +89,7 @@ export function ActionsTabContent({
         direction="row"
         alignItems="center"
         gap="16px"
-        className="z-20 w-[720px]"
+        className="z-20 w-[800px]"
       >
         <FilterSelect
           key={filterItem.label}
@@ -111,6 +113,14 @@ export function ActionsTabContent({
           onClick={onClickNewMakeReady}
         >
           Start Make Ready
+        </Button>
+        <Button
+          variant="outlined"
+          size="small"
+          className="px-8 py-0"
+          onClick={onClickNewLease}
+        >
+          Start Lease
         </Button>
         <Button
           variant="outlined"

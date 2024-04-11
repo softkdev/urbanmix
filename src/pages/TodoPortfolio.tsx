@@ -26,7 +26,7 @@ export default function TodoPortfolio() {
       href: '#',
     },
     {
-      label: 'ACME Portfolio',
+      label: 'Porfolio',
       href: '/todo',
     },
   ];

@@ -19,6 +19,7 @@ import { UnitInspectionModalContent } from './UnitInspectionModalContent';
 import { UnitMakeReadyModalContent } from './UnitMakeReadyModalContent';
 import { InspectionApproveModalContent } from './InspectionApproveModalContent/InspectionApproveModalContent';
 import { ConsiderInspectorModalContent } from './ConsiderInspectorModalContent/ConsiderInspectorModalContent';
+import { UnitLeaseModalContent } from './UnitLeaseModalContent';
 
 export type UnitModalContentProps = {
   readonly?: boolean;
@@ -31,6 +32,7 @@ export type UnitModalContentProps = {
   onReinspectionAction(): void;
   onNewInspectionAction(): void;
   onNewMakeReadyAction(): void;
+  onSetNewTenant: (payload: { scheduledDate: Date; rent: number }) => void;
 };
 
 export function UnitModalContent({
@@ -44,6 +46,7 @@ export function UnitModalContent({
   onNewInspectionAction,
   onChangeModalOpen,
   onNewMakeReadyAction,
+  onSetNewTenant,
 }: UnitModalContentProps) {
   const [approveModalOpen, setApproveModalOpen] = useState<boolean>(false);
 
@@ -124,7 +127,7 @@ export function UnitModalContent({
     );
   }
 
-  if (!actionItem || !actionItemPayload) {
+  if (!actionItem) {
     return null;
   }
 
@@ -141,7 +144,7 @@ export function UnitModalContent({
           const inspection = await getInspectionById(
             actionItem.projectId,
             actionItem.unitId,
-            (actionItemPayload.payload as ReviewInspectionActionPayload)
+            (actionItemPayload!.payload as ReviewInspectionActionPayload)
               .inspectionId
           );
 
@@ -162,7 +165,7 @@ export function UnitModalContent({
           const inspection = await getInspectionById(
             actionItem.projectId,
             actionItem.unitId,
-            (actionItemPayload.payload as InspectionActionPayload).inspectionId
+            (actionItemPayload!.payload as InspectionActionPayload).inspectionId
           );
 
           if (!inspection) {
@@ -184,27 +187,39 @@ export function UnitModalContent({
 
   return (
     <>
-      <UnitInspectionModalContent
-        unitName={unitName || actionItem.unitId}
+      {actionItemPayload && (
+        <UnitInspectionModalContent
+          unitName={unitName || actionItem.unitId}
+          actionItem={actionItem}
+          actionItemPayload={actionItemPayload}
+          onChangeModalOpen={onChangeModalOpen}
+          onReinspectAction={onReinspectionAction}
+          onSaveAction={onSaveAction}
+          onSaveInspection={onSaveInspection}
+          onApproveAction={handleApprove}
+          onIgnoreActions={onIgnoreActions}
+          onOpenApproveModal={() => setApproveModalOpen(true)}
+        />
+      )}
+      {actionItemPayload && (
+        <UnitMakeReadyModalContent
+          unitName={unitName || actionItem.unitId}
+          actionItem={actionItem}
+          actionItemPayload={actionItemPayload}
+          onChangeModalOpen={onChangeModalOpen}
+          onApproveAction={handleApprove}
+          onSaveAction={onSaveAction}
+          onIgnoreActions={onIgnoreActions}
+          onOpenApproveModal={() => setApproveModalOpen(true)}
+        />
+      )}
+      <UnitLeaseModalContent
         actionItem={actionItem}
-        actionItemPayload={actionItemPayload}
-        onChangeModalOpen={onChangeModalOpen}
-        onReinspectAction={onReinspectionAction}
-        onSaveAction={onSaveAction}
-        onSaveInspection={onSaveInspection}
-        onApproveAction={handleApprove}
-        onIgnoreActions={onIgnoreActions}
-        onOpenApproveModal={() => setApproveModalOpen(true)}
-      />
-      <UnitMakeReadyModalContent
-        unitName={unitName || actionItem.unitId}
-        actionItem={actionItem}
-        actionItemPayload={actionItemPayload}
         onChangeModalOpen={onChangeModalOpen}
         onApproveAction={handleApprove}
         onSaveAction={onSaveAction}
         onIgnoreActions={onIgnoreActions}
-        onOpenApproveModal={() => setApproveModalOpen(true)}
+        onSetNewTenant={onSetNewTenant}
       />
     </>
   );

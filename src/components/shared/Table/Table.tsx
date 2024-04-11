@@ -204,9 +204,12 @@ export function Table({
                 <TableCell
                   key={label}
                   {...rest1}
-                  className={`group flex cursor-pointer justify-start ${id}-${index} ${
-                    className || ''
-                  } ${headerHeight ? '!text-[12px]' : ''}`}
+                  className={twMerge(
+                    'group relative flex cursor-pointer justify-start',
+                    `${id}-${index}`,
+                    className,
+                    headerHeight ? '!text-[12px]' : ''
+                  )}
                   sx={{
                     ':first-of-type': {
                       paddingLeft: `${px}px` || '32px',
@@ -221,23 +224,16 @@ export function Table({
                 >
                   {children || label}
                   {sortable ? (
-                    label === sortKey ? (
-                      <AppIcon
-                        name={
-                          ascOrder === null
-                            ? 'sort'
-                            : ascOrder
-                              ? 'sortAsc'
-                              : 'sortDesc'
-                        }
-                        className="absolute right-0 opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100"
-                      />
-                    ) : (
-                      <AppIcon
-                        name="sort"
-                        className="opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 "
-                      />
-                    )
+                    <AppIcon
+                      name={
+                        label === sortKey && ascOrder !== null
+                          ? ascOrder
+                            ? 'sortAsc'
+                            : 'sortDesc'
+                          : 'sort'
+                      }
+                      className="opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 "
+                    />
                   ) : null}
                 </TableCell>
               )
