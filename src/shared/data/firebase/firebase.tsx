@@ -28,6 +28,7 @@ import {
   Team,
   ActionItem,
   ActionItemPayload,
+  ActionItemCategory,
 } from '@/shared/interfaces/Project';
 import { MigrationVersion } from '@/shared/interfaces/Migration';
 import { reportAppError } from '@/shared/monitoring';
@@ -186,6 +187,25 @@ export async function findActionItemsByUnitIdAndTitleImp(
       where('buildingId', '==', buildingId),
       where('unitId', '==', unitId),
       where('title', '==', title),
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
+  );
+}
+
+export async function findActionItemsByUnitIdAndCategoryImp(
+  projectId: string,
+  buildingId: number,
+  unitId: string,
+  category: ActionItemCategory
+): Promise<ActionItem[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().actionItems,
+      where('projectId', '==', projectId),
+      where('buildingId', '==', buildingId),
+      where('unitId', '==', unitId),
+      where('category', '==', category),
       orderBy('updateDate', 'desc'),
       orderBy('createDate', 'desc')
     )
@@ -538,6 +558,43 @@ export async function uploadGlbFileImp(
   return null;
 }
 
+export async function getActionItemsImp(): Promise<ActionItem[]> {
+  return getFirebaseDocuments(query(getDatabase().actionItems));
+}
+
+export async function getActionItemsByBuildingIdImp(
+  projectId: string,
+  buildingId: number
+): Promise<ActionItem[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().actionItems,
+      where('projectId', '==', projectId),
+      where('buildingId', '==', buildingId),
+      orderBy('unitId', 'asc'),
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
+  );
+}
+
+export async function getActionItemsByUnitIdImp(
+  projectId: string,
+  buildingId: number,
+  unitId: string
+): Promise<ActionItem[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().actionItems,
+      where('projectId', '==', projectId),
+      where('buildingId', '==', buildingId),
+      where('unitId', '==', unitId),
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
+  );
+}
+
 export async function createNewInspectionImp(
   projectId: string,
   unitId: string,
@@ -575,41 +632,4 @@ export async function createNewInspectionImp(
     reportAppError(err as Error);
   }
   return null;
-}
-
-export async function getActionItemsImp(): Promise<ActionItem[]> {
-  return getFirebaseDocuments(query(getDatabase().actionItems));
-}
-
-export async function getActionItemsByBuildingIdImp(
-  projectId: string,
-  buildingId: number
-): Promise<ActionItem[]> {
-  return getFirebaseDocuments(
-    query(
-      getDatabase().actionItems,
-      where('projectId', '==', projectId),
-      where('buildingId', '==', buildingId),
-      orderBy('unitId', 'asc'),
-      orderBy('updateDate', 'desc'),
-      orderBy('createDate', 'desc')
-    )
-  );
-}
-
-export async function getActionItemsByUnitIdImp(
-  projectId: string,
-  buildingId: number,
-  unitId: string
-): Promise<ActionItem[]> {
-  return getFirebaseDocuments(
-    query(
-      getDatabase().actionItems,
-      where('projectId', '==', projectId),
-      where('buildingId', '==', buildingId),
-      where('unitId', '==', unitId),
-      orderBy('updateDate', 'desc'),
-      orderBy('createDate', 'desc')
-    )
-  );
 }

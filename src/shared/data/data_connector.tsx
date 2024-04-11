@@ -37,11 +37,12 @@ import {
   findInspectionsByStatusImp,
   findCheckInOnInspectionProgressActionsImp,
   findActionItemsByUnitIdAndTitleImp,
-  createNewInspectionImp,
-  updateUnitImp,
+  findActionItemsByUnitIdAndCategoryImp,
   getActionItemsImp,
   getActionItemsByBuildingIdImp,
   getActionItemsByUnitIdImp,
+  createNewInspectionImp,
+  updateUnitImp,
 } from '@/shared/data/firebase/firebase';
 
 import {
@@ -51,6 +52,7 @@ import {
   Team,
   ActionItem,
   ActionItemPayload,
+  ActionItemCategory,
 } from '@/shared/interfaces/Project';
 import { MigrationVersion } from '@/shared/interfaces/Migration';
 import { InspectionStatus } from '../enums';
@@ -96,6 +98,20 @@ export const findActionItemsByUnitIdAndTitle = async (
     buildingId,
     unitId,
     title
+  );
+};
+
+export const findActionItemsByUnitIdAndCategory = async (
+  projectId: string,
+  buildingId: number,
+  unitId: string,
+  category: ActionItemCategory
+): Promise<ActionItem[]> => {
+  return findActionItemsByUnitIdAndCategoryImp(
+    projectId,
+    buildingId,
+    unitId,
+    category
   );
 };
 
