@@ -41,9 +41,7 @@ export default function Building() {
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedUnitIdsMap, setSelectedUnitIdsMap] = useState<
-    Record<string, boolean>
-  >({});
+
   const [hoveredUnitId, setHoveredUnitId] = useState<string | null>(null);
 
   const [filters, setFilters] = useState<{
@@ -100,21 +98,6 @@ export default function Building() {
     setHoveredUnitId(unitId);
   }, []);
 
-  const handleSelectUnit = useCallback((unitId: string) => {
-    setSelectedUnitIdsMap((prev) => {
-      if (prev[unitId]) {
-        return {
-          ...prev,
-          [unitId]: false,
-        };
-      }
-      return {
-        ...prev,
-        [unitId]: true,
-      };
-    });
-  }, []);
-
   const handleClickActionItem = useCallback((actionId: string) => {
     setSelectedActionId(actionId);
     setIsModalOpen(true);
@@ -131,18 +114,6 @@ export default function Building() {
     }
     setIsModalOpen(open);
   };
-
-  const selectedUnitIds = useMemo(() => {
-    const tempIds: string[] = [];
-
-    Object.keys(selectedUnitIdsMap).forEach((key) => {
-      if (selectedUnitIdsMap[key]) {
-        tempIds.push(key);
-      }
-    });
-
-    return tempIds;
-  }, [selectedUnitIdsMap]);
 
   const filterItems = useMemo(() => {
     const unitType: Record<string, string> = {};
@@ -329,7 +300,7 @@ export default function Building() {
       <Stack direction="row" gap="24px" className="flex-1">
         <UnitsTable
           units={filteredUnits}
-          onSelectUnit={handleSelectUnit}
+          onSelectUnit={handleHoverUnit}
           hoveredUnitId={hoveredUnitId}
         />
 
@@ -347,7 +318,7 @@ export default function Building() {
               expandedStatus={filters.statusFilter as LeaseLifecycle[]}
               subStatus={null}
               analyzingFilter={filters.analyzeFilter[0] as AnalyzingFilter}
-              selectedUnitIds={selectedUnitIds}
+              selectedUnitIds={hoveredUnitId ? [hoveredUnitId] : []}
               onSelectUnit={handleClickUnit}
               onHoverUnit={handleHoverUnit}
             />

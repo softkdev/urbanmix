@@ -17,7 +17,7 @@ export function StatusBar({ status }: StatusBarProps) {
         borderWidth: 1,
         borderColor: colorsByLeaseLifecycle[status],
       }}
-      className="flex h-20 items-center justify-center rounded px-6 py-4"
+      className="flex h-20 w-fit items-center justify-center rounded px-6 py-4"
     >
       <Typography
         variant="caption2"

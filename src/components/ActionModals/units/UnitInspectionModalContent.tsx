@@ -208,7 +208,7 @@ export function UnitInspectionModalContent({
   };
 
   if (!inspection) {
-    return null;
+    return <div>No data exists</div>;
   }
 
   if (actionItem.title === actionTitles.assignInspector) {

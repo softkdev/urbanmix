@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Card } from '@mui/material';
 import dayjs from 'dayjs';
@@ -9,14 +9,18 @@ import {
   getLongNumberStr,
 } from '@/helpers/common';
 
-import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
+import {
+  ITableCell,
+  ITableRow,
+  VirtualizedTable,
+} from '@/components/shared/Table';
 
 import { StatusBar } from './StatusBar';
 
 type UnitsTablesProps = {
   units: Unit[];
   hoveredUnitId: string | null;
-  onSelectUnit(unitId: string): void;
+  onSelectUnit(unitId: string | null): void;
 };
 
 export function UnitsTable({
@@ -43,37 +47,43 @@ export function UnitsTable({
     }
   }, []);
 
-  const handleClickRow = (id: string) => {
-    navigate(`/projects/${projectId}/${buildingId}/units/${id}`);
-  };
+  const handleClickRow = useCallback(
+    (id: string) => {
+      navigate(`/projects/${projectId}/${buildingId}/units/${id}`);
+    },
+    [buildingId, navigate, projectId]
+  );
 
-  const columns: ITableCell[] = [
-    {
-      label: 'Units',
-      sortable: true,
-    },
-    {
-      label: 'BR',
-      sortable: true,
-    },
-    {
-      label: 'Bath',
-      sortable: true,
-    },
-    {
-      label: 'sqft',
-      sortable: true,
-    },
-    {
-      label: 'Lease End',
-      sortable: true,
-    },
-    {
-      label: 'Rent',
-      sortable: true,
-    },
-    { label: 'Status' },
-  ];
+  const columns: ITableCell[] = useMemo(
+    () => [
+      {
+        label: 'Units',
+        sortable: true,
+      },
+      {
+        label: 'BR',
+        sortable: true,
+      },
+      {
+        label: 'Bath',
+        sortable: true,
+      },
+      {
+        label: 'sqft',
+        sortable: true,
+      },
+      {
+        label: 'Lease End',
+        sortable: true,
+      },
+      {
+        label: 'Rent',
+        sortable: true,
+      },
+      { label: 'Status' },
+    ],
+    []
+  );
 
   const rows: ITableRow[] = useMemo(() => {
     return units.map((unit) => {
@@ -113,11 +123,10 @@ export function UnitsTable({
 
       return {
         id: unit.id,
-        hovered: hoveredUnitId && unit.id === hoveredUnitId ? true : undefined,
         data,
       } as ITableRow;
     });
-  }, [hoveredUnitId, units]);
+  }, [units]);
 
   return (
     <Card
@@ -127,15 +136,14 @@ export function UnitsTable({
       style={{ width: '714px' }}
       ref={ref}
     >
-      <Table
+      <VirtualizedTable
         rows={rows}
         columns={columns}
-        stickyHeader
         height={`${height - 32}px`}
         px={8}
         onClickRow={handleClickRow}
-        onMouseLeaveRow={onSelectUnit}
-        onMouseEnterRow={onSelectUnit}
+        hoveredRowId={hoveredUnitId || undefined}
+        onChangeHover={onSelectUnit}
       />
     </Card>
   );
