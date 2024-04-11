@@ -1,4 +1,6 @@
 import { Stack } from '@mui/material';
+import { Virtuoso } from 'react-virtuoso';
+
 import { ActionItemCategory } from '@/shared/interfaces/Project';
 
 import ActionInfoRow from './ActionInfoRow';
@@ -27,19 +29,27 @@ export default function ActionOverview({
   return (
     <Stack
       gap="18px"
-      className="h-[155px] w-full overflow-y-auto rounded-lg bg-white/[0.08] p-16"
+      className="h-[155px] w-full overflow-y-hidden rounded-lg bg-white/[0.08] p-16"
     >
-      {actions.map((action) => (
-        <ActionInfoRow
-          key={action.id}
-          id={action.id}
-          suffix={action.suffix}
-          category={action.category}
-          actionInfo={action.actionInfo}
-          dueDate={mockDueDate}
-          onClick={onClick}
-        />
-      ))}
+      <Virtuoso
+        style={{
+          height: 155,
+        }}
+        data={actions}
+        // eslint-disable-next-line react/no-unstable-nested-components
+        itemContent={(_, action) => (
+          <div className="py-6" key={action.id}>
+            <ActionInfoRow
+              id={action.id}
+              suffix={action.suffix}
+              category={action.category}
+              actionInfo={action.actionInfo}
+              dueDate={mockDueDate}
+              onClick={onClick}
+            />
+          </div>
+        )}
+      />
     </Stack>
   );
 }
