@@ -27,7 +27,12 @@ export default function PrivateRoutes() {
     );
   }
 
-  if (projectId && !userData.isDev && !allowedProjectIds.includes(projectId)) {
+  if (
+    projectId &&
+    !userData.isDev &&
+    allowedProjectIds !== 'all' &&
+    !allowedProjectIds.includes(projectId)
+  ) {
     return <Navigate to="/access-denied" />;
   }
 

@@ -25,7 +25,7 @@ export function useProjects(unlimited?: boolean) {
 
     getProjects().then((value) => {
       if (value && value.length > 0) {
-        if (unlimited || userData.isDev) {
+        if (unlimited || allowedProjectIds === 'all') {
           setProjects(value);
         } else {
           setProjects(
