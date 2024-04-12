@@ -1,5 +1,8 @@
 import { LeaseLifecycle } from '@/shared/enums';
-import { colorsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
+import {
+  bgColorsEndByLeaseLifeycycle,
+  colorsByLeaseLifecycle,
+} from '@/components/LeaseLifecycleBar/LeaseStatusItem';
 import { ActionItemCategory } from '@/shared/interfaces/Project';
 
 // Select/Deselect options in checkbox list. Returns a list of selected options
@@ -101,6 +104,23 @@ export function getActionColorByCategory(category: ActionItemCategory) {
     }
     default: {
       return colorsByLeaseLifecycle[LeaseLifecycle.DONE];
+    }
+  }
+}
+
+export function getActionBgColorByCategory(category: ActionItemCategory) {
+  switch (category) {
+    case 'inspect': {
+      return bgColorsEndByLeaseLifeycycle[LeaseLifecycle.INSPECT];
+    }
+    case 'makeReady': {
+      return bgColorsEndByLeaseLifeycycle[LeaseLifecycle.TURNOVER];
+    }
+    case 'lease': {
+      return bgColorsEndByLeaseLifeycycle[LeaseLifecycle.LEASE];
+    }
+    default: {
+      return bgColorsEndByLeaseLifeycycle[LeaseLifecycle.DONE];
     }
   }
 }

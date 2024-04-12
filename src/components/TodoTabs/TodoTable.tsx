@@ -7,7 +7,7 @@ import { ActionItem } from '@/shared/interfaces/Project';
 import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { useProjects } from '@/shared/hooks/useProjects';
-import { ProcessBar } from './ProcessBar';
+import { ProgressBar } from './ProgressBar';
 
 type TodoTableProps = {
   actions: ActionItem[];
@@ -39,7 +39,7 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
       sortable: true,
     },
     {
-      label: 'Date',
+      label: 'Due Date',
       sortable: true,
     },
     {
@@ -49,9 +49,6 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
     {
       label: 'Unit',
       sortable: true,
-    },
-    {
-      label: 'Progress',
     },
   ];
 
@@ -65,16 +62,19 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
       const data = {
         Process: {
           label: item.category,
-          children: <ProcessBar category={item.category} />,
+          children: <ProgressBar category={item.category} />,
         },
         Action: {
           label: item.title,
+          value: item.title,
         },
-        Date: {
+        'Due Date': {
           label: date ? dayjs(date).format('MM.DD.YYYY') : '',
+          value: date?.getTime(),
         },
         Project: {
           label: projectName,
+          value: projectName,
         },
         Progress: {
           label: 'dawda',
@@ -89,6 +89,7 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
         },
         Unit: {
           label: item.unitId,
+          value: item.unitId,
         },
       } as Record<string, ITableCell>;
 
