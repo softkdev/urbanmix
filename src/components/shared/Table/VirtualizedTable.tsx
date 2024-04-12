@@ -32,8 +32,8 @@ export type VirtualizedTableProps = {
 export function VirtualizedTable({
   rows,
   columns,
-  height,
   headerHeight,
+  height,
   rowHeight = 40,
   px = 32,
   onClickRow,
@@ -106,11 +106,11 @@ export function VirtualizedTable({
           component="div"
           ref={ref}
           className="rounded-xl border border-white/20"
-          sx={{ maxHeight: height }}
+          sx={{ height }}
           {...props}
         />
       )),
-      Table: (props) => <Table {...props} className="relative w-full" />,
+      Table: (props) => <Table {...props} className="relative h-auto w-full" />,
       TableHead,
       TableRow: ({ item, ...props }) => (
         <TableRow
@@ -119,6 +119,7 @@ export function VirtualizedTable({
             '& .MuiTableCell-body': {
               paddingTop: rowHeight ? '5px' : 'auto',
             },
+            height: rowHeight,
           }}
           {...props}
         />
