@@ -10,6 +10,7 @@ import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButton
 import { ModalContent } from '../../containers/ModalContent';
 
 export type SendInspectionRequestModalContentProps = {
+  readonly?: boolean;
   unitName: string;
   category: ActionItemCategory;
   isReinspection?: boolean;
@@ -22,6 +23,7 @@ export type SendInspectionRequestModalContentProps = {
 };
 
 export function SendInspectionRequestModalContent({
+  readonly,
   unitName,
   category,
   isReinspection,
@@ -48,12 +50,13 @@ export function SendInspectionRequestModalContent({
             disabled:
               status !== 'active' ||
               new Date(scheduledDate.toLocaleDateString()) <
-                new Date(new Date().toLocaleDateString()),
+                new Date(new Date().toLocaleDateString()) ||
+              readonly,
             onClick: onSubmit,
           }}
           cancel={{
             label: 'Skip Task',
-            disabled: status !== 'active',
+            disabled: status !== 'active' || readonly,
             onClick: onSkip,
             hidden: true,
             confirmDialog: {

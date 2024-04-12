@@ -35,8 +35,8 @@ import {
   findDraftInspections,
   findCheckInOnInspectionProgressActions,
   findActionItemsByUnitIdAndTitle,
-  findActionItemsByUnitIdAndCategory,
   createNewInspection,
+  findActionItemsByUnitIdAndCategory,
   updateUnit,
 } from '@/shared/data/data_connector';
 
@@ -683,6 +683,9 @@ export default function UnitPage() {
   };
 
   const handleChangeModal = (open: boolean) => {
+    if (open === false) {
+      setSelectedActionId(null);
+    }
     setIsModalOpen(open);
   };
 

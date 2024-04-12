@@ -13,6 +13,7 @@ import { ModalContent } from '../../containers/ModalContent';
 import { InspectionAccordion } from '../InspectionAccordion';
 
 export type PlanInspectionItemsModalContentProps = {
+  readonly?: boolean;
   unitName: string;
   category: ActionItemCategory;
   isReinspection?: boolean;
@@ -24,6 +25,7 @@ export type PlanInspectionItemsModalContentProps = {
 };
 
 export function PlanInspectionItemsModalContent({
+  readonly,
   unitName,
   category,
   isReinspection,
@@ -67,12 +69,12 @@ export function PlanInspectionItemsModalContent({
         <ConfirmButtons
           confirm={{
             label: 'Approve',
-            disabled: status !== 'active',
+            disabled: status !== 'active' || readonly,
             onClick: onApprove,
           }}
           cancel={{
             label: 'Skip Task',
-            disabled: status !== 'active',
+            disabled: status !== 'active' || readonly,
             onClick: onSkip,
             hidden: true,
             confirmDialog: {

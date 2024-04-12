@@ -292,9 +292,13 @@ export function Table({
             </TableRow>
           ))}
           {tblRows.length === 0 ? (
-            <Typography variant="caption" className="pl-10 text-stone-200">
-              No data to display
-            </Typography>
+            <TableRow>
+              <TableCell>
+                <Typography variant="caption" className="pl-10 text-stone-200">
+                  No data to display
+                </Typography>
+              </TableCell>
+            </TableRow>
           ) : null}
         </TableBody>
       </MuiTable>

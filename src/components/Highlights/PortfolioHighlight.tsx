@@ -1,19 +1,42 @@
 import { useMemo } from 'react';
 import { Stack, Typography, Button } from '@mui/material';
 
-import { UnitSummary } from '@/shared/interfaces/Project';
+import { UnitSummary, ActionItem, Project } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
+import { convertPseudoDateToRealDate } from '@/helpers/common';
 
 import ProjectOverview from './ProjectOverview/ProjectOverview';
 import OccupancyOverview from './OccupancyOverview/OccupancyOverview';
-import ActionOverview, { mockActions } from './ActionOverview/ActionOverview';
+import ActionOverview from './ActionOverview/ActionOverview';
 import { HighlightCard } from './HighlightCard';
+
+const today = new Date();
 
 export type PortfolioHighlightProps = {
   unitSummaries: UnitSummary[];
+  actions: (ActionItem & {
+    project: Project;
+  })[];
 };
 
-export function PortfolioHighlight({ unitSummaries }: PortfolioHighlightProps) {
+export function PortfolioHighlight({
+  unitSummaries,
+  actions,
+}: PortfolioHighlightProps) {
+  const actionItems = useMemo(
+    () =>
+      actions.map((action) => ({
+        id: action.id,
+        category: action.category,
+        suffix: `${action.project.name}, Unit ${action.unitId} >  `,
+        actionInfo: action.title,
+        overdue: today > (convertPseudoDateToRealDate(action.dueDate) || today),
+        dueDate: convertPseudoDateToRealDate(action.dueDate),
+        completed: action.status === 'done' || action.status === 'ignored',
+      })),
+    [actions]
+  );
+
   const overviews = useMemo(() => {
     const unitSummary = unitSummaries.reduce(
       (acc, summary) => {
@@ -163,7 +186,7 @@ export function PortfolioHighlight({ unitSummaries }: PortfolioHighlightProps) {
               Action
             </Typography>
             <div className="rounded-sm bg-rose-600 px-3 py-1 text-[10px] text-white">
-              13
+              {actionItems.length}
             </div>
           </Stack>
         ),
@@ -175,11 +198,11 @@ export function PortfolioHighlight({ unitSummaries }: PortfolioHighlightProps) {
             View All
           </Button>
         ),
-        content: <ActionOverview actions={mockActions} />,
+        content: <ActionOverview actions={actionItems} />,
         className: 'w-[30%] min-w-[350px]',
       },
     ];
-  }, [unitSummaries]);
+  }, [actionItems, unitSummaries]);
 
   return (
     <Stack direction="row" gap="16px">

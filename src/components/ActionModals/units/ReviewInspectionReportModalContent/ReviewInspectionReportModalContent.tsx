@@ -14,6 +14,7 @@ import { ModalContent } from '../../containers/ModalContent';
 import { InspectionAccordion } from '../InspectionAccordion';
 
 export type ReviewInspectionReportModalContentProps = {
+  readonly?: boolean;
   unitName: string;
   category: ActionItemCategory;
   isReinspection?: boolean;
@@ -28,6 +29,7 @@ export type ReviewInspectionReportModalContentProps = {
 };
 
 export function ReviewInspectionReportModalContent({
+  readonly,
   unitName,
   category,
   isReinspection,
@@ -95,7 +97,7 @@ export function ReviewInspectionReportModalContent({
             variant="contained"
             onClick={onApprove}
             color="primary"
-            disabled={status !== 'active'}
+            disabled={status !== 'active' || readonly}
             className="h-full min-w-[92px] px-16"
           >
             Approve
@@ -106,7 +108,7 @@ export function ReviewInspectionReportModalContent({
               variant="outlined"
               onClick={onAskToReinspect}
               color="primary"
-              disabled={status !== 'active'}
+              disabled={status !== 'active' || readonly}
               className="h-full min-w-[92px]"
             >
               Ask to Reinspect
@@ -117,7 +119,7 @@ export function ReviewInspectionReportModalContent({
             variant="text"
             onClick={handleSkip}
             color="primary"
-            disabled={status !== 'active'}
+            disabled={status !== 'active' || readonly}
             className="h-full min-w-0 !px-0 underline"
           >
             Skip Task

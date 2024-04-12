@@ -273,6 +273,16 @@ export async function getActionsByProjectIdImp(
   );
 }
 
+export async function getActionsImp(): Promise<ActionItem[]> {
+  return getFirebaseDocuments(
+    query(
+      getDatabase().actionItems,
+      orderBy('updateDate', 'desc'),
+      orderBy('createDate', 'desc')
+    )
+  );
+}
+
 export async function getInspectionByIdImp(
   projectId: string,
   unitId: string,

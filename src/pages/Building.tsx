@@ -1,14 +1,7 @@
-import {
-  useEffect,
-  useCallback,
-  useState,
-  useContext,
-  useMemo,
-  Fragment,
-} from 'react';
+import { useEffect, useCallback, useState, useMemo, Fragment } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 
-import { Button, Stack, Divider } from '@mui/material';
+import { Button, Stack, Divider, Modal, Box } from '@mui/material';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
@@ -17,10 +10,10 @@ import { UnitsTable } from '@/components/UnitsOverviewCard/UnitsTable';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs/Breadcrumbs';
 
 import { useAuth } from '@/shared/context/AuthProvider';
-import { Project, Unit } from '@/shared/interfaces/Project';
-import { AppContextProvider } from '@/shared/context/AppContextProvider';
+import { Project, Unit, ActionItem } from '@/shared/interfaces/Project';
 import { useLoading } from '@/shared/context/UIContextProvider';
 import {
+  getActionsByProjectId,
   getProjectById,
   getUnitsByProjectId,
 } from '@/shared/data/data_connector';
@@ -29,6 +22,8 @@ import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStat
 
 import { ProjectHighlight } from '@/components/Highlights/ProjectHighlight';
 import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
+import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
+
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 export default function Building() {
@@ -37,17 +32,16 @@ export default function Building() {
     projectId: string;
     buildingId: string;
   }>();
-  const { setLastSelectedProjectPage } = useContext(AppContextProvider);
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
   const { userData } = useAuth();
 
   const [project, setProject] = useState<Project | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
+  const [actionItems, setActionItems] = useState<ActionItem[]>([]);
+  const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [selectedUnitIdsMap, setSelectedUnitIdsMap] = useState<
-    Record<string, boolean>
-  >({});
   const [hoveredUnitId, setHoveredUnitId] = useState<string | null>(null);
 
   const [filters, setFilters] = useState<{
@@ -64,12 +58,6 @@ export default function Building() {
 
   useEffect(() => {
     if (projectId) {
-      setLastSelectedProjectPage(projectId);
-    }
-  }, [projectId, setLastSelectedProjectPage]);
-
-  useEffect(() => {
-    if (projectId) {
       const loader = createLoading();
 
       loader.startLoading({ title: 'Loading Project from db...' });
@@ -83,29 +71,13 @@ export default function Building() {
 
         loader.stopLoading();
       });
-    } else {
-      showAlert(
-        'There is something wrong, please check your connectivity!',
-        'error'
-      );
-    }
-  }, [
-    projectId,
-    buildingId,
-    showAlert,
-    createLoading,
-    setLastSelectedProjectPage,
-  ]);
-
-  useEffect(() => {
-    if (projectId) {
-      const loader = createLoading();
-
-      loader.startLoading({ title: 'Loading Units from db...' });
 
       getUnitsByProjectId(projectId).then((_units) => {
         setUnits(_units);
-        loader.stopLoading();
+      });
+
+      getActionsByProjectId(projectId).then((value) => {
+        setActionItems(value);
       });
     } else {
       showAlert(
@@ -113,13 +85,7 @@ export default function Building() {
         'error'
       );
     }
-  }, [
-    projectId,
-    buildingId,
-    showAlert,
-    createLoading,
-    setLastSelectedProjectPage,
-  ]);
+  }, [createLoading, projectId, showAlert]);
 
   const handleClickUnit = useCallback(
     (unitId: string) => {
@@ -132,32 +98,22 @@ export default function Building() {
     setHoveredUnitId(unitId);
   }, []);
 
-  const handleSelectUnit = useCallback((unitId: string) => {
-    setSelectedUnitIdsMap((prev) => {
-      if (prev[unitId]) {
-        return {
-          ...prev,
-          [unitId]: false,
-        };
-      }
-      return {
-        ...prev,
-        [unitId]: true,
-      };
-    });
+  const handleClickActionItem = useCallback((actionId: string) => {
+    setSelectedActionId(actionId);
+    setIsModalOpen(true);
   }, []);
 
-  const selectedUnitIds = useMemo(() => {
-    const tempIds: string[] = [];
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedActionId(null);
+  };
 
-    Object.keys(selectedUnitIdsMap).forEach((key) => {
-      if (selectedUnitIdsMap[key]) {
-        tempIds.push(key);
-      }
-    });
-
-    return tempIds;
-  }, [selectedUnitIdsMap]);
+  const handleChangeModal = (open: boolean) => {
+    if (open === false) {
+      setSelectedActionId(null);
+    }
+    setIsModalOpen(open);
+  };
 
   const filterItems = useMemo(() => {
     const unitType: Record<string, string> = {};
@@ -276,6 +232,12 @@ export default function Building() {
     [filters, units]
   );
 
+  const filteredActionItems = useMemo(() => {
+    const unitIds = filteredUnits.map((unit) => unit.id);
+
+    return actionItems.filter((action) => unitIds.includes(action.unitId));
+  }, [actionItems, filteredUnits]);
+
   if (!project) {
     return null;
   }
@@ -329,12 +291,16 @@ export default function Building() {
         )}
       </Stack>
 
-      <ProjectHighlight units={filteredUnits} />
+      <ProjectHighlight
+        units={filteredUnits}
+        actions={filteredActionItems}
+        onClickActionItem={handleClickActionItem}
+      />
 
       <Stack direction="row" gap="24px" className="flex-1">
         <UnitsTable
           units={filteredUnits}
-          onSelectUnit={handleSelectUnit}
+          onSelectUnit={handleHoverUnit}
           hoveredUnitId={hoveredUnitId}
         />
 
@@ -352,13 +318,39 @@ export default function Building() {
               expandedStatus={filters.statusFilter as LeaseLifecycle[]}
               subStatus={null}
               analyzingFilter={filters.analyzeFilter[0] as AnalyzingFilter}
-              selectedUnitIds={selectedUnitIds}
+              selectedUnitIds={hoveredUnitId ? [hoveredUnitId] : []}
               onSelectUnit={handleClickUnit}
               onHoverUnit={handleHoverUnit}
             />
           ) : null}
         </Stack>
       </Stack>
+
+      <Modal open={isModalOpen} onClose={handleCloseModal}>
+        <Box
+          component="div"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border border-stone-200 border-opacity-[0.15] shadow outline-none"
+        >
+          {selectedActionId ? (
+            <UnitModalContent
+              readonly
+              actionId={selectedActionId}
+              onChangeModalOpen={handleChangeModal}
+              onSaveAction={() => {
+                return new Promise((resolve) => {
+                  resolve();
+                });
+              }}
+              onSaveInspection={() => {}}
+              onIgnoreActions={() => {}}
+              onReinspectionAction={() => {}}
+              onNewInspectionAction={() => {}}
+              onNewMakeReadyAction={() => {}}
+              onSetNewTenant={() => {}}
+            />
+          ) : null}
+        </Box>
+      </Modal>
     </Stack>
   );
 }

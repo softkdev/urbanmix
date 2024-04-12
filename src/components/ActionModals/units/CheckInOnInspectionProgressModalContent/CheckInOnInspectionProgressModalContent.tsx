@@ -12,6 +12,7 @@ import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButton
 import { ModalContent } from '../../containers/ModalContent';
 
 export type CheckInOnInspectionProgressModalContentProps = {
+  readonly?: boolean;
   unitName: string;
   category: ActionItemCategory;
   isReinspection?: boolean;
@@ -24,6 +25,7 @@ export type CheckInOnInspectionProgressModalContentProps = {
 };
 
 export function CheckInOnInspectionProgressModalContent({
+  readonly,
   unitName,
   category,
   isReinspection,
@@ -47,12 +49,12 @@ export function CheckInOnInspectionProgressModalContent({
         <ConfirmButtons
           confirm={{
             label: 'Done',
-            disabled: status !== 'active',
+            disabled: status !== 'active' || readonly,
             onClick: onDone,
           }}
           cancel={{
             label: 'Skip Task',
-            disabled: status !== 'active',
+            disabled: status !== 'active' || readonly,
             onClick: onSkip,
             confirmDialog: {
               title: 'Confirm',

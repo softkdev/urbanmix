@@ -8,6 +8,7 @@ import { ModalContent } from '../../containers/ModalContent';
 
 export type ConsiderInspectorModalContentProps = {
   unitName: string;
+  readonly?: boolean;
   action: ActionItem;
   onIgnoreActions: (ids: string[]) => void;
   onApproveAction: () => void;
@@ -16,6 +17,7 @@ export type ConsiderInspectorModalContentProps = {
 
 export function ConsiderInspectorModalContent({
   unitName,
+  readonly,
   action,
   onIgnoreActions,
   onApproveAction,
@@ -35,12 +37,12 @@ export function ConsiderInspectorModalContent({
         <ConfirmButtons
           confirm={{
             label: 'Start Inspection',
-            disabled: action.status !== 'active',
+            disabled: action.status !== 'active' || readonly,
             onClick: onApproveAction,
           }}
           cancel={{
             label: 'Skip Task',
-            disabled: action.status !== 'active',
+            disabled: action.status !== 'active' || readonly,
             onClick: handleSkip,
             confirmDialog: {
               title: 'Confirm',

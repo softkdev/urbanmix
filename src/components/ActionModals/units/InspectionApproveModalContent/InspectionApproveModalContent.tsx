@@ -9,6 +9,7 @@ import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButton
 import { ModalContent } from '../../containers/ModalContent';
 
 export type InspectionApproveModalContentProps = {
+  readonly?: boolean;
   unitName: string;
   action: ActionItem;
   onIgnoreActions: (ids: string[]) => void;
@@ -18,6 +19,7 @@ export type InspectionApproveModalContentProps = {
 };
 
 export function InspectionApproveModalContent({
+  readonly,
   unitName,
   action,
   onIgnoreActions,
@@ -65,12 +67,14 @@ export function InspectionApproveModalContent({
                 action.category === 'inspect'
                   ? onStartMakeReady
                   : onStartLeaseAction,
+              disabled: readonly,
             }}
             cancel={{
               label:
                 action.category === 'inspect' ? 'Start Lease' : 'Skip Task',
               onClick:
                 action.category === 'inspect' ? onStartLeaseAction : handleSkip,
+              disabled: readonly,
             }}
             justifyContent="flex-end"
             gap="24px"
@@ -80,7 +84,7 @@ export function InspectionApproveModalContent({
               variant="text"
               onClick={handleSkip}
               color="primary"
-              disabled={action.status !== 'active'}
+              disabled={action.status !== 'active' || readonly}
               className="h-full min-w-[92px] px-16"
             >
               Skip Task
