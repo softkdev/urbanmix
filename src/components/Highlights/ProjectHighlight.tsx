@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
-
 import {
   Stack,
   Typography,
@@ -34,6 +34,10 @@ export function ProjectHighlight({
   actions,
   onClickActionItem,
 }: ProjectHighlightProps) {
+  const { projectId, buildingId } = useParams<{
+    projectId?: string;
+    buildingId?: string;
+  }>();
   const [isExpanded, setIsExpanded] = useState(false);
 
   const actionItems = useMemo(
@@ -148,12 +152,14 @@ export function ProjectHighlight({
           </Stack>
         ),
         rightWidget: (
-          <Button
-            variant="contained"
-            className="!h-[22px] !min-h-[20px] w-[70px] !bg-stone-200/80 p-4 text-xs font-medium leading-[14px] tracking-tight !text-gray-950"
-          >
-            View All
-          </Button>
+          <Link to={`/todo/${projectId}/${buildingId}`}>
+            <Button
+              variant="contained"
+              className="!h-[22px] !min-h-[20px] w-[70px] !bg-stone-200/80 p-4 text-xs font-medium leading-[14px] tracking-tight !text-gray-950"
+            >
+              View All
+            </Button>
+          </Link>
         ),
         content: (
           <ActionOverview actions={actionItems} onClick={onClickActionItem} />
@@ -161,7 +167,7 @@ export function ProjectHighlight({
         className: 'w-[30%] min-w-[350px]',
       },
     ];
-  }, [actionItems, onClickActionItem, units]);
+  }, [actionItems, buildingId, onClickActionItem, projectId, units]);
 
   return (
     <Accordion
