@@ -47,6 +47,7 @@ type BuildingModelProps = {
   selectedUnitIds: string[];
   onSelectUnit(unitId: string): void;
   onHoverUnit(unitId: string | null): void;
+  disableMouseInteraction?: boolean;
 };
 
 export default function BuildingModel({
@@ -58,6 +59,7 @@ export default function BuildingModel({
   selectedUnitIds,
   onSelectUnit,
   onHoverUnit,
+  disableMouseInteraction,
 }: BuildingModelProps) {
   const { showAlert } = useAlert();
 
@@ -366,7 +368,9 @@ export default function BuildingModel({
             <D3Model
               url={building.modelPath}
               meshMaterialMap={meshMaterialMap}
-              setHoveredMeshId={handleHoveredMeshId}
+              setHoveredMeshId={
+                disableMouseInteraction ? undefined : handleHoveredMeshId
+              }
               hoveredMeshId={hoveredMeshId}
               selectedMeshIds={selectedMeshIds}
               mode={d3ModelMode}
@@ -376,6 +380,7 @@ export default function BuildingModel({
               minDistance={building['3dData'].cameraConf.distance || 0}
               maxDistance={building['3dData'].cameraConf.distance || 0}
               enablePan={false}
+              enableRotate={!disableMouseInteraction ?? true}
               minPolarAngle={building['3dData'].cameraConf.polarAngle || 0}
               maxPolarAngle={
                 (building['3dData'].cameraConf.polarAngle || 0) * 1.2
