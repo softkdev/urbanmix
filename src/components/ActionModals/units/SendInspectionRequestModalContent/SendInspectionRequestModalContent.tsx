@@ -86,7 +86,7 @@ export function SendInspectionRequestModalContent({
               >
                 {dayjs(scheduledDate).format('dddd')}
                 <br />
-                {dayjs(scheduledDate).format('ddd DD, YYYY')}
+                {dayjs(scheduledDate).format('MMM DD, YYYY')}
               </Typography>
             </Stack>
 
