@@ -119,7 +119,7 @@ export default function Building() {
   };
 
   const handleChangeModal = (open: boolean) => {
-    if (open === false) {
+    if (!open) {
       setSelectedActionId(null);
     }
     setIsModalOpen(open);
@@ -307,10 +307,7 @@ export default function Building() {
         onClickActionItem={handleClickActionItem}
       />
 
-      <Stack
-        direction="row"
-        className={twMerge('flex-1', collapsed ? 'gap-0' : 'gap-24')}
-      >
+      <Stack direction="row" className={twMerge('flex-1', 'gap-0')}>
         <Collapse in={!collapsed} orientation="horizontal">
           <UnitsTable
             units={filteredUnits}
