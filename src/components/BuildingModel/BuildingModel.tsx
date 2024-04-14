@@ -373,7 +373,7 @@ export default function BuildingModel({
             />
             <OrbitControls
               target={building['3dData'].cameraConf.target}
-              minDistance={building['3dData'].cameraConf.distance || 0}
+              minDistance={(building['3dData'].cameraConf.distance || 0) * 0.8}
               maxDistance={building['3dData'].cameraConf.distance || 0}
               enablePan={false}
               minPolarAngle={building['3dData'].cameraConf.polarAngle || 0}
