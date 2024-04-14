@@ -1,22 +1,15 @@
 import { Link } from 'react-router-dom';
-import {
-  Typography,
-  Card,
-  CardMedia,
-  Stack,
-  Tooltip,
-  Box,
-} from '@mui/material';
+import { Typography, Card, CardMedia, Stack, Tooltip } from '@mui/material';
 
 import { Building, Unit } from '@/shared/interfaces/Project';
-import { AnalyzingFilter, LeaseLifecycle } from '@/shared/enums';
+import { LeaseLifecycle } from '@/shared/enums';
 
 import { useEffect, useState } from 'react';
 import { useLoading } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 import { getUnitsByProjectId } from '@/shared/data/data_connector';
 import { StatusBar } from './StatusBar';
-import BuildingModel from '../BuildingModel/BuildingModel';
+import BuildingDisplayModel from '../BuildingDisplayModel/BuildingDisplayModel';
 
 export type ProjectCardProps = {
   projectId: string;
@@ -64,19 +57,6 @@ export function ProjectCard({
       );
     }
   }, [projectId, buildingId, showAlert, createLoading]);
-  // return (
-  //   <BuildingModel
-  //     building={building}
-  //     units={units}
-  //     expandedStatus={[] as LeaseLifecycle[]}
-  //     subStatus={null}
-  //     analyzingFilter={AnalyzingFilter.None}
-  //     selectedUnitIds={[]}
-  //     onSelectUnit={() => {}}
-  //     onHoverUnit={() => {}}
-  //     disableMouseInteraction
-  //   />
-  // );
 
   return (
     <Card
@@ -91,19 +71,11 @@ export function ProjectCard({
             component="div"
             className="center flex h-[294px] w-full cursor-pointer rounded-md bg-white bg-opacity-10 object-fill"
           >
-            <Stack alignItems="center" width="100%">
-              <BuildingModel
-                building={building}
-                units={units}
-                expandedStatus={[] as LeaseLifecycle[]}
-                subStatus={null}
-                analyzingFilter={AnalyzingFilter.None}
-                selectedUnitIds={[]}
-                onSelectUnit={() => {}}
-                onHoverUnit={() => {}}
-                disableMouseInteraction
-              />
-            </Stack>
+            {building && units.length > 0 && (
+              <Stack alignItems="center" width="100%">
+                <BuildingDisplayModel building={building} units={units} />
+              </Stack>
+            )}
           </CardMedia>
         </Link>
       </Stack>
