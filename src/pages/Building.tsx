@@ -1,7 +1,16 @@
 import { useEffect, useCallback, useState, useMemo, Fragment } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
+import { twMerge } from 'tailwind-merge';
 
-import { Button, Stack, Divider, Modal, Box } from '@mui/material';
+import {
+  Button,
+  Stack,
+  Divider,
+  Modal,
+  Box,
+  Collapse,
+  IconButton,
+} from '@mui/material';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
@@ -25,6 +34,7 @@ import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
+import { ArrowIcon } from '@/components/shared/Icons/ArrowIcon';
 
 export default function Building() {
   const navigate = useNavigate();
@@ -41,7 +51,7 @@ export default function Building() {
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
+  const [collapsed, setCollapsed] = useState(false);
   const [hoveredUnitId, setHoveredUnitId] = useState<string | null>(null);
 
   const [filters, setFilters] = useState<{
@@ -109,7 +119,7 @@ export default function Building() {
   };
 
   const handleChangeModal = (open: boolean) => {
-    if (open === false) {
+    if (!open) {
       setSelectedActionId(null);
     }
     setIsModalOpen(open);
@@ -297,20 +307,32 @@ export default function Building() {
         onClickActionItem={handleClickActionItem}
       />
 
-      <Stack direction="row" gap="24px" className="flex-1">
-        <UnitsTable
-          units={filteredUnits}
-          onSelectUnit={handleHoverUnit}
-          hoveredUnitId={hoveredUnitId}
-        />
+      <Stack direction="row" className={twMerge('flex-1', 'gap-0')}>
+        <Collapse in={!collapsed} orientation="horizontal">
+          <UnitsTable
+            units={filteredUnits}
+            onSelectUnit={handleHoverUnit}
+            hoveredUnitId={hoveredUnitId}
+          />
+        </Collapse>
 
         <Stack
           direction="row"
           alignItems="center"
-          style={{
-            width: `calc(100% - 714px)`,
-          }}
+          className={twMerge(
+            'relative',
+            collapsed ? 'w-full' : 'w-[calc(100%-734px)]'
+          )}
         >
+          <IconButton className="absolute left-0 top-0 z-20 rounded-md bg-white/10 p-4 hover:bg-white/20">
+            <ArrowIcon
+              className={twMerge(
+                'cursor-pointer text-stone-200',
+                collapsed && 'rotate-180'
+              )}
+              onClick={() => setCollapsed(!collapsed)}
+            />
+          </IconButton>
           {project.buildings.length > 0 ? (
             <BuildingModel
               building={project.buildings[0]}

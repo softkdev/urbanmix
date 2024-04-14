@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable react/prop-types */
-import { useState, useMemo, forwardRef, useEffect, useCallback } from 'react';
+import { useState, useMemo, forwardRef, useCallback } from 'react';
 import {
   Table,
   TableBody,
@@ -42,10 +42,6 @@ export function VirtualizedTable({
 }: VirtualizedTableProps) {
   const [sortKey, setSortKey] = useState<string>('');
   const [ascOrder, setAscOrder] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    console.log('hoveredRowId changed');
-  }, [hoveredRowId]);
 
   const tblRows = useMemo(() => {
     if (!sortKey) return rows;
