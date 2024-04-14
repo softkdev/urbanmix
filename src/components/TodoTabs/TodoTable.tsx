@@ -1,21 +1,32 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
-import { Card, LinearProgress } from '@mui/material';
+import { Card } from '@mui/material';
 
 import { ActionItem } from '@/shared/interfaces/Project';
 
-import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
+import {
+  ITableCell,
+  ITableRow,
+  VirtualizedTable,
+} from '@/components/shared/Table';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { useProjects } from '@/shared/hooks/useProjects';
 import { ProgressBar } from './ProgressBar';
+import { tabList } from './TodoTabs';
 
 type TodoTableProps = {
-  actions: ActionItem[];
-  onSelectUnit?(unitId: string): void;
+  actionItems: ActionItem[];
+  tabKey: string;
+  onSelectUnit(unitId: string | null): void;
   style?: React.CSSProperties;
 };
 
-export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
+export function TodoTable({
+  actionItems,
+  onSelectUnit,
+  tabKey,
+  style,
+}: TodoTableProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHight] = useState(250);
   const projects = useProjects();
@@ -30,30 +41,37 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
     }
   }, []);
 
-  const columns: ITableCell[] = [
-    {
-      label: 'Process',
-    },
-    {
-      label: 'Action',
-      sortable: true,
-    },
-    {
-      label: 'Due Date',
-      sortable: true,
-    },
-    {
-      label: 'Project',
-      sortable: true,
-    },
-    {
-      label: 'Unit',
-      sortable: true,
-    },
-  ];
+  const handleClickRow = useCallback(() => {
+    // nop
+  }, []);
 
-  const rows: ITableRow[] = useMemo(() => {
-    return actions.map((item) => {
+  const columns: ITableCell[] = useMemo(
+    () => [
+      {
+        label: 'Process',
+      },
+      {
+        label: 'Action',
+        sortable: true,
+      },
+      {
+        label: 'Due Date',
+        sortable: true,
+      },
+      {
+        label: 'Project',
+        sortable: true,
+      },
+      {
+        label: 'Unit',
+        sortable: true,
+      },
+    ],
+    []
+  );
+
+  const rows = useMemo(() => {
+    const allRows = actionItems.map((item) => {
       const date = item.dueDate
         ? convertPseudoDateToRealDate(item.dueDate)
         : null;
@@ -62,7 +80,9 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
       const data = {
         Process: {
           label: item.category,
-          children: <ProgressBar category={item.category} />,
+          children: (
+            <ProgressBar category={item.category} value={Math.random() * 100} />
+          ),
         },
         Action: {
           label: item.title,
@@ -76,17 +96,6 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
           label: projectName,
           value: projectName,
         },
-        Progress: {
-          label: 'dawda',
-          children: (
-            <div className="m-auto w-full p-2">
-              <LinearProgress
-                variant="determinate"
-                value={Math.random() * 100}
-              />
-            </div>
-          ),
-        },
         Unit: {
           label: item.unitId,
           value: item.unitId,
@@ -98,18 +107,30 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
         data,
       } as ITableRow;
     });
-  }, [actions, projects]);
 
-  const onActionItemHovered = (id: string) => {
-    if (!onSelectUnit) {
-      return;
-    }
-    const row = rows.find((x) => x.id === id);
-    const unitId = row?.data.Unit?.label;
-    if (unitId) {
-      onSelectUnit(unitId);
-    }
-  };
+    const filteredItems = allRows.reduce<Record<string, ITableRow[]>>(
+      (acc, item) => {
+        const tabId = item.data.Process.label;
+        acc[tabId] = [...(acc[tabId] ?? []), item];
+        return acc;
+      },
+      {}
+    );
+    filteredItems[tabList[0].tabId] = allRows;
+    return filteredItems;
+  }, [actionItems, projects]);
+
+  const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
+
+  const handleHoverRow = useCallback((rowId: string | null) => {
+    setHoveredRowId(rowId);
+  }, []);
+
+  useEffect(() => {
+    const row = rows[tabKey]?.find((x) => x.id === hoveredRowId);
+    const unitId = row?.data.Unit?.label ?? null;
+    onSelectUnit(unitId);
+  }, [hoveredRowId, onSelectUnit, rows, tabKey]);
 
   return (
     <Card
@@ -119,15 +140,14 @@ export function TodoTable({ actions, onSelectUnit, style }: TodoTableProps) {
       style={{ width: '714px', ...style }}
       ref={ref}
     >
-      <Table
-        rows={rows}
+      <VirtualizedTable
+        rows={rows[tabKey] ?? []}
         columns={columns}
-        stickyHeader
         height={`${height - 32}px`}
         px={8}
-        onClickRow={() => {}}
-        onMouseLeaveRow={onActionItemHovered}
-        onMouseEnterRow={onActionItemHovered}
+        onClickRow={handleClickRow}
+        hoveredRowId={hoveredRowId || undefined}
+        onChangeHover={handleHoverRow}
       />
     </Card>
   );

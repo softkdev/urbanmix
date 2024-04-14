@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Stack } from '@mui/material';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs/Breadcrumbs';
@@ -24,7 +24,6 @@ export default function TodoUnitPage() {
   const [unit, setUnit] = useState<Unit | null>(null);
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [tabKey, setTabKey] = useState<string>(tabList[0].tabId);
-  const [todoItems, setTodoItems] = useState<Record<string, ActionItem[]>>({});
 
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
@@ -79,18 +78,9 @@ export default function TodoUnitPage() {
     }
   }, [projectId, buildingId, unitId, showAlert, createLoading]);
 
-  useEffect(() => {
-    const filteredItems = actionItems.reduce<Record<string, ActionItem[]>>(
-      (acc, item) => {
-        const tabId = item.category;
-        acc[tabId] = [...(acc[tabId] ?? []), item];
-        return acc;
-      },
-      {}
-    );
-    filteredItems[tabList[0].tabId] = actionItems;
-    setTodoItems(filteredItems);
-  }, [actionItems]);
+  const handleHoverUnit = useCallback(() => {
+    // nop
+  }, []);
 
   if (!project) {
     return null;
@@ -121,9 +111,17 @@ export default function TodoUnitPage() {
         <Breadcrumbs paths={breadcrumbsPath} />
       </Stack>
 
-      <TodoTabs setTabKey={setTabKey} tabKey={tabKey} todoItems={todoItems} />
+      <TodoTabs
+        setTabKey={setTabKey}
+        tabKey={tabKey}
+        actionItems={actionItems}
+      />
       <Stack gap="24px" direction="row" className="flex-1">
-        <TodoTable actions={todoItems[tabKey] ?? []} />
+        <TodoTable
+          actionItems={actionItems}
+          tabKey={tabKey}
+          onSelectUnit={handleHoverUnit}
+        />
         <Stack
           direction="row"
           gap="24px"
