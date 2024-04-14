@@ -28,7 +28,7 @@ export function TodoTable({
   style,
 }: TodoTableProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [height, setHight] = useState(250);
+  const [height, setHeight] = useState(250);
   const projects = useProjects();
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function TodoTable({
       const elem = ref.current;
 
       new ResizeObserver(() => {
-        setHight(elem.clientHeight);
+        setHeight(elem.clientHeight);
       }).observe(elem);
     }
   }, []);
@@ -83,22 +83,27 @@ export function TodoTable({
           children: (
             <ProgressBar category={item.category} value={Math.random() * 100} />
           ),
+          width: 120,
         },
         Action: {
           label: item.title,
           value: item.title,
+          width: 250,
         },
         'Due Date': {
           label: date ? dayjs(date).format('MM.DD.YYYY') : '',
           value: date?.getTime(),
+          width: 120,
         },
         Project: {
           label: projectName,
           value: projectName,
+          width: 200,
         },
         Unit: {
           label: item.unitId,
           value: item.unitId,
+          width: 50,
         },
       } as Record<string, ITableCell>;
 
