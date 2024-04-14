@@ -22,6 +22,15 @@ import {
 import LogRocket from 'logrocket';
 import { getAllTeams, getUserDataById, saveUser } from '../data/data_connector';
 
+export type OptionType = {
+  label: string;
+  value: 'all' | string[];
+};
+export const allOption: OptionType = {
+  label: 'All projects',
+  value: 'all',
+};
+
 export interface AuthProviderProps {
   children: ReactNode | null;
 }
@@ -39,7 +48,10 @@ export interface AuthContextModel {
   ) => Promise<UserCredential>;
   resetPassword: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
-  allowedProjectIds: string[];
+  allowedProjectIds: string[] | 'all';
+  teamOptions: OptionType[];
+  selectedOption: OptionType;
+  setSelectedOption: (value: OptionType) => void;
 }
 
 export const AuthContext = createContext<AuthContextModel>(
@@ -55,7 +67,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const auth = getAuth();
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [userData, setUserData] = useState<UserData | null>(null);
-  const [allowedProjectIds, setAllowedProjectIds] = useState<string[]>([]);
+  const [allowedProjectIds, setAllowedProjectIds] = useState<string[] | 'all'>(
+    []
+  );
+  const [teamOptions, setTeamOptions] = useState<OptionType[]>([allOption]);
+  const [selectedOption, setSelectedOption] = useState<OptionType>(allOption);
 
   const signIn = useCallback(
     async (email: string, password: string): Promise<UserCredential> => {
@@ -146,8 +162,42 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [auth, userData]);
 
   useEffect(() => {
+    if (!userData || !userData.isDev) {
+      return;
+    }
+
+    getAllTeams().then((value) => {
+      if (value === null) {
+        return;
+      }
+
+      setTeamOptions([
+        allOption,
+        ...value.map((item) => ({
+          label: item.name,
+          value: item.projectIds,
+        })),
+      ]);
+
+      setSelectedOption(allOption);
+    });
+  }, [userData]);
+
+  useEffect(() => {
+    if (!userData || !userData.isDev) {
+      return;
+    }
+
+    setAllowedProjectIds(selectedOption.value);
+  }, [selectedOption.value, setAllowedProjectIds, userData]);
+
+  useEffect(() => {
     (async () => {
       if (!user || !user.email) {
+        return;
+      }
+
+      if (userData && userData.isDev) {
         return;
       }
 
@@ -173,7 +223,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       setAllowedProjectIds(Object.keys(tempProjectIds));
     })();
-  }, [user]);
+  }, [user, userData]);
 
   const values = useMemo(
     () => ({
@@ -186,6 +236,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       resetPassword,
       signOut,
       allowedProjectIds,
+      teamOptions,
+      selectedOption,
+      setSelectedOption,
     }),
     [
       isLoading,
@@ -197,6 +250,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       resetPassword,
       signOut,
       allowedProjectIds,
+      teamOptions,
+      selectedOption,
     ]
   );
 
