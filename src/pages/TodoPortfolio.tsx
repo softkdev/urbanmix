@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs/Breadcrumbs';
 import { Card, Stack } from '@mui/material';
 import NavigateSelect from '@/components/shared/Selects/NavigateSelect';
@@ -18,7 +18,6 @@ export default function TodoPortfolio() {
   const { showAlert } = useAlert();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [tabKey, setTabKey] = useState<string>(tabList[0].tabId);
-  const [todoItems, setTodoItems] = useState<Record<string, ActionItem[]>>({});
 
   const breadcrumbsPath = [
     {
@@ -38,6 +37,10 @@ export default function TodoPortfolio() {
     });
     return buildingMap;
   }, [projects]);
+
+  const handleHoverUnit = useCallback(() => {
+    // nop
+  }, []);
 
   useEffect(() => {
     const loader = createLoading();
@@ -67,19 +70,6 @@ export default function TodoPortfolio() {
     loader.stopLoading();
   }, [allowedProjectIds, userData, createLoading, showAlert]);
 
-  useEffect(() => {
-    const filteredItems = actionItems.reduce<Record<string, ActionItem[]>>(
-      (acc, item) => {
-        const tabId = item.category;
-        acc[tabId] = [...(acc[tabId] ?? []), item];
-        return acc;
-      },
-      {}
-    );
-    filteredItems[tabList[0].tabId] = actionItems;
-    setTodoItems(filteredItems);
-  }, [actionItems]);
-
   return (
     <Stack gap="24px" className="h-full w-full min-w-[470px] p-24">
       <Stack gap="24px" direction="row" className="p-24 pb-0">
@@ -95,13 +85,17 @@ export default function TodoPortfolio() {
         elevation={0}
         className="h-full min-w-[318px] bg-white bg-opacity-5 p-16"
       >
-        <TodoTabs setTabKey={setTabKey} tabKey={tabKey} todoItems={todoItems} />
-        {actionItems && todoItems && (
-          <TodoTable
-            actions={todoItems[tabKey] ?? []}
-            style={{ width: '100%' }}
-          />
-        )}
+        <TodoTabs
+          setTabKey={setTabKey}
+          tabKey={tabKey}
+          actionItems={actionItems}
+        />
+        <TodoTable
+          actionItems={actionItems}
+          tabKey={tabKey}
+          onSelectUnit={handleHoverUnit}
+          style={{ width: '100%' }}
+        />
       </Card>
     </Stack>
   );
