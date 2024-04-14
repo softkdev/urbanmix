@@ -8,9 +8,10 @@ import {
 
 export type ProgressBarProps = {
   category: ActionItemCategory;
+  value?: number;
 };
 
-export function ProgressBar({ category }: ProgressBarProps) {
+export function ProgressBar({ category, value }: ProgressBarProps) {
   const porgressColor = getActionColorByCategory(category);
   const bgColor = getActionBgColorByCategory(category);
   return (
@@ -23,7 +24,7 @@ export function ProgressBar({ category }: ProgressBarProps) {
           },
         }}
         variant="determinate"
-        value={Math.random() * 100}
+        value={value}
       />
     </div>
   );
