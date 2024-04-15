@@ -88,7 +88,7 @@ export function TodoTable({
               />
             </div>
           ),
-          width: 120,
+          width: 60,
         },
         Action: {
           label: item.title,
@@ -146,7 +146,7 @@ export function TodoTable({
     <Card
       variant="elevation"
       elevation={0}
-      className="h-full min-w-[318px] bg-white bg-opacity-5 p-16"
+      className="mt-8 h-full min-w-[318px] bg-white bg-opacity-5 p-16"
       style={{ width: '714px', ...style }}
       ref={ref}
     >
