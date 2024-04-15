@@ -80,7 +80,7 @@ export function ProjectCard({
         </Link>
       </Stack>
 
-      <Stack gap="8px">
+      <Stack gap="4px" margin="4px 0">
         <Typography variant="h4" className="font-semibold text-stone-200">
           {name}
         </Typography>
