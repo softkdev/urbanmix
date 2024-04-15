@@ -2,8 +2,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 
 import { Stack } from '@mui/material';
 
-import buildingImgSrc from '@/assets/images/building.png';
-
 import { Project } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
 
@@ -95,7 +93,7 @@ export function ProjectCardList({ projects }: ProjectCardListProps) {
           buildingId={project.buildings[0].id}
           name={project.name}
           address={project.address}
-          buildingImage={project.buildings[0].coverImagePath || buildingImgSrc}
+          building={project.buildings[0]}
           stats={getStats(project.buildings[0].unitSummary.unitCnt)}
           width={width}
         />
