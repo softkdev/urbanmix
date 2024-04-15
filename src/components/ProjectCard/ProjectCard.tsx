@@ -80,7 +80,7 @@ export function ProjectCard({
         </Link>
       </Stack>
 
-      <Stack gap="4px" margin="4px 0">
+      <Stack gap="4px" margin="8px 0">
         <Typography variant="h4" className="font-semibold text-stone-200">
           {name}
         </Typography>
@@ -93,14 +93,16 @@ export function ProjectCard({
       </Stack>
 
       <Stack direction="row" alignItems="center" gap="4px" className="w-full">
-        {Object.values(LeaseLifecycle).map((status) => (
-          <StatusBar
-            key={status}
-            status={status}
-            units={stats[status].units}
-            percentage={stats[status].percentage}
-          />
-        ))}
+        {Object.values(LeaseLifecycle).map((status) =>
+          stats[status].units ? (
+            <StatusBar
+              key={status}
+              status={status}
+              units={stats[status].units}
+              percentage={stats[status].percentage}
+            />
+          ) : undefined
+        )}
       </Stack>
     </Card>
   );
