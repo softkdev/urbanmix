@@ -81,7 +81,12 @@ export function TodoTable({
         Process: {
           label: item.category,
           children: (
-            <ProgressBar category={item.category} value={Math.random() * 100} />
+            <div style={{ marginRight: '8px' }}>
+              <ProgressBar
+                category={item.category}
+                value={Math.random() * 100}
+              />
+            </div>
           ),
           width: 120,
         },
