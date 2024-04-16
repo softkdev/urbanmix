@@ -5,23 +5,28 @@ import Diversity1OutlinedIcon from '@mui/icons-material/Diversity1Outlined';
 import { TeamsModal } from '@/components/TeamsModal/TeamsModal';
 import { Autocomplete } from '@/components/shared/Autocomplete/Autocomplete';
 
-import { useAuth, OptionType, allOption } from '@/shared/context/AuthProvider';
+import {
+  useAuth,
+  ImpersonatedTeamOptionType,
+  defaultImpersonatedTeamOption,
+} from '@/shared/context/AuthProvider';
 
 const MainAppUserInfo = () => {
   const { userData, signOut, setSelectedOption, selectedOption, teamOptions } =
     useAuth();
 
   const [openTeamModal, setOpenTeamModal] = useState(false);
-  const [inputValue, setInputValue] = useState('');
+  const [impersonatedTeamInputFilter, setImpersonatedTeamInputFilter] =
+    useState('');
 
   const handleChangeSelectedOption = (
     _event: SyntheticEvent<Element, Event>,
-    value: OptionType | null
+    value: ImpersonatedTeamOptionType | null
   ) => {
     if (value) {
       setSelectedOption(value);
     } else {
-      setSelectedOption(allOption);
+      setSelectedOption(defaultImpersonatedTeamOption);
     }
   };
 
@@ -29,7 +34,7 @@ const MainAppUserInfo = () => {
     _event: SyntheticEvent<Element, Event>,
     newInputValue: string
   ) => {
-    setInputValue(newInputValue);
+    setImpersonatedTeamInputFilter(newInputValue);
   };
 
   const handleOpenTeamModal = useCallback(() => {
@@ -82,7 +87,7 @@ const MainAppUserInfo = () => {
               <Autocomplete
                 value={selectedOption}
                 onChange={handleChangeSelectedOption}
-                inputValue={inputValue}
+                inputValue={impersonatedTeamInputFilter}
                 onInputChange={handleChangeFilter}
                 options={teamOptions}
                 getOptionLabel={(option) => option.label}
