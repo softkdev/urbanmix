@@ -22,11 +22,11 @@ import {
 import LogRocket from 'logrocket';
 import { getAllTeams, getUserDataById, saveUser } from '../data/data_connector';
 
-export type OptionType = {
+export type ImpersonatedTeamOptionType = {
   label: string;
   value: 'all' | string[];
 };
-export const allOption: OptionType = {
+export const defaultImpersonatedTeamOption: ImpersonatedTeamOptionType = {
   label: 'All projects',
   value: 'all',
 };
@@ -49,9 +49,9 @@ export interface AuthContextModel {
   resetPassword: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
   allowedProjectIds: string[] | 'all';
-  teamOptions: OptionType[];
-  selectedOption: OptionType;
-  setSelectedOption: (value: OptionType) => void;
+  teamOptions: ImpersonatedTeamOptionType[];
+  selectedOption: ImpersonatedTeamOptionType;
+  setSelectedOption: (value: ImpersonatedTeamOptionType) => void;
 }
 
 export const AuthContext = createContext<AuthContextModel>(
@@ -70,8 +70,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [allowedProjectIds, setAllowedProjectIds] = useState<string[] | 'all'>(
     []
   );
-  const [teamOptions, setTeamOptions] = useState<OptionType[]>([allOption]);
-  const [selectedOption, setSelectedOption] = useState<OptionType>(allOption);
+  const [teamOptions, setTeamOptions] = useState<ImpersonatedTeamOptionType[]>([
+    defaultImpersonatedTeamOption,
+  ]);
+  const [selectedOption, setSelectedOption] =
+    useState<ImpersonatedTeamOptionType>(defaultImpersonatedTeamOption);
 
   const signIn = useCallback(
     async (email: string, password: string): Promise<UserCredential> => {
@@ -172,14 +175,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
 
       setTeamOptions([
-        allOption,
+        defaultImpersonatedTeamOption,
         ...value.map((item) => ({
           label: item.name,
           value: item.projectIds,
         })),
       ]);
 
-      setSelectedOption(allOption);
+      setSelectedOption(defaultImpersonatedTeamOption);
     });
   }, [userData]);
 
