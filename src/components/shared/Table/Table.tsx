@@ -15,7 +15,7 @@ import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 export type ITableCell = MuiTableCellProps & {
   label: string;
-  value?: number | string | Date;
+  value?: number | string | Date | null;
   sortable?: boolean;
 };
 
