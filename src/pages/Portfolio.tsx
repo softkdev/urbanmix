@@ -133,11 +133,6 @@ const Portfolio = () => {
     { label: 'Total units' },
   ];
 
-  const unitSummaries = useMemo(
-    () => projects.map((project) => project.buildings[0].unitSummary),
-    [projects]
-  );
-
   const filterItems: {
     label: string;
     items: Record<string, string>;
@@ -256,6 +251,11 @@ const Portfolio = () => {
       project: Project;
     })[];
   }, [actionItems, filteredProjects]);
+
+  const unitSummaries = useMemo(
+    () => filteredProjects.map((project) => project.buildings[0].unitSummary),
+    [filteredProjects]
+  );
 
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
