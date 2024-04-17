@@ -52,7 +52,7 @@ export function InspectionAccordionItemAccordion({
       >
         <AccordionSummary
           expandIcon={
-            !disableConditionSatistic ? (
+            !disableConditionSatistic && conditionReport?.images?.length ? (
               <ExpandMoreIcon className="text-[#9099BF]" />
             ) : null
           }
