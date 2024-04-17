@@ -220,6 +220,7 @@ export function UnitInspectionModalContent({
           (actionItemPayload.payload as AssignInspectorPayload).isReinspection
         }
         inspectorId={inspection.inspectorId}
+        projectId={actionItem.projectId}
         status={actionItem.status}
         onSkip={handleSkip}
         onAssign={(inspector: string) => handlePrepareInspection({ inspector })}
