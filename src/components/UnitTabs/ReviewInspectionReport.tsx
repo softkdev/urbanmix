@@ -312,7 +312,7 @@ export function ReviewInspectionReport({
       <Modal open={modalOpen} onClose={handleCloseModal}>
         <Box
           component="div"
-          className="absolute left-1/2 top-1/2 max-h-[80vh] w-[90%] -translate-x-1/2 -translate-y-1/2 overflow-y-scroll rounded-[10px] border border-stone-200 border-opacity-[0.15] bg-black shadow outline-none"
+          className="absolute left-1/2 top-1/2 max-h-[90vh] max-w-[850px] -translate-x-1/2 -translate-y-1/2 overflow-x-auto overflow-y-scroll rounded-[10px] border border-stone-200 border-opacity-[0.15] bg-black shadow outline-none"
         >
           {reportContent}
         </Box>
