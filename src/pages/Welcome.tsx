@@ -21,7 +21,7 @@ const Welcome: FC = () => {
         }}
       >
         <Lottie
-          className="absolute bottom-0 h-full rounded-3xl opacity-80"
+          className="absolute bottom-0 left-1/2 h-full w-full -translate-x-1/2 rounded-3xl opacity-80"
           style={{ filter: 'grayscale(60%)' }}
           animationData={animationData}
           autoPlay
@@ -71,7 +71,7 @@ const Welcome: FC = () => {
           <Stack
             direction="row"
             alignItems="center"
-            className="min-w-[calc(100vw-20px)] rounded-full bg-primary p-3 sm:min-w-[600px] md:min-w-[700px]"
+            className="min-w-[calc(100vw-20px)] rounded-full bg-primary p-3 sm:min-w-[600px] md:w-[70vw] md:max-w-[700px]"
           >
             <Link
               to="/login"
