@@ -71,7 +71,7 @@ const Welcome: FC = () => {
           <Stack
             direction="row"
             alignItems="center"
-            className="min-w-[calc(100vw-20px)] rounded-full bg-primary p-3 sm:min-w-[600px] md:min-w-[700px]"
+            className="min-w-[calc(100vw-20px)] rounded-full bg-primary p-3 sm:min-w-[600px] md:w-[70vw] md:max-w-[700px]"
           >
             <Link
               to="/login"
