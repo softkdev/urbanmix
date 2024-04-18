@@ -21,7 +21,7 @@ const Welcome: FC = () => {
         }}
       >
         <Lottie
-          className="absolute bottom-0 h-full rounded-3xl opacity-80"
+          className="absolute bottom-0 left-1/2 h-full w-full -translate-x-1/2 rounded-3xl opacity-80"
           style={{ filter: 'grayscale(60%)' }}
           animationData={animationData}
           autoPlay
