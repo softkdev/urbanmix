@@ -9,10 +9,10 @@ import animationData from '../assets/city.json';
 const Welcome: FC = () => {
   return (
     <div className="relative flex h-screen w-full items-center justify-center">
-      <Lottie
+      <div
         style={{
-          height: '80vh',
-          width: '80%',
+          height: '70vh',
+          width: '70%',
           cursor: 'auto',
           position: 'absolute',
           left: '50%',
@@ -23,15 +23,18 @@ const Welcome: FC = () => {
           borderRadius: '20px',
           overflow: 'hidden',
         }}
-        animationData={animationData}
-        autoPlay
-        rendererSettings={{
-          preserveAspectRatio: 'xMidYMid slice',
-        }}
-        loop
-      />
+      >
+        <Lottie
+          animationData={animationData}
+          autoPlay
+          rendererSettings={{
+            preserveAspectRatio: 'xMidYMid slice',
+          }}
+          loop
+        />
+      </div>
       <div className="relative flex flex-col items-center rounded-3xl bg-black bg-opacity-70 p-20">
-        <Stack justifyContent="center" alignItems="center" gap="20px" mb="70px">
+        <Stack justifyContent="center" alignItems="center" gap="20px" mb="40px">
           <Typography
             variant="h1"
             className="align-middle text-white sm:text-[70px]"
@@ -60,7 +63,7 @@ const Welcome: FC = () => {
           </Typography>
           <Typography
             variant="h2"
-            className="font-[30px] leading-[20px] text-white"
+            className="font-[30px] leading-[10px] text-white"
           >
             Digital Twin for Real Estate
           </Typography>
