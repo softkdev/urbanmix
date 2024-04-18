@@ -3,14 +3,15 @@ import {
   Box,
   Button,
   MenuItem,
+  Select,
   Stack,
-  TextField,
   Typography,
 } from '@mui/material';
 import { AuthErrorCodes } from 'firebase/auth';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/shared/context/AuthProvider';
 import { reportAppError } from '@/shared/monitoring';
+import { Input } from '@/components/shared/Inputs/Input';
 
 import { UserRole } from '@/types/enums';
 import { useLoading } from '@/shared/context/UIContextProvider';
@@ -90,88 +91,104 @@ export default function Register() {
     >
       <Typography
         variant="h4"
-        className="mb-[40px] text-lg font-semibold text-white sm:mb-[64px] sm:text-[25px]"
+        className="mb-[40px] text-lg font-semibold text-white sm:mb-[32px] sm:text-[25px]"
       >
         Create an account
       </Typography>
-      <div className="flex w-full max-w-[476px] flex-col gap-16">
-        <TextField
-          className="py-16"
-          label="Full Name"
-          variant="outlined"
+      <Stack gap="12px" className="w-full px-16">
+        <Input
           onChange={(e) =>
             setUserData((prevUserData) => {
               return { ...prevUserData, fullName: e.target.value };
             })
           }
           type="name"
+          fullWidth
+          placeholder="Full Name*"
+          className="border border-primary text-stone-200"
           required
-          fullWidth
-          InputLabelProps={{ shrink: true }}
         />
-        <TextField
-          className="py-16"
-          fullWidth
-          label="Email"
-          variant="outlined"
+        <Input
           onChange={(e) =>
             setUserData((prevUserData) => {
               return { ...prevUserData, email: e.target.value };
             })
           }
           type="email"
-          required
-          InputLabelProps={{ shrink: true }}
-        />
-        <TextField
-          className="py-16"
-          label="Password"
           fullWidth
-          variant="outlined"
-          type="password"
+          placeholder="Email*"
+          className="border border-primary text-stone-200"
+          required
+        />
+        <Input
           onChange={(e) => setPassword(e.target.value)}
-          required
-          InputLabelProps={{ shrink: true }}
-        />
-        <TextField
-          className="py-16"
-          label="Confirm Password"
-          fullWidth
-          variant="outlined"
           type="password"
-          onChange={(e) => setConfirmPassword(e.target.value)}
+          fullWidth
+          placeholder="Password*"
+          className="border border-primary text-stone-200"
           required
-          InputLabelProps={{ shrink: true }}
         />
-        <TextField
+        <Input
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          type="password"
+          fullWidth
+          placeholder="Confirm Password*"
+          className="border border-primary text-stone-200"
           required
-          defaultValue=""
-          className="py-16"
-          select
+        />
+
+        <Select
+          displayEmpty
+          required
           onChange={(e) =>
             setUserData((prevUserData) => {
-              return { ...prevUserData, role: e.target.value };
+              return { ...prevUserData, role: e.target.value as string };
             })
           }
+          type="role"
+          input={
+            <Input
+              className="border border-primary text-stone-200"
+              placeholder="Role*"
+            />
+          }
+          renderValue={(selected?: string) => {
+            if (!selected) {
+              return <em className="text-zinc-700">Role*</em>;
+            }
+
+            return selected;
+          }}
           fullWidth
-          label="Role"
-          InputLabelProps={{ shrink: true }}
+          sx={{
+            '& .MuiSelect-select': {
+              fontSize: 14,
+              lineHeight: '20px',
+              color: 'rgba(255,255,255,0.6)',
+            },
+          }}
         >
           {Object.keys(UserRole).map((roleKey) => (
             <MenuItem key={roleKey} value={roleKey}>
               {UserRole[roleKey as keyof typeof UserRole]}
             </MenuItem>
           ))}
-        </TextField>
+        </Select>
+
         {error && (
           <Typography variant="subtitle2" color="red">
             {error}
           </Typography>
         )}
-        <Button variant="contained" className="bg-primary" type="submit">
+        <Button
+          variant="contained"
+          className="rounded-lg bg-primary"
+          type="submit"
+        >
           Sign up
         </Button>
-      </div>
+      </Stack>
+
       <Stack direction="row" gap={1} marginTop={5}>
         <Typography variant="subtitle2" className="text-white">
           Already have an account?

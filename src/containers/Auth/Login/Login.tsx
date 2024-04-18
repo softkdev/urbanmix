@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Box, Button, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/shared/context/AuthProvider';
 import ResetPasswordDialog from '@/containers/Auth/Login/ResetPasswordDialog';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 import { useLoading } from '@/shared/context/UIContextProvider';
+import { Input } from '@/components/shared/Inputs/Input';
 
 export default function Login() {
   const { signIn, resetPassword } = useAuth();
@@ -53,30 +54,26 @@ export default function Login() {
     >
       <Typography
         variant="h4"
-        className="mb-[40px] text-base font-semibold text-white sm:mb-[96px] sm:text-[25px]"
+        className="mb-[40px] text-base font-semibold text-white sm:mb-[40px] sm:text-[25px]"
       >
         Welcome Back! Login to your workspace
       </Typography>
-      <div className="flex w-full max-w-[476px] flex-col gap-16">
-        <TextField
-          className="py-16"
-          label="Email"
-          variant="outlined"
+      <Stack gap="12px" className="w-full px-16">
+        <Input
           onChange={(e) => setEmail(e.target.value)}
           type="username"
           fullWidth
+          placeholder="Email*"
+          className="border border-primary text-stone-200"
           required
-          InputLabelProps={{ shrink: true }}
         />
-        <TextField
-          className="py-16"
-          label="Password"
+        <Input
+          onChange={(e) => setPassword(e.target.value)}
           type="password"
           fullWidth
-          variant="outlined"
-          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Password*"
+          className="border border-primary text-stone-200"
           required
-          InputLabelProps={{ shrink: true }}
         />
 
         {error && (
@@ -86,13 +83,13 @@ export default function Login() {
         )}
         <Button
           variant="contained"
-          className="bg-primary"
+          className="rounded-lg bg-primary"
           fullWidth
           type="submit"
         >
           Login
         </Button>
-      </div>
+      </Stack>
       <ResetPasswordDialog
         open={openResetDialog}
         onClose={() => setOpenResetDialog(false)}
