@@ -23,7 +23,7 @@ import {
   Unit as UnitV2,
 } from '@/shared/interfaces/Project';
 
-const getUnitCntByTypes = (
+export const getUnitCntByTypes = (
   units: UnitV2[],
   filter: LeaseLifecycle
 ): Record<string, number> => {

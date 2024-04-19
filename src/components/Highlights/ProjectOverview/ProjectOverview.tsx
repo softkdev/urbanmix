@@ -36,8 +36,8 @@ export default function ProjectOverview({
           id: `${item.type}`,
           data: {
             Type: {
-              label: item.type,
-              value: item.type,
+              label: item.type === '0' ? 'Studio' : `${item.type} BR`,
+              value: +item.type,
             },
             Units: {
               label: `${item.units}`,
