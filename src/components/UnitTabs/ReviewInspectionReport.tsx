@@ -15,6 +15,7 @@ import { actionTitles } from '@/shared/constants';
 import { createUnitAction } from '@/helpers/actions';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
 import { InspectionAccordion } from '@/components/ActionModals/units/InspectionAccordion';
 import { ModalContent } from '@/components/ActionModals/containers/ModalContent';
@@ -44,6 +45,15 @@ export function ReviewInspectionReport({
   onReinspectAction,
 }: ReviewInspectionReportProps) {
   const [approveModalOpen, setApproveModalOpen] = useState<boolean>(false);
+  const [modalOpen, setModalOpen] = useState<boolean>(false);
+
+  const handleOpenModal = () => {
+    setModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setModalOpen(false);
+  };
 
   const handleApprove = async () => {
     if (!inspection.action) {
@@ -185,97 +195,129 @@ export function ReviewInspectionReport({
   );
   const inspectorId = inspection?.inspectorId;
 
+  const reportContent = (
+    <ModalContent
+      actionCategory="inspect"
+      onChangeModalOpen={onClose}
+      headerTitle="Inspection Review"
+      background="#ffffff0d"
+      width="100%"
+      height="100%"
+      padding="16px"
+      actionComponent={
+        inspection.action && (
+          <ConfirmButtons
+            confirm={{
+              label: 'Approve',
+              onClick: handleOpenApproveModal,
+            }}
+            cancel={{
+              label: 'Deny',
+              onClick: handleDeny,
+            }}
+            justifyContent="flex-end"
+            gap="24px"
+          />
+        )
+      }
+      closeComponent={
+        <Stack direction="row" className="absolute right-16 top-16">
+          {!modalOpen && (
+            <Button
+              variant="text"
+              className="text-stone-200"
+              onClick={handleOpenModal}
+            >
+              <OpenInNewIcon />
+            </Button>
+          )}
+          {!modalOpen && (
+            <Button
+              className="text-stone-200"
+              variant="text"
+              startIcon={
+                <AppIcon
+                  name="navArrowLeft"
+                  className="h-24 w-24 text-stone-200"
+                />
+              }
+              onClick={onClose}
+            >
+              Back
+            </Button>
+          )}
+
+          {modalOpen && (
+            <AppIcon
+              name="close"
+              className="h-24 w-24 cursor-pointer text-stone-200"
+              onClick={handleCloseModal}
+            />
+          )}
+        </Stack>
+      }
+    >
+      <Typography
+        variant="caption"
+        className="!font-thin text-stone-200 text-opacity-80"
+      >
+        Review and approve the inspection list for Unit {unitName} below:
+      </Typography>
+      <Stack direction="row" justifyContent="space-between" className="px-4">
+        <Stack direction="column" className="w-1/2">
+          <Typography variant="captionMedium" className="text-stone-200">
+            Submitted
+          </Typography>
+          <Typography
+            variant="caption"
+            className="font-thin text-stone-200 text-opacity-80"
+          >
+            {summittedDate
+              ? dayjs(summittedDate).format('dddd, MMM DD, YYYY at h:mm A')
+              : 'No schedule'}
+          </Typography>
+        </Stack>
+
+        <Stack direction="column" className="w-1/2">
+          <Typography variant="captionMedium" className="text-stone-200">
+            Assigned Inspector
+          </Typography>
+          <Typography
+            variant="caption"
+            className="font-thin text-stone-200 text-opacity-80"
+          >
+            {inspectorId || 'No inspector'}
+          </Typography>
+        </Stack>
+      </Stack>
+      <Stack
+        direction="column"
+        gap="4px"
+        className="h-[calc(100%-200px)] w-full overflow-y-auto"
+      >
+        {conditionReportsByRoomType.map(({ roomType, conditionReport }) => (
+          <InspectionAccordion
+            key={roomType}
+            roomType={roomType}
+            conditionReports={conditionReport}
+          />
+        ))}
+      </Stack>
+    </ModalContent>
+  );
+
   return (
     <>
-      <ModalContent
-        actionCategory="inspect"
-        onChangeModalOpen={onClose}
-        headerTitle="Inspection Review"
-        background="#ffffff0d"
-        width="100%"
-        height="100%"
-        padding="16px"
-        actionComponent={
-          inspection.action && (
-            <ConfirmButtons
-              confirm={{
-                label: 'Approve',
-                onClick: handleOpenApproveModal,
-              }}
-              cancel={{
-                label: 'Deny',
-                onClick: handleDeny,
-              }}
-              justifyContent="flex-end"
-              gap="24px"
-            />
-          )
-        }
-        closeComponent={
-          <Button
-            variant="text"
-            startIcon={
-              <AppIcon
-                name="navArrowLeft"
-                className="h-24 w-24 text-stone-200"
-              />
-            }
-            className="absolute right-16 top-16 items-center gap-0 text-stone-200/80"
-            onClick={onClose}
-          >
-            Back
-          </Button>
-        }
-      >
-        <Typography
-          variant="caption"
-          className="!font-thin text-stone-200 text-opacity-80"
+      {reportContent}
+      <Modal open={modalOpen} onClose={handleCloseModal}>
+        <Box
+          component="div"
+          className="absolute left-1/2 top-1/2 max-h-[90vh] max-w-[850px] -translate-x-1/2 -translate-y-1/2 overflow-x-auto overflow-y-scroll rounded-[10px] border border-stone-200 border-opacity-[0.15] bg-black shadow outline-none"
         >
-          Review and approve the inspection list for Unit {unitName} below:
-        </Typography>
+          {reportContent}
+        </Box>
+      </Modal>
 
-        <Stack direction="row" justifyContent="space-between" className="px-4">
-          <Stack direction="column" className="w-1/2">
-            <Typography variant="captionMedium" className="text-stone-200">
-              Submitted
-            </Typography>
-            <Typography
-              variant="caption"
-              className="font-thin text-stone-200 text-opacity-80"
-            >
-              {summittedDate
-                ? dayjs(summittedDate).format('dddd, MMM DD, YYYY at h:mm A')
-                : 'No schedule'}
-            </Typography>
-          </Stack>
-
-          <Stack direction="column" className="w-1/2">
-            <Typography variant="captionMedium" className="text-stone-200">
-              Assigned Inspector
-            </Typography>
-            <Typography
-              variant="caption"
-              className="font-thin text-stone-200 text-opacity-80"
-            >
-              {inspectorId || 'No inspector'}
-            </Typography>
-          </Stack>
-        </Stack>
-
-        <Stack
-          direction="column"
-          gap="4px"
-          className="h-[calc(100%-200px)] w-full overflow-y-auto"
-        >
-          {conditionReportsByRoomType.map(({ roomType, conditionReport }) => (
-            <InspectionAccordion
-              key={roomType}
-              roomType={roomType}
-              conditionReports={conditionReport}
-            />
-          ))}
-        </Stack>
-      </ModalContent>
       <Modal open={approveModalOpen} onClose={handleCloseApproveModal}>
         <Box
           component="div"

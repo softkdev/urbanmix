@@ -177,6 +177,7 @@ export function UnitMakeReadyModalContent({
         readonly={readonly}
         category={actionItem.category}
         inspectorId={(actionItemPayload.payload as AssignTeamPayload).teamId}
+        projectId={actionItem.projectId}
         status={actionItem.status}
         onSkip={handleSkip}
         onAssign={(inspector: string) =>

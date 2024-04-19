@@ -25,6 +25,7 @@ export type ProjectCardProps = {
     }
   >;
   width: number;
+  statusFilter: string[];
 };
 
 export function ProjectCard({
@@ -35,6 +36,7 @@ export function ProjectCard({
   address,
   stats,
   width,
+  statusFilter,
 }: ProjectCardProps) {
   const [units, setUnits] = useState<Unit[]>([]);
   const { createLoading } = useLoading();
@@ -73,7 +75,11 @@ export function ProjectCard({
           >
             {building && units.length > 0 && (
               <Stack alignItems="center" width="100%">
-                <BuildingDisplayModel building={building} units={units} />
+                <BuildingDisplayModel
+                  building={building}
+                  units={units}
+                  statusFilter={statusFilter as LeaseLifecycle[]}
+                />
               </Stack>
             )}
           </CardMedia>
