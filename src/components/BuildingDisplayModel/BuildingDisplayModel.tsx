@@ -8,6 +8,7 @@ import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { Building, Unit } from '@/shared/interfaces/Project';
 import { Loader } from '@/components/Loader/Loader';
+import { LeaseLifecycle } from '@/shared/enums';
 
 import { D3Model } from '../D3Model/D3Model';
 import { leaseLifecycleStateToColor } from '../BuildingModel/BuildingModel';
@@ -15,11 +16,13 @@ import { leaseLifecycleStateToColor } from '../BuildingModel/BuildingModel';
 type BuildingDisplayModelProps = {
   building: Building;
   units: Unit[];
+  statusFilter: LeaseLifecycle[];
 };
 
 export default function BuildingDisplayModel({
   building,
   units,
+  statusFilter,
 }: BuildingDisplayModelProps) {
   const { showAlert } = useAlert();
 
@@ -31,23 +34,35 @@ export default function BuildingDisplayModel({
     }
   }, [building.modelPath, showAlert]);
 
-  const { meshMaterialMap } = useMemo(() => {
+  const { meshMaterialMap, d3ModelMode } = useMemo(() => {
     const tempMap = new Map<string, Unit>();
     const tempMeshMaterialMap: Record<string, THREE.Material> = {};
+    const isChecklistEmpty = !statusFilter || statusFilter.length === 0;
+    let tempD3ModelMode: 'standard' | 'transparent' = 'standard';
+
+    tempD3ModelMode = isChecklistEmpty ? 'standard' : 'transparent';
+
     units.forEach((unit) => {
       if (!unit.meshId) {
         return;
       }
 
       tempMap.set(unit.meshId, unit);
+      if (
+        tempD3ModelMode !== 'standard' &&
+        !statusFilter.includes(unit.currentState)
+      ) {
+        return;
+      }
       tempMeshMaterialMap[unit.meshId] =
         leaseLifecycleStateToColor[unit.currentState];
     });
 
     return {
       meshMaterialMap: tempMeshMaterialMap,
+      d3ModelMode: tempD3ModelMode,
     };
-  }, [units]);
+  }, [statusFilter, units]);
 
   return (
     <Stack
@@ -61,7 +76,7 @@ export default function BuildingDisplayModel({
             <D3Model
               url={building.modelPath}
               meshMaterialMap={meshMaterialMap}
-              mode="standard"
+              mode={d3ModelMode}
             />
             <OrbitControls
               target={building['3dData'].cameraConf.target}

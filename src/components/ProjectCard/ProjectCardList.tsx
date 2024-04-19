@@ -48,9 +48,13 @@ const PADDING = 16;
 
 export type ProjectCardListProps = {
   projects: Project[];
+  statusFilter: string[];
 };
 
-export function ProjectCardList({ projects }: ProjectCardListProps) {
+export function ProjectCardList({
+  projects,
+  statusFilter,
+}: ProjectCardListProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number>(CARD_MIN_WIDTH);
 
@@ -96,6 +100,7 @@ export function ProjectCardList({ projects }: ProjectCardListProps) {
           building={project.buildings[0]}
           stats={getStats(project.buildings[0].unitSummary.unitCnt)}
           width={width}
+          statusFilter={statusFilter}
         />
       ))}
     </Stack>

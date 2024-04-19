@@ -315,7 +315,10 @@ const Portfolio = () => {
       {viewMode === 'table' ? (
         <Table rows={rows} columns={columns} onClickRow={handleClickRow} />
       ) : (
-        <ProjectCardList projects={filteredProjects} />
+        <ProjectCardList
+          projects={filteredProjects}
+          statusFilter={filters.statusFilter}
+        />
       )}
     </Stack>
   );
