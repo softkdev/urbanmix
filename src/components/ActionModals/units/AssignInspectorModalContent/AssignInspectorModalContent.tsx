@@ -1,4 +1,4 @@
-import { useState, SyntheticEvent } from 'react';
+import { useState, SyntheticEvent, useEffect } from 'react';
 
 import { Stack, Typography } from '@mui/material';
 
@@ -10,19 +10,16 @@ import {
 import { Autocomplete } from '@/components/shared/Autocomplete/Autocomplete';
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
 
+import { useAuth } from '@/shared/context/AuthProvider';
+import { UserRole } from '@/types/enums';
+import { getAllTeams } from '@/shared/data/data_connector';
 import { ModalContent } from '../../containers/ModalContent';
-
-const mockInspectors = [
-  'Mark Newman',
-  'Michell Stern',
-  'Mike Gibbons',
-  'Molly Carrol',
-];
 
 export type AssignInspectorModalContentProps = {
   category: ActionItemCategory;
   readonly?: boolean;
   isReinspection?: boolean;
+  projectId: string;
   inspectorId: string | null;
   status: ActionItemStatus;
   onAssign: (inspectorId: string) => void;
@@ -34,6 +31,7 @@ export function AssignInspectorModalContent({
   category,
   readonly,
   isReinspection,
+  projectId,
   inspectorId,
   status,
   onAssign,
@@ -42,6 +40,41 @@ export function AssignInspectorModalContent({
 }: AssignInspectorModalContentProps) {
   const [inputValue, setInputValue] = useState('');
   const [inspector, setInspector] = useState<string | null>(inspectorId);
+  const [inspectors, setInspectors] = useState<string[]>([]);
+  const { userData } = useAuth();
+
+  useEffect(() => {
+    if (!userData) {
+      return;
+    }
+
+    const getInspectors = async () => {
+      const isAdmin =
+        UserRole[userData.role as keyof typeof UserRole] === UserRole.ADMIN;
+      const allTeams = isAdmin
+        ? await getAllTeams()
+        : (await getAllTeams())?.filter((t) =>
+            t.users.filter((u) => u.email === userData.email)
+          );
+
+      const projectTeams =
+        allTeams?.filter((t) => t.projectIds.includes(projectId)) ?? [];
+
+      const uniqueInspectors: Set<string> = new Set();
+      projectTeams.forEach((team) => {
+        team.users?.forEach((user) => {
+          const inspectorItem = user.name ?? user.email;
+          if (!uniqueInspectors.has(inspectorItem)) {
+            uniqueInspectors.add(inspectorItem);
+          }
+        });
+      });
+
+      setInspectors(Array.from(uniqueInspectors));
+    };
+
+    getInspectors();
+  }, [projectId, userData]);
 
   const handleChangeInspector = (
     _event: SyntheticEvent<Element, Event>,
@@ -109,7 +142,7 @@ export function AssignInspectorModalContent({
           onChange={handleChangeInspector}
           inputValue={inputValue}
           onInputChange={handleChangeFilter}
-          options={mockInspectors}
+          options={inspectors}
           fullWidth
           className="w-[263px]"
         />
