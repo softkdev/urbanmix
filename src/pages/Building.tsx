@@ -129,10 +129,10 @@ export default function Building() {
     const unitType: Record<string, string> = {};
 
     units.forEach((unit) => {
-      unitType[`${unit.numBedrooms}br`] = `${unit.numBedrooms} BR`;
+      unitType[`${unit.numBedrooms}`] = `${unit.numBedrooms} BR`;
     });
 
-    unitType[`0br`] = 'Studio';
+    unitType[`0`] = 'Studio';
 
     return [
       {

@@ -91,7 +91,7 @@ export function ProjectCard({
           {name}
         </Typography>
 
-        <Tooltip placement="bottom" className="z-[2000]" title={address}>
+        <Tooltip placement="bottom" className="z-[20]" title={address}>
           <Typography variant="body2" className="truncate text-blue-500">
             {address}
           </Typography>
