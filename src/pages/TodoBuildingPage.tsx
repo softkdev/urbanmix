@@ -23,12 +23,9 @@ export default function TodoBuildingPage() {
   }>();
   const [project, setProject] = useState<Project | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
-  const [selectedUnitIdsMap, setSelectedUnitIdsMap] = useState<
-    Record<string, boolean>
-  >({});
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [tabKey, setTabKey] = useState<string>(tabList[0].tabId);
-  const [todoItems, setTodoItems] = useState<Record<string, ActionItem[]>>({});
+  const [hoveredUnitId, setHoveredUnitId] = useState<string | null>(null);
 
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
@@ -83,49 +80,13 @@ export default function TodoBuildingPage() {
     }
   }, [projectId, buildingId, showAlert, createLoading]);
 
-  useEffect(() => {
-    const filteredItems = actionItems.reduce<Record<string, ActionItem[]>>(
-      (acc, item) => {
-        const tabId = item.category;
-        acc[tabId] = [...(acc[tabId] ?? []), item];
-        return acc;
-      },
-      {}
-    );
-    filteredItems[tabList[0].tabId] = actionItems;
-    setTodoItems(filteredItems);
-  }, [actionItems]);
-
-  const handleHoverUnit = useCallback(() => {
-    // Placeholder function that does nothing
+  const handleHoverUnit = useCallback((unitId: string | null) => {
+    setHoveredUnitId(unitId);
   }, []);
 
-  const handleSelectUnit = useCallback((unitId: string) => {
-    setSelectedUnitIdsMap((prev) => {
-      if (prev[unitId]) {
-        return {
-          ...prev,
-          [unitId]: false,
-        };
-      }
-      return {
-        ...prev,
-        [unitId]: true,
-      };
-    });
+  const handleSelectUnit = useCallback(() => {
+    // nop
   }, []);
-
-  const selectedUnitIds = useMemo(() => {
-    const tempIds: string[] = [];
-
-    Object.keys(selectedUnitIdsMap).forEach((key) => {
-      if (selectedUnitIdsMap[key]) {
-        tempIds.push(key);
-      }
-    });
-
-    return tempIds;
-  }, [selectedUnitIdsMap]);
 
   const unitsDropDown: Record<string, string> = useMemo(() => {
     const routeingMap: Record<string, string> = {};
@@ -165,11 +126,16 @@ export default function TodoBuildingPage() {
         />
       </Stack>
 
-      <TodoTabs setTabKey={setTabKey} tabKey={tabKey} todoItems={todoItems} />
+      <TodoTabs
+        setTabKey={setTabKey}
+        tabKey={tabKey}
+        actionItems={actionItems}
+      />
       <Stack gap="24px" direction="row" className="flex-1">
         <TodoTable
-          actions={todoItems[tabKey] ?? []}
-          onSelectUnit={handleSelectUnit}
+          actionItems={actionItems}
+          tabKey={tabKey}
+          onSelectUnit={handleHoverUnit}
         />
         <Stack
           direction="row"
@@ -185,7 +151,7 @@ export default function TodoBuildingPage() {
               expandedStatus={[]}
               subStatus={null}
               analyzingFilter={AnalyzingFilter.None}
-              selectedUnitIds={selectedUnitIds}
+              selectedUnitIds={hoveredUnitId ? [hoveredUnitId] : []}
               onSelectUnit={handleSelectUnit}
               onHoverUnit={handleHoverUnit}
             />

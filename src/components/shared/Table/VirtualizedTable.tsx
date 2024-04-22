@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable react/prop-types */
-import { useState, useMemo, forwardRef, useEffect, useCallback } from 'react';
+import { useState, useMemo, forwardRef, useCallback } from 'react';
 import {
   Table,
   TableBody,
@@ -32,8 +32,8 @@ export type VirtualizedTableProps = {
 export function VirtualizedTable({
   rows,
   columns,
-  height,
   headerHeight,
+  height,
   rowHeight = 40,
   px = 32,
   onClickRow,
@@ -42,10 +42,6 @@ export function VirtualizedTable({
 }: VirtualizedTableProps) {
   const [sortKey, setSortKey] = useState<string>('');
   const [ascOrder, setAscOrder] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    console.log('hoveredRowId changed');
-  }, [hoveredRowId]);
 
   const tblRows = useMemo(() => {
     if (!sortKey) return rows;
@@ -106,11 +102,11 @@ export function VirtualizedTable({
           component="div"
           ref={ref}
           className="rounded-xl border border-white/20"
-          sx={{ maxHeight: height }}
+          sx={{ height }}
           {...props}
         />
       )),
-      Table: (props) => <Table {...props} className="relative w-full" />,
+      Table: (props) => <Table {...props} className="relative h-auto w-full" />,
       TableHead,
       TableRow: ({ item, ...props }) => (
         <TableRow
@@ -119,6 +115,7 @@ export function VirtualizedTable({
             '& .MuiTableCell-body': {
               paddingTop: rowHeight ? '5px' : 'auto',
             },
+            height: rowHeight,
           }}
           {...props}
         />

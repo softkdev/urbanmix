@@ -52,7 +52,7 @@ export function InspectionAccordionItemAccordion({
       >
         <AccordionSummary
           expandIcon={
-            !disableConditionSatistic ? (
+            !disableConditionSatistic && conditionReport?.images?.length ? (
               <ExpandMoreIcon className="text-[#9099BF]" />
             ) : null
           }
@@ -138,6 +138,9 @@ export function InspectionAccordionItemAccordion({
                       src={item.image.image}
                       alt="Not found"
                       className="h-[37px] w-[55px] rounded-[4px] hover:border-[2px] hover:border-[#9099BF]"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
                     />
                   </Button>
 
@@ -161,8 +164,11 @@ export function InspectionAccordionItemAccordion({
               <img
                 src={image.image || ''}
                 className="object-fit h-full w-2/3"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
               />
-              <Typography variant="body1" className="w-[25%] text-white">
+              <Typography variant="body1" className="flex-1 text-white">
                 {image.note}
               </Typography>
               <IconButton onClick={handleCloseNote}>

@@ -68,14 +68,16 @@ export function ProjectHighlight({
     const unitTypes: Record<string, string> = {};
 
     units.forEach((unit) => {
-      unitTypes[`${unit.numBedrooms}br`] = `${unit.numBedrooms} BR`;
+      if (!Number.isNaN(unit.numBedrooms)) {
+        unitTypes[`${unit.numBedrooms}`] = `${unit.numBedrooms} BR`;
+      }
     });
 
-    unitTypes[`0br`] = 'Studio';
+    unitTypes[`0`] = 'Studio';
 
     const data = Object.keys(unitTypes).map((unitType) => {
       const filteredUnits = units.filter(
-        (unit) => unitType === `${unit.numBedrooms}br`
+        (unit) => unitType === (unit.numBedrooms ? `${unit.numBedrooms}` : '0')
       );
       const filteredMarketUnits = filteredUnits.filter(
         (unit) => !unit.affordable
@@ -85,7 +87,7 @@ export function ProjectHighlight({
       );
 
       return {
-        type: unitTypes[unitType],
+        type: unitType,
         units: filteredUnits.length,
         market: filteredMarketUnits.length,
         affordable: filteredAffordableUnits.length,

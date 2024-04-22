@@ -1,14 +1,41 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, SyntheticEvent } from 'react';
 import { Avatar, Button, Typography, Stack } from '@mui/material';
 import Diversity1OutlinedIcon from '@mui/icons-material/Diversity1Outlined';
 
 import { TeamsModal } from '@/components/TeamsModal/TeamsModal';
+import { Autocomplete } from '@/components/shared/Autocomplete/Autocomplete';
 
-import { useAuth } from '@/shared/context/AuthProvider';
+import {
+  useAuth,
+  ImpersonatedTeamOptionType,
+  defaultImpersonatedTeamOption,
+} from '@/shared/context/AuthProvider';
 
 const MainAppUserInfo = () => {
-  const { userData, signOut } = useAuth();
+  const { userData, signOut, setSelectedOption, selectedOption, teamOptions } =
+    useAuth();
+
   const [openTeamModal, setOpenTeamModal] = useState(false);
+  const [impersonatedTeamInputFilter, setImpersonatedTeamInputFilter] =
+    useState('');
+
+  const handleChangeSelectedOption = (
+    _event: SyntheticEvent<Element, Event>,
+    value: ImpersonatedTeamOptionType | null
+  ) => {
+    if (value) {
+      setSelectedOption(value);
+    } else {
+      setSelectedOption(defaultImpersonatedTeamOption);
+    }
+  };
+
+  const handleChangeFilter = (
+    _event: SyntheticEvent<Element, Event>,
+    newInputValue: string
+  ) => {
+    setImpersonatedTeamInputFilter(newInputValue);
+  };
 
   const handleOpenTeamModal = useCallback(() => {
     setOpenTeamModal(true);
@@ -54,6 +81,19 @@ const MainAppUserInfo = () => {
               >
                 Manage Teams
               </Button>
+            ) : null}
+
+            {userData?.isDev ? (
+              <Autocomplete
+                value={selectedOption}
+                onChange={handleChangeSelectedOption}
+                inputValue={impersonatedTeamInputFilter}
+                onInputChange={handleChangeFilter}
+                options={teamOptions}
+                getOptionLabel={(option) => option.label}
+                fullWidth
+                className="w-[263px]"
+              />
             ) : null}
 
             <Button

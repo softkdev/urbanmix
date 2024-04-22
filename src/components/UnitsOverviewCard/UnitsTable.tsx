@@ -94,7 +94,9 @@ export function UnitsTable({
           label: unit?.name || unit.id,
         },
         BR: {
-          label: `${Number.isNaN(unit.numBedrooms) ? '' : unit.numBedrooms}`,
+          label: `${
+            Number.isNaN(unit.numBedrooms) ? 'Studio' : unit.numBedrooms
+          }`,
           value: unit.numBedrooms,
         },
         Bath: {

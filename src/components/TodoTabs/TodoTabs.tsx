@@ -1,42 +1,42 @@
 import { Stack, Tab, Tabs } from '@mui/material';
 import { ActionItem } from '@/shared/interfaces/Project';
 import { BadgeTab } from './BadgeTab';
+import { Agenda } from './Agenda';
+import { TodoTabListItem } from './TodoTabListItem';
 
 type TodoTabsProps = {
   tabKey: string;
   setTabKey: (newValue: string) => void;
-  todoItems: Record<string, ActionItem[]>;
-};
-
-export type TodoTabListItem = {
-  tabId: string;
-  label: string;
-  rowCount?: number;
+  actionItems: ActionItem[];
 };
 
 export const tabList: TodoTabListItem[] = [
   {
     tabId: 'allActions',
     label: 'View All Actions',
+    action: undefined,
   },
   {
     tabId: 'inspect',
     label: 'Inspection',
+    action: 'inspect',
   },
   {
     tabId: 'makeReady',
     label: 'Make Ready',
+    action: 'makeReady',
   },
   {
     tabId: 'lease',
     label: 'Lease',
+    action: 'lease',
   },
 ];
 
 export default function TodoTabs({
   tabKey,
   setTabKey,
-  todoItems,
+  actionItems,
 }: TodoTabsProps) {
   const handleChange = (_event: React.SyntheticEvent, newValue: string) => {
     setTabKey(newValue);
@@ -44,11 +44,17 @@ export default function TodoTabs({
 
   const tabListWithRowCount: TodoTabListItem[] = tabList.map((tab) => ({
     ...tab,
-    rowCount: todoItems[tab.tabId]?.length ?? 0,
+    rowCount: tab.action
+      ? actionItems.filter((item) => item.category === tab.action).length
+      : actionItems.length,
   }));
 
   return (
-    <Stack className="relative mt-[-7px] h-25 min-h-0">
+    <Stack
+      className="relative mt-[-7px] h-25 min-h-0 pb-10"
+      direction="row"
+      justifyContent="space-between"
+    >
       <Tabs
         value={tabKey}
         onChange={handleChange}
@@ -90,6 +96,7 @@ export default function TodoTabs({
           />
         ))}
       </Tabs>
+      <Agenda processes={tabList.slice(1)} />
       <div className="absolute bottom-0 h-2 w-full bg-stone-200 bg-opacity-10" />
     </Stack>
   );

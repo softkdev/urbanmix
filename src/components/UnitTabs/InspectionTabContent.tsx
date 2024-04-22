@@ -124,7 +124,7 @@ export function InspectionTabContent({
       sortable: true,
     },
     {
-      label: 'Created',
+      label: 'Scheduled for',
       sortable: true,
     },
     {
@@ -135,12 +135,10 @@ export function InspectionTabContent({
 
   const rows: ITableRow[] = useMemo(() => {
     return inspectionsWithActionId.map((inspection) => {
-      const createDate = convertPseudoDateToRealDate(
-        inspection.createDate || new Date()
+      const scheduledDate = convertPseudoDateToRealDate(
+        inspection.scheduledDate
       );
-      const updateDate = convertPseudoDateToRealDate(
-        inspection.updateDate || new Date()
-      );
+      const updateDate = convertPseudoDateToRealDate(inspection.updateDate);
 
       const data: Record<string, ITableCell> = {
         ID: {
@@ -183,16 +181,18 @@ export function InspectionTabContent({
             />
           ),
         },
-        Created: {
-          label: createDate!.toDateString(),
-          value: createDate!,
+        'Scheduled for': {
+          label: scheduledDate ? scheduledDate.toDateString() : '',
+          value: scheduledDate,
           children: (
             <Stack gap="4px">
               <Typography variant="caption" className="text-stone-200/80">
-                {dayjs(createDate).format('DD MMM YYYY')}
+                {scheduledDate
+                  ? dayjs(scheduledDate).format('DD MMM YYYY')
+                  : ''}
               </Typography>
               <Typography variant="caption" className="text-stone-200/80">
-                {dayjs(createDate).format('hh:mm A')}
+                {scheduledDate ? dayjs(scheduledDate).format('hh:mm A') : ''}
               </Typography>
             </Stack>
           ),

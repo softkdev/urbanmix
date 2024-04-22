@@ -150,7 +150,7 @@ export function PortfolioHighlight({
             }))}
           />
         ),
-        className: 'w-[40%] min-w-[500px]',
+        className: 'w-[40%] min-w-[420px]',
       },
       {
         id: 1,

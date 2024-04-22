@@ -26,11 +26,7 @@ export type ConditionIconProps = {
 
 export function ConditionIcon({ variant }: ConditionIconProps) {
   return (
-    <Tooltip
-      title={icons[variant].tooltip}
-      placement="top"
-      className="z-[2000]"
-    >
+    <Tooltip title={icons[variant].tooltip} placement="top" className="z-20">
       <span className="flex items-center">{icons[variant].icon}</span>
     </Tooltip>
   );
