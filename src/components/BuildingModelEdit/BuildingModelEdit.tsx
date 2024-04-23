@@ -36,7 +36,7 @@ import { LeaseLifecycle } from '@/shared/enums';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
 
-import { FileUploadButton } from '@/components/FileUploadButton/FileUploadButton';
+import { FileUploadButton } from '@/components/shared/FileUploads/FileUploadButton';
 import { ConfirmButtons } from '@/components/shared/ConfirmButtons/ConfirmButtons';
 
 import { D3Model } from '../D3Model/D3Model';
@@ -807,7 +807,7 @@ export default function BuildingModelEdit({
               <Stack direction="row" gap="24px" alignItems="center">
                 <FileUploadButton
                   accept=".csv"
-                  filename="From File"
+                  label="From File"
                   onSelect={handleSelectCsvFile}
                 />
                 <Button

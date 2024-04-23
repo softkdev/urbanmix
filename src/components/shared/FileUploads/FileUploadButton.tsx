@@ -6,13 +6,13 @@ import { Picture } from '@/components/shared/Icons/Picture';
 export type FileUploadButtonProps = {
   accept: string;
   onSelect: (file: File) => void;
-  filename?: string;
+  label?: string;
   helperText?: string;
 };
 
 export function FileUploadButton({
   accept,
-  filename,
+  label,
   onSelect,
   helperText,
 }: FileUploadButtonProps) {
@@ -38,14 +38,14 @@ export function FileUploadButton({
         onChange={handleChange}
       />
       <Button
-        variant={filename ? 'outlined' : 'contained'}
+        variant={label ? 'outlined' : 'contained'}
         onClick={handleClick}
         color="primary"
         className="rounded px-5 py-3 text-base font-semibold leading-5 tracking-[.4px] text-white"
       >
         <Picture />
         <span className="max-w-[200px] overflow-clip truncate whitespace-nowrap ">
-          {filename}
+          {label}
         </span>
       </Button>
       {helperText ? (
