@@ -813,12 +813,16 @@ export default function UnitPage() {
   const tabContent: Record<string, ReactNode> = {
     actions: (
       <ActionsTabContent
+        projectId={projectId}
+        buildingId={buildingId}
+        unitId={unitId}
         actions={actions}
         onClickNewInspection={handleClickNewInspection}
         onClickActionItem={handleClickActionItem}
         onClickNewMakeReady={handleMakeReadyRequiredEvent}
         onClickNewLease={handleStartLeaseRequired}
         onMarkAsOccupied={handleMarkAsOccupied}
+        onSaveAction={handleSaveAction}
       />
     ),
     inspection:

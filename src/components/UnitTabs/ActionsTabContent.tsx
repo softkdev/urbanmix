@@ -5,43 +5,55 @@ import { Stack, Typography, Button, Modal, Box } from '@mui/material';
 import { ActionItem } from '@/shared/interfaces/Project';
 
 import { convertPseudoDateToRealDate } from '@/helpers/common';
+import { createActionItem } from '@/helpers/actions';
 
 import ActionInfoRow from '../Highlights/ActionOverview/ActionInfoRow';
 import { HighlightCard } from '../Highlights/HighlightCard';
 import { FilterSelect } from '../shared/Selects/FilterSelect';
 import { MarkAsOccupiedModalContent } from './MarkAsOccupiedModalContent';
+import { CustomActionGenerationModalContent } from './CustomActionGenerationModalContent';
 
 const today = new Date();
 
 export type ActionsTabContentProps = {
+  projectId: string | undefined;
+  buildingId: string | undefined;
+  unitId: string | undefined;
   actions: ActionItem[];
   onClickActionItem(id: string): void;
   onClickNewInspection(): void;
   onClickNewMakeReady(): void;
   onClickNewLease(): void;
   onMarkAsOccupied(data?: { scheduledDate: Date; rent: number }): void;
+  onSaveAction(actionItem: ActionItem, payload?: unknown): void;
 };
 
 export function ActionsTabContent({
+  projectId,
+  buildingId,
+  unitId,
   actions,
   onClickNewInspection,
   onClickActionItem,
   onClickNewMakeReady,
   onClickNewLease,
   onMarkAsOccupied,
+  onSaveAction,
 }: ActionsTabContentProps) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [openedModal, setOpenedModal] = useState<
+    'mark-as-occupied' | 'custom-action-generation' | null
+  >(null);
 
   const handleClickMarkAsOccupied = () => {
-    setIsModalOpen(true);
+    setOpenedModal('mark-as-occupied');
   };
 
   const handleCloseModal = () => {
-    setIsModalOpen(false);
+    setOpenedModal(null);
   };
 
-  const handleChangeModal = (open: boolean) => {
-    setIsModalOpen(open);
+  const handleClickAddCustomAction = () => {
+    setOpenedModal('custom-action-generation');
   };
 
   const handleSubmit = (scheduledDate: Date, rent: number) => {
@@ -50,6 +62,29 @@ export function ActionsTabContent({
 
   const handleSkip = () => {
     onMarkAsOccupied();
+  };
+
+  const handleGenerateNewActionItem = (
+    title: string,
+    description: string,
+    dueDate: Date
+  ) => {
+    if (projectId && buildingId && unitId) {
+      const actionItem = createActionItem({
+        projectId,
+        buildingId: +buildingId,
+        unitId,
+        title,
+        description,
+        severtity: 'regular',
+        dueDate,
+        startDate: today,
+        reminderFrequency: 1,
+        status: 'active',
+        category: 'general',
+      });
+      onSaveAction(actionItem, {});
+    }
   };
 
   const filterItem = useMemo(
@@ -89,7 +124,7 @@ export function ActionsTabContent({
         direction="row"
         alignItems="center"
         gap="16px"
-        className="z-20 w-[800px]"
+        className="z-20 w-[900px]"
       >
         <FilterSelect
           key={filterItem.label}
@@ -130,6 +165,14 @@ export function ActionsTabContent({
         >
           Mark as Occupied
         </Button>
+        <Button
+          variant="outlined"
+          size="small"
+          className="px-8 py-0"
+          onClick={handleClickAddCustomAction}
+        >
+          +
+        </Button>
       </Stack>
 
       <HighlightCard
@@ -163,16 +206,24 @@ export function ActionsTabContent({
           </Stack>
         ) : null}
       </HighlightCard>
-      <Modal open={isModalOpen} onClose={handleCloseModal}>
+      <Modal open={!!openedModal} onClose={handleCloseModal}>
         <Box
           component="div"
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border border-stone-200 border-opacity-[0.15] shadow outline-none"
         >
-          <MarkAsOccupiedModalContent
-            onSubmit={handleSubmit}
-            onSkip={handleSkip}
-            onChangeModalOpen={handleChangeModal}
-          />
+          {openedModal === 'mark-as-occupied' && (
+            <MarkAsOccupiedModalContent
+              onSubmit={handleSubmit}
+              onSkip={handleSkip}
+              onClose={handleCloseModal}
+            />
+          )}
+          {openedModal === 'custom-action-generation' && (
+            <CustomActionGenerationModalContent
+              onGenerate={handleGenerateNewActionItem}
+              onClose={handleCloseModal}
+            />
+          )}
         </Box>
       </Modal>
     </Stack>

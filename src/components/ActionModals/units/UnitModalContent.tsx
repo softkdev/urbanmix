@@ -20,6 +20,7 @@ import { UnitMakeReadyModalContent } from './UnitMakeReadyModalContent';
 import { InspectionApproveModalContent } from './InspectionApproveModalContent/InspectionApproveModalContent';
 import { ConsiderInspectorModalContent } from './ConsiderInspectorModalContent/ConsiderInspectorModalContent';
 import { UnitLeaseModalContent } from './UnitLeaseModalContent';
+import { UnitGeneralModalContent } from './UnitGeneralModalContent';
 
 export type UnitModalContentProps = {
   readonly?: boolean;
@@ -187,7 +188,7 @@ export function UnitModalContent({
 
   return (
     <>
-      {actionItemPayload && (
+      {actionItemPayload && actionItem.category === 'inspect' && (
         <UnitInspectionModalContent
           unitName={unitName || actionItem.unitId}
           actionItem={actionItem}
@@ -220,6 +221,12 @@ export function UnitModalContent({
         onSaveAction={onSaveAction}
         onIgnoreActions={onIgnoreActions}
         onSetNewTenant={onSetNewTenant}
+      />
+      <UnitGeneralModalContent
+        actionItem={actionItem}
+        onChangeModalOpen={onChangeModalOpen}
+        onApproveAction={handleApprove}
+        onIgnoreActions={onIgnoreActions}
       />
     </>
   );
