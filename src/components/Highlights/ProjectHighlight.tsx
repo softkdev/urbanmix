@@ -38,7 +38,7 @@ export function ProjectHighlight({
     projectId?: string;
     buildingId?: string;
   }>();
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
 
   const actionItems = useMemo(
     () =>
@@ -113,7 +113,7 @@ export function ProjectHighlight({
             data={data}
           />
         ),
-        className: 'w-[40%] min-w-[500px]',
+        className: 'w-[40%] min-w-[500px] rounded-b-[10px] rounded-t-none',
       },
       {
         id: 1,
@@ -136,7 +136,7 @@ export function ProjectHighlight({
             }))}
           />
         ),
-        className: 'w-[30%] min-w-[350px]',
+        className: 'w-[30%] min-w-[350px] rounded-b-[10px] rounded-t-none',
       },
       {
         id: 2,
@@ -166,7 +166,7 @@ export function ProjectHighlight({
         content: (
           <ActionOverview actions={actionItems} onClick={onClickActionItem} />
         ),
-        className: 'w-[30%] min-w-[350px]',
+        className: 'w-[30%] min-w-[350px] rounded-b-[10px] rounded-t-none',
       },
     ];
   }, [actionItems, buildingId, onClickActionItem, projectId, units]);
@@ -205,7 +205,7 @@ export function ProjectHighlight({
         }}
       >
         <Typography variant="body1" className="text-white">
-          Highlights
+          Insights
         </Typography>
       </AccordionSummary>
       <AccordionDetails className="overflow-hidden !p-0">
