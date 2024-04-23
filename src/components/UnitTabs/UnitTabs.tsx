@@ -34,6 +34,11 @@ export const tabList: TabListItem[] = [
     iconName: 'file',
     status: 10,
   },
+  {
+    tabId: 'files',
+    label: 'Files',
+    iconName: 'file',
+  },
 ];
 
 export type UnitTabsProps = {
