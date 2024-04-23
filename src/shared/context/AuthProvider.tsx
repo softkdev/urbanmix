@@ -158,9 +158,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       const provider = new GoogleAuthProvider();
       const userCredential = await signInWithPopup(auth, provider);
-      let fetchedUserData = await getUserDataById(userCredential.user.uid);
-      if (!fetchedUserData) {
-        fetchedUserData = {
+      let currentUser = await getUserDataById(userCredential.user.uid);
+      if (!currentUser) {
+        currentUser = {
           id: userCredential.user.uid,
           authProvider: 'google',
           fullName: userCredential.user.displayName || '',
@@ -169,17 +169,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
           role: '',
           isDev: false,
         };
-        await saveUser(fetchedUserData);
-        setUserData(fetchedUserData);
-      } else {
-        setUserData(fetchedUserData);
+        await saveUser(currentUser);
       }
-
-      LogRocket.identify(fetchedUserData.id, {
-        name: fetchedUserData?.fullName || '',
-        // isAdmin: `${userData?.isAdmin}`,
-        email: fetchedUserData?.email || '',
-        isDev: `${fetchedUserData?.isDev}`,
+      setUserData(currentUser);
+      LogRocket.identify(currentUser.id, {
+        name: currentUser?.fullName || '',
+        email: currentUser?.email || '',
+        isDev: `${currentUser?.isDev}`,
       });
       return userCredential;
     } finally {
