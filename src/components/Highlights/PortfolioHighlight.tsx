@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { Stack, Typography, Button } from '@mui/material';
 
 import { UnitSummary, ActionItem, Project } from '@/shared/interfaces/Project';
@@ -17,11 +18,13 @@ export type PortfolioHighlightProps = {
   actions: (ActionItem & {
     project: Project;
   })[];
+  onClickActionItem: (actionId: string) => void;
 };
 
 export function PortfolioHighlight({
   unitSummaries,
   actions,
+  onClickActionItem,
 }: PortfolioHighlightProps) {
   const actionItems = useMemo(
     () =>
@@ -191,18 +194,22 @@ export function PortfolioHighlight({
           </Stack>
         ),
         rightWidget: (
-          <Button
-            variant="contained"
-            className="!h-[22px] !min-h-[20px] w-[70px] !bg-stone-200/80 text-xs font-medium leading-[14px] tracking-tight !text-gray-950"
-          >
-            View All
-          </Button>
+          <Link to="/todo">
+            <Button
+              variant="contained"
+              className="!h-[22px] !min-h-[20px] w-[70px] !bg-stone-200/80 text-xs font-medium leading-[14px] tracking-tight !text-gray-950"
+            >
+              View All
+            </Button>
+          </Link>
         ),
-        content: <ActionOverview actions={actionItems} />,
+        content: (
+          <ActionOverview actions={actionItems} onClick={onClickActionItem} />
+        ),
         className: 'w-[30%] min-w-[350px]',
       },
     ];
-  }, [actionItems, unitSummaries]);
+  }, [actionItems, onClickActionItem, unitSummaries]);
 
   return (
     <Stack direction="row" gap="16px">

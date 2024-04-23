@@ -1,8 +1,14 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
-
-import { Stack, Typography, IconButton, Tooltip } from '@mui/material';
+import {
+  Stack,
+  Typography,
+  IconButton,
+  Tooltip,
+  Modal,
+  Box,
+} from '@mui/material';
 
 import { ActionItem, Project, Unit } from '@/shared/interfaces/Project';
 import { getActions, getUnitsByProjectId } from '@/shared/data/data_connector';
@@ -13,10 +19,11 @@ import { PortfolioHighlight } from '@/components/Highlights';
 import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 
 import { LeaseLifecycle } from '@/shared/enums';
+import { useProjects } from '@/shared/hooks/useProjects';
 
 import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
-import { useProjects } from '@/shared/hooks/useProjects';
+import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
 
 import { getUnitCntByTypes } from '@/shared/data/firebase/migrate';
 
@@ -43,6 +50,8 @@ const Portfolio = () => {
     statusFilter: [],
   });
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
+  const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [unitsByProjectId, setUnitsByProjectId] = useState<
     Record<string, Unit[]>
   >({});
@@ -78,6 +87,23 @@ const Portfolio = () => {
 
   const handleClickRow = (id: string) => {
     navigate(id);
+  };
+
+  const handleClickActionItem = useCallback((actionId: string) => {
+    setSelectedActionId(actionId);
+    setIsModalOpen(true);
+  }, []);
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedActionId(null);
+  };
+
+  const handleChangeModal = (open: boolean) => {
+    if (open === false) {
+      setSelectedActionId(null);
+    }
+    setIsModalOpen(open);
   };
 
   const filteredProjects = useMemo(
@@ -495,6 +521,7 @@ const Portfolio = () => {
       <PortfolioHighlight
         unitSummaries={unitSummaries}
         actions={filteredActionItems}
+        onClickActionItem={handleClickActionItem}
       />
 
       <Stack
@@ -537,6 +564,32 @@ const Portfolio = () => {
           statusFilter={filters.statusFilter}
         />
       )}
+
+      <Modal open={isModalOpen} onClose={handleCloseModal}>
+        <Box
+          component="div"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border border-stone-200 border-opacity-[0.15] shadow outline-none"
+        >
+          {selectedActionId ? (
+            <UnitModalContent
+              readonly
+              actionId={selectedActionId}
+              onChangeModalOpen={handleChangeModal}
+              onSaveAction={() => {
+                return new Promise((resolve) => {
+                  resolve();
+                });
+              }}
+              onSaveInspection={() => {}}
+              onIgnoreActions={() => {}}
+              onReinspectionAction={() => {}}
+              onNewInspectionAction={() => {}}
+              onNewMakeReadyAction={() => {}}
+              onSetNewTenant={() => {}}
+            />
+          ) : null}
+        </Box>
+      </Modal>
     </Stack>
   );
 };
