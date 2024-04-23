@@ -7,9 +7,10 @@ import ResetPasswordDialog from '@/containers/Auth/Login/ResetPasswordDialog';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 import { useLoading } from '@/shared/context/UIContextProvider';
 import { Input } from '@/components/shared/Inputs/Input';
+import GoogleIcon from '@mui/icons-material/Google';
 
 export default function Login() {
-  const { signIn, resetPassword } = useAuth();
+  const { signIn, signInWithGoogle, resetPassword } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,6 +45,19 @@ export default function Login() {
     resetPassword(emailToReset).then(() => {
       showAlert('Password reset email was sent!', 'success');
     });
+  };
+
+  const handleGoogleSignIn = async () => {
+    const loader = createLoading();
+    try {
+      loader.startLoading({ title: 'Launching Your Workspace...' });
+      await signInWithGoogle();
+      navigate(from as string, { replace: true });
+    } catch (err) {
+      setError(true);
+    } finally {
+      loader.stopLoading();
+    }
   };
 
   return (
@@ -88,6 +102,15 @@ export default function Login() {
           type="submit"
         >
           Login
+        </Button>
+        <Button
+          variant="contained"
+          className="rounded-lg bg-primary"
+          fullWidth
+          onClick={handleGoogleSignIn}
+          startIcon={<GoogleIcon />}
+        >
+          Sign in with Google
         </Button>
       </Stack>
       <ResetPasswordDialog
