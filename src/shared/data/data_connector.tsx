@@ -44,6 +44,7 @@ import {
   createNewInspectionImp,
   updateUnitImp,
   getActionsImp,
+  uploadUnitAttachmentImp,
 } from '@/shared/data/firebase/firebase';
 
 import {
@@ -357,6 +358,15 @@ export const uploadGlbFile = (
   buildingId: string
 ): Promise<string | null> => {
   return uploadGlbFileImp(file, projectId, buildingId);
+};
+
+export const uploadUnitAttachment = (
+  file: File,
+  filename: string,
+  projectId: string,
+  buildingId: string
+): Promise<string | null> => {
+  return uploadUnitAttachmentImp(file, filename, projectId, buildingId);
 };
 
 export const getActionItems = async (): Promise<ActionItem[]> => {

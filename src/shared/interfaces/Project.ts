@@ -98,6 +98,13 @@ export type Unit = {
 
   lastInspectionId: number;
 
+  files:
+    | {
+        name: string;
+        url: string;
+      }[]
+    | null;
+
   allStates: {
     [LeaseLifecycle.NOTICE]: Record<NoticeSubState, StateCompletionStatus>;
     [LeaseLifecycle.INSPECT]: Record<InspectSubState, StateCompletionStatus>;

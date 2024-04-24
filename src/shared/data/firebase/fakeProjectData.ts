@@ -155,6 +155,8 @@ export function getFakeUnit(
 
     lastInspectionId: 0,
 
+    files: [],
+
     allStates: {
       [LeaseLifecycle.NOTICE]: generateStateCompletionStatus(
         Object.values(NoticeSubState)

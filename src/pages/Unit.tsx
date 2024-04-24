@@ -54,6 +54,7 @@ import { UnitModalContent } from '@/components/ActionModals/units/UnitModalConte
 
 import { ActionsTabContent } from '@/components/UnitTabs/ActionsTabContent';
 import { InspectionTabContent } from '@/components/UnitTabs/InspectionTabContent';
+import { FilesTabContent } from '@/components/UnitTabs/FilesTabContent';
 
 const oneMonthGap = 31 * 24 * 60 * 60 * 1000;
 const threeDaysGap = 3 * 24 * 60 * 60 * 1000;
@@ -847,6 +848,7 @@ export default function UnitPage() {
         Coming soon...
       </Typography>
     ),
+    files: <FilesTabContent unit={unit} onUpdateUnit={handleUpdateUnit} />,
   };
 
   return (

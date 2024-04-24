@@ -568,6 +568,29 @@ export async function uploadGlbFileImp(
   return null;
 }
 
+export async function uploadUnitAttachmentImp(
+  file: File,
+  filename: string,
+  projectId: string,
+  buildingId: string
+): Promise<string | null> {
+  try {
+    const storage = getStorage();
+    const storageRef = ref(
+      storage,
+      `projects/${projectId}/${buildingId}/files/${generateDateTimeString()}_${filename}`
+    );
+
+    await uploadBytes(storageRef, file);
+
+    return await getDownloadURL(storageRef);
+  } catch (err) {
+    reportAppError(err as Error);
+  }
+
+  return null;
+}
+
 export async function getActionItemsImp(): Promise<ActionItem[]> {
   return getFirebaseDocuments(query(getDatabase().actionItems));
 }

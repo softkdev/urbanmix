@@ -173,6 +173,7 @@ export const migrateDBToV2 = async () => {
           : false,
       inspections: undefined,
       lastInspectionId: 0,
+      files: [],
     }));
 
     const tmpbuilding: Omit<Building, 'units'> & {

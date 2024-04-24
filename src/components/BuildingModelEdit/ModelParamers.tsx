@@ -1,5 +1,5 @@
 import { Stack, TextField, Typography } from '@mui/material';
-import { FileUploadButton } from '@/components/FileUploadButton/FileUploadButton';
+import { FileUploadButton } from '@/components/shared/FileUploads/FileUploadButton';
 import { isString, isFile } from '@/helpers/common';
 
 type ModelParamersProps = {
@@ -75,7 +75,7 @@ export default function ModelParamers({
         </Typography>
         <FileUploadButton
           accept=".glb"
-          filename={filename}
+          label={filename}
           onSelect={onChangeFile}
         />
       </Stack>
