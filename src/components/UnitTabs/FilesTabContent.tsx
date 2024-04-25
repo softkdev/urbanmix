@@ -9,6 +9,7 @@ import {
 } from '@mui/material';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import DeleteIcon from '@mui/icons-material/Delete';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
 
 import { Unit } from '@/shared/interfaces/Project';
 
@@ -94,6 +95,10 @@ export function FilesTabContent({ unit, onUpdateUnit }: FilesTabContentProps) {
     [files, onUpdateUnit, openConfirm]
   );
 
+  const handleDownloadFile = useCallback((url: string) => {
+    window.open(url, '_blank');
+  }, []);
+
   const handleChangeFile = (changedFile: File) => {
     setFile(changedFile);
     setFilename(changedFile.name);
@@ -135,12 +140,20 @@ export function FilesTabContent({ unit, onUpdateUnit }: FilesTabContentProps) {
         '': {
           label: '',
           children: (
-            <IconButton
-              onClick={() => handleDeleteFile(item.name)}
-              className="p-0"
-            >
-              <DeleteIcon className="font-[18px] text-stone-200" />
-            </IconButton>
+            <>
+              <IconButton
+                onClick={() => handleDownloadFile(item.url)}
+                className="p-0"
+              >
+                <FileDownloadIcon className="font-[18px] text-stone-200" />
+              </IconButton>
+              <IconButton
+                onClick={() => handleDeleteFile(item.name)}
+                className="p-0"
+              >
+                <DeleteIcon className="font-[18px] text-stone-200" />
+              </IconButton>
+            </>
           ),
         },
       };
@@ -150,7 +163,7 @@ export function FilesTabContent({ unit, onUpdateUnit }: FilesTabContentProps) {
         data,
       } as ITableRow;
     });
-  }, [files, handleDeleteFile]);
+  }, [files, handleDeleteFile, handleDownloadFile]);
 
   const helperTexts: string[] = [];
 
