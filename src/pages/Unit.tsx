@@ -862,10 +862,34 @@ export default function UnitPage() {
   return (
     <Stack gap="24px" className="w-full min-w-[470px]">
       <Stack gap="24px" className="w-full p-24 pb-0">
-        <Stack gap="24px" className="flex w-full flex-row justify-between">
-          <Breadcrumbs paths={paths} />
+        <Breadcrumbs paths={paths} />
+        {unit && <UnitOverview unit={unit} />}
+      </Stack>
+
+      <UnitTabs tabKey={tabKey} setTabKey={setTabKey} />
+
+      <Stack direction="row" className="p-24 pt-0" gap="16px ">
+        <Stack className="max-h-[calc(100vh-340px)]">
+          {tabContent[tabKey]}
+        </Stack>
+
+        <Stack
+          direction="row"
+          gap="24px"
+          className="relative h-[calc(100vh-336px)] flex-1 overflow-hidden rounded-[10px]"
+        >
+          {unit && project?.buildings[0].modelPath ? (
+            <UnitD3Model
+              buildingModelPath={project?.buildings[0].modelPath}
+              unit={unit}
+            />
+          ) : null}
           {projectId === '321_e_69th_st' && the3DAppDataForUnit && (
-            <Link target="_blank" to={the3DAppDataForUnit}>
+            <Link
+              className="absolute right-2 top-2"
+              target="_blank"
+              to={the3DAppDataForUnit}
+            >
               <Button
                 size="small"
                 variant="contained"
@@ -880,28 +904,6 @@ export default function UnitPage() {
               />
             </Link>
           )}
-        </Stack>
-        {unit && <UnitOverview unit={unit} />}
-      </Stack>
-
-      <UnitTabs tabKey={tabKey} setTabKey={setTabKey} />
-
-      <Stack direction="row" className="p-24 pt-0" gap="16px ">
-        <Stack className="max-h-[calc(100vh-340px)]">
-          {tabContent[tabKey]}
-        </Stack>
-
-        <Stack
-          direction="row"
-          gap="24px"
-          className="h-[calc(100vh-336px)] flex-1 overflow-hidden rounded-[10px]"
-        >
-          {unit && project?.buildings[0].modelPath ? (
-            <UnitD3Model
-              buildingModelPath={project?.buildings[0].modelPath}
-              unit={unit}
-            />
-          ) : null}
         </Stack>
       </Stack>
 
