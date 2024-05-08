@@ -17,6 +17,8 @@ import {
   getAuth,
   onAuthStateChanged,
   signOut as signOutFirebase,
+  GoogleAuthProvider,
+  signInWithPopup,
 } from 'firebase/auth';
 // import LogRocket from 'logrocket';
 import LogRocket from 'logrocket';
@@ -48,6 +50,7 @@ export interface AuthContextModel {
   ) => Promise<UserCredential>;
   resetPassword: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
+  signInWithGoogle: () => Promise<UserCredential>;
   allowedProjectIds: string[] | 'all';
   teamOptions: ImpersonatedTeamOptionType[];
   selectedOption: ImpersonatedTeamOptionType;
@@ -108,11 +111,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setIsLoading(true);
       setUser(undefined);
 
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
+      let userCredential: UserCredential;
+
+      if (signUpUserData.authProvider === 'google') {
+        const authProvider = new GoogleAuthProvider();
+        userCredential = await signInWithPopup(auth, authProvider);
+        signUpUserData.email = userCredential.user.email || undefined;
+        signUpUserData.fullName = userCredential.user.displayName || undefined;
+      } else {
+        userCredential = await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+      }
+
       await saveUser({
         ...signUpUserData,
         id: userCredential.user.uid,
@@ -138,6 +151,36 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIsLoading(true);
     await signOutFirebase(auth);
     setIsLoading(false);
+  }, [auth]);
+
+  const signInWithGoogle = useCallback(async (): Promise<UserCredential> => {
+    setIsLoading(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      const userCredential = await signInWithPopup(auth, provider);
+      let currentUser = await getUserDataById(userCredential.user.uid);
+      if (!currentUser) {
+        currentUser = {
+          id: userCredential.user.uid,
+          authProvider: 'google',
+          fullName: userCredential.user.displayName || '',
+          email: userCredential.user.email || '',
+          profileImageUrl: '',
+          role: '',
+          isDev: false,
+        };
+        await saveUser(currentUser);
+      }
+      setUserData(currentUser);
+      LogRocket.identify(currentUser.id, {
+        name: currentUser?.fullName || '',
+        email: currentUser?.email || '',
+        isDev: `${currentUser?.isDev}`,
+      });
+      return userCredential;
+    } finally {
+      setIsLoading(false);
+    }
   }, [auth]);
 
   useEffect(() => {
@@ -238,6 +281,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       signUp,
       resetPassword,
       signOut,
+      signInWithGoogle,
       allowedProjectIds,
       teamOptions,
       selectedOption,
@@ -252,6 +296,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       signUp,
       resetPassword,
       signOut,
+      signInWithGoogle,
       allowedProjectIds,
       teamOptions,
       selectedOption,
