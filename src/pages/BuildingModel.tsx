@@ -141,7 +141,7 @@ const BuildingModelUpload = () => {
       {project && project.buildings.length > 0 ? (
         <BuildingModelEdit
           projectId={project.id}
-          building={project?.buildings[0]}
+          building={project.buildings[0]}
           units={units}
           onChangeParameters={handleChangeParameters}
         />

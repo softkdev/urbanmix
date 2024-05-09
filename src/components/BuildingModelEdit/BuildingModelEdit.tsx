@@ -20,10 +20,10 @@ import {
   Modal,
   Paper,
 } from '@mui/material';
-import { Canvas, useLoader } from '@react-three/fiber';
+import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls, Sphere } from '@react-three/drei';
 import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { parse } from 'csv-parse/sync';
 
 import { isFile } from '@/helpers/common';
@@ -49,6 +49,22 @@ import { CsvHeaders, unitKeys } from './CsvHeaders';
 import { materials } from '../D3Model/materials';
 import { SubStateType } from '../LeaseLifecycleBar/config';
 
+function useCustomLoader(url?: string | null): GLTF | null {
+  const [object, setObject] = useState<GLTF | null>(null);
+
+  useEffect(() => {
+    if (url) {
+      const loader = new GLTFLoader();
+
+      loader.load(url, (gltf) => {
+        setObject(gltf);
+      });
+    }
+  }, [url]);
+
+  return object;
+}
+
 export type Parameters = {
   file: string | File;
   target: [number, number, number];
@@ -73,7 +89,8 @@ export default function BuildingModelEdit({
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
   const { openConfirm } = useUIContext();
-  const object = useLoader(GLTFLoader, building.modelPath || '');
+
+  const object = useCustomLoader(building.modelPath);
 
   const [tabValue, setTabValue] = useState<'camera' | 'unit' | 'bulk'>(
     'camera'
@@ -837,7 +854,7 @@ export default function BuildingModelEdit({
         />
       </Stack>
 
-      {modelUrl !== null ? (
+      {modelUrl ? (
         <Suspense fallback={<Loader title="Rendering 3D..." center />}>
           {tabValue === 'camera' ? (
             <Canvas
