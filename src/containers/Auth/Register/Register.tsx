@@ -15,6 +15,7 @@ import { Input } from '@/components/shared/Inputs/Input';
 
 import { UserRole } from '@/types/enums';
 import { useLoading } from '@/shared/context/UIContextProvider';
+import GoogleIcon from '@mui/icons-material/Google';
 
 interface RegisterError extends Error {
   code: string;
@@ -28,6 +29,7 @@ export default function Register() {
   const [userData, setUserData] = useState<Partial<UserData>>({
     fullName: '',
     email: '',
+    authProvider: 'email',
     profileImageUrl: '',
     role: '',
   });
@@ -81,6 +83,26 @@ export default function Register() {
     }
 
     loader.stopLoading();
+  };
+
+  const handleGoogleSignIn = async () => {
+    const loader = createLoading();
+    try {
+      loader.startLoading({ title: 'Launching Your Workspace...' });
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
+      await signUp('', '', {
+        ...userData,
+        authProvider: 'google',
+      });
+      navigate('/');
+    } catch (err) {
+      console.error(err);
+      setError('Google Sign-In Failed');
+      reportAppError(err as Error, 'Google Sign-In Failed');
+    } finally {
+      loader.stopLoading();
+    }
   };
 
   return (
@@ -186,6 +208,14 @@ export default function Register() {
           type="submit"
         >
           Sign up
+        </Button>
+        <Button
+          variant="contained"
+          className="rounded-lg bg-primary"
+          onClick={handleGoogleSignIn}
+          startIcon={<GoogleIcon />}
+        >
+          Sign up with Google
         </Button>
       </Stack>
 

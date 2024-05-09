@@ -1,7 +1,8 @@
 /* eslint-disable no-continue */
 import { useEffect, useState, useContext, useCallback, ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
-import { Stack, Modal, Box, Typography } from '@mui/material';
+import { Link, useParams } from 'react-router-dom';
+import { Stack, Modal, Box, Typography, Button } from '@mui/material';
+import the3dApp from '@/assets/the3dapp.png';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
@@ -55,6 +56,7 @@ import { UnitModalContent } from '@/components/ActionModals/units/UnitModalConte
 import { ActionsTabContent } from '@/components/UnitTabs/ActionsTabContent';
 import { InspectionTabContent } from '@/components/UnitTabs/InspectionTabContent';
 import { FilesTabContent } from '@/components/UnitTabs/FilesTabContent';
+import the3dAppData from '@/pages/the3dAppData';
 
 const oneMonthGap = 31 * 24 * 60 * 60 * 1000;
 const threeDaysGap = 3 * 24 * 60 * 60 * 1000;
@@ -814,12 +816,16 @@ export default function UnitPage() {
   const tabContent: Record<string, ReactNode> = {
     actions: (
       <ActionsTabContent
+        projectId={projectId}
+        buildingId={buildingId}
+        unitId={unitId}
         actions={actions}
         onClickNewInspection={handleClickNewInspection}
         onClickActionItem={handleClickActionItem}
         onClickNewMakeReady={handleMakeReadyRequiredEvent}
         onClickNewLease={handleStartLeaseRequired}
         onMarkAsOccupied={handleMarkAsOccupied}
+        onSaveAction={handleSaveAction}
       />
     ),
     inspection:
@@ -851,11 +857,12 @@ export default function UnitPage() {
     files: <FilesTabContent unit={unit} onUpdateUnit={handleUpdateUnit} />,
   };
 
+  const the3DAppDataForUnit: string = the3dAppData[unitId || ''] || '';
+
   return (
     <Stack gap="24px" className="w-full min-w-[470px]">
-      <Stack gap="24px" className="p-24 pb-0">
+      <Stack gap="24px" className="w-full p-24 pb-0">
         <Breadcrumbs paths={paths} />
-
         {unit && <UnitOverview unit={unit} />}
       </Stack>
 
@@ -869,7 +876,7 @@ export default function UnitPage() {
         <Stack
           direction="row"
           gap="24px"
-          className="h-[calc(100vh-336px)] flex-1 overflow-hidden rounded-[10px]"
+          className="relative h-[calc(100vh-336px)] flex-1 overflow-hidden rounded-[10px]"
         >
           {unit && project?.buildings[0].modelPath ? (
             <UnitD3Model
@@ -877,6 +884,26 @@ export default function UnitPage() {
               unit={unit}
             />
           ) : null}
+          {projectId === '321_e_69th_st' && the3DAppDataForUnit && (
+            <Link
+              className="absolute right-2 top-2"
+              target="_blank"
+              to={the3DAppDataForUnit}
+            >
+              <Button
+                size="small"
+                variant="contained"
+                color="secondary"
+                startIcon={
+                  <img
+                    alt=""
+                    style={{ marginLeft: '10px', width: '24px' }}
+                    src={the3dApp}
+                  />
+                }
+              />
+            </Link>
+          )}
         </Stack>
       </Stack>
 

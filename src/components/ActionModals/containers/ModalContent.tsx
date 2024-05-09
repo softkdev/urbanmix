@@ -11,6 +11,7 @@ export type ModalContentProps = {
   actionCategory: ActionItemCategory;
   closeComponent?: ReactNode;
   headerTitle: ReactNode;
+  description?: ReactNode;
   actionComponent: ReactNode;
   background?: string;
   width?: string;
@@ -24,6 +25,7 @@ export function ModalContent({
   actionCategory,
   closeComponent,
   headerTitle,
+  description,
   actionComponent,
   background,
   width,
@@ -68,6 +70,11 @@ export function ModalContent({
         <Typography variant="h4" className="!text-white">
           {headerTitle}
         </Typography>
+        {description && (
+          <Typography variant="caption" className="!text-white">
+            {description}
+          </Typography>
+        )}
       </Stack>
 
       {children}

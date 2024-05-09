@@ -9,13 +9,13 @@ import AppIcon from '@/components/shared/AppIcon/AppIcon';
 export type MarkAsOccupiedModalContentProps = {
   onSubmit: (scheduledDate: Date, rent: number) => void;
   onSkip: () => void;
-  onChangeModalOpen: (val: boolean) => void;
+  onClose: () => void;
 };
 
 export function MarkAsOccupiedModalContent({
   onSkip,
   onSubmit,
-  onChangeModalOpen,
+  onClose,
 }: MarkAsOccupiedModalContentProps) {
   const [date, setDate] = useState<Date>(new Date());
   const [rent, setRent] = useState<number | null>(null);
@@ -43,12 +43,12 @@ export function MarkAsOccupiedModalContent({
     }
 
     onSubmit(date, rent);
-    onChangeModalOpen(false);
+    onClose();
   };
 
   const handleSkip = () => {
     onSkip();
-    onChangeModalOpen(false);
+    onClose();
   };
 
   return (
@@ -63,7 +63,7 @@ export function MarkAsOccupiedModalContent({
       <AppIcon
         name="close"
         className="absolute right-16 top-16 cursor-pointer text-stone-300"
-        onClick={() => onChangeModalOpen(false)}
+        onClick={onClose}
       />
 
       <Typography variant="h4" className="!text-white">

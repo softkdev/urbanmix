@@ -8,6 +8,7 @@ import {
   Tooltip,
   Modal,
   Box,
+  Button,
 } from '@mui/material';
 
 import { ActionItem, Project, Unit } from '@/shared/interfaces/Project';
@@ -20,10 +21,12 @@ import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 
 import { LeaseLifecycle } from '@/shared/enums';
 import { useProjects } from '@/shared/hooks/useProjects';
+import { useAuth } from '@/shared/context/AuthProvider';
 
 import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
 import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
+import { NewProjectModalContent } from '@/components/NewProjectModalContent/NewProjectModalContent';
 
 import { getUnitCntByTypes } from '@/shared/data/firebase/migrate';
 
@@ -34,6 +37,7 @@ function getNumber(num: number | null) {
 const Portfolio = () => {
   const navigate = useNavigate();
   const projects = useProjects();
+  const { userData } = useAuth();
 
   const [viewMode, setViewMode] = useState<'card-list' | 'table'>('card-list');
   const [filters, setFilters] = useState<{
@@ -51,7 +55,9 @@ const Portfolio = () => {
   });
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState<'action' | 'project' | null>(
+    null
+  );
   const [unitsByProjectId, setUnitsByProjectId] = useState<
     Record<string, Unit[]>
   >({});
@@ -91,19 +97,24 @@ const Portfolio = () => {
 
   const handleClickActionItem = useCallback((actionId: string) => {
     setSelectedActionId(actionId);
-    setIsModalOpen(true);
+    setIsModalOpen('action');
   }, []);
 
   const handleCloseModal = () => {
-    setIsModalOpen(false);
+    setIsModalOpen(null);
     setSelectedActionId(null);
   };
 
-  const handleChangeModal = (open: boolean) => {
+  const handleOpenProjectModal = () => {
+    setIsModalOpen('project');
+    setSelectedActionId(null);
+  };
+
+  const handleChangeActionModal = (open: boolean) => {
     if (open === false) {
       setSelectedActionId(null);
     }
-    setIsModalOpen(open);
+    setIsModalOpen('action');
   };
 
   const filteredProjects = useMemo(
@@ -530,9 +541,26 @@ const Portfolio = () => {
         justifyContent="space-between"
         gap="24px"
       >
-        <Typography variant="caption" className="text-stone-200">
-          {filteredProjects.length} results
-        </Typography>
+        <Stack direction="row" alignItems="center" gap="24px">
+          <Typography
+            variant="caption"
+            className="whitespace-nowrap text-stone-200"
+          >
+            {filteredProjects.length} results
+          </Typography>
+
+          {userData?.isDev && (
+            <Button
+              onClick={handleOpenProjectModal}
+              variant="outlined"
+              className="rounded-lg bg-primary"
+              type="submit"
+              size="small"
+            >
+              + Add Building
+            </Button>
+          )}
+        </Stack>
 
         <Stack direction="row" alignItems="center" gap="8px">
           <IconButton onClick={() => setViewMode('card-list')}>
@@ -565,16 +593,16 @@ const Portfolio = () => {
         />
       )}
 
-      <Modal open={isModalOpen} onClose={handleCloseModal}>
+      <Modal open={!!isModalOpen} onClose={handleCloseModal}>
         <Box
           component="div"
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border border-stone-200 border-opacity-[0.15] shadow outline-none"
         >
-          {selectedActionId ? (
+          {isModalOpen === 'action' && selectedActionId ? (
             <UnitModalContent
               readonly
               actionId={selectedActionId}
-              onChangeModalOpen={handleChangeModal}
+              onChangeModalOpen={handleChangeActionModal}
               onSaveAction={() => {
                 return new Promise((resolve) => {
                   resolve();
@@ -588,6 +616,9 @@ const Portfolio = () => {
               onSetNewTenant={() => {}}
             />
           ) : null}
+          {isModalOpen === 'project' && (
+            <NewProjectModalContent onClose={handleCloseModal} />
+          )}
         </Box>
       </Modal>
     </Stack>
