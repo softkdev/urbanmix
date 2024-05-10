@@ -92,7 +92,7 @@ export default function TodoUnitPage() {
       href: '/todo',
     },
     {
-      label: 'Porfolio',
+      label: 'Portfolio',
       href: '/todo',
     },
     {

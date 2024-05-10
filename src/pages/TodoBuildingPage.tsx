@@ -106,7 +106,7 @@ export default function TodoBuildingPage() {
       href: '/todo',
     },
     {
-      label: 'Porfolio',
+      label: 'Portfolio',
       href: '/todo',
     },
     {

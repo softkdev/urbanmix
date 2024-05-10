@@ -254,17 +254,19 @@ export default function Building() {
 
   const breadcrumbsPath = [
     {
-      label: 'Porfolio',
+      label: 'Portfolio',
       href: '/portfolio',
     },
     {
       label: (
         <Stack direction="row" gap="4px" alignItems="center">
           {project?.name || ''}
+          {project?.address && !project.address.includes(project?.name)
+            ? `, ${project.address}`
+            : ''}
           <AppIcon name="info" />
         </Stack>
       ),
-      href: window.location.href,
     },
   ];
 

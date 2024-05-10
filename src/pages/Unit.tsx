@@ -800,7 +800,7 @@ export default function UnitPage() {
 
   const paths = [
     {
-      label: 'Porfolio',
+      label: 'Portfolio',
       href: '/portfolio',
     },
     {
