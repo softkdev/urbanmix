@@ -182,7 +182,6 @@ export function ProjectCard({
             onClose={handleCloseModal}
             projectId={projectId}
           />
-          s
         </Box>
       </Modal>
     </Card>
