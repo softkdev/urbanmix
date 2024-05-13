@@ -337,8 +337,11 @@ export const getProjects = async (): Promise<Project[]> => {
   return getProjectsImp();
 };
 
-export const deleteProject = async (projectId: string): Promise<boolean> => {
-  return deleteProjectImp(projectId);
+export const deleteProject = async (
+  projectId: string,
+  archive: boolean = false
+): Promise<boolean> => {
+  return deleteProjectImp(projectId, archive);
 };
 
 export const getMigrationVersion =

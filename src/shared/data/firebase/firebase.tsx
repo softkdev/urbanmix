@@ -74,19 +74,40 @@ function getDatabase() {
     user: (id: string) => getFirebaseDocumentRef<UserData>(`users/${id}`),
     teams: getFirebaseCollectionRef<Team>('teams'),
     team: (id: string) => getFirebaseDocumentRef<Team>(`teams/${id}`),
-    projects: getFirebaseCollectionRef<Project>('projects'),
-    project: (id: string) => getFirebaseDocumentRef<Project>(`projects/${id}`),
-    units: (projectId: string) =>
-      getFirebaseCollectionRef<Unit>(`projects/${projectId}/units`),
-    unit: (projectId: string, unitId: string) =>
-      getFirebaseDocumentRef<Unit>(`projects/${projectId}/units/${unitId}`),
-    inspections: (projectId: string, unitId: string) =>
-      getFirebaseCollectionRef<Inspection>(
-        `projects/${projectId}/units/${unitId}/inspections`
+    projects: (isArchive: boolean) =>
+      getFirebaseCollectionRef<Project>(
+        isArchive ? 'projects_archive' : 'projects'
       ),
-    inspection: (projectId: string, unitId: string, inspectionId: string) =>
+    project: (isArchive: boolean, id: string) =>
+      getFirebaseDocumentRef<Project>(
+        `${isArchive ? 'projects_archive' : 'projects'}/${id}`
+      ),
+    units: (isArchive: boolean, projectId: string) =>
+      getFirebaseCollectionRef<Unit>(
+        `${isArchive ? 'projects_archive' : 'projects'}/${projectId}/units`
+      ),
+    unit: (isArchive: boolean, projectId: string, unitId: string) =>
+      getFirebaseDocumentRef<Unit>(
+        `${
+          isArchive ? 'projects_archive' : 'projects'
+        }/${projectId}/units/${unitId}`
+      ),
+    inspections: (isArchive: boolean, projectId: string, unitId: string) =>
+      getFirebaseCollectionRef<Inspection>(
+        `${
+          isArchive ? 'projects_archive' : 'projects'
+        }/${projectId}/units/${unitId}/inspections`
+      ),
+    inspection: (
+      isArchive: boolean,
+      projectId: string,
+      unitId: string,
+      inspectionId: string
+    ) =>
       getFirebaseDocumentRef<Inspection>(
-        `projects/${projectId}/units/${unitId}/inspections/${inspectionId}`
+        `${
+          isArchive ? 'projects_archive' : 'projects'
+        }/${projectId}/units/${unitId}/inspections/${inspectionId}`
       ),
     migration: getFirebaseDocumentRef<MigrationVersion>(`settings/migration`),
     actionItems: getFirebaseCollectionRef<ActionItem>('action_items'),
@@ -132,7 +153,7 @@ export async function saveTeamImp(teamToSave: Team): Promise<string | null> {
 }
 
 export async function deleteTeamImp(name: string): Promise<boolean> {
-  return deleteFirebaseDocument(getDatabase().project(name));
+  return deleteFirebaseDocument(getDatabase().team(name));
 }
 
 export async function getActionItemPayloadImp(
@@ -286,21 +307,23 @@ export async function getActionsImp(): Promise<ActionItem[]> {
 export async function getInspectionByIdImp(
   projectId: string,
   unitId: string,
-  inspectionId: string
+  inspectionId: string,
+  archive: boolean = false
 ): Promise<Inspection | null> {
   return getFirebaseDocument(
-    getDatabase().inspection(projectId, unitId, inspectionId)
+    getDatabase().inspection(archive, projectId, unitId, inspectionId)
   );
 }
 
 export async function findInspectionsByStatusImp(
   projectId: string,
   unitId: string,
-  status: InspectionStatus
+  status: InspectionStatus,
+  archive: boolean = false
 ): Promise<Inspection[]> {
   return getFirebaseDocuments(
     query(
-      getDatabase().inspections(projectId, unitId),
+      getDatabase().inspections(archive, projectId, unitId),
       where('status', '==', status),
       orderBy('updateDate', 'desc'),
       orderBy('createDate', 'desc')
@@ -311,10 +334,11 @@ export async function findInspectionsByStatusImp(
 export async function saveInspectionImp(
   projectId: string,
   unitId: string,
-  inspectionToSave: Inspection
+  inspectionToSave: Inspection,
+  archive: boolean = false
 ): Promise<string | null> {
   return setFirebaseDocument(
-    getDatabase().inspection(projectId, unitId, inspectionToSave.id),
+    getDatabase().inspection(archive, projectId, unitId, inspectionToSave.id),
     inspectionToSave
   );
 }
@@ -322,11 +346,17 @@ export async function saveInspectionImp(
 export async function saveInspectionsImp(
   projectId: string,
   unitId: string,
-  inspectionToSaves: Inspection[]
+  inspectionToSaves: Inspection[],
+  archive: boolean = false
 ): Promise<boolean> {
   return batchSetFirebaseDocuments(
     inspectionToSaves.map((inspection) => ({
-      docRef: getDatabase().inspection(projectId, unitId, inspection.id),
+      docRef: getDatabase().inspection(
+        archive,
+        projectId,
+        unitId,
+        inspection.id
+      ),
       data: inspection,
     }))
   );
@@ -335,20 +365,22 @@ export async function saveInspectionsImp(
 export async function deleteInspectionImp(
   projectId: string,
   unitId: string,
-  inspectionId: string
+  inspectionId: string,
+  archive: boolean = false
 ): Promise<boolean> {
   return deleteFirebaseDocument(
-    getDatabase().inspection(projectId, unitId, inspectionId)
+    getDatabase().inspection(archive, projectId, unitId, inspectionId)
   );
 }
 
 export async function getInspectionsByUnitIdImp(
   projectId: string,
-  unitId: string
+  unitId: string,
+  archive: boolean = false
 ): Promise<Inspection[]> {
   return getFirebaseDocuments(
     query(
-      getDatabase().inspections(projectId, unitId),
+      getDatabase().inspections(archive, projectId, unitId),
       orderBy('updateDate', 'desc'),
       orderBy('createDate', 'desc')
     )
@@ -357,9 +389,14 @@ export async function getInspectionsByUnitIdImp(
 
 export async function deleteInspectionsByUnitIdImp(
   projectId: string,
-  unitId: string
+  unitId: string,
+  archive: boolean = false
 ): Promise<boolean> {
   const inspections = await getInspectionsByUnitIdImp(projectId, unitId);
+
+  if (archive) {
+    await saveInspectionsImp(projectId, unitId, inspections, true);
+  }
 
   const promises = inspections.map(async (inspection) => {
     return deleteInspectionImp(projectId, unitId, inspection.id);
@@ -379,39 +416,47 @@ export async function deleteInspectionsByUnitIdImp(
 }
 
 export async function getProjectByIdImp(
-  projectId: string
+  projectId: string,
+  archive: boolean = false
 ): Promise<Project | null> {
-  return getFirebaseDocument(getDatabase().project(projectId));
+  return getFirebaseDocument(getDatabase().project(archive, projectId));
 }
 
 export async function saveProjectImp(
-  projectToSave: Project
+  projectToSave: Project,
+  archive: boolean = false
 ): Promise<string | null> {
   return setFirebaseDocument(
-    getDatabase().project(projectToSave.id),
+    getDatabase().project(archive, projectToSave.id),
     projectToSave
   );
 }
 
 export async function getUnitByIdImp(
   projectId: string,
-  unitId: string
+  unitId: string,
+  archive: boolean = false
 ): Promise<Unit | null> {
-  return getFirebaseDocument(getDatabase().unit(projectId, unitId));
+  return getFirebaseDocument(getDatabase().unit(archive, projectId, unitId));
 }
 
 export async function getUnitsByProjectIdImp(
-  projectId: string
+  projectId: string,
+  archive: boolean = false
 ): Promise<Unit[]> {
-  return getFirebaseDocuments(query(getDatabase().units(projectId)));
+  return getFirebaseDocuments(query(getDatabase().units(archive, projectId)));
 }
 
 export async function getUnitsByBuildingIdImp(
   projectId: string,
-  buildingId: number
+  buildingId: number,
+  archive: boolean = false
 ): Promise<Unit[]> {
   return getFirebaseDocuments(
-    query(getDatabase().units(projectId), where('buildingId', '==', buildingId))
+    query(
+      getDatabase().units(archive, projectId),
+      where('buildingId', '==', buildingId)
+    )
   );
 }
 
@@ -419,15 +464,17 @@ export function updateUnitImp(
   projectId: string,
   unitId: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  update: Record<string, any>
+  update: Record<string, any>,
+  archive: boolean = false
 ): Promise<void> {
-  const unitRef = getDatabase().unit(projectId, unitId);
+  const unitRef = getDatabase().unit(archive, projectId, unitId);
   return updateDoc(unitRef, update);
 }
 
 export async function saveUnitImp(
   projectId: string,
-  unitToSave: Unit
+  unitToSave: Unit,
+  archive: boolean = false
 ): Promise<string | null> {
   const project = await getProjectByIdImp(projectId);
 
@@ -438,7 +485,7 @@ export async function saveUnitImp(
   const oldUnit = await getUnitByIdImp(projectId, unitToSave.id);
 
   const newUnitId = await setFirebaseDocument(
-    getDatabase().unit(projectId, unitToSave.id),
+    getDatabase().unit(archive, projectId, unitToSave.id),
     unitToSave
   );
 
@@ -459,11 +506,12 @@ export async function saveUnitImp(
 
 export async function saveUnitsImp(
   projectId: string,
-  units: Unit[]
+  units: Unit[],
+  archive: boolean = false
 ): Promise<boolean> {
   return batchSetFirebaseDocuments(
     units.map((unit) => ({
-      docRef: getDatabase().unit(projectId, unit.id),
+      docRef: getDatabase().unit(archive, projectId, unit.id),
       data: unit,
     }))
   );
@@ -471,7 +519,8 @@ export async function saveUnitsImp(
 
 export async function deleteUnitImp(
   projectId: string,
-  unitId: string
+  unitId: string,
+  archive: boolean = false
 ): Promise<boolean> {
   const project = await getProjectByIdImp(projectId);
 
@@ -485,7 +534,11 @@ export async function deleteUnitImp(
     return true;
   }
 
-  const completed = await deleteInspectionsByUnitIdImp(projectId, unitId);
+  const completed = await deleteInspectionsByUnitIdImp(
+    projectId,
+    unitId,
+    archive
+  );
 
   if (!completed) {
     return false;
@@ -495,16 +548,21 @@ export async function deleteUnitImp(
 
   saveProjectImp(updatedProject);
 
-  return deleteFirebaseDocument(getDatabase().unit(projectId, unitId));
+  return deleteFirebaseDocument(getDatabase().unit(false, projectId, unitId));
 }
 
 export async function deleteUnitsByProjectIdImp(
-  projectId: string
+  projectId: string,
+  archive?: boolean
 ): Promise<boolean> {
   const units = await getUnitsByProjectIdImp(projectId);
 
+  if (archive) {
+    await saveUnitsImp(projectId, units, true);
+  }
+
   const promises = units.map(async (unit) => {
-    return deleteUnitImp(projectId, unit.id);
+    return deleteUnitImp(projectId, unit.id, archive);
   });
 
   const results = await Promise.allSettled(promises);
@@ -520,18 +578,33 @@ export async function deleteUnitsByProjectIdImp(
   return true;
 }
 
-export async function getProjectsImp(): Promise<Project[]> {
-  return getFirebaseDocuments(query(getDatabase().projects));
+export async function getProjectsImp(
+  archive: boolean = false
+): Promise<Project[]> {
+  return getFirebaseDocuments(query(getDatabase().projects(archive)));
 }
 
-export async function deleteProjectImp(projectId: string): Promise<boolean> {
-  const completed = await deleteUnitsByProjectIdImp(projectId);
+export async function deleteProjectImp(
+  projectId: string,
+  archive: boolean = false
+): Promise<boolean> {
+  if (archive) {
+    const project = await getProjectByIdImp(projectId);
+
+    if (!project) {
+      return false;
+    }
+
+    await saveProjectImp(project, true);
+  }
+
+  const completed = await deleteUnitsByProjectIdImp(projectId, archive);
 
   if (!completed) {
     return false;
   }
 
-  return deleteFirebaseDocument(getDatabase().project(projectId));
+  return deleteFirebaseDocument(getDatabase().project(false, projectId));
 }
 
 export async function getMigrationVersionImp(): Promise<MigrationVersion | null> {
@@ -633,7 +706,7 @@ export async function createNewInspectionImp(
   unitId: string,
   inspectionToSave: Inspection
 ): Promise<string | null> {
-  const unitRef = getDatabase().unit(projectId, unitId);
+  const unitRef = getDatabase().unit(false, projectId, unitId);
   try {
     const newInspectionId = await runTransaction(
       getFirestore(),
@@ -647,6 +720,7 @@ export async function createNewInspectionImp(
           id: nextInspectionId,
         };
         const inspectionRef = getDatabase().inspection(
+          false,
           projectId,
           unitId,
           nextInspectionId
