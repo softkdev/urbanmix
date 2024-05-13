@@ -1,15 +1,34 @@
+import { useEffect, useState, MouseEventHandler } from 'react';
 import { Link } from 'react-router-dom';
-import { Typography, Card, CardMedia, Stack, Tooltip } from '@mui/material';
+import {
+  Typography,
+  Card,
+  CardMedia,
+  Stack,
+  Tooltip,
+  IconButton,
+  Modal,
+  Box,
+} from '@mui/material';
+
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 
 import { Building, Unit } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
 
-import { useEffect, useState } from 'react';
-import { useLoading } from '@/shared/context/UIContextProvider';
+import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
-import { getUnitsByProjectId } from '@/shared/data/data_connector';
+import { useAuth } from '@/shared/context/AuthProvider';
+
+import {
+  deleteProject,
+  getUnitsByProjectId,
+} from '@/shared/data/data_connector';
+import BuildingDisplayModel from '@/components/BuildingDisplayModel/BuildingDisplayModel';
+import { NewProjectModalContent } from '@/components/NewProjectModalContent/NewProjectModalContent';
+
 import { StatusBar } from './StatusBar';
-import BuildingDisplayModel from '../BuildingDisplayModel/BuildingDisplayModel';
 
 export type ProjectCardProps = {
   projectId: string;
@@ -39,8 +58,12 @@ export function ProjectCard({
   statusFilter,
 }: ProjectCardProps) {
   const [units, setUnits] = useState<Unit[]>([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
+  const { openConfirm } = useUIContext();
+  const { userData } = useAuth();
 
   useEffect(() => {
     if (projectId) {
@@ -60,6 +83,30 @@ export function ProjectCard({
     }
   }, [projectId, buildingId, showAlert, createLoading]);
 
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleEditProject: MouseEventHandler<HTMLButtonElement> = (e) => {
+    e.stopPropagation();
+    setIsModalOpen(true);
+  };
+
+  const handleDeleteProject: MouseEventHandler<HTMLButtonElement> = (e) => {
+    e.stopPropagation();
+    openConfirm({
+      title: 'Archive Project',
+      description: 'Are you sure?',
+      onAction: async (value: boolean) => {
+        if (value) {
+          console.log('deleteProject');
+          await deleteProject(projectId, true);
+          window.location.reload();
+        }
+      },
+    });
+  };
+
   return (
     <Card
       variant="elevation"
@@ -67,7 +114,22 @@ export function ProjectCard({
       className="min-w-[318px] bg-white/5 p-18 hover:bg-white/10"
       style={{ width: `${width}px` }}
     >
-      <Stack gap="16px">
+      <Stack gap="16px" className="relative">
+        {userData?.isDev ? (
+          <Stack
+            direction="row"
+            alignItems="center"
+            className="absolute right-2 top-2 z-10"
+          >
+            <IconButton color="primary" onClick={handleEditProject}>
+              <EditOutlinedIcon />
+            </IconButton>
+            <IconButton color="primary" onClick={handleDeleteProject}>
+              <DeleteOutlineOutlinedIcon />
+            </IconButton>
+          </Stack>
+        ) : null}
+
         <Link to={`/projects/${projectId}/${buildingId}/`}>
           <CardMedia
             component="div"
@@ -110,6 +172,18 @@ export function ProjectCard({
           ) : undefined
         )}
       </Stack>
+
+      <Modal open={!!isModalOpen} onClose={handleCloseModal}>
+        <Box
+          component="div"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border border-stone-200 border-opacity-[0.15] shadow outline-none"
+        >
+          <NewProjectModalContent
+            onClose={handleCloseModal}
+            projectId={projectId}
+          />
+        </Box>
+      </Modal>
     </Card>
   );
 }
