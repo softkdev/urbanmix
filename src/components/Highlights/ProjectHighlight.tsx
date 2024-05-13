@@ -1,10 +1,8 @@
 import { useState, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
 import {
   Stack,
   Typography,
-  Button,
   Accordion,
   AccordionSummary,
   AccordionDetails,
@@ -13,46 +11,18 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import { LeaseLifecycle } from '@/shared/enums';
-import { Unit, ActionItem } from '@/shared/interfaces/Project';
-import { convertPseudoDateToRealDate } from '@/helpers/common';
+import { Unit } from '@/shared/interfaces/Project';
 
 import ProjectOverview from './ProjectOverview/ProjectOverview';
 import OccupancyOverview from './OccupancyOverview/OccupancyOverview';
-import ActionOverview from './ActionOverview/ActionOverview';
 import { HighlightCard } from './HighlightCard';
-
-const today = new Date();
 
 export type ProjectHighlightProps = {
   units: Unit[];
-  actions: ActionItem[];
-  onClickActionItem: (actionId: string) => void;
 };
 
-export function ProjectHighlight({
-  units,
-  actions,
-  onClickActionItem,
-}: ProjectHighlightProps) {
-  const { projectId, buildingId } = useParams<{
-    projectId?: string;
-    buildingId?: string;
-  }>();
+export function ProjectHighlight({ units }: ProjectHighlightProps) {
   const [isExpanded, setIsExpanded] = useState(true);
-
-  const actionItems = useMemo(
-    () =>
-      actions.map((action) => ({
-        id: action.id,
-        category: action.category,
-        suffix: `Unit ${action.unitId} >  `,
-        actionInfo: action.title,
-        overdue: today > (convertPseudoDateToRealDate(action.dueDate) || today),
-        dueDate: convertPseudoDateToRealDate(action.dueDate),
-        completed: action.status === 'done' || action.status === 'ignored',
-      })),
-    [actions]
-  );
 
   const overviews = useMemo(() => {
     const totalUnits = units.length;
@@ -138,38 +108,8 @@ export function ProjectHighlight({
         ),
         className: 'w-[30%] min-w-[350px] rounded-b-[10px] rounded-t-none',
       },
-      {
-        id: 2,
-        title: (
-          <Stack direction="row" gap="8px" alignItems="center">
-            <Typography
-              variant="body2Medium"
-              className="font-semibold text-stone-200"
-            >
-              Action
-            </Typography>
-            <div className="rounded-sm bg-rose-600 px-3 py-1 text-[10px] text-white">
-              {actionItems.length}
-            </div>
-          </Stack>
-        ),
-        rightWidget: (
-          <Link to={`/todo/${projectId}/${buildingId}`}>
-            <Button
-              variant="contained"
-              className="!h-[22px] !min-h-[20px] w-[70px] !bg-stone-200/80 p-4 text-xs font-medium leading-[14px] tracking-tight !text-gray-950"
-            >
-              View All
-            </Button>
-          </Link>
-        ),
-        content: (
-          <ActionOverview actions={actionItems} onClick={onClickActionItem} />
-        ),
-        className: 'w-[30%] min-w-[350px] rounded-b-[10px] rounded-t-none',
-      },
     ];
-  }, [actionItems, buildingId, onClickActionItem, projectId, units]);
+  }, [units]);
 
   return (
     <Accordion
