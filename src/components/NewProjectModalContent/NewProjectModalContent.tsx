@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Stack, Typography } from '@mui/material';
+import { v4 as uuidv4 } from 'uuid';
+
 import { useAlert } from '@/contexts/Alert/AlertContext';
 import { useLoading } from '@/shared/context/UIContextProvider';
 import { getProjectById, saveProject } from '@/shared/data/data_connector';
@@ -9,14 +11,18 @@ import { ConfirmButtons } from '../shared/ConfirmButtons/ConfirmButtons';
 import { Input } from '../shared/Inputs/Input';
 
 export type NewProjectModalContentProps = {
+  projectId?: string;
   onClose(): void;
 };
 
 export function NewProjectModalContent({
+  projectId,
   onClose,
 }: NewProjectModalContentProps) {
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
+
+  const [oldProject, setOldProject] = useState<Project | null>(null);
 
   const [projectName, setProjectName] = useState('');
   const [clientName, setClientName] = useState('');
@@ -25,8 +31,27 @@ export function NewProjectModalContent({
   const [buildingType, setBuildingType] = useState('');
   const [yearBuilt, setYearBuilt] = useState(new Date().getFullYear());
 
-  const handleSaveProject = async () => {
-    const projectId = projectName.split(' ').join('_').toLowerCase();
+  useEffect(() => {
+    if (projectId) {
+      getProjectById(projectId).then((value) => {
+        if (value && value.buildings.length > 0) {
+          setOldProject(value);
+
+          setProjectName(value.name);
+          setClientName(value.clientName);
+          setAddress(value.address);
+          setBuildingName(value.buildings[0].name);
+          setBuildingType(value.buildings[0].type);
+          setYearBuilt(value.buildings[0].yearBuilt);
+        } else {
+          showAlert('Building not exists!', 'error');
+        }
+      });
+    }
+  }, [projectId, showAlert]);
+
+  const createNewProject = async () => {
+    const newProjectId = uuidv4();
 
     const loader = createLoading();
 
@@ -34,21 +59,8 @@ export function NewProjectModalContent({
       title: 'Saving new building...',
     });
 
-    const oldProject = await getProjectById(projectId);
-
-    if (oldProject) {
-      showAlert(
-        'Already exists project with same name, Please change project name',
-        'warning'
-      );
-
-      loader.stopLoading();
-
-      return;
-    }
-
     const newProject: Project = {
-      id: projectId,
+      id: newProjectId,
       clientName,
       buildings: [
         {
@@ -96,7 +108,32 @@ export function NewProjectModalContent({
     await saveProject(newProject);
 
     loader.stopLoading();
+  };
+
+  const handleSaveProject = async () => {
+    if (projectId && oldProject) {
+      const newProject: Project = {
+        ...oldProject,
+        clientName,
+        name: projectName,
+        address,
+        buildings: [
+          {
+            ...oldProject.buildings[0],
+            type: buildingType as 'Residential' | 'Commercial' | 'Industrial',
+            yearBuilt,
+            name: buildingName,
+          },
+        ],
+      };
+
+      await saveProject(newProject);
+    } else {
+      await createNewProject();
+    }
+
     onClose();
+    window.location.reload();
   };
 
   const anyEmpty =
@@ -110,7 +147,7 @@ export function NewProjectModalContent({
       className="relative w-[500px] rounded-[10px] bg-neutral-950 p-24"
     >
       <Typography variant="h4" className="!text-white">
-        Add New Building
+        {projectId ? 'Edit' : 'Add New'} Building
       </Typography>
 
       <Input
@@ -179,7 +216,7 @@ export function NewProjectModalContent({
 
       <ConfirmButtons
         confirm={{
-          label: 'Create',
+          label: projectId ? 'Edit' : 'Create',
           disabled: anyEmpty,
           onClick: handleSaveProject,
         }}
