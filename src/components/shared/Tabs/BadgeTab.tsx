@@ -13,8 +13,8 @@ export function BadgeTab({ label, status }: BadgeTabProps) {
       <div
         className={twMerge(
           'tab-label-badge',
-          'mt-[-3px] h-16 w-16 rounded-sm bg-stone-200 bg-opacity-50',
-          'text-center text-[10px] font-semibold leading-[18px] tracking-tight text-white'
+          'mt-[-3px] h-16 rounded-sm bg-stone-200 bg-opacity-50 px-4 py-1',
+          'text-center text-[10px] font-semibold leading-[14px] tracking-tight text-white'
         )}
       >
         {status}
