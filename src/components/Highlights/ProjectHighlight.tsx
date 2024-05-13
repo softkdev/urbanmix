@@ -59,8 +59,19 @@ export function ProjectHighlight({ units }: ProjectHighlightProps) {
       return {
         type: unitType,
         units: filteredUnits.length,
-        market: filteredMarketUnits.length,
-        affordable: filteredAffordableUnits.length,
+        avgMarketRent: filteredMarketUnits.length
+          ? filteredMarketUnits.reduce(
+              (acc, item) => acc + (item.actualRent || 0),
+              0
+            ) / filteredMarketUnits.length
+          : null,
+        avgAffordableRent:
+          filteredAffordableUnits.length > 0
+            ? filteredAffordableUnits.reduce(
+                (acc, item) => acc + (item.actualRent || 0),
+                0
+              ) / filteredAffordableUnits.length
+            : null,
       };
     });
 

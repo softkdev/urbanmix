@@ -57,7 +57,7 @@ export function UnitMixTabContent({
   const columns: ITableCell[] = useMemo(
     () => [
       {
-        label: 'Units',
+        label: 'Unit',
         sortable: true,
       },
       {
@@ -90,8 +90,9 @@ export function UnitMixTabContent({
       const date = convertPseudoDateToRealDate(unit.leaseEndDate);
 
       const data = {
-        Units: {
+        Unit: {
           label: unit?.name || unit.id,
+          value: unit?.name || unit.id,
         },
         BR: {
           label: `${
@@ -112,10 +113,8 @@ export function UnitMixTabContent({
           value: date?.getTime(),
         },
         Rent: {
-          label: `$${getLongNumberStr(
-            (unit.affordable ? unit.actualRent : unit.marketRent) || 0
-          )}`,
-          value: unit.affordable ? unit.actualRent : unit.marketRent,
+          label: `$${getLongNumberStr(unit.actualRent || 0)}`,
+          value: unit.actualRent || 0,
         },
         Status: {
           label: unit.currentState,

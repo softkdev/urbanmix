@@ -11,8 +11,8 @@ export type ProjectOverviewProps = {
   data: {
     type: string;
     units: number;
-    market: number;
-    affordable: number;
+    avgMarketRent: number | null;
+    avgAffordableRent: number | null;
   }[];
 };
 
@@ -44,12 +44,18 @@ export default function ProjectOverview({
               value: item.units,
             },
             Market: {
-              label: `$${(item.market / item.units).toFixed(2)}`,
-              value: item.market / item.units,
+              label:
+                item.avgMarketRent !== null
+                  ? `$${item.avgMarketRent.toFixed(2)}`
+                  : '',
+              value: item.avgMarketRent || 0,
             },
             Affordable: {
-              label: `$${(item.affordable / item.units).toFixed(2)}`,
-              value: item.affordable / item.units,
+              label:
+                item.avgAffordableRent !== null
+                  ? `$${item.avgAffordableRent.toFixed(2)}`
+                  : '',
+              value: item.avgAffordableRent || 0,
             },
           } as Record<string, ITableCell>,
         } as ITableRow;

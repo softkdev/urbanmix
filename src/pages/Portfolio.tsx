@@ -28,8 +28,6 @@ import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStat
 import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
 import { NewProjectModalContent } from '@/components/NewProjectModalContent/NewProjectModalContent';
 
-import { getUnitCntByTypes } from '@/shared/data/firebase/migrate';
-
 function getNumber(num: number | null) {
   return num && !Number.isNaN(num) ? num : 0;
 }
@@ -416,101 +414,6 @@ const Portfolio = () => {
     })[];
   }, [actionItems, filteredProjects, filteredUnits]);
 
-  const unitSummaries = useMemo(
-    () =>
-      filteredProjects.map((project) => {
-        const units = filteredUnits[project.id];
-
-        const affordableUnits = units.filter((unit) => unit.affordable);
-        const marketUnits = units.filter((unit) => !unit.affordable);
-
-        const summariesByType: Record<
-          string,
-          { units: number; avgMarketPrice: number; avgAffordablePrice: number }
-        > = {};
-
-        units.forEach((unit) => {
-          const unitType =
-            !Number.isNaN(unit.numBedrooms) || unit.numBedrooms
-              ? `${unit.numBedrooms}`
-              : '0';
-          const summary = summariesByType[unitType];
-
-          if (summary) {
-            summariesByType[unitType].units = summary.units
-              ? summary.units + 1
-              : 0;
-
-            if (unit.affordable) {
-              summariesByType[unitType].avgAffordablePrice =
-                summary.avgAffordablePrice
-                  ? summary.avgAffordablePrice + (unit.actualRent || 0)
-                  : 0;
-            } else {
-              summariesByType[unitType].avgMarketPrice = summary.avgMarketPrice
-                ? summary.avgMarketPrice + (unit.marketRent || 0)
-                : 0;
-            }
-          } else {
-            summariesByType[unitType] = {
-              units: 1,
-              avgMarketPrice: !unit.affordable ? unit.marketRent || 0 : 0,
-              avgAffordablePrice: unit.affordable ? unit.actualRent || 0 : 0,
-            };
-          }
-        });
-
-        return {
-          summariesByType,
-          unitCnt: {
-            [LeaseLifecycle.NOTICE]: getUnitCntByTypes(
-              units,
-              LeaseLifecycle.NOTICE
-            ),
-            [LeaseLifecycle.INSPECT]: getUnitCntByTypes(
-              units,
-              LeaseLifecycle.INSPECT
-            ),
-            [LeaseLifecycle.LEASE]: getUnitCntByTypes(
-              units,
-              LeaseLifecycle.LEASE
-            ),
-            [LeaseLifecycle.TURNOVER]: getUnitCntByTypes(
-              units,
-              LeaseLifecycle.TURNOVER
-            ),
-            [LeaseLifecycle.DONE]: getUnitCntByTypes(
-              units,
-              LeaseLifecycle.DONE
-            ),
-          },
-          affordableRent: {
-            units: affordableUnits.length,
-            sumOfAffordableRent: affordableUnits.reduce(
-              (acc, unit) => acc + (unit.actualRent || 0),
-              0
-            ),
-            sumOfSQFT: affordableUnits.reduce(
-              (acc, unit) => acc + (unit.sqft || 0),
-              0
-            ),
-          },
-          marketRent: {
-            units: marketUnits.length,
-            sumOfMarketRent: marketUnits.reduce(
-              (acc, unit) => acc + (unit.actualRent || 0),
-              0
-            ),
-            sumOfSQFT: marketUnits.reduce(
-              (acc, unit) => acc + (unit.sqft || 0),
-              0
-            ),
-          },
-        };
-      }),
-    [filteredProjects, filteredUnits]
-  );
-
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
       <Typography variant="h4" className="text-stone-200">
@@ -530,7 +433,11 @@ const Portfolio = () => {
       </Stack>
 
       <PortfolioHighlight
-        unitSummaries={unitSummaries}
+        projects={filteredProjects.length}
+        units={Object.values(filteredUnits).reduce(
+          (acc, item) => [...acc, ...item],
+          []
+        )}
         actions={filteredActionItems}
         onClickActionItem={handleClickActionItem}
       />
