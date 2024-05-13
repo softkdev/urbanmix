@@ -15,19 +15,19 @@ import {
   VirtualizedTable,
 } from '@/components/shared/Table';
 
-import { StatusBar } from './StatusBar';
+import { StatusBar } from '../UnitsOverviewCard/StatusBar';
 
-type UnitsTablesProps = {
+type UnitMixTabContentProps = {
   units: Unit[];
   hoveredUnitId: string | null;
   onSelectUnit(unitId: string | null): void;
 };
 
-export function UnitsTable({
+export function UnitMixTabContent({
   units,
   hoveredUnitId,
   onSelectUnit,
-}: UnitsTablesProps) {
+}: UnitMixTabContentProps) {
   const navigate = useNavigate();
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHight] = useState(250);

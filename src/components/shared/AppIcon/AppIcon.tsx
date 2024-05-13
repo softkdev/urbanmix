@@ -39,6 +39,7 @@ import IconChecked from '@/assets/images/icons/icon-checkbox-checked.svg?react';
 import IconCheck from '@/assets/images/icons/icon-checkbox.svg?react';
 import IconMoreVertical from '@/assets/images/icons/icon-more-vertical.svg?react';
 import IconExclamationMark from '@/assets/images/icons/icon-exclamation-mark.svg?react';
+import IconActions from '@/assets/images/icons/icon-actions.svg?react';
 
 export const iconTypes = {
   loop: IconLoop,
@@ -81,6 +82,7 @@ export const iconTypes = {
   check: IconCheck,
   moreVertical: IconMoreVertical,
   exclamationMark: IconExclamationMark,
+  actions: IconActions,
 };
 
 type Props = {
