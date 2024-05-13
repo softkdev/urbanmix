@@ -15,8 +15,9 @@ import {
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import BuildingModel from '@/components/BuildingModel/BuildingModel';
-import { UnitsTable } from '@/components/UnitsOverviewCard/UnitsTable';
+import { UnitMixTabContent } from '@/components/BuildingTabs/UnitMixTabContent';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs/Breadcrumbs';
+import { TabListItem, Tabs } from '@/components/shared/Tabs/Tabs';
 
 import { useAuth } from '@/shared/context/AuthProvider';
 import { Project, Unit, ActionItem } from '@/shared/interfaces/Project';
@@ -27,14 +28,15 @@ import {
   getUnitsByProjectId,
 } from '@/shared/data/data_connector';
 import { LeaseLifecycle, AnalyzingFilter } from '@/shared/enums';
-import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
 
-import { ProjectHighlight } from '@/components/Highlights/ProjectHighlight';
 import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
-import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
-
-import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import { ArrowIcon } from '@/components/shared/Icons/ArrowIcon';
+import AppIcon from '@/components/shared/AppIcon/AppIcon';
+
+import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
+import { ProjectHighlight } from '@/components/Highlights/ProjectHighlight';
+import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
+import { ActionsTabContent } from '@/components/BuildingTabs/ActionsTabContent';
 
 export default function Building() {
   const navigate = useNavigate();
@@ -46,6 +48,7 @@ export default function Building() {
   const { showAlert } = useAlert();
   const { userData } = useAuth();
 
+  const [tabKey, setTabKey] = useState<string>('actions');
   const [project, setProject] = useState<Project | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
@@ -108,10 +111,10 @@ export default function Building() {
     setHoveredUnitId(unitId);
   }, []);
 
-  const handleClickActionItem = useCallback((actionId: string) => {
-    setSelectedActionId(actionId);
-    setIsModalOpen(true);
-  }, []);
+  // const handleClickActionItem = useCallback((actionId: string) => {
+  //   setSelectedActionId(actionId);
+  //   setIsModalOpen(true);
+  // }, []);
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
@@ -252,6 +255,21 @@ export default function Building() {
     return null;
   }
 
+  const tabList: TabListItem[] = [
+    {
+      tabId: 'actions',
+      label: 'Actions',
+      iconName: 'actions',
+      status: filteredActionItems.length,
+    },
+    {
+      tabId: 'unitmix',
+      label: 'UnitMix',
+      iconName: 'file',
+      status: filteredUnits.length,
+    },
+  ];
+
   const breadcrumbsPath = [
     {
       label: 'Portfolio',
@@ -303,19 +321,23 @@ export default function Building() {
         )}
       </Stack>
 
-      <ProjectHighlight
-        units={filteredUnits}
-        actions={filteredActionItems}
-        onClickActionItem={handleClickActionItem}
-      />
+      <ProjectHighlight units={filteredUnits} />
 
-      <Stack direction="row" className={twMerge('flex-1', 'gap-0')}>
+      <Stack direction="row" className="flex-1" gap="16px">
         <Collapse in={!collapsed} orientation="horizontal">
-          <UnitsTable
-            units={filteredUnits}
-            onSelectUnit={handleHoverUnit}
-            hoveredUnitId={hoveredUnitId}
-          />
+          <Stack gap="8px" className="h-full">
+            <Tabs items={tabList} tabKey={tabKey} setTabKey={setTabKey} />
+            {tabKey === 'actions' ? (
+              <ActionsTabContent actionItems={filteredActionItems} />
+            ) : null}
+            {tabKey === 'unitmix' ? (
+              <UnitMixTabContent
+                units={filteredUnits}
+                onSelectUnit={handleHoverUnit}
+                hoveredUnitId={hoveredUnitId}
+              />
+            ) : null}
+          </Stack>
         </Collapse>
 
         <Stack
