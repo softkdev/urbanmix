@@ -344,7 +344,7 @@ export default function Building() {
           direction="row"
           alignItems="center"
           className={twMerge(
-            'relative',
+            'relative min-h-[700px]',
             collapsed ? 'w-full' : 'w-[calc(100%-734px)]'
           )}
         >

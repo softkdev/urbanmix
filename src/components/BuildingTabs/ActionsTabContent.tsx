@@ -49,7 +49,7 @@ export function ActionsTabContent({ actionItems }: ActionsTabContentProps) {
   const columns: ITableCell[] = useMemo(
     () => [
       {
-        label: 'Units',
+        label: 'Unit',
         sortable: true,
       },
       {
@@ -73,7 +73,7 @@ export function ActionsTabContent({ actionItems }: ActionsTabContentProps) {
       const date = convertPseudoDateToRealDate(actionItem.dueDate);
 
       const data = {
-        Units: {
+        Unit: {
           label: actionItem.unitId,
           value: actionItem.unitId,
         },

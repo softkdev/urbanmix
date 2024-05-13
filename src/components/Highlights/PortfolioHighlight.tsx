@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Stack, Typography, Button } from '@mui/material';
 
-import { UnitSummary, ActionItem, Project } from '@/shared/interfaces/Project';
+import { Unit, ActionItem, Project } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 
@@ -14,7 +14,8 @@ import { HighlightCard } from './HighlightCard';
 const today = new Date();
 
 export type PortfolioHighlightProps = {
-  unitSummaries: UnitSummary[];
+  projects: number;
+  units: Unit[];
   actions: (ActionItem & {
     project: Project;
   })[];
@@ -22,7 +23,8 @@ export type PortfolioHighlightProps = {
 };
 
 export function PortfolioHighlight({
-  unitSummaries,
+  projects,
+  units,
   actions,
   onClickActionItem,
 }: PortfolioHighlightProps) {
@@ -41,89 +43,55 @@ export function PortfolioHighlight({
   );
 
   const overviews = useMemo(() => {
-    const unitSummary = unitSummaries.reduce(
-      (acc, summary) => {
-        const mergedUnitCnt = { ...acc.unitCnt };
+    const totalUnits = units.length;
+    const marketRentUnits = units.filter((unit) => !unit.affordable).length;
+    const affordableUnits = units.filter((unit) => unit.affordable).length;
 
-        Object.values(LeaseLifecycle).forEach((v) => {
-          const obj = summary.unitCnt[v];
+    const occupiedUnits = units.filter(
+      (unit) => unit.currentState === LeaseLifecycle.DONE
+    ).length;
 
-          Object.keys(obj).forEach((key) => {
-            if (mergedUnitCnt[v][key]) {
-              mergedUnitCnt[v][key] += obj[key];
-            } else {
-              mergedUnitCnt[v][key] = obj[key];
-            }
-          });
-        });
-
-        const mergedSummariesByType = { ...acc.summariesByType };
-
-        Object.keys(summary.summariesByType).forEach((key) => {
-          const obj = summary.summariesByType[key];
-
-          if (mergedSummariesByType[key]) {
-            mergedSummariesByType[key] = {
-              units: mergedSummariesByType[key].units + obj.units,
-              avgMarketPrice:
-                mergedSummariesByType[key].avgMarketPrice + obj.avgMarketPrice,
-              avgAffordablePrice:
-                mergedSummariesByType[key].avgAffordablePrice +
-                obj.avgAffordablePrice,
-            };
-          } else {
-            mergedSummariesByType[key] = { ...obj };
-          }
-        });
-
-        return {
-          unitCnt: mergedUnitCnt,
-          summariesByType: mergedSummariesByType,
-          affordableRent: {
-            sumOfAffordableRent:
-              acc.affordableRent.sumOfAffordableRent +
-              summary.affordableRent.sumOfAffordableRent,
-            sumOfSQFT:
-              acc.affordableRent.sumOfSQFT + summary.affordableRent.sumOfSQFT,
-            units: acc.affordableRent.units + summary.affordableRent.units,
-          },
-          marketRent: {
-            sumOfMarketRent:
-              acc.marketRent.sumOfMarketRent +
-              summary.marketRent.sumOfMarketRent,
-            sumOfSQFT: acc.marketRent.sumOfSQFT + summary.marketRent.sumOfSQFT,
-            units: acc.marketRent.units + summary.marketRent.units,
-          },
-        };
-      },
-      {
-        unitCnt: {
-          [LeaseLifecycle.NOTICE]: {},
-          [LeaseLifecycle.INSPECT]: {},
-          [LeaseLifecycle.TURNOVER]: {},
-          [LeaseLifecycle.LEASE]: {},
-          [LeaseLifecycle.DONE]: {},
-        },
-        affordableRent: {
-          sumOfAffordableRent: 0,
-          sumOfSQFT: 0,
-          units: 0,
-        },
-        marketRent: {
-          sumOfMarketRent: 0,
-          sumOfSQFT: 0,
-          units: 0,
-        },
-        summariesByType: {},
-      }
-    );
-
-    const totalUnits =
-      unitSummary.marketRent.units + unitSummary.affordableRent.units;
-    const occupiedUnits = Object.values(
-      unitSummary.unitCnt[LeaseLifecycle.DONE]
-    ).reduce((acc, item) => acc + item, 0);
     const occupancyPercentage = (occupiedUnits / totalUnits) * 100;
+
+    const unitTypes: Record<string, string> = {};
+
+    units.forEach((unit) => {
+      if (!Number.isNaN(unit.numBedrooms)) {
+        unitTypes[`${unit.numBedrooms}`] = `${unit.numBedrooms} BR`;
+      }
+    });
+
+    unitTypes[`0`] = 'Studio';
+
+    const data = Object.keys(unitTypes).map((unitType) => {
+      const filteredUnits = units.filter(
+        (unit) => unitType === (unit.numBedrooms ? `${unit.numBedrooms}` : '0')
+      );
+      const filteredMarketUnits = filteredUnits.filter(
+        (unit) => !unit.affordable
+      );
+      const filteredAffordableUnits = filteredUnits.filter(
+        (unit) => unit.affordable
+      );
+
+      return {
+        type: unitType,
+        units: filteredUnits.length,
+        avgMarketRent: filteredMarketUnits.length
+          ? filteredMarketUnits.reduce(
+              (acc, item) => acc + (item.actualRent || 0),
+              0
+            ) / filteredMarketUnits.length
+          : null,
+        avgAffordableRent:
+          filteredAffordableUnits.length > 0
+            ? filteredAffordableUnits.reduce(
+                (acc, item) => acc + (item.actualRent || 0),
+                0
+              ) / filteredAffordableUnits.length
+            : null,
+      };
+    });
 
     return [
       {
@@ -134,20 +102,14 @@ export function PortfolioHighlight({
             variant="body2Medium"
             className="tracking-[0.4px] text-stone-200/80"
           >
-            {`${unitSummaries.length} Projects  |  ${totalUnits} Units`}
+            {`${projects} Projects  |  ${totalUnits} Units`}
           </Typography>
         ),
         content: (
           <ProjectOverview
-            marketUnits={unitSummary.marketRent.units}
-            affordableUnits={unitSummary.affordableRent.units}
-            data={Object.keys(unitSummary.summariesByType).map((unitType) => ({
-              type: unitType,
-              units: unitSummary.summariesByType[unitType].units,
-              market: unitSummary.summariesByType[unitType].avgMarketPrice,
-              affordable:
-                unitSummary.summariesByType[unitType].avgAffordablePrice,
-            }))}
+            marketUnits={marketRentUnits}
+            affordableUnits={affordableUnits}
+            data={data}
           />
         ),
         className: 'w-[40%] min-w-[420px]',
@@ -169,10 +131,7 @@ export function PortfolioHighlight({
             compare={8}
             stats={Object.values(LeaseLifecycle).map((v) => ({
               status: v,
-              units: Object.values(unitSummary.unitCnt[v]).reduce(
-                (acc, item) => acc + item,
-                0
-              ),
+              units: units.filter((unit) => unit.currentState === v).length,
             }))}
           />
         ),
@@ -209,7 +168,7 @@ export function PortfolioHighlight({
         className: 'w-[30%] min-w-[350px]',
       },
     ];
-  }, [actionItems, onClickActionItem, unitSummaries]);
+  }, [actionItems, onClickActionItem, projects, units]);
 
   return (
     <Stack direction="row" gap="16px">
