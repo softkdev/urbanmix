@@ -153,11 +153,11 @@ export function ProjectCard({
           {name}
         </Typography>
 
-        <Tooltip placement="bottom" className="z-[20]" title={address}>
-          <Typography variant="body2" className="truncate text-blue-500">
-            {address}
-          </Typography>
-        </Tooltip>
+        <Typography variant="body2" className="truncate text-blue-500">
+          <Tooltip placement="bottom" className="z-[20]" title={address}>
+            <p>{address}</p>
+          </Tooltip>
+        </Typography>
       </Stack>
 
       <Stack direction="row" alignItems="center" gap="4px" className="w-full">

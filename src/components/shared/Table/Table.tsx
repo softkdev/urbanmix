@@ -184,7 +184,7 @@ export function Table({
         {...rest}
       >
         <TableHead
-          className={twMerge(stickyHeader && 'sticky top-0 z-10 flex w-full')}
+          className={twMerge(stickyHeader && 'sticky top-0 z-0 flex w-full')}
         >
           <TableRow
             className="flex w-full justify-between"
