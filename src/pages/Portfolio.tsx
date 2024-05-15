@@ -201,7 +201,7 @@ const Portfolio = () => {
           !unit.affordable
             ? {
                 sumOfMarketRent:
-                  acc.sumOfMarketRent + getNumber(unit.marketRent),
+                  acc.sumOfMarketRent + getNumber(unit.actualRent),
                 sumOfSQFT: acc.sumOfSQFT + (unit.sqft || 0),
                 units: acc.units + 1,
               }
