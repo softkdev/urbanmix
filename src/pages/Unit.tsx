@@ -6,6 +6,7 @@ import { Stack, Modal, Box, Typography, ButtonBase } from '@mui/material';
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
 import { useAlert } from '@/contexts/Alert/AlertContext';
+import { useAuth } from '@/shared/context/AuthProvider';
 
 import {
   ActionItem,
@@ -70,6 +71,7 @@ export default function UnitPage() {
   }>();
 
   const { setLastSelectedUnitPage } = useContext(AppContextProvider);
+  const { selectedOption } = useAuth();
 
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
@@ -811,7 +813,8 @@ export default function UnitPage() {
 
   const paths = [
     {
-      label: 'Portfolio',
+      label:
+        selectedOption.value !== 'all' ? selectedOption.label : 'Portfolio',
       href: '/portfolio',
     },
     {
