@@ -208,7 +208,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [auth, userData]);
 
   useEffect(() => {
-    if (!userData || !userData.isDev) {
+    if (!userData) {
       return;
     }
 
@@ -217,15 +217,32 @@ export function AuthProvider({ children }: AuthProviderProps) {
         return;
       }
 
-      setTeamOptions([
-        defaultImpersonatedTeamOption,
-        ...value.map((item) => ({
-          label: item.name,
-          value: item.projectIds,
-        })),
-      ]);
+      const tempTeamOptions = userData.isDev
+        ? [
+            defaultImpersonatedTeamOption,
+            ...value.map((item) => ({
+              label: item.name,
+              value: item.projectIds,
+            })),
+          ]
+        : [
+            ...value
+              .filter((item) =>
+                item.users.find((i) => i.email === userData.email)
+              )
+              .map((item) => ({
+                label: item.name,
+                value: item.projectIds,
+              })),
+          ];
 
-      setSelectedOption(defaultImpersonatedTeamOption);
+      setTeamOptions(tempTeamOptions);
+
+      if (tempTeamOptions.length === 0) {
+        setSelectedOption(defaultImpersonatedTeamOption);
+      } else {
+        setSelectedOption(tempTeamOptions[0]);
+      }
     });
   }, [userData]);
 
@@ -239,7 +256,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   useEffect(() => {
     (async () => {
-      if (!user || !user.email) {
+      if (!userData || !userData.email) {
         return;
       }
 
@@ -256,7 +273,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const tempProjectIds: Record<string, boolean> = {};
 
       const involvedTeams = teams.filter((team) =>
-        team.users.map((item) => item.email).includes(user.email!)
+        team.users.map((item) => item.email).includes(userData.email)
       );
 
       involvedTeams.forEach((team) => {

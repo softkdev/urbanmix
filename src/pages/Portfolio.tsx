@@ -34,7 +34,7 @@ function getNumber(num: number | null) {
 const Portfolio = () => {
   const navigate = useNavigate();
   const projects = useProjects();
-  const { userData } = useAuth();
+  const { userData, selectedOption } = useAuth();
 
   const [viewMode, setViewMode] = useState<'card-list' | 'table'>('card-list');
   const [filters, setFilters] = useState<{
@@ -414,7 +414,9 @@ const Portfolio = () => {
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
       <Typography variant="h4" className="text-stone-200">
-        Portfolio Homepage
+        {selectedOption.value !== 'all'
+          ? selectedOption.label
+          : 'Portfolio Homepage'}
       </Typography>
 
       <Stack direction="row" gap="16px" alignItems="center">
