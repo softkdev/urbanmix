@@ -46,15 +46,15 @@ export default function ProjectOverview({
             Market: {
               label:
                 item.avgMarketRent !== null
-                  ? `$${item.avgMarketRent.toFixed(2)}`
-                  : '',
+                  ? `$${Math.round(item.avgMarketRent)}`
+                  : '-',
               value: item.avgMarketRent || 0,
             },
             Affordable: {
               label:
                 item.avgAffordableRent !== null
-                  ? `$${item.avgAffordableRent.toFixed(2)}`
-                  : '',
+                  ? `$${Math.round(item.avgAffordableRent)}`
+                  : '-',
               value: item.avgAffordableRent || 0,
             },
           } as Record<string, ITableCell>,
