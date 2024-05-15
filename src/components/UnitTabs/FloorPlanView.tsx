@@ -4,7 +4,7 @@ export type FloorPlanViewProps = {
 
 export function FloorPlanView({ floorPlanPath }: FloorPlanViewProps) {
   return (
-    <div className="h-[85vh] max-w-[85vw] overflow-auto">
+    <div className="max-h-[85vh] max-w-[85vw] overflow-auto">
       <img src={floorPlanPath} className="min-w-[80vw]" loading="lazy" />
     </div>
   );
