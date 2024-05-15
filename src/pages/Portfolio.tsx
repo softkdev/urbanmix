@@ -25,7 +25,6 @@ import { useAuth } from '@/shared/context/AuthProvider';
 
 import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
-import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
 import { NewProjectModalContent } from '@/components/NewProjectModalContent/NewProjectModalContent';
 
 function getNumber(num: number | null) {
@@ -52,7 +51,6 @@ const Portfolio = () => {
     statusFilter: [],
   });
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
-  const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<'action' | 'project' | null>(
     null
   );
@@ -93,26 +91,25 @@ const Portfolio = () => {
     navigate(id);
   };
 
-  const handleClickActionItem = useCallback((actionId: string) => {
-    setSelectedActionId(actionId);
-    setIsModalOpen('action');
-  }, []);
+  const handleClickActionItem = useCallback(
+    (actionId: string) => {
+      const action = actionItems.find((item) => item.id === actionId);
+
+      if (action) {
+        navigate(
+          `/projects/${action.projectId}/${action.buildingId}/units/${action.unitId}`
+        );
+      }
+    },
+    [actionItems, navigate]
+  );
 
   const handleCloseModal = () => {
     setIsModalOpen(null);
-    setSelectedActionId(null);
   };
 
   const handleOpenProjectModal = () => {
     setIsModalOpen('project');
-    setSelectedActionId(null);
-  };
-
-  const handleChangeActionModal = (open: boolean) => {
-    if (open === false) {
-      setSelectedActionId(null);
-    }
-    setIsModalOpen('action');
   };
 
   const filteredProjects = useMemo(
@@ -505,24 +502,6 @@ const Portfolio = () => {
           component="div"
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border border-stone-200 border-opacity-[0.15] shadow outline-none"
         >
-          {isModalOpen === 'action' && selectedActionId ? (
-            <UnitModalContent
-              readonly
-              actionId={selectedActionId}
-              onChangeModalOpen={handleChangeActionModal}
-              onSaveAction={() => {
-                return new Promise((resolve) => {
-                  resolve();
-                });
-              }}
-              onSaveInspection={() => {}}
-              onIgnoreActions={() => {}}
-              onReinspectionAction={() => {}}
-              onNewInspectionAction={() => {}}
-              onNewMakeReadyAction={() => {}}
-              onSetNewTenant={() => {}}
-            />
-          ) : null}
           {isModalOpen === 'project' && (
             <NewProjectModalContent onClose={handleCloseModal} />
           )}
