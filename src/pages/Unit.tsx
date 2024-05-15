@@ -1,8 +1,7 @@
 /* eslint-disable no-continue */
 import { useEffect, useState, useContext, useCallback, ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Stack, Modal, Box, Typography, Button } from '@mui/material';
-import the3dApp from '@/assets/the3dapp.png';
+import { Stack, Modal, Box, Typography, ButtonBase } from '@mui/material';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
@@ -46,6 +45,7 @@ import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { actionTitles } from '@/shared/constants';
 import { createUnitAction } from '@/helpers/actions';
 import { getConditionReportItemTemplate } from '@/components/LeaseLifecycleBar/LeaseLifecycleModal/ScheduleInspectionModal';
+import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 import { UnitD3Model } from '@/components/UnitD3Model/UnitD3Model';
 import { UnitOverview } from '@/components/UnitOverview/UnitOverview';
@@ -890,18 +890,10 @@ export default function UnitPage() {
               target="_blank"
               to={the3DAppDataForUnit}
             >
-              <Button
-                size="small"
-                variant="contained"
-                color="secondary"
-                startIcon={
-                  <img
-                    alt=""
-                    style={{ marginLeft: '10px', width: '24px' }}
-                    src={the3dApp}
-                  />
-                }
-              />
+              <ButtonBase className="leading-14 h-[30px] w-[107px] items-center justify-center gap-9 rounded-[4px] border !border-solid border-zinc-400 bg-neutral-700 text-xs font-medium tracking-tight text-stone-200/80">
+                <AppIcon name="the3dapp" className="-mt-1" />
+                3D scan
+              </ButtonBase>
             </Link>
           )}
         </Stack>
