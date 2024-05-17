@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { Stack, Button, Modal, Box } from '@mui/material';
 
@@ -6,7 +6,6 @@ import { ActionItem } from '@/shared/interfaces/Project';
 
 import { createActionItem } from '@/helpers/actions';
 
-import { FilterSelect } from '../../shared/Selects/FilterSelect';
 import { MarkAsOccupiedModalContent } from '../MarkAsOccupiedModalContent';
 import { CustomActionGenerationModalContent } from '../CustomActionGenerationModalContent';
 import { ActionRequiredAccordion } from './ActionRequiredAccordion';
@@ -86,24 +85,6 @@ export function TodoTabContent({
     }
   };
 
-  const filterItem = useMemo(
-    () =>
-      ({
-        label: 'Status',
-        items: {
-          comingSoon: 'Coming soon...',
-        },
-        value: [],
-        onChange: () => {},
-      }) as {
-        label: string;
-        items: Record<string, string>;
-        value: string[];
-        onChange: (value: string[]) => void;
-      },
-    []
-  );
-
   return (
     <Stack gap="16px" className="h-full w-[430px]">
       <Stack
@@ -112,13 +93,6 @@ export function TodoTabContent({
         gap="16px"
         className="z-20 w-[900px]"
       >
-        <FilterSelect
-          key={filterItem.label}
-          label={filterItem.label}
-          items={filterItem.items}
-          selected={filterItem.value}
-          onSelect={filterItem.onChange}
-        />
         <Button
           variant="outlined"
           size="small"
@@ -161,14 +135,16 @@ export function TodoTabContent({
         </Button>
       </Stack>
 
-      <ActionRequiredAccordion
-        actions={actions.filter((action) => action.status === 'active')}
-        onClickActionItem={onClickActionItem}
-      />
-      <CompletedAccordion
-        actions={actions.filter((action) => action.status !== 'active')}
-        onClickActionItem={onClickActionItem}
-      />
+      <Stack className="h-full overflow-auto pr-[8px]" gap="16px">
+        <ActionRequiredAccordion
+          actions={actions.filter((action) => action.status === 'active')}
+          onClickActionItem={onClickActionItem}
+        />
+        <CompletedAccordion
+          actions={actions.filter((action) => action.status !== 'active')}
+          onClickActionItem={onClickActionItem}
+        />
+      </Stack>
 
       <Modal open={!!openedModal} onClose={handleCloseModal}>
         <Box
