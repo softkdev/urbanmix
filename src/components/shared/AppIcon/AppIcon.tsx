@@ -42,7 +42,7 @@ import IconExclamationMark from '@/assets/images/icons/icon-exclamation-mark.svg
 import IconActions from '@/assets/images/icons/icon-actions.svg?react';
 import IconThe3dApp from '@/assets/images/icons/icon-the3dapp.svg?react';
 import IconSuccess from '@/assets/images/icons/icon-success.svg?react';
-import IconWarning from '@/assets/images/icons/icon-warning.svg';
+import IconWarning from '@/assets/images/icons/icon-warning.svg?react';
 import IconFloorPlan from '@/assets/images/icons/icon-floorplan.svg?react';
 import IconSortVertical from '@/assets/images/icons/icon-sort-vertical.svg';
 

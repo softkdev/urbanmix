@@ -8,7 +8,6 @@ import {
   TableRow,
   TableCell,
   TableContainer,
-  Typography,
   Stack,
 } from '@mui/material';
 import { TableVirtuoso, TableComponents } from 'react-virtuoso';
@@ -24,18 +23,14 @@ export type StylessTableProps = {
   onClickRow?: (rowId: string) => void;
   onChangeHover?: (rowId: string | null) => void;
   height?: string;
-  headerHeight?: string;
   rowHeight?: number;
-  px?: number;
 };
 
 export function StylessTable({
   rows,
   columns,
-  headerHeight,
   height,
   rowHeight = 40,
-  px = 32,
   onClickRow,
   hoveredRowId,
   onChangeHover,
@@ -98,7 +93,12 @@ export function StylessTable({
   const components = useMemo(() => {
     return {
       Scroller: forwardRef<HTMLDivElement>((props, ref) => (
-        <TableContainer component="div" ref={ref} sx={{ height }} {...props} />
+        <TableContainer
+          component="div"
+          ref={ref}
+          sx={{ height: height && `${height} !important` }}
+          {...props}
+        />
       )),
       Table: (props) => <Table {...props} className="relative h-auto w-full" />,
       TableHead,
@@ -106,10 +106,6 @@ export function StylessTable({
         <TableRow
           sx={{
             cursor: onClickRow ? 'pointer' : '',
-            '& .MuiTableCell-body': {
-              paddingTop: rowHeight ? '5px' : 'auto',
-            },
-            height: rowHeight,
           }}
           {...props}
         />
@@ -118,12 +114,10 @@ export function StylessTable({
         <TableBody {...props} ref={ref} />
       )),
       EmptyPlaceholder: () => (
-        <Typography variant="caption" className="pl-10 text-stone-200">
-          No data to display
-        </Typography>
+        <p className="pl-10 text-xs text-stone-200">No data to display</p>
       ),
     } as TableComponents<ITableRow>;
-  }, [height, onClickRow, rowHeight]);
+  }, [height, onClickRow]);
 
   return (
     <TableVirtuoso
@@ -137,15 +131,6 @@ export function StylessTable({
                 key={label}
                 {...rest1}
                 className={twMerge('group cursor-pointer', className)}
-                sx={{
-                  ':first-of-type': {
-                    paddingLeft: `${px}px` || '32px',
-                  },
-                  ':last-of-type': {
-                    paddingRight: `${px}px` || '32px',
-                  },
-                  height: headerHeight,
-                }}
                 onClick={() => handleDir(label)}
               >
                 <Stack direction="row" alignItems="center">
@@ -176,21 +161,14 @@ export function StylessTable({
               {...row.data[column.label]}
               className={twMerge(
                 row.id === hoveredRowId && 'MuiTableCell-hover',
-                column.className
+                row.data[column.label].className
               )}
               onClick={() => onClickRow && onClickRow(row.id)}
               onMouseEnter={() => onChangeHover && onChangeHover(row.id)}
               sx={{
-                ':first-of-type': {
-                  paddingLeft: `${px}px` || '32px',
-                },
-                ':last-of-type': {
-                  paddingRight: `${px}px` || '32px',
-                },
                 '&.MuiTableCell-hover': {
                   background: onClickRow ? 'rgba(255,255,255,0.12)' : '',
                 },
-                height: rowHeight,
               }}
             >
               {row.data[column.label] && row.data[column.label].children

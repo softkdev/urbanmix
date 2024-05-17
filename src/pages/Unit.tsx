@@ -845,7 +845,7 @@ export default function UnitPage() {
   ];
 
   const tabContent: Record<string, ReactNode> = {
-    actions: (
+    todos: (
       <TodoTabContent
         projectId={projectId}
         buildingId={buildingId}

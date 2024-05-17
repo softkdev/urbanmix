@@ -36,7 +36,7 @@ import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
 import { ProjectHighlight } from '@/components/Highlights/ProjectHighlight';
 import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
-import { ActionsTabContent } from '@/components/BuildingTabs/ActionsTabContent';
+import { TodoTabContent } from '@/components/BuildingTabs/TodoTabContent';
 
 export default function Building() {
   const navigate = useNavigate();
@@ -48,7 +48,7 @@ export default function Building() {
   const { showAlert } = useAlert();
   const { userData } = useAuth();
 
-  const [tabKey, setTabKey] = useState<string>('actions');
+  const [tabKey, setTabKey] = useState<string>('todos');
   const [project, setProject] = useState<Project | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
@@ -257,8 +257,8 @@ export default function Building() {
 
   const tabList: TabListItem[] = [
     {
-      tabId: 'actions',
-      label: 'Actions',
+      tabId: 'todos',
+      label: 'To Do',
       iconName: 'actions',
       status: filteredActionItems.length,
     },
@@ -325,11 +325,11 @@ export default function Building() {
 
       <Stack direction="row" className="flex-1" gap="16px">
         <Collapse in={!collapsed} orientation="horizontal">
-          <Stack gap="8px" className="h-full">
+          <Stack gap="18px" className="h-full">
             <Tabs items={tabList} tabKey={tabKey} setTabKey={setTabKey} />
 
-            {tabKey === 'actions' ? (
-              <ActionsTabContent actionItems={filteredActionItems} />
+            {tabKey === 'todos' ? (
+              <TodoTabContent actionItems={filteredActionItems} />
             ) : null}
             {tabKey === 'unitmix' ? (
               <UnitMixTabContent
