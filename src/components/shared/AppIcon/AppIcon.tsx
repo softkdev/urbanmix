@@ -43,6 +43,8 @@ import IconActions from '@/assets/images/icons/icon-actions.svg?react';
 import IconThe3dApp from '@/assets/images/icons/icon-the3dapp.svg?react';
 import IconSuccess from '@/assets/images/icons/icon-success.svg?react';
 import IconWarning from '@/assets/images/icons/icon-warning.svg';
+import IconFloorPlan from '@/assets/images/icons/icon-floorplan.svg?react';
+import IconSortVertical from '@/assets/images/icons/icon-sort-vertical.svg';
 
 export const iconTypes = {
   loop: IconLoop,
@@ -89,6 +91,8 @@ export const iconTypes = {
   the3dapp: IconThe3dApp,
   success: IconSuccess,
   warning: IconWarning,
+  floorplan: IconFloorPlan,
+  sortvertical: IconSortVertical,
 };
 
 type Props = {
