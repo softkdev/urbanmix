@@ -327,6 +327,7 @@ export default function Building() {
         <Collapse in={!collapsed} orientation="horizontal">
           <Stack gap="8px" className="h-full">
             <Tabs items={tabList} tabKey={tabKey} setTabKey={setTabKey} />
+
             {tabKey === 'actions' ? (
               <ActionsTabContent actionItems={filteredActionItems} />
             ) : null}
