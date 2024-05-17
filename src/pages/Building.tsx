@@ -46,7 +46,7 @@ export default function Building() {
   }>();
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
-  const { userData } = useAuth();
+  const { userData, selectedOption } = useAuth();
 
   const [tabKey, setTabKey] = useState<string>('todos');
   const [project, setProject] = useState<Project | null>(null);
@@ -272,7 +272,8 @@ export default function Building() {
 
   const breadcrumbsPath = [
     {
-      label: 'Portfolio',
+      label:
+        selectedOption.value !== 'all' ? selectedOption.label : 'Portfolio',
       href: '/portfolio',
     },
     {
