@@ -53,7 +53,7 @@ import { UnitTabs, tabList } from '@/components/UnitTabs/UnitTabs';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs/Breadcrumbs';
 import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
 
-import { ActionsTabContent } from '@/components/UnitTabs/ActionsTabContent';
+import { TodoTabContent } from '@/components/UnitTabs/Todo/TodoTabContent';
 import { InspectionTabContent } from '@/components/UnitTabs/InspectionTabContent';
 import { FilesTabContent } from '@/components/UnitTabs/FilesTabContent';
 import the3dAppData from '@/pages/the3dAppData';
@@ -815,7 +815,7 @@ export default function UnitPage() {
 
   const tabContent: Record<string, ReactNode> = {
     actions: (
-      <ActionsTabContent
+      <TodoTabContent
         projectId={projectId}
         buildingId={buildingId}
         unitId={unitId}

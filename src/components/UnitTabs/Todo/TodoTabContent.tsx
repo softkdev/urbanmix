@@ -1,21 +1,20 @@
 import { useMemo, useState } from 'react';
 
-import { Stack, Typography, Button, Modal, Box } from '@mui/material';
+import { Stack, Button, Modal, Box } from '@mui/material';
 
 import { ActionItem } from '@/shared/interfaces/Project';
 
-import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { createActionItem } from '@/helpers/actions';
 
-import ActionInfoRow from '../Highlights/ActionOverview/ActionInfoRow';
-import { HighlightCard } from '../Highlights/HighlightCard';
-import { FilterSelect } from '../shared/Selects/FilterSelect';
-import { MarkAsOccupiedModalContent } from './MarkAsOccupiedModalContent';
-import { CustomActionGenerationModalContent } from './CustomActionGenerationModalContent';
+import { FilterSelect } from '../../shared/Selects/FilterSelect';
+import { MarkAsOccupiedModalContent } from '../MarkAsOccupiedModalContent';
+import { CustomActionGenerationModalContent } from '../CustomActionGenerationModalContent';
+import { ActionRequiredAccordion } from './ActionRequiredAccordion';
+import { CompletedAccordion } from './CompletedAccordion';
 
 const today = new Date();
 
-export type ActionsTabContentProps = {
+export type TodoTabContentProps = {
   projectId: string | undefined;
   buildingId: string | undefined;
   unitId: string | undefined;
@@ -28,7 +27,7 @@ export type ActionsTabContentProps = {
   onSaveAction(actionItem: ActionItem, payload?: unknown): void;
 };
 
-export function ActionsTabContent({
+export function TodoTabContent({
   projectId,
   buildingId,
   unitId,
@@ -39,7 +38,7 @@ export function ActionsTabContent({
   onClickNewLease,
   onMarkAsOccupied,
   onSaveAction,
-}: ActionsTabContentProps) {
+}: TodoTabContentProps) {
   const [openedModal, setOpenedModal] = useState<
     'mark-as-occupied' | 'custom-action-generation' | null
   >(null);
@@ -105,19 +104,6 @@ export function ActionsTabContent({
     []
   );
 
-  const actionItems = useMemo(
-    () =>
-      actions.map((action) => ({
-        id: action.id,
-        category: action.category,
-        actionInfo: action.title,
-        overdue: today > (convertPseudoDateToRealDate(action.dueDate) || today),
-        dueDate: convertPseudoDateToRealDate(action.dueDate),
-        completed: action.status === 'done' || action.status === 'ignored',
-      })),
-    [actions]
-  );
-
   return (
     <Stack gap="16px" className="h-full w-[430px]">
       <Stack
@@ -175,37 +161,15 @@ export function ActionsTabContent({
         </Button>
       </Stack>
 
-      <HighlightCard
-        title={
-          <Stack direction="row" gap="8px" alignItems="center">
-            <Typography
-              variant="body2Medium"
-              className="font-semibold text-stone-200"
-            >
-              Action
-            </Typography>
-            <div className="rounded-sm bg-rose-600 px-3 py-1 text-[10px] text-white">
-              {actions.length}
-            </div>
-          </Stack>
-        }
-        className="h-[calc(100%-36px)]"
-      >
-        {actionItems.length > 0 ? (
-          <Stack
-            gap="18px"
-            className="max-h-[calc(100%-32px)] overflow-auto rounded-[10px] bg-white/[0.08] p-16"
-          >
-            {actionItems.map((action) => (
-              <ActionInfoRow
-                key={action.id}
-                {...action}
-                onClick={onClickActionItem}
-              />
-            ))}
-          </Stack>
-        ) : null}
-      </HighlightCard>
+      <ActionRequiredAccordion
+        actions={actions.filter((action) => action.status === 'active')}
+        onClickActionItem={onClickActionItem}
+      />
+      <CompletedAccordion
+        actions={actions.filter((action) => action.status !== 'active')}
+        onClickActionItem={onClickActionItem}
+      />
+
       <Modal open={!!openedModal} onClose={handleCloseModal}>
         <Box
           component="div"
