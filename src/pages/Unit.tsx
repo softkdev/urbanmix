@@ -54,12 +54,12 @@ import { UnitOverview } from '@/components/UnitOverview/UnitOverview';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs/Breadcrumbs';
 import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
 
-import { ActionsTabContent } from '@/components/UnitTabs/ActionsTabContent';
+import { TodoTabContent } from '@/components/UnitTabs/Todo/TodoTabContent';
+import { ReportsTabContent } from '@/components/UnitTabs/ReportsTabContent';
 
 import { FilesTabContent } from '@/components/UnitTabs/FilesTabContent';
 import the3dAppData from '@/pages/the3dAppData';
 import { FloorPlanView } from '@/components/UnitTabs/FloorPlanView';
-import { ReportsTabContent } from '@/components/UnitTabs/ReportsTabContent';
 
 const oneMonthGap = 31 * 24 * 60 * 60 * 1000;
 const threeDaysGap = 3 * 24 * 60 * 60 * 1000;
@@ -846,7 +846,7 @@ export default function UnitPage() {
 
   const tabContent: Record<string, ReactNode> = {
     todos: (
-      <ActionsTabContent
+      <TodoTabContent
         projectId={projectId}
         buildingId={buildingId}
         unitId={unitId}

@@ -41,6 +41,8 @@ import IconMoreVertical from '@/assets/images/icons/icon-more-vertical.svg?react
 import IconExclamationMark from '@/assets/images/icons/icon-exclamation-mark.svg?react';
 import IconActions from '@/assets/images/icons/icon-actions.svg?react';
 import IconThe3dApp from '@/assets/images/icons/icon-the3dapp.svg?react';
+import IconSuccess from '@/assets/images/icons/icon-success.svg?react';
+import IconWarning from '@/assets/images/icons/icon-warning.svg?react';
 import IconFloorPlan from '@/assets/images/icons/icon-floorplan.svg?react';
 import IconSortVertical from '@/assets/images/icons/icon-sort-vertical.svg';
 
@@ -87,6 +89,8 @@ export const iconTypes = {
   exclamationMark: IconExclamationMark,
   actions: IconActions,
   the3dapp: IconThe3dApp,
+  success: IconSuccess,
+  warning: IconWarning,
   floorplan: IconFloorPlan,
   sortvertical: IconSortVertical,
 };
