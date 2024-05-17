@@ -42,6 +42,7 @@ import IconExclamationMark from '@/assets/images/icons/icon-exclamation-mark.svg
 import IconActions from '@/assets/images/icons/icon-actions.svg?react';
 import IconThe3dApp from '@/assets/images/icons/icon-the3dapp.svg?react';
 import IconFloorPlan from '@/assets/images/icons/icon-floorplan.svg?react';
+import IconSortVertical from '@/assets/images/icons/icon-sort-vertical.svg';
 
 export const iconTypes = {
   loop: IconLoop,
@@ -87,6 +88,7 @@ export const iconTypes = {
   actions: IconActions,
   the3dapp: IconThe3dApp,
   floorplan: IconFloorPlan,
+  sortvertical: IconSortVertical,
 };
 
 type Props = {
