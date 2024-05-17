@@ -57,6 +57,7 @@ import { ActionsTabContent } from '@/components/UnitTabs/ActionsTabContent';
 import { InspectionTabContent } from '@/components/UnitTabs/InspectionTabContent';
 import { FilesTabContent } from '@/components/UnitTabs/FilesTabContent';
 import the3dAppData from '@/pages/the3dAppData';
+import { FloorPlanView } from '@/components/UnitTabs/FloorPlanView';
 
 const oneMonthGap = 31 * 24 * 60 * 60 * 1000;
 const threeDaysGap = 3 * 24 * 60 * 60 * 1000;
@@ -80,8 +81,10 @@ export default function UnitPage() {
   const [inspections, setInspections] = useState<Inspection[]>([]);
 
   const [tabKey, setTabKey] = useState<string>(tabList[0].tabId);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isFloorPlanModalOpen, setIsFloorPlanModalOpen] = useState(false);
 
   const handleUpdateUnit = useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -692,6 +695,14 @@ export default function UnitPage() {
     setIsModalOpen(open);
   };
 
+  const handleOpenFloorPlanModal = () => {
+    setIsFloorPlanModalOpen(true);
+  };
+
+  const handleCloseFloorPlanModal = () => {
+    setIsFloorPlanModalOpen(false);
+  };
+
   const handleClickNewInspection = async () => {
     if (!projectId || !buildingId || !unitId) {
       return;
@@ -884,18 +895,30 @@ export default function UnitPage() {
               unit={unit}
             />
           ) : null}
-          {projectId === '321_e_69th_st' && the3DAppDataForUnit && (
-            <Link
-              className="absolute right-2 top-2"
-              target="_blank"
-              to={the3DAppDataForUnit}
-            >
-              <ButtonBase className="leading-14 h-[30px] w-[107px] items-center justify-center gap-9 rounded-[4px] border !border-solid border-zinc-400 bg-neutral-700 text-xs font-medium tracking-tight text-stone-200/80">
-                <AppIcon name="the3dapp" className="-mt-1" />
-                3D scan
+          <Stack
+            direction="row"
+            alignItems="center"
+            gap="10px"
+            className="absolute right-2 top-2"
+          >
+            {projectId === '321_e_69th_st' && the3DAppDataForUnit && (
+              <Link target="_blank" to={the3DAppDataForUnit}>
+                <ButtonBase className="leading-14 h-[30px] w-[107px] items-center justify-center gap-9 rounded-[4px] border !border-solid border-zinc-400 bg-neutral-700 text-xs font-medium tracking-tight text-stone-200/80">
+                  <AppIcon name="the3dapp" className="-mt-1" />
+                  3D scan
+                </ButtonBase>
+              </Link>
+            )}
+            {unit && unit.floorPlanPath && (
+              <ButtonBase
+                onClick={handleOpenFloorPlanModal}
+                className="leading-14 h-[30px] w-[107px] items-center justify-center gap-9 rounded-[4px] border !border-solid border-zinc-400 bg-neutral-700 text-xs font-medium tracking-tight text-stone-200/80"
+              >
+                <AppIcon name="floorplan" />
+                Floor Plan
               </ButtonBase>
-            </Link>
-          )}
+            )}
+          </Stack>
         </Stack>
       </Stack>
 
@@ -918,6 +941,16 @@ export default function UnitPage() {
               onSetNewTenant={handleMarkAsOccupied}
             />
           ) : null}
+        </Box>
+      </Modal>
+      <Modal open={isFloorPlanModalOpen} onClose={handleCloseFloorPlanModal}>
+        <Box
+          component="div"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border border-stone-200 border-opacity-[0.15] bg-[#0A0E15] p-20 shadow outline-none"
+        >
+          {unit && unit.floorPlanPath && (
+            <FloorPlanView floorPlanPath={unit.floorPlanPath} />
+          )}
         </Box>
       </Modal>
     </Stack>
