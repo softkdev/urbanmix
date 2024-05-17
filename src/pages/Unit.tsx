@@ -1,7 +1,7 @@
 /* eslint-disable no-continue */
 import { useEffect, useState, useContext, useCallback, ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Stack, Modal, Box, Typography, ButtonBase } from '@mui/material';
+import { Stack, Modal, Box, ButtonBase } from '@mui/material';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
@@ -46,20 +46,41 @@ import { actionTitles } from '@/shared/constants';
 import { createUnitAction } from '@/helpers/actions';
 import { getConditionReportItemTemplate } from '@/components/LeaseLifecycleBar/LeaseLifecycleModal/ScheduleInspectionModal';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
+import { TabListItem, Tabs } from '@/components/shared/Tabs/Tabs';
 
 import { UnitD3Model } from '@/components/UnitD3Model/UnitD3Model';
 import { UnitOverview } from '@/components/UnitOverview/UnitOverview';
-import { UnitTabs, tabList } from '@/components/UnitTabs/UnitTabs';
+
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs/Breadcrumbs';
 import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
 
 import { ActionsTabContent } from '@/components/UnitTabs/ActionsTabContent';
-import { InspectionTabContent } from '@/components/UnitTabs/InspectionTabContent';
+
 import { FilesTabContent } from '@/components/UnitTabs/FilesTabContent';
 import the3dAppData from '@/pages/the3dAppData';
+import { FloorPlanView } from '@/components/UnitTabs/FloorPlanView';
+import { ReportsTabContent } from '@/components/UnitTabs/ReportsTabContent';
 
 const oneMonthGap = 31 * 24 * 60 * 60 * 1000;
 const threeDaysGap = 3 * 24 * 60 * 60 * 1000;
+
+const tabList: TabListItem[] = [
+  {
+    tabId: 'todos',
+    label: 'To Do',
+    iconName: 'actions',
+  },
+  {
+    tabId: 'reports',
+    label: 'Reports',
+    iconName: 'file',
+  },
+  {
+    tabId: 'files',
+    label: 'Files',
+    iconName: 'file',
+  },
+];
 
 export default function UnitPage() {
   const { projectId, buildingId, unitId } = useParams<{
@@ -80,8 +101,10 @@ export default function UnitPage() {
   const [inspections, setInspections] = useState<Inspection[]>([]);
 
   const [tabKey, setTabKey] = useState<string>(tabList[0].tabId);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isFloorPlanModalOpen, setIsFloorPlanModalOpen] = useState(false);
 
   const handleUpdateUnit = useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -692,6 +715,14 @@ export default function UnitPage() {
     setIsModalOpen(open);
   };
 
+  const handleOpenFloorPlanModal = () => {
+    setIsFloorPlanModalOpen(true);
+  };
+
+  const handleCloseFloorPlanModal = () => {
+    setIsFloorPlanModalOpen(false);
+  };
+
   const handleClickNewInspection = async () => {
     if (!projectId || !buildingId || !unitId) {
       return;
@@ -814,7 +845,7 @@ export default function UnitPage() {
   ];
 
   const tabContent: Record<string, ReactNode> = {
-    actions: (
+    todos: (
       <ActionsTabContent
         projectId={projectId}
         buildingId={buildingId}
@@ -828,9 +859,9 @@ export default function UnitPage() {
         onSaveAction={handleSaveAction}
       />
     ),
-    inspection:
+    reports:
       unit && projectId && unitId ? (
-        <InspectionTabContent
+        <ReportsTabContent
           unitName={unit.name || unit.id}
           inspections={inspections}
           onSaveAction={handleSaveAction}
@@ -844,39 +875,55 @@ export default function UnitPage() {
           )}
         />
       ) : null,
-    makeReady: (
-      <Typography variant="body1" className="text-gray-400">
-        Coming soon...
-      </Typography>
-    ),
-    lease: (
-      <Typography variant="body1" className="text-gray-400">
-        Coming soon...
-      </Typography>
-    ),
     files: <FilesTabContent unit={unit} onUpdateUnit={handleUpdateUnit} />,
   };
 
   const the3DAppDataForUnit: string = the3dAppData[unitId || ''] || '';
 
   return (
-    <Stack gap="24px" className="w-full min-w-[470px]">
-      <Stack gap="24px" className="w-full p-24 pb-0">
+    <Stack gap="16px" className="w-full min-w-[470px] p-24">
+      <Stack gap="12px" className="w-full">
         <Breadcrumbs paths={paths} />
         {unit && <UnitOverview unit={unit} />}
       </Stack>
 
-      <UnitTabs tabKey={tabKey} setTabKey={setTabKey} />
+      <Stack
+        direction="row"
+        alignItems="flex-end"
+        justifyContent="space-between"
+      >
+        <Tabs items={tabList} tabKey={tabKey} setTabKey={setTabKey} />
 
-      <Stack direction="row" className="p-24 pt-0" gap="16px ">
-        <Stack className="max-h-[calc(100vh-340px)]">
+        <Stack direction="row" alignItems="center" gap="10px">
+          {projectId === '321_e_69th_st' && the3DAppDataForUnit && (
+            <Link target="_blank" to={the3DAppDataForUnit}>
+              <ButtonBase className="leading-14 h-[30px] w-[107px] items-center justify-center gap-9 rounded-[4px] border !border-solid border-zinc-400 bg-neutral-700 text-xs font-medium tracking-tight text-stone-200/80">
+                <AppIcon name="the3dapp" className="-mt-1" />
+                3D scan
+              </ButtonBase>
+            </Link>
+          )}
+          {unit && unit.floorPlanPath && (
+            <ButtonBase
+              onClick={handleOpenFloorPlanModal}
+              className="leading-14 h-[30px] w-[107px] items-center justify-center gap-9 rounded-[4px] border !border-solid border-zinc-400 bg-neutral-700 text-xs font-medium tracking-tight text-stone-200/80"
+            >
+              <AppIcon name="floorplan" />
+              Floor Plan
+            </ButtonBase>
+          )}
+        </Stack>
+      </Stack>
+
+      <Stack direction="row" gap="36px">
+        <Stack className="max-h-[calc(100vh-317px)]">
           {tabContent[tabKey]}
         </Stack>
 
         <Stack
           direction="row"
           gap="24px"
-          className="relative h-[calc(100vh-336px)] flex-1 overflow-hidden rounded-[10px]"
+          className="relative h-[calc(100vh-317px)] flex-1 overflow-hidden rounded-[10px]"
         >
           {unit && project?.buildings[0].modelPath ? (
             <UnitD3Model
@@ -884,18 +931,6 @@ export default function UnitPage() {
               unit={unit}
             />
           ) : null}
-          {projectId === '321_e_69th_st' && the3DAppDataForUnit && (
-            <Link
-              className="absolute right-2 top-2"
-              target="_blank"
-              to={the3DAppDataForUnit}
-            >
-              <ButtonBase className="leading-14 h-[30px] w-[107px] items-center justify-center gap-9 rounded-[4px] border !border-solid border-zinc-400 bg-neutral-700 text-xs font-medium tracking-tight text-stone-200/80">
-                <AppIcon name="the3dapp" className="-mt-1" />
-                3D scan
-              </ButtonBase>
-            </Link>
-          )}
         </Stack>
       </Stack>
 
@@ -918,6 +953,17 @@ export default function UnitPage() {
               onSetNewTenant={handleMarkAsOccupied}
             />
           ) : null}
+        </Box>
+      </Modal>
+
+      <Modal open={isFloorPlanModalOpen} onClose={handleCloseFloorPlanModal}>
+        <Box
+          component="div"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border border-stone-200 border-opacity-[0.15] bg-[#0A0E15] p-20 shadow outline-none"
+        >
+          {unit && unit.floorPlanPath && (
+            <FloorPlanView floorPlanPath={unit.floorPlanPath} />
+          )}
         </Box>
       </Modal>
     </Stack>

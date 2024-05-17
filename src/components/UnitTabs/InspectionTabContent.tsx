@@ -15,8 +15,8 @@ import {
 import { getActionItemPayload } from '@/shared/data/data_connector';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
-import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
+
 import { InspectionStatusColumn } from './InspectionStatusColumn';
 import { ReviewInspectionReport } from './ReviewInspectionReport';
 
@@ -53,24 +53,6 @@ export function InspectionTabContent({
       setActionPayloads(values.filter((value) => value) as ActionItemPayload[]);
     });
   }, [reviewInspectionActions]);
-
-  const filterItem = useMemo(
-    () =>
-      ({
-        label: 'Status',
-        items: {
-          comingSoon: 'Coming soon...',
-        },
-        value: [],
-        onChange: () => {},
-      }) as {
-        label: string;
-        items: Record<string, string>;
-        value: string[];
-        onChange: (value: string[]) => void;
-      },
-    []
-  );
 
   const inspectionsWithActionId = useMemo(() => {
     const payloadMap = new Map<string, string>();
@@ -254,36 +236,23 @@ export function InspectionTabContent({
           onSaveInspection={onSaveInspection}
         />
       ) : (
-        <>
-          <FilterSelect
-            key={filterItem.label}
-            label={filterItem.label}
-            items={filterItem.items}
-            selected={filterItem.value}
-            onSelect={filterItem.onChange}
-          />
-
-          <Stack
-            className="h-[calc(100%-36px)] rounded-[10px] bg-white/5 p-16"
-            gap="16px"
+        <Stack className="h-full rounded-[10px] bg-white/5 p-16" gap="16px">
+          <Typography
+            variant="caption"
+            className="tracking-tight text-stone-200"
           >
-            <Typography
-              variant="caption"
-              className="tracking-tight text-stone-200"
-            >
-              {inspections.length} reports
-            </Typography>
+            {inspections.length} reports
+          </Typography>
 
-            <Table
-              rows={rows}
-              columns={columns}
-              stickyHeader
-              height="calc(100% - 32px)"
-              px={8}
-              onClickRow={handleClickRow}
-            />
-          </Stack>
-        </>
+          <Table
+            rows={rows}
+            columns={columns}
+            stickyHeader
+            height="calc(100% - 32px)"
+            px={8}
+            onClickRow={handleClickRow}
+          />
+        </Stack>
       )}
     </Stack>
   );
