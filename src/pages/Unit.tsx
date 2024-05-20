@@ -1,7 +1,7 @@
 /* eslint-disable no-continue */
 import { useEffect, useState, useContext, useCallback, ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Stack, Modal, Box, ButtonBase } from '@mui/material';
+import { Stack, Modal, Box, ButtonBase, Button } from '@mui/material';
 
 import { AppContextProvider } from '@/shared/context/AppContextProvider';
 import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
@@ -61,6 +61,7 @@ import { ReportsTabContent } from '@/components/UnitTabs/ReportsTabContent';
 import { FilesTabContent } from '@/components/UnitTabs/FilesTabContent';
 import the3dAppData from '@/pages/the3dAppData';
 import { FloorPlanView } from '@/components/UnitTabs/FloorPlanView';
+import { UnitMixEditModal } from '@/components/UnitTabs/UnitMixEditModal';
 
 const oneMonthGap = 31 * 24 * 60 * 60 * 1000;
 const threeDaysGap = 3 * 24 * 60 * 60 * 1000;
@@ -91,7 +92,7 @@ export default function UnitPage() {
   }>();
 
   const { setLastSelectedUnitPage } = useContext(AppContextProvider);
-  const { selectedOption } = useAuth();
+  const { selectedOption, userData } = useAuth();
 
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
@@ -106,6 +107,7 @@ export default function UnitPage() {
   const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isUnitMixModalOpen, setIsUnitMixModalOpen] = useState(false);
   const [isFloorPlanModalOpen, setIsFloorPlanModalOpen] = useState(false);
 
   const handleUpdateUnit = useCallback(
@@ -725,6 +727,14 @@ export default function UnitPage() {
     setIsFloorPlanModalOpen(false);
   };
 
+  const handleOpenUnitMixEditModal = () => {
+    setIsUnitMixModalOpen(true);
+  };
+
+  const handleCloseUnitMixEditModal = () => {
+    setIsUnitMixModalOpen(false);
+  };
+
   const handleClickNewInspection = async () => {
     if (!projectId || !buildingId || !unitId) {
       return;
@@ -886,7 +896,19 @@ export default function UnitPage() {
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
       <Stack gap="12px" className="w-full">
-        <Breadcrumbs paths={paths} />
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="center"
+        >
+          <Breadcrumbs paths={paths} />
+          {userData?.isDev && (
+            <Button variant="outlined" onClick={handleOpenUnitMixEditModal}>
+              Edit UnitMix
+            </Button>
+          )}
+        </Stack>
+
         {unit && <UnitOverview unit={unit} />}
       </Stack>
 
@@ -969,6 +991,14 @@ export default function UnitPage() {
           )}
         </Box>
       </Modal>
+
+      {unit && (
+        <UnitMixEditModal
+          isModalOpen={isUnitMixModalOpen}
+          onClose={handleCloseUnitMixEditModal}
+          unit={unit}
+        />
+      )}
     </Stack>
   );
 }
