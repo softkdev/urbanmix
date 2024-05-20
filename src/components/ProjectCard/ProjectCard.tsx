@@ -99,7 +99,6 @@ export function ProjectCard({
       description: 'Are you sure?',
       onAction: async (value: boolean) => {
         if (value) {
-          console.log('deleteProject');
           await deleteProject(projectId, true);
           window.location.reload();
         }

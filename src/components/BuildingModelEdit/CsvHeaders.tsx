@@ -1,3 +1,5 @@
+import { ChangeEvent } from 'react';
+
 import {
   Table,
   TableHead,
@@ -8,6 +10,8 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
+  Stack,
+  Checkbox,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
@@ -58,21 +62,39 @@ export const unitKeys = [
 ];
 
 export type CsvHeadersProps = {
+  validHeader: boolean;
+  onChangeValidHeader(value: boolean): void;
   headersMap: Record<string, string>;
   onChange: (headersMap: Record<string, string>) => void;
 };
 
-export function CsvHeaders({ headersMap, onChange }: CsvHeadersProps) {
+export function CsvHeaders({
+  validHeader,
+  onChangeValidHeader,
+  headersMap,
+  onChange,
+}: CsvHeadersProps) {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onChangeValidHeader(event.target.checked);
+  };
+
   return (
-    <Accordion>
+    <Accordion className="!m-0 bg-transparent">
       <AccordionSummary
-        expandIcon={<ExpandMoreIcon />}
-        aria-controls="panel1-content"
-        id="panel1-header"
+        expandIcon={<ExpandMoreIcon className="text-stone-200" />}
+        className="!m-0 !min-h-0 rounded-md border-b border-neutral-800 bg-white/10 !px-24 !py-8 text-base text-stone-200"
+        sx={{ '& .MuiAccordionSummary-content': { margin: '0 !important' } }}
       >
-        Check CSV Headers and DB properties
+        <Stack direction="row" alignItems="center" gap="30px">
+          Check CSV Headers and DB properties
+          <Checkbox
+            checked={validHeader}
+            onChange={handleChange}
+            onClick={(e) => e.stopPropagation()}
+          />
+        </Stack>
       </AccordionSummary>
-      <AccordionDetails>
+      <AccordionDetails className="px-0">
         <Table sx={{ minWidth: 600 }}>
           <TableHead>
             <TableRow>
