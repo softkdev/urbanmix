@@ -688,7 +688,10 @@ export default function BuildingModelEdit({
       ];
 
       unitKeys.forEach((key) => {
-        if (unit[key as keyof typeof unit]) {
+        if (
+          unit[key as keyof typeof unit] !== undefined ||
+          unit[key as keyof typeof unit] !== null
+        ) {
           if (key === 'affordable') {
             newRow.push(unit.affordable ? 'Rent Stabilized' : 'Market');
           } else if (dateKeys.includes(key)) {
