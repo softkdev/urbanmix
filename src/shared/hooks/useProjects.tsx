@@ -11,6 +11,8 @@ export function useProjects(unlimited?: boolean) {
   const [projects, setProjects] = useState<Project[]>([]);
   const { allowedProjectIds, userData } = useAuth();
 
+  console.log(allowedProjectIds);
+
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
 
