@@ -19,6 +19,7 @@ import {
   Button,
   Modal,
   Paper,
+  Chip,
 } from '@mui/material';
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls, Sphere } from '@react-three/drei';
@@ -26,8 +27,9 @@ import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { parse } from 'csv-parse/sync';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import dayjs from 'dayjs';
 
-import { isFile } from '@/helpers/common';
+import { convertPseudoDateToRealDate, isFile } from '@/helpers/common';
 
 import { Building, Unit } from '@/shared/interfaces/Project';
 import { getFakeUnit } from '@/shared/data/firebase/fakeProjectData';
@@ -106,6 +108,8 @@ export default function BuildingModelEdit({
   const [headersMap, setHeadersMap] = useState<Record<string, string>>(
     Object.fromEntries(unitKeys.map((v) => [v, v]))
   );
+  const [isValidCSVHeader, setIsValidCSVHeader] = useState(false);
+  const [isNewUnitMixUploaded, setIsNewUnitMixUploaded] = useState(false);
 
   const [parameters, setParameters] = useState<
     Omit<Parameters, 'file'> & { file: string | File | null }
@@ -401,13 +405,6 @@ export default function BuildingModelEdit({
         });
       }
 
-      console.log([
-        ...newUnits,
-        ...parameters.units.filter(
-          (unit) => !newUnits.find((item) => item.id === unit.id)
-        ),
-      ]);
-
       setParameters((prev) => ({
         ...prev,
         units: [
@@ -417,6 +414,8 @@ export default function BuildingModelEdit({
           ),
         ],
       }));
+
+      setIsNewUnitMixUploaded(true);
     },
     [headersMap, parameters.units, projectId]
   );
@@ -482,6 +481,9 @@ export default function BuildingModelEdit({
     }
 
     onChangeParameters(parameters as Parameters);
+
+    setIsNewUnitMixUploaded(false);
+    setIsValidCSVHeader(false);
   };
 
   const handleInit = () => {
@@ -492,12 +494,24 @@ export default function BuildingModelEdit({
       target: building['3dData'].cameraConf.target,
       units,
     });
+    setIsNewUnitMixUploaded(false);
+    setIsValidCSVHeader(false);
+  };
+
+  const handleInitUnit = () => {
+    setParameters((prev) => ({
+      ...prev,
+      units,
+    }));
+    setIsNewUnitMixUploaded(false);
   };
 
   const handleChangeTab = useCallback(
     (_event: SyntheticEvent, newValue: 'camera' | 'unit') => {
       setTabValue(newValue);
       setInitialized(false);
+      setIsValidCSVHeader(false);
+
       setTimeout(() => {
         alignModel({
           target: parameters.target,
@@ -651,6 +665,60 @@ export default function BuildingModelEdit({
     }
   };
 
+  const handleDownloadUnitMix = () => {
+    const rows: string[][] = [unitKeys];
+
+    parameters.units.forEach((unit) => {
+      const newRow: string[] = [];
+      const dateKeys = [
+        'contractSignedDate',
+        'leaseStartDate',
+        'scheduledMoveInDate',
+        'actualMoveInDate',
+        'leaseEndDate',
+        'scheduledMoveOutDate',
+        'actualMoveOutDate',
+        'turnoverSignOffDate',
+        'scheduledTurnoverStartDate',
+        'actualTurnoverStartDate',
+        'scheduledTurnoverCompletionDate',
+        'actualTurnoverCompletionDate',
+        'turnoverPaymentDate',
+        'leasePublishDate',
+      ];
+
+      unitKeys.forEach((key) => {
+        if (unit[key as keyof typeof unit]) {
+          if (key === 'affordable') {
+            newRow.push(unit.affordable ? 'Rent Stabilized' : 'Market');
+          } else if (dateKeys.includes(key)) {
+            newRow.push(
+              dayjs(
+                convertPseudoDateToRealDate(
+                  unit[key as keyof typeof unit] as Date
+                )
+              ).format('MM/DD/YYYY')
+            );
+          } else {
+            newRow.push(`${unit[key as keyof typeof unit] as string | number}`);
+          }
+        } else {
+          newRow.push('');
+        }
+      });
+
+      rows.push(newRow);
+    });
+
+    const csvContent = `data:text/csv;charset=utf-8,${rows
+      .map((e) => e.join(','))
+      .join('\n')}`;
+
+    const encodedUri = encodeURI(csvContent);
+
+    window.open(encodedUri);
+  };
+
   const handleAssignUnitId = (unitId: string | null) => {
     if (!menuParameters) {
       return;
@@ -780,7 +848,7 @@ export default function BuildingModelEdit({
     >
       <Stack gap="20px" className="rounded-2xl bg-white/5 p-24">
         <Stack
-          className="min-w-[600px] border-b border-stroke"
+          className="min-w-[600px] border-b border-[#333]"
           direction="row"
           alignItems="center"
           justifyContent="space-between"
@@ -806,7 +874,12 @@ export default function BuildingModelEdit({
             />
           </Tabs>
 
-          <Button variant="contained" endIcon={<FileDownloadIcon />}>
+          <Button
+            variant="contained"
+            endIcon={<FileDownloadIcon />}
+            onClick={handleDownloadUnitMix}
+            disabled={!initialized}
+          >
             UnitMix to CSV
           </Button>
         </Stack>
@@ -834,27 +907,47 @@ export default function BuildingModelEdit({
         ) : null}
         {tabValue === 'bulk' ? (
           <Stack gap="24px">
-            <Typography variant="caption" className="text-white">
-              Bulk inserting of units
-            </Typography>
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+            >
+              <Typography variant="caption" className="text-white">
+                Bulk inserting of units
+              </Typography>
+              {isNewUnitMixUploaded && (
+                <Chip
+                  label="New UnitMix is Uploaded"
+                  onDelete={handleInitUnit}
+                  className="!bg-rose-400/30 text-stone-200"
+                />
+              )}
+            </Stack>
 
             <Stack direction="row" gap="24px" alignItems="center">
               <FileUploadButton
                 accept=".csv"
                 label="From File"
                 onSelect={handleSelectCsvFile}
+                disabled={!isValidCSVHeader || isNewUnitMixUploaded}
               />
               <Button
                 variant="contained"
                 onClick={handleClickFromText}
                 color="primary"
+                disabled={!isValidCSVHeader || isNewUnitMixUploaded}
                 fullWidth
               >
                 From Text
               </Button>
             </Stack>
 
-            <CsvHeaders headersMap={headersMap} onChange={setHeadersMap} />
+            <CsvHeaders
+              headersMap={headersMap}
+              onChange={setHeadersMap}
+              validHeader={isValidCSVHeader}
+              onChangeValidHeader={setIsValidCSVHeader}
+            />
           </Stack>
         ) : null}
 

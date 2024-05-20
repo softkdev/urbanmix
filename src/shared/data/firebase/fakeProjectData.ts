@@ -94,51 +94,47 @@ export function getFakeUnit(
     [LeaseLifecycle.DONE]: ['Occupied'],
   };
 
-  const currentStateIndex =
-    unitId !== 'unitId_1' ? Math.floor(Math.random() * states.length) : 0;
-  const currentSubStateIndex =
-    unitId !== 'unitId_1'
-      ? Math.floor(Math.random() * subStates[states[currentStateIndex]].length)
-      : 0;
+  const currentStateIndex = 0;
+  const currentSubStateIndex = 0;
 
   return {
     id: unitId,
     projectId,
     buildingId,
-    name: null,
-    line: 'Unit Line',
-    type: ['A', 'B', 'C', 'D', 'E', 'F'][Math.floor(Math.random() * 6)],
-    floor: Math.ceil(Math.random() * 20),
+    name: unitId,
+    line: '',
+    type: '',
+    floor: 0,
     floorPlanPath: null,
     coverImagePath: null,
     modelPath: null,
-    updatedAt: faker.date.anytime(),
+    updatedAt: new Date(),
     currentState: states[currentStateIndex],
     currentSubState: subStates[states[currentStateIndex]][
       currentSubStateIndex
     ] as SubStateType,
     meshId,
-    numBathrooms: Math.floor(Math.random() * 5),
-    numBedrooms: Math.floor(Math.random() * 3),
-    sqft: Math.floor(Math.random() * 5000),
-    affordable: Math.random() > 0.5,
-    marketRent: Math.floor(Math.random() * 3200),
+    numBathrooms: 0,
+    numBedrooms: 0,
+    sqft: 0,
+    affordable: false,
+    marketRent: null,
 
     contractSignedDate: null,
     leaseStartDate: null,
     scheduledMoveInDate: null,
     actualMoveInDate: null,
 
-    actualRent: Math.floor(Math.random() * 3200),
-    residentDeposit: Math.floor(Math.random() * 3200),
-    recurringCharges: Math.floor(Math.random() * 3200),
+    actualRent: null,
+    residentDeposit: null,
+    recurringCharges: null,
 
     leaseEndDate: null,
     scheduledMoveOutDate: null,
     actualMoveOutDate: null,
 
     renewalNotices: [],
-    renewalAccepted: Math.random() > 0.5,
+    renewalAccepted: null,
 
     turnoverGCId: 'turnoverGCId',
     turnoverSignOffDate: null,
@@ -146,7 +142,7 @@ export function getFakeUnit(
     actualTurnoverStartDate: null,
     scheduledTurnoverCompletionDate: null,
     actualTurnoverCompletionDate: null,
-    turnoverCost: Math.floor(Math.random() * 3200),
+    turnoverCost: null,
     turnoverPaymentDate: null,
 
     leasePublishDate: null,

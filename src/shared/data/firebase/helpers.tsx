@@ -73,7 +73,9 @@ export async function getFirebaseDocument<T>(
 }
 
 // FUCK TYPESCRIPT
-function replaceUndefinedWithNull<T>(obj: T): { [K in keyof T]: T[K] | null } {
+export function replaceUndefinedWithNull<T>(obj: T): {
+  [K in keyof T]: T[K] | null;
+} {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-explicit-any
   return Object.keys(obj as any).reduce(
     (acc, key) => {
