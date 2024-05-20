@@ -1,5 +1,12 @@
 import { useState, useCallback, SyntheticEvent } from 'react';
-import { Avatar, Button, Typography, Stack } from '@mui/material';
+import {
+  Avatar,
+  Button,
+  Typography,
+  Stack,
+  FormControlLabel,
+  Switch,
+} from '@mui/material';
 import Diversity1OutlinedIcon from '@mui/icons-material/Diversity1Outlined';
 
 import { TeamsModal } from '@/components/TeamsModal/TeamsModal';
@@ -12,8 +19,15 @@ import {
 } from '@/shared/context/AuthProvider';
 
 const MainAppUserInfo = () => {
-  const { userData, signOut, setSelectedOption, selectedOption, teamOptions } =
-    useAuth();
+  const {
+    userData,
+    signOut,
+    setSelectedOption,
+    selectedOption,
+    teamOptions,
+    isEditMode,
+    setIsEditMode,
+  } = useAuth();
 
   const [openTeamModal, setOpenTeamModal] = useState(false);
   const [impersonatedTeamInputFilter, setImpersonatedTeamInputFilter] =
@@ -60,6 +74,26 @@ const MainAppUserInfo = () => {
                 {userData?.email}
               </Typography>
             </Stack>
+
+            {userData?.isDev ? (
+              <FormControlLabel
+                value="start"
+                control={
+                  <Switch
+                    color="primary"
+                    checked={isEditMode}
+                    onChange={(e) => setIsEditMode(e.target.checked)}
+                  />
+                }
+                slotProps={{
+                  typography: {
+                    className: 'text-stone-200 text-sm',
+                  },
+                }}
+                label="Edit Mode"
+                labelPlacement="end"
+              />
+            ) : null}
 
             {userData?.isDev ? (
               <Button

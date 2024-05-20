@@ -92,7 +92,7 @@ export default function UnitPage() {
   }>();
 
   const { setLastSelectedUnitPage } = useContext(AppContextProvider);
-  const { selectedOption, userData } = useAuth();
+  const { selectedOption, userData, isEditMode } = useAuth();
 
   const { showAlert } = useAlert();
   const { createLoading } = useLoading();
@@ -902,7 +902,7 @@ export default function UnitPage() {
           alignItems="center"
         >
           <Breadcrumbs paths={paths} />
-          {userData?.isDev && (
+          {userData?.isDev && isEditMode && (
             <Button variant="outlined" onClick={handleOpenUnitMixEditModal}>
               Edit UnitMix
             </Button>

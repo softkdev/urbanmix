@@ -46,7 +46,7 @@ export default function Building() {
   }>();
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
-  const { userData, selectedOption } = useAuth();
+  const { userData, selectedOption, isEditMode } = useAuth();
 
   const [tabKey, setTabKey] = useState<string>('todos');
   const [project, setProject] = useState<Project | null>(null);
@@ -315,7 +315,7 @@ export default function Building() {
           ))}
         </Stack>
 
-        {userData?.isDev && (
+        {userData?.isDev && isEditMode && (
           <Link to={`/projects/${projectId}/${buildingId}/model`}>
             <Button variant="outlined">Edit Project</Button>
           </Link>

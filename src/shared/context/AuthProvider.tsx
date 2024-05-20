@@ -39,6 +39,7 @@ export interface AuthProviderProps {
 
 export interface AuthContextModel {
   isLoading: boolean;
+  isEditMode: boolean;
   auth: Auth;
   user: User | null | undefined;
   userData: UserData | null;
@@ -55,6 +56,7 @@ export interface AuthContextModel {
   teamOptions: ImpersonatedTeamOptionType[];
   selectedOption: ImpersonatedTeamOptionType;
   setSelectedOption: (value: ImpersonatedTeamOptionType) => void;
+  setIsEditMode: (mode: boolean) => void;
 }
 
 export const AuthContext = createContext<AuthContextModel>(
@@ -67,6 +69,7 @@ export function useAuth(): AuthContextModel {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isEditMode, setIsEditMode] = useState<boolean>(false);
   const auth = getAuth();
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [userData, setUserData] = useState<UserData | null>(null);
@@ -291,6 +294,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const values = useMemo(
     () => ({
       isLoading,
+      isEditMode,
       auth,
       user,
       userData,
@@ -303,9 +307,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       teamOptions,
       selectedOption,
       setSelectedOption,
+      setIsEditMode,
     }),
     [
       isLoading,
+      isEditMode,
       auth,
       user,
       userData,
@@ -317,6 +323,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       allowedProjectIds,
       teamOptions,
       selectedOption,
+      setIsEditMode,
     ]
   );
 
