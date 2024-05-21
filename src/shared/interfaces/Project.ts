@@ -57,6 +57,7 @@ export type Unit = {
   floorPlanPath: string | null;
   coverImagePath: string | null;
   modelPath: string | null;
+  '3dScanPath': string | null;
   updatedAt: Date;
   currentState: LeaseLifecycle;
   currentSubState: SubStateType;

@@ -112,6 +112,7 @@ export function getFakeUnit(
     floorPlanPath: null,
     coverImagePath: null,
     modelPath: null,
+    '3dScanPath': null,
     updatedAt: faker.date.anytime(),
     currentState: states[currentStateIndex],
     currentSubState: subStates[states[currentStateIndex]][

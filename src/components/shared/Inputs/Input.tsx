@@ -24,6 +24,9 @@ export function Input({ className, sx, ...rest }: InputProps) {
         '& input': {
           color: 'rgba(255,255,255,0.6)',
         },
+        '& ::-webkit-calendar-picker-indicator': {
+          filter: 'invert(1)',
+        },
         ...sx,
       }}
       {...rest}
