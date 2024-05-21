@@ -115,7 +115,7 @@ export function ProjectCard({
       style={{ width: `${width}px` }}
     >
       <Stack gap="16px" className="relative">
-        {userData?.isDev && import.meta.env.VITE_ALLOW_EDIT_PORTFOLIO ? (
+        {userData?.isDev ? (
           <Stack
             direction="row"
             alignItems="center"
