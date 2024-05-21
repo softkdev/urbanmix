@@ -1,10 +1,9 @@
 import { useCallback } from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+import { OutlinedInput, FileUploadInput } from '@/common/inputs';
 
 import { StepFormWrapper } from './StepFormWrapper';
-
-import { OutlinedInput, FileUploadInput } from '@/common/inputs';
 
 const validationSchema = Yup.object().shape({
   units: Yup.number()

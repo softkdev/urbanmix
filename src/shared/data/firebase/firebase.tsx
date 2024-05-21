@@ -19,6 +19,7 @@ import {
   batchSetFirebaseDocuments,
   deleteFirebaseDocument,
   generateDateTimeString,
+  replaceUndefinedWithNull,
 } from '@/shared/data/firebase/helpers';
 
 import {
@@ -467,8 +468,11 @@ export function updateUnitImp(
   update: Record<string, any>,
   archive: boolean = false
 ): Promise<void> {
+  const cleanData = replaceUndefinedWithNull(update);
+
   const unitRef = getDatabase().unit(archive, projectId, unitId);
-  return updateDoc(unitRef, update);
+
+  return updateDoc(unitRef, cleanData);
 }
 
 export async function saveUnitImp(
@@ -484,13 +488,21 @@ export async function saveUnitImp(
 
   const oldUnit = await getUnitByIdImp(projectId, unitToSave.id);
 
-  const newUnitId = await setFirebaseDocument(
-    getDatabase().unit(archive, projectId, unitToSave.id),
-    unitToSave
-  );
+  if (oldUnit) {
+    const updateData: Record<string, unknown> = { ...unitToSave };
 
-  if (newUnitId === null) {
-    return null;
+    delete updateData.lastInspectionId;
+
+    await updateUnitImp(projectId, unitToSave.id, updateData);
+  } else {
+    const newUnitId = await setFirebaseDocument(
+      getDatabase().unit(archive, projectId, unitToSave.id),
+      unitToSave
+    );
+
+    if (newUnitId === null) {
+      return null;
+    }
   }
 
   const updatedProject = updateUnitSummaryByUpsertingUnit(
@@ -501,7 +513,7 @@ export async function saveUnitImp(
 
   saveProjectImp(updatedProject);
 
-  return newUnitId;
+  return unitToSave.id;
 }
 
 export async function saveUnitsImp(

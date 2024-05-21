@@ -19,14 +19,17 @@ import {
   Button,
   Modal,
   Paper,
+  Chip,
 } from '@mui/material';
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls, Sphere } from '@react-three/drei';
 import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { parse } from 'csv-parse/sync';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import dayjs from 'dayjs';
 
-import { isFile } from '@/helpers/common';
+import { convertPseudoDateToRealDate, isFile } from '@/helpers/common';
 
 import { Building, Unit } from '@/shared/interfaces/Project';
 import { getFakeUnit } from '@/shared/data/firebase/fakeProjectData';
@@ -105,6 +108,8 @@ export default function BuildingModelEdit({
   const [headersMap, setHeadersMap] = useState<Record<string, string>>(
     Object.fromEntries(unitKeys.map((v) => [v, v]))
   );
+  const [isValidCSVHeader, setIsValidCSVHeader] = useState(false);
+  const [isNewUnitMixUploaded, setIsNewUnitMixUploaded] = useState(false);
 
   const [parameters, setParameters] = useState<
     Omit<Parameters, 'file'> & { file: string | File | null }
@@ -187,7 +192,7 @@ export default function BuildingModelEdit({
 
         setTimeout(() => {
           setInitialized(true);
-        }, 0);
+        }, 2000);
       } else {
         setTimeout(() => alignModel(cameraConfig), 0);
       }
@@ -238,7 +243,7 @@ export default function BuildingModelEdit({
         return;
       }
 
-      if (tabValue === 'unit') {
+      if (tabValue !== 'camera') {
         return;
       }
 
@@ -400,13 +405,6 @@ export default function BuildingModelEdit({
         });
       }
 
-      console.log([
-        ...newUnits,
-        ...parameters.units.filter(
-          (unit) => !newUnits.find((item) => item.id === unit.id)
-        ),
-      ]);
-
       setParameters((prev) => ({
         ...prev,
         units: [
@@ -416,6 +414,8 @@ export default function BuildingModelEdit({
           ),
         ],
       }));
+
+      setIsNewUnitMixUploaded(true);
     },
     [headersMap, parameters.units, projectId]
   );
@@ -481,6 +481,9 @@ export default function BuildingModelEdit({
     }
 
     onChangeParameters(parameters as Parameters);
+
+    setIsNewUnitMixUploaded(false);
+    setIsValidCSVHeader(false);
   };
 
   const handleInit = () => {
@@ -491,22 +494,31 @@ export default function BuildingModelEdit({
       target: building['3dData'].cameraConf.target,
       units,
     });
+    setIsNewUnitMixUploaded(false);
+    setIsValidCSVHeader(false);
+  };
+
+  const handleInitUnit = () => {
+    setParameters((prev) => ({
+      ...prev,
+      units,
+    }));
+    setIsNewUnitMixUploaded(false);
   };
 
   const handleChangeTab = useCallback(
     (_event: SyntheticEvent, newValue: 'camera' | 'unit') => {
       setTabValue(newValue);
+      setInitialized(false);
+      setIsValidCSVHeader(false);
 
-      if (newValue === 'camera') {
-        setInitialized(false);
-        setTimeout(() => {
-          alignModel({
-            target: parameters.target,
-            distance: parameters.distance,
-            polarAngle: parameters.polarAngle,
-          });
-        }, 500);
-      }
+      setTimeout(() => {
+        alignModel({
+          target: parameters.target,
+          distance: parameters.distance,
+          polarAngle: parameters.polarAngle,
+        });
+      }, 500);
     },
     [alignModel, parameters.distance, parameters.polarAngle, parameters.target]
   );
@@ -653,6 +665,63 @@ export default function BuildingModelEdit({
     }
   };
 
+  const handleDownloadUnitMix = () => {
+    const rows: string[][] = [unitKeys];
+
+    parameters.units.forEach((unit) => {
+      const newRow: string[] = [];
+      const dateKeys = [
+        'contractSignedDate',
+        'leaseStartDate',
+        'scheduledMoveInDate',
+        'actualMoveInDate',
+        'leaseEndDate',
+        'scheduledMoveOutDate',
+        'actualMoveOutDate',
+        'turnoverSignOffDate',
+        'scheduledTurnoverStartDate',
+        'actualTurnoverStartDate',
+        'scheduledTurnoverCompletionDate',
+        'actualTurnoverCompletionDate',
+        'turnoverPaymentDate',
+        'leasePublishDate',
+      ];
+
+      unitKeys.forEach((key) => {
+        if (
+          unit[key as keyof typeof unit] !== undefined ||
+          unit[key as keyof typeof unit] !== null
+        ) {
+          if (key === 'affordable') {
+            newRow.push(unit.affordable ? 'Rent Stabilized' : 'Market');
+          } else if (dateKeys.includes(key)) {
+            newRow.push(
+              dayjs(
+                convertPseudoDateToRealDate(
+                  unit[key as keyof typeof unit] as Date
+                )
+              ).format('MM/DD/YYYY')
+            );
+          } else {
+            newRow.push(`${unit[key as keyof typeof unit] as string | number}`);
+          }
+        } else {
+          newRow.push('');
+        }
+      });
+
+      rows.push(newRow);
+    });
+
+    const csvContent = `data:text/csv;charset=utf-8,${rows
+      .map((e) => e.join(','))
+      .join('\n')}`;
+
+    const encodedUri = encodeURI(csvContent);
+
+    window.open(encodedUri);
+  };
+
   const handleAssignUnitId = (unitId: string | null) => {
     if (!menuParameters) {
       return;
@@ -777,70 +846,113 @@ export default function BuildingModelEdit({
       justifyContent="space-between"
       direction="row"
       alignItems="flex-start"
-      className="h-[600px] w-full px-[200px]"
+      className="h-[600px] w-full px-[100px]"
       gap="30px"
     >
       <Stack gap="20px" className="rounded-2xl bg-white/5 p-24">
-        <Stack sx={{ borderBottom: '1px solid #333' }}>
+        <Stack
+          className="min-w-[600px] border-b border-[#333]"
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+        >
           <Tabs value={tabValue} onChange={handleChangeTab}>
             <Tab
               label="Camera Setting"
               value="camera"
-              sx={{ color: 'white' }}
+              className="text-stone-200"
+              disabled={!initialized && tabValue === 'camera'}
             />
-            <Tab label="Unit Names" value="unit" sx={{ color: 'white' }} />
-            <Tab label="Bulk Inserting" value="bulk" sx={{ color: 'white' }} />
+            <Tab
+              label="Unit Names"
+              value="unit"
+              className="text-stone-200"
+              disabled={!initialized && tabValue === 'camera'}
+            />
+            <Tab
+              label="Bulk Inserting"
+              value="bulk"
+              className="text-stone-200"
+              disabled={!initialized && tabValue === 'camera'}
+            />
           </Tabs>
+
+          <Button
+            variant="contained"
+            endIcon={<FileDownloadIcon />}
+            onClick={handleDownloadUnitMix}
+            disabled={!initialized}
+          >
+            UnitMix to CSV
+          </Button>
         </Stack>
 
-        <Stack>
-          {tabValue === 'camera' ? (
-            <ModelParameters
-              file={parameters.file}
-              target={parameters.target}
-              distance={parameters.distance}
-              polarAngle={parameters.polarAngle}
-              onChangeTarget={handleChangeTarget}
-              onChangeFile={handleChangeFile}
+        {tabValue === 'camera' ? (
+          <ModelParameters
+            file={parameters.file}
+            target={parameters.target}
+            distance={parameters.distance}
+            polarAngle={parameters.polarAngle}
+            onChangeTarget={handleChangeTarget}
+            onChangeFile={handleChangeFile}
+          />
+        ) : null}
+        {tabValue === 'unit' ? (
+          <Stack gap="24px">
+            <UnitTable
+              units={parameters.units}
+              meshIds={meshIdsRef.current}
+              onChangeCeil={handleChangeCeil}
+              onDelete={handleDelete}
+              onAddMore={handleAddMore}
             />
-          ) : null}
-          {tabValue === 'unit' ? (
-            <Stack gap="24px">
-              <UnitTable
-                units={parameters.units}
-                meshIds={meshIdsRef.current}
-                onChangeCeil={handleChangeCeil}
-                onDelete={handleDelete}
-                onAddMore={handleAddMore}
-              />
-            </Stack>
-          ) : null}
-          {tabValue === 'bulk' ? (
-            <Stack gap="24px">
+          </Stack>
+        ) : null}
+        {tabValue === 'bulk' ? (
+          <Stack gap="24px">
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+            >
               <Typography variant="caption" className="text-white">
                 Bulk inserting of units
               </Typography>
-
-              <Stack direction="row" gap="24px" alignItems="center">
-                <FileUploadButton
-                  accept=".csv"
-                  label="From File"
-                  onSelect={handleSelectCsvFile}
+              {isNewUnitMixUploaded && (
+                <Chip
+                  label="New UnitMix is Uploaded"
+                  onDelete={handleInitUnit}
+                  className="!bg-rose-400/30 text-stone-200"
                 />
-                <Button
-                  variant="contained"
-                  onClick={handleClickFromText}
-                  color="primary"
-                  fullWidth
-                >
-                  From Text
-                </Button>
-              </Stack>
-
-              <CsvHeaders headersMap={headersMap} onChange={setHeadersMap} />
+              )}
             </Stack>
-          ) : null}
-        </Stack>
+
+            <Stack direction="row" gap="24px" alignItems="center">
+              <FileUploadButton
+                accept=".csv"
+                label="From File"
+                onSelect={handleSelectCsvFile}
+                disabled={!isValidCSVHeader || isNewUnitMixUploaded}
+              />
+              <Button
+                variant="contained"
+                onClick={handleClickFromText}
+                color="primary"
+                disabled={!isValidCSVHeader || isNewUnitMixUploaded}
+                fullWidth
+              >
+                From Text
+              </Button>
+            </Stack>
+
+            <CsvHeaders
+              headersMap={headersMap}
+              onChange={setHeadersMap}
+              validHeader={isValidCSVHeader}
+              onChangeValidHeader={setIsValidCSVHeader}
+            />
+          </Stack>
+        ) : null}
 
         <ConfirmButtons
           confirm={{
@@ -893,24 +1005,11 @@ export default function BuildingModelEdit({
               />
               <OrbitControls
                 target={parameters.target}
-                minDistance={
-                  tabValue === 'unit' ? parameters.distance : undefined
-                }
-                maxDistance={
-                  tabValue === 'unit' ? parameters.distance : undefined
-                }
+                minDistance={parameters.distance}
+                maxDistance={parameters.distance}
                 enablePan={false}
-                minPolarAngle={
-                  tabValue === 'unit' ? parameters.polarAngle : undefined
-                }
-                maxPolarAngle={
-                  tabValue === 'unit' ? parameters.polarAngle : undefined
-                }
-                onChange={(e) => {
-                  if (e) {
-                    handleChangeOrbit(e.target as unknown as OrbitControlsImpl);
-                  }
-                }}
+                minPolarAngle={parameters.polarAngle}
+                maxPolarAngle={parameters.polarAngle}
               />
               <Environment preset="sunset" />
             </Canvas>

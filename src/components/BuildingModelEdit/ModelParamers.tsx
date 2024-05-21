@@ -119,29 +119,34 @@ export default function ModelParamers({
         gap="16px"
       >
         <Stack sx={{ flex: 1 }}>
-          <Typography variant="caption" className="text-white">
-            Distance
-          </Typography>
           <TextField
             type="number"
             variant="standard"
             label="Distance"
             value={distance}
-            sx={{ flex: 1 }}
+            sx={{
+              flex: 1,
+              '& .Mui-disabled': {
+                WebkitTextFillColor: 'white',
+              },
+            }}
+            className="!text-white"
             disabled
           />
         </Stack>
 
         <Stack sx={{ flex: 1 }}>
-          <Typography variant="caption" className="text-white">
-            Polar Angle
-          </Typography>
           <TextField
             type="number"
             variant="standard"
             label="Polar Angle"
             value={polarAngle}
-            sx={{ flex: 1 }}
+            sx={{
+              flex: 1,
+              '& .Mui-disabled': {
+                WebkitTextFillColor: 'white',
+              },
+            }}
             disabled
           />
         </Stack>
