@@ -34,7 +34,7 @@ function getNumber(num: number | null) {
 const Portfolio = () => {
   const navigate = useNavigate();
   const projects = useProjects();
-  const { userData, selectedOption } = useAuth();
+  const { userData, selectedOption, isEditMode } = useAuth();
 
   const [viewMode, setViewMode] = useState<'card-list' | 'table'>('card-list');
   const [filters, setFilters] = useState<{
@@ -455,7 +455,7 @@ const Portfolio = () => {
             You projects
           </Typography>
 
-          {userData?.isDev && (
+          {userData?.isDev && isEditMode && (
             <Button
               onClick={handleOpenProjectModal}
               variant="outlined"

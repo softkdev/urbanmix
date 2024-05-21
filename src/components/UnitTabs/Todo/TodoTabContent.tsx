@@ -86,7 +86,7 @@ export function TodoTabContent({
   };
 
   return (
-    <Stack gap="16px" className="h-full w-[430px]">
+    <Stack gap="16px" className="h-full w-[640px]">
       <Stack
         direction="row"
         alignItems="center"

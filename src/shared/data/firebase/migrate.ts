@@ -163,6 +163,7 @@ export const migrateDBToV2 = async () => {
 
     const tmpUnits: UnitV2[] = project.buildings[0].units.map((unit) => ({
       ...unit,
+      '3dScanPath': null,
       projectId: newProjectId,
       buildingId: project.buildings[0].id,
       affordable:

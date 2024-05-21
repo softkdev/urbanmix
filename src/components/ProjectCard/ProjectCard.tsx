@@ -63,7 +63,7 @@ export function ProjectCard({
   const { createLoading } = useLoading();
   const { showAlert } = useAlert();
   const { openConfirm } = useUIContext();
-  const { userData } = useAuth();
+  const { userData, isEditMode } = useAuth();
 
   useEffect(() => {
     if (projectId) {
@@ -114,7 +114,7 @@ export function ProjectCard({
       style={{ width: `${width}px` }}
     >
       <Stack gap="16px" className="relative">
-        {userData?.isDev ? (
+        {userData?.isDev && isEditMode ? (
           <Stack
             direction="row"
             alignItems="center"

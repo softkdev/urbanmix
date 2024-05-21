@@ -108,6 +108,7 @@ export function getFakeUnit(
     floorPlanPath: null,
     coverImagePath: null,
     modelPath: null,
+    '3dScanPath': null,
     updatedAt: new Date(),
     currentState: states[currentStateIndex],
     currentSubState: subStates[states[currentStateIndex]][
