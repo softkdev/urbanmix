@@ -388,7 +388,7 @@ export default function BuildingModel({
             <directionalLight intensity={0.1} position={[10, 10, 5]} /> 
             */}
             <mesh rotation={[-Math.PI / 2, 0, 0]}>
-              <planeGeometry args={[100, 100]} />
+              <planeGeometry args={[10000, 10000]} />
               <meshStandardMaterial color={0x8d8d8d} />
             </mesh>
           </Canvas>
