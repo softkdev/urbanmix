@@ -381,7 +381,11 @@ export default function BuildingModel({
                 (building['3dData'].cameraConf.polarAngle || 0) * 1.2
               }
             />
-            <Environment preset="sunset" />
+            <Environment preset="forest" />
+            {/* 
+            <ambientLight intensity={0.5} />
+            <directionalLight intensity={0.1} position={[10, 10, 5]} /> 
+            */}
             <gridHelper
               // eslint-disable-next-line react/no-unknown-property
               args={[100, 100, 0xc1c1c1, 0x8d8d8d]}
