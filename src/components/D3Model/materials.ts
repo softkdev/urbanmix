@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const regular = new THREE.MeshStandardMaterial({ color: 'lightgray' });
+const regular = new THREE.MeshStandardMaterial({ color: 'yellow' });
 const inspect = new THREE.MeshStandardMaterial({ color: '#fd7294' });
 const construct = new THREE.MeshStandardMaterial({ color: '#f2aa6e' });
 const lease = new THREE.MeshStandardMaterial({ color: '#8ed1cb' });
