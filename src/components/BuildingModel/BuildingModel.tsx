@@ -383,13 +383,12 @@ export default function BuildingModel({
               }
             />
             <Environment preset="forest" />
-            {/* 
-            <ambientLight intensity={0.5} />
-            <directionalLight intensity={0.1} position={[10, 10, 5]} /> 
-            */}
+            {/* <ambientLight intensity={0.5} /> */}
+            <directionalLight intensity={0.7} position={[-10, 10, 15]} />
+            <directionalLight intensity={0.7} position={[10, -10, -15]} />
             <mesh rotation={[-Math.PI / 2, 0, 0]}>
-              <planeGeometry args={[10000, 10000]} />
-              <meshStandardMaterial color={0x8d8d8d} />
+              <planeGeometry args={[100, 100]} />
+              <meshStandardMaterial color={0x333333} />
             </mesh>
           </Canvas>
         </Suspense>

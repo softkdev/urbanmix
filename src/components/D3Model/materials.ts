@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 
 const regular = new THREE.MeshStandardMaterial({
-  color: 'lightgray',
+  color: '#ffffff',
   metalness: 0, // Set metalness to 0 for a non-metallic look
   roughness: 0.8, // Set roughness to a high value for a matte appearance
 });
 const inspect = new THREE.MeshStandardMaterial({
-  color: '#fd7294',
+  color: '#ff5077',
   metalness: 0,
   roughness: 0.8,
 });
