@@ -9,7 +9,7 @@ import {
 } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
-import { Environment, OrbitControls } from '@react-three/drei';
+import { Environment, GradientTexture, OrbitControls } from '@react-three/drei';
 import {
   Stack,
   Typography,
@@ -389,8 +389,14 @@ export default function BuildingModel({
             */}
             <mesh rotation={[-Math.PI / 2, 0, 0]}>
               <planeGeometry args={[10000, 10000]} />
-              <meshStandardMaterial color={0x8d8d8d} />
+              <meshStandardMaterial color={0x131313} />
             </mesh>
+            <GradientTexture
+              attach="background"
+              stops={[0, 0.6, 1]}
+              colors={['#090909', '#2e2e2e', '#dddddd']}
+              size={500}
+            />
           </Canvas>
         </Suspense>
       )}
