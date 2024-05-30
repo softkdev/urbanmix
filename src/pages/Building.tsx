@@ -33,8 +33,7 @@ import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
 import { ArrowIcon } from '@/components/shared/Icons/ArrowIcon';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
-import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
-import { ProjectHighlight } from '@/components/Highlights/ProjectHighlight';
+import { Highlight } from '@/components/Highlights/Highlight';
 import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
 import { TodoTabContent } from '@/components/BuildingTabs/TodoTabContent';
 
@@ -59,12 +58,10 @@ export default function Building() {
 
   const [filters, setFilters] = useState<{
     unitFilter: string[];
-    occupancyFilter: string[];
-    statusFilter: string[];
+    statusFilter: LeaseLifecycle[];
     analyzeFilter: string[];
   }>({
     unitFilter: [],
-    occupancyFilter: [],
     statusFilter: [],
     analyzeFilter: [AnalyzingFilter.None],
   });
@@ -111,11 +108,6 @@ export default function Building() {
     setHoveredUnitId(unitId);
   }, []);
 
-  // const handleClickActionItem = useCallback((actionId: string) => {
-  //   setSelectedActionId(actionId);
-  //   setIsModalOpen(true);
-  // }, []);
-
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setSelectedActionId(null);
@@ -127,6 +119,13 @@ export default function Building() {
     }
     setIsModalOpen(open);
   };
+
+  const handleChangeStatusFilter = useCallback((selected: LeaseLifecycle[]) => {
+    setFilters((oldFilters) => ({
+      ...oldFilters,
+      statusFilter: selected,
+    }));
+  }, []);
 
   const filterItems = useMemo(() => {
     const unitType: Record<string, string> = {};
@@ -146,38 +145,6 @@ export default function Building() {
           setFilters((oldFilters) => ({
             ...oldFilters,
             unitFilter: selected,
-          }));
-        },
-        multiple: true,
-      },
-      {
-        label: 'Occupancy',
-        items: {
-          occupied: 'Occupied',
-          vacant: 'Vacant',
-        },
-        value: filters.occupancyFilter,
-        onChange: (selected: string[]) => {
-          setFilters((oldFilters) => ({
-            ...oldFilters,
-            occupancyFilter: selected,
-          }));
-        },
-        multiple: true,
-      },
-      {
-        label: 'Status',
-        items: Object.fromEntries(
-          Object.values(LeaseLifecycle).map((v) => [
-            v,
-            labelsByLeaseLifecycle[v],
-          ])
-        ),
-        value: filters.statusFilter,
-        onChange: (selected: string[]) => {
-          setFilters((oldFilters) => ({
-            ...oldFilters,
-            statusFilter: selected,
           }));
         },
         multiple: true,
@@ -207,13 +174,7 @@ export default function Building() {
       onChange: (value: string[]) => void;
       className?: string;
     }[];
-  }, [
-    filters.analyzeFilter,
-    filters.occupancyFilter,
-    filters.statusFilter,
-    filters.unitFilter,
-    units,
-  ]);
+  }, [filters.analyzeFilter, filters.unitFilter, units]);
 
   const filteredUnits = useMemo(
     () =>
@@ -221,16 +182,6 @@ export default function Building() {
         .filter((unit) => {
           if (filters.unitFilter.length > 0) {
             return filters.unitFilter.includes(`${unit.numBedrooms}br`);
-          }
-
-          return true;
-        })
-        .filter((unit) => {
-          if (filters.occupancyFilter.length > 0) {
-            const str =
-              unit.currentState === LeaseLifecycle.DONE ? 'occupied' : 'vacant';
-
-            return filters.occupancyFilter.includes(str);
           }
 
           return true;
@@ -322,7 +273,11 @@ export default function Building() {
         )}
       </Stack>
 
-      <ProjectHighlight units={filteredUnits} />
+      <Highlight
+        units={filteredUnits}
+        statusFilter={filters.statusFilter}
+        onChangeStatusFilter={handleChangeStatusFilter}
+      />
 
       <Stack direction="row" className="flex-1" gap="16px">
         <Collapse in={!collapsed} orientation="horizontal">
@@ -363,7 +318,7 @@ export default function Building() {
             <BuildingModel
               building={project.buildings[0]}
               units={filteredUnits}
-              expandedStatus={filters.statusFilter as LeaseLifecycle[]}
+              expandedStatus={filters.statusFilter}
               subStatus={null}
               analyzingFilter={filters.analyzeFilter[0] as AnalyzingFilter}
               selectedUnitIds={hoveredUnitId ? [hoveredUnitId] : []}

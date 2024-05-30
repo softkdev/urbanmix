@@ -7,7 +7,7 @@ import { getUnitsByProjectId } from '@/shared/data/data_connector';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import { ProjectCardList } from '@/components/ProjectCard';
-import { PortfolioHighlight } from '@/components/Highlights';
+import { Highlight } from '@/components/Highlights';
 import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 
 import { LeaseLifecycle } from '@/shared/enums';
@@ -274,7 +274,7 @@ const Portfolio = () => {
         </Stack>
       </Stack>
 
-      <PortfolioHighlight
+      <Highlight
         units={Object.values(filteredUnits).reduce(
           (acc, item) => [...acc, ...item],
           []
