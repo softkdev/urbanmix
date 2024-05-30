@@ -39,8 +39,7 @@ export function LeaseStatusBar({ status }: LeaseStatusBarProps) {
     <Stack
       gap="16px"
       direction="row"
-      className="h-20 w-[150px] rounded"
-      justifyContent="center"
+      className="h-20 w-[150px] rounded pl-25"
       alignItems="center"
       sx={{ backgroundColor: colorsByLeaseLifecycle[status] }}
     >
