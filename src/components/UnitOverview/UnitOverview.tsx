@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import { Unit } from '@/shared/interfaces/Project';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 
-import { StatusBar } from '../UnitsOverviewCard/StatusBar';
+import { StatusBar } from '../LeaseStatusBar/StatusBar';
 
 export type UnitOverviewProps = {
   unit: Unit;

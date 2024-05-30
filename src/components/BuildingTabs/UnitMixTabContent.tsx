@@ -15,7 +15,7 @@ import {
   VirtualizedTable,
 } from '@/components/shared/Table';
 
-import { StatusBar } from '../UnitsOverviewCard/StatusBar';
+import { StatusBar } from '../LeaseStatusBar/StatusBar';
 
 type UnitMixTabContentProps = {
   units: Unit[];
