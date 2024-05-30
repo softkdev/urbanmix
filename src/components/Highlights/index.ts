@@ -1,1 +1,1 @@
-export { PortfolioHighlight } from './PortfolioHighlight';
+export { Highlight } from './Highlight';
