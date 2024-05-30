@@ -11,8 +11,8 @@ import {
   Button,
 } from '@mui/material';
 
-import { ActionItem, Project, Unit } from '@/shared/interfaces/Project';
-import { getActions, getUnitsByProjectId } from '@/shared/data/data_connector';
+import { Unit } from '@/shared/interfaces/Project';
+import { getUnitsByProjectId } from '@/shared/data/data_connector';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import { ProjectCardList } from '@/components/ProjectCard';
@@ -49,7 +49,7 @@ const Portfolio = () => {
     occupancyFilter: [],
     statusFilter: [],
   });
-  const [actionItems, setActionItems] = useState<ActionItem[]>([]);
+  // const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [isModalOpen, setIsModalOpen] = useState<'action' | 'project' | null>(
     null
   );
@@ -57,12 +57,6 @@ const Portfolio = () => {
     Record<string, Unit[]>
   >({});
   const [maxBRs, setMaxBRs] = useState<number>(0);
-
-  useEffect(() => {
-    getActions().then((value) => {
-      setActionItems(value);
-    });
-  }, []);
 
   useEffect(() => {
     projects.forEach((project) => {
@@ -91,18 +85,18 @@ const Portfolio = () => {
   };
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleClickActionItem = useCallback(
-    (actionId: string) => {
-      const action = actionItems.find((item) => item.id === actionId);
+  // const handleClickActionItem = useCallback(
+  //   (actionId: string) => {
+  //     const action = actionItems.find((item) => item.id === actionId);
 
-      if (action) {
-        navigate(
-          `/projects/${action.projectId}/${action.buildingId}/units/${action.unitId}`
-        );
-      }
-    },
-    [actionItems, navigate]
-  );
+  //     if (action) {
+  //       navigate(
+  //         `/projects/${action.projectId}/${action.buildingId}/units/${action.unitId}`
+  //       );
+  //     }
+  //   },
+  //   [actionItems, navigate]
+  // );
 
   const handleCloseModal = () => {
     setIsModalOpen(null);
@@ -352,45 +346,45 @@ const Portfolio = () => {
   ];
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const filteredActionItems = useMemo(() => {
-    const projectMap = new Map<
-      string,
-      { project: Project; unitMap: Map<string, Unit> }
-    >();
+  // const filteredActionItems = useMemo(() => {
+  //   const projectMap = new Map<
+  //     string,
+  //     { project: Project; unitMap: Map<string, Unit> }
+  //   >();
 
-    filteredProjects.forEach((project) => {
-      const unitMap = new Map<string, Unit>();
+  //   filteredProjects.forEach((project) => {
+  //     const unitMap = new Map<string, Unit>();
 
-      const units = filteredUnits[project.id];
+  //     const units = filteredUnits[project.id];
 
-      units.forEach((unit) => unitMap.set(unit.id, unit));
+  //     units.forEach((unit) => unitMap.set(unit.id, unit));
 
-      projectMap.set(project.id, { project, unitMap });
-    });
+  //     projectMap.set(project.id, { project, unitMap });
+  //   });
 
-    return actionItems
-      .map((action) => {
-        const data = projectMap.get(action.projectId);
+  //   return actionItems
+  //     .map((action) => {
+  //       const data = projectMap.get(action.projectId);
 
-        if (!data) {
-          return null;
-        }
+  //       if (!data) {
+  //         return null;
+  //       }
 
-        const unit = data.unitMap.get(action.unitId);
+  //       const unit = data.unitMap.get(action.unitId);
 
-        if (!unit) {
-          return null;
-        }
+  //       if (!unit) {
+  //         return null;
+  //       }
 
-        return {
-          ...action,
-          project: data.project,
-        };
-      })
-      .filter((action) => !!action) as (ActionItem & {
-      project: Project;
-    })[];
-  }, [actionItems, filteredProjects, filteredUnits]);
+  //       return {
+  //         ...action,
+  //         project: data.project,
+  //       };
+  //     })
+  //     .filter((action) => !!action) as (ActionItem & {
+  //     project: Project;
+  //   })[];
+  // }, [actionItems, filteredProjects, filteredUnits]);
 
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
