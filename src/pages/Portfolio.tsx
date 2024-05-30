@@ -24,7 +24,6 @@ import { useProjects } from '@/shared/hooks/useProjects';
 import { useAuth } from '@/shared/context/AuthProvider';
 
 import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
-import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
 import { NewProjectModalContent } from '@/components/NewProjectModalContent/NewProjectModalContent';
 
 function getNumber(num: number | null) {
@@ -42,7 +41,7 @@ const Portfolio = () => {
     houseFilter: string[];
     unitFilter: string[];
     occupancyFilter: string[];
-    statusFilter: string[];
+    statusFilter: LeaseLifecycle[];
   }>({
     projectFilter: [],
     houseFilter: [],
@@ -91,6 +90,7 @@ const Portfolio = () => {
     navigate(id);
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleClickActionItem = useCallback(
     (actionId: string) => {
       const action = actionItems.find((item) => item.id === actionId);
@@ -294,6 +294,13 @@ const Portfolio = () => {
     [maxBRs]
   );
 
+  const handleChangeStatusFilter = useCallback((selected: LeaseLifecycle[]) => {
+    setFilters((oldFilters) => ({
+      ...oldFilters,
+      statusFilter: selected,
+    }));
+  }, []);
+
   const filterItems: {
     label: string;
     items: Record<string, string>;
@@ -342,35 +349,9 @@ const Portfolio = () => {
         }));
       },
     },
-    {
-      label: 'Occupancy',
-      items: {
-        occupied: 'Occupied',
-        vacant: 'Vacant',
-      },
-      value: filters.occupancyFilter,
-      onChange: (selected: string[]) => {
-        setFilters((oldFilters) => ({
-          ...oldFilters,
-          occupancyFilter: selected,
-        }));
-      },
-    },
-    {
-      label: 'Status',
-      items: Object.fromEntries(
-        Object.values(LeaseLifecycle).map((v) => [v, labelsByLeaseLifecycle[v]])
-      ),
-      value: filters.statusFilter,
-      onChange: (selected: string[]) => {
-        setFilters((oldFilters) => ({
-          ...oldFilters,
-          statusFilter: selected,
-        }));
-      },
-    },
   ];
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const filteredActionItems = useMemo(() => {
     const projectMap = new Map<
       string,
@@ -413,11 +394,30 @@ const Portfolio = () => {
 
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
-      <Typography variant="h4" className="text-stone-200">
-        {selectedOption.value !== 'all'
-          ? selectedOption.label
-          : 'Portfolio Homepage'}
-      </Typography>
+      <Stack direction="row" justifyContent="space-between" alignItems="center">
+        <Typography variant="h4" className="text-stone-200">
+          {selectedOption.value !== 'all'
+            ? selectedOption.label
+            : 'Portfolio Homepage'}
+        </Typography>
+
+        <Stack direction="row" gap="12px" alignItems="center">
+          <Typography variant="body2Medium" className="text-stone-200/80">
+            {`${filteredProjects.length} Projects`}
+          </Typography>
+          <Typography variant="body2Medium" className="text-stone-200/80">
+            |
+          </Typography>
+          <Typography variant="body2Medium" className="text-stone-200/80">
+            {`${
+              Object.values(filteredUnits).reduce(
+                (acc, item) => [...acc, ...item],
+                []
+              ).length
+            } Units`}
+          </Typography>
+        </Stack>
+      </Stack>
 
       <Stack direction="row" gap="16px" alignItems="center">
         {filterItems.map((filter) => (
@@ -432,13 +432,12 @@ const Portfolio = () => {
       </Stack>
 
       <PortfolioHighlight
-        projects={filteredProjects.length}
         units={Object.values(filteredUnits).reduce(
           (acc, item) => [...acc, ...item],
           []
         )}
-        actions={filteredActionItems}
-        onClickActionItem={handleClickActionItem}
+        statusFilter={filters.statusFilter}
+        onChangeStatusFilter={handleChangeStatusFilter}
       />
 
       <Stack
