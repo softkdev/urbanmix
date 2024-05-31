@@ -10,15 +10,7 @@ import {
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls } from '@react-three/drei';
-import {
-  Stack,
-  Typography,
-  Divider,
-  IconButton,
-  ClickAwayListener,
-  Popover,
-  PopoverPosition,
-} from '@mui/material';
+import { Stack, Popover, PopoverPosition } from '@mui/material';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
@@ -26,10 +18,10 @@ import { Building, Unit } from '@/shared/interfaces/Project';
 import { LeaseLifecycle, AnalyzingFilter } from '@/shared/enums';
 import { SubStateType } from '@/components/LeaseLifecycleBar/config';
 import { Loader } from '@/components/Loader/Loader';
-import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 import { D3Model } from '../D3Model/D3Model';
 import { materials, getMaterialBetweenRedToGreen } from '../D3Model/materials';
+import { BuildingUnitPopup } from './BuildingUnitPopup';
 
 export const leaseLifecycleStateToColor = {
   [LeaseLifecycle.NOTICE]: materials.regular,
@@ -293,7 +285,7 @@ export default function BuildingModel({
         },
         unit,
       });
-    }, 500);
+    }, 1000);
 
     return () => {
       if (timer) {
@@ -396,81 +388,23 @@ export default function BuildingModel({
       <Popover
         open={Boolean(anchor)}
         anchorReference="anchorPosition"
+        onClose={handleClose}
         anchorPosition={anchor?.position}
         slotProps={{
           paper: {
-            className: 'bg-black',
+            className: 'bg-black !border-none',
           },
         }}
       >
-        <ClickAwayListener onClickAway={handleClose}>
-          <Stack
-            gap="24px"
-            className="border-4 border-primary bg-[#0B0B0B] p-32"
-          >
-            <IconButton
-              className="absolute right-16 top-16"
-              onClick={() => onSelectUnit(anchor!.unit.id)}
-            >
-              <AppIcon
-                name="navArrowRight"
-                className="h-50 w-50 rounded-full border-[2px] border-primary text-primary"
-              />
-            </IconButton>
-
-            <Stack
-              gap="24px"
-              direction="row"
-              alignItems="center"
-              justifyContent="space-between"
-            >
-              <Stack gap="8px" className="flex-1">
-                <Typography variant="h1" className="text-stone-200">
-                  Unit {anchor?.unit.name || anchor?.unit.id}
-                </Typography>
-                <Typography variant="caption" className="text-stone-200">
-                  {`${anchor?.unit.numBedrooms || 0} bed | ${
-                    anchor?.unit.numBathrooms || 0
-                  } bath`}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  className="font-bold text-primary"
-                >
-                  $ {anchor?.unit.marketRent || anchor?.unit.actualRent || 0}
-                </Typography>
-              </Stack>
-
-              <Divider
-                orientation="vertical"
-                variant="middle"
-                flexItem
-                className="border-stone-200/20"
-              />
-
-              <Stack gap="8px" className="flex-1">
-                <Stack direction="row" gap="8px" alignItems="center">
-                  <div className="h-8 w-8 rounded-full bg-primary" />
-                  <Typography variant="caption" className="text-stone-200">
-                    Schedule Inspection
-                  </Typography>
-                </Stack>
-                <Stack direction="row" gap="8px" alignItems="center">
-                  <div className="h-8 w-8 rounded-full bg-primary" />
-                  <Typography variant="caption" className="text-stone-200">
-                    Prepare documents
-                  </Typography>
-                </Stack>
-                <Stack direction="row" gap="8px" alignItems="center">
-                  <div className="h-8 w-8 rounded-full bg-primary" />
-                  <Typography variant="caption" className="text-stone-200">
-                    Plan inspection
-                  </Typography>
-                </Stack>
-              </Stack>
-            </Stack>
-          </Stack>
-        </ClickAwayListener>
+        {anchor && (
+          <BuildingUnitPopup
+            unitId={anchor.unit.id}
+            numBedrooms={anchor.unit.numBedrooms || 0}
+            numBathrooms={anchor.unit.numBathrooms || 0}
+            rent={anchor.unit.actualRent || 0}
+            statusList={[anchor.unit.currentState]}
+          />
+        )}
       </Popover>
     </Stack>
   );

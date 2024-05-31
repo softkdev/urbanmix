@@ -279,11 +279,11 @@ export default function Building() {
         onChangeStatusFilter={handleChangeStatusFilter}
       />
 
+      <Tabs items={tabList} tabKey={tabKey} setTabKey={setTabKey} />
+
       <Stack direction="row" className="flex-1" gap="16px">
         <Collapse in={!collapsed} orientation="horizontal">
           <Stack gap="18px" className="h-full">
-            <Tabs items={tabList} tabKey={tabKey} setTabKey={setTabKey} />
-
             {tabKey === 'todos' ? (
               <TodoTabContent actionItems={filteredActionItems} />
             ) : null}
@@ -301,7 +301,7 @@ export default function Building() {
           direction="row"
           alignItems="center"
           className={twMerge(
-            'relative min-h-[700px]',
+            'relative min-h-[700px] rounded-[11px] border border-neutral-400',
             collapsed ? 'w-full' : 'w-[calc(100%-534px)]'
           )}
         >
