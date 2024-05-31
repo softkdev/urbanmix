@@ -27,6 +27,9 @@ export type VirtualizedTableProps = {
   headerHeight?: string;
   rowHeight?: number;
   px?: number;
+  classNames?: {
+    container?: string;
+  };
 };
 
 export function VirtualizedTable({
@@ -39,6 +42,7 @@ export function VirtualizedTable({
   onClickRow,
   hoveredRowId,
   onChangeHover,
+  classNames,
 }: VirtualizedTableProps) {
   const [sortKey, setSortKey] = useState<string>('');
   const [ascOrder, setAscOrder] = useState<boolean | null>(null);
@@ -101,7 +105,10 @@ export function VirtualizedTable({
         <TableContainer
           component="div"
           ref={ref}
-          className="rounded-xl border border-white/20"
+          className={twMerge(
+            'rounded-xl border border-zinc-600',
+            classNames?.container
+          )}
           sx={{ height }}
           {...props}
         />
@@ -112,9 +119,6 @@ export function VirtualizedTable({
         <TableRow
           sx={{
             cursor: onClickRow ? 'pointer' : '',
-            '& .MuiTableCell-body': {
-              paddingTop: rowHeight ? '5px' : 'auto',
-            },
             height: rowHeight,
           }}
           {...props}
@@ -129,7 +133,7 @@ export function VirtualizedTable({
         </Typography>
       ),
     } as TableComponents<ITableRow>;
-  }, [height, onClickRow, rowHeight]);
+  }, [classNames?.container, height, onClickRow, rowHeight]);
 
   return (
     <TableVirtuoso
@@ -138,24 +142,30 @@ export function VirtualizedTable({
       fixedHeaderContent={() => (
         <TableRow>
           {columns.map(
-            ({ sortable, label, children, value, className, ...rest1 }) => (
+            (
+              { sortable, label, children, value, className, ...rest1 },
+              index
+            ) => (
               <TableCell
                 key={label}
                 {...rest1}
-                className={twMerge('group cursor-pointer', className)}
-                sx={{
-                  ':first-of-type': {
-                    paddingLeft: `${px}px` || '32px',
-                  },
-                  ':last-of-type': {
-                    paddingRight: `${px}px` || '32px',
-                  },
-                  height: headerHeight,
-                  fontSize: headerHeight ? '12px' : '16px',
-                }}
+                className="group cursor-pointer p-0"
                 onClick={() => handleDir(label)}
               >
-                <Stack direction="row" alignItems="center">
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  className={twMerge(
+                    'h-40 border-b border-zinc-600',
+                    className
+                  )}
+                  sx={{
+                    paddingLeft: index === 0 ? `${px}px` || '32px' : '0',
+                    paddingRight:
+                      index === columns.length - 1 ? `${px}px` || '32px' : 0,
+                    fontSize: headerHeight ? '12px' : '16px',
+                  }}
+                >
                   {children || label}
                   {sortable ? (
                     <AppIcon
@@ -166,7 +176,6 @@ export function VirtualizedTable({
                             : 'sortDesc'
                           : 'sort'
                       }
-                      className="opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 "
                     />
                   ) : null}
                 </Stack>
@@ -177,32 +186,41 @@ export function VirtualizedTable({
       )}
       itemContent={(_index: number, row: ITableRow) => (
         <>
-          {columns.map((column) => (
+          {columns.map((column, index) => (
             <TableCell
               key={column.label}
               {...row.data[column.label]}
               className={twMerge(
-                row.id === hoveredRowId && 'MuiTableCell-hover',
-                column.className
+                'p-0',
+                row.id === hoveredRowId && 'MuiTableCell-hover'
               )}
               onClick={() => onClickRow && onClickRow(row.id)}
               onMouseEnter={() => onChangeHover && onChangeHover(row.id)}
               sx={{
-                ':first-of-type': {
-                  paddingLeft: `${px}px` || '32px',
-                },
-                ':last-of-type': {
-                  paddingRight: `${px}px` || '32px',
-                },
                 '&.MuiTableCell-hover': {
                   background: onClickRow ? 'rgba(255,255,255,0.12)' : '',
                 },
-                height: rowHeight,
               }}
             >
-              {row.data[column.label] && row.data[column.label].children
-                ? row.data[column.label].children
-                : row.data[column.label].label}
+              <Stack
+                direction="row"
+                alignItems="center"
+                className={twMerge(
+                  'h-40 text-sm text-zinc-400',
+                  row.data[column.label] && row.data[column.label].className
+                )}
+                sx={{
+                  paddingLeft: index === 0 ? `${px}px` || '32px' : '0',
+                  paddingRight:
+                    index === columns.length - 1 ? `${px}px` || '32px' : 0,
+                  fontSize: headerHeight ? '12px' : '16px',
+                  height: rowHeight,
+                }}
+              >
+                {row.data[column.label] && row.data[column.label].children
+                  ? row.data[column.label].children
+                  : row.data[column.label].label}
+              </Stack>
             </TableCell>
           ))}
         </>
