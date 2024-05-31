@@ -37,12 +37,13 @@ export function ModalContent({
   return (
     <Stack
       gap="24px"
-      className="relative rounded-[10px]"
+      className="relative rounded-[10px] border-[5px]"
       sx={{
         background: background || '#0A0E15',
         width,
         height,
         padding: padding || '32px',
+        borderColor: getActionColorByCategory(actionCategory),
       }}
     >
       {closeComponent || (
