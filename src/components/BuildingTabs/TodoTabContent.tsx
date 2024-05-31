@@ -87,7 +87,7 @@ export function TodoTabContent({ actionItems }: TodoTabContentProps) {
   }, [actionItems, priorityFilter, statusFilter, unitFilter]);
 
   return (
-    <Stack className="h-full w-[714px] overflow-auto pr-[8px]" gap="16px">
+    <Stack className="h-full w-[500px] overflow-auto pr-[8px]" gap="16px">
       <Stack direction="row" alignItems="center" gap="26px">
         <Select
           label="Priority"
