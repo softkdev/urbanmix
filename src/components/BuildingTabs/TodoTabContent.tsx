@@ -5,9 +5,9 @@ import { Stack } from '@mui/material';
 import { ActionItem } from '@/shared/interfaces/Project';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 
-import { ActionRequiredAccordion } from '../UnitTabs/Todo/ActionRequiredAccordion';
 import { CompletedAccordion } from '../UnitTabs/Todo/CompletedAccordion';
 import { Select } from '../shared/Selects/Select';
+import { ActionGroupList } from './ActionGroupList';
 
 const oneDayGap = 1 * 24 * 60 * 60 * 1000;
 
@@ -17,10 +17,10 @@ const priorityItems = [
 ];
 
 const statusItems = [
-  { label: 'Active', value: 'active' },
-  { label: 'Done', value: 'done' },
-  { label: 'Future', value: 'future' },
-  { label: 'Ignored', value: 'ignored' },
+  { label: 'Inspect', value: 'inspect' },
+  { label: 'Make Ready', value: 'makeReady' },
+  { label: 'Lease', value: 'lease' },
+  { label: 'General', value: 'general' },
 ];
 
 type TodoTabContentProps = {
@@ -82,7 +82,7 @@ export function TodoTabContent({ actionItems }: TodoTabContentProps) {
       })
       .filter((actionItem) => !unitFilter || actionItem.unitId === unitFilter)
       .filter(
-        (actionItem) => !statusFilter || actionItem.status === statusFilter
+        (actionItem) => !statusFilter || actionItem.category === statusFilter
       );
   }, [actionItems, priorityFilter, statusFilter, unitFilter]);
 
@@ -109,9 +109,8 @@ export function TodoTabContent({ actionItems }: TodoTabContentProps) {
         />
       </Stack>
 
-      <ActionRequiredAccordion
-        isUnit
-        actions={filteredActionItems.filter(
+      <ActionGroupList
+        actionItems={filteredActionItems.filter(
           (action) => action.status === 'active'
         )}
         onClickActionItem={handleClickRow}
