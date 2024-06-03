@@ -36,11 +36,6 @@ import { reportAppError } from '@/shared/monitoring';
 import { actionTitles } from '@/shared/constants';
 import { InspectionStatus } from '@/shared/enums';
 
-import {
-  updateUnitSummaryByDeletingUnit,
-  updateUnitSummaryByUpsertingUnit,
-} from './summaryUpdators';
-
 const {
   VITE_FIREBASE_APIKEY,
   VITE_FIREBASE_AUTHDOMAIN,
@@ -505,14 +500,6 @@ export async function saveUnitImp(
     }
   }
 
-  const updatedProject = updateUnitSummaryByUpsertingUnit(
-    project,
-    oldUnit,
-    unitToSave
-  );
-
-  saveProjectImp(updatedProject);
-
   return unitToSave.id;
 }
 
@@ -555,10 +542,6 @@ export async function deleteUnitImp(
   if (!completed) {
     return false;
   }
-
-  const updatedProject = updateUnitSummaryByDeletingUnit(project, oldUnit);
-
-  saveProjectImp(updatedProject);
 
   return deleteFirebaseDocument(getDatabase().unit(false, projectId, unitId));
 }

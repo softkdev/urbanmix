@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 
 import { Unit } from '@/shared/interfaces/Project';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
+import { LeaseLifecycle } from '@/shared/enums';
 
 import { StatusBar } from '../LeaseStatusBar/StatusBar';
 
@@ -25,7 +26,13 @@ export function UnitOverview({ unit }: UnitOverviewProps) {
           alignItems="center"
           gap="8px"
         >
-          <StatusBar status={unit.currentState} />
+          <StatusBar
+            status={
+              Array.isArray(unit.currentState) && unit.currentState.length > 0
+                ? unit.currentState[unit.currentState.length - 1]
+                : (unit.currentState as LeaseLifecycle) || LeaseLifecycle.NOTICE
+            }
+          />
         </Stack>
         {date && (
           <Typography variant="body2" className="text-stone-200/80">

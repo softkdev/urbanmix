@@ -15,6 +15,7 @@ import { Environment, OrbitControls } from '@react-three/drei';
 import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
+import { LeaseLifecycle } from '@/shared/enums';
 
 import { Unit } from '@/shared/interfaces/Project';
 import { Loader } from '@/components/Loader/Loader';
@@ -129,15 +130,14 @@ export function UnitD3Model({ unit, buildingModelPath }: UnitD3ModelProps) {
 
   const outlineColor = useMemo(() => {
     if (unit) {
+      const currentStatus =
+        Array.isArray(unit.currentState) && unit.currentState.length > 0
+          ? unit.currentState[unit.currentState.length - 1]
+          : (unit.currentState as LeaseLifecycle) || LeaseLifecycle.NOTICE;
+
       return {
-        visible: parseInt(
-          colorsByLeaseLifecycle[unit.currentState].slice(1),
-          16
-        ),
-        hidden: parseInt(
-          colorsByLeaseLifecycle[unit.currentState].slice(1),
-          16
-        ),
+        visible: parseInt(colorsByLeaseLifecycle[currentStatus].slice(1), 16),
+        hidden: parseInt(colorsByLeaseLifecycle[currentStatus].slice(1), 16),
         strength: 4,
       };
     }
