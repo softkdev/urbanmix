@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Card } from '@mui/material';
+
 import dayjs from 'dayjs';
 
 import { Unit } from '@/shared/interfaces/Project';
@@ -15,7 +15,7 @@ import {
   VirtualizedTable,
 } from '@/components/shared/Table';
 
-import { StatusBar } from '../LeaseStatusBar/StatusBar';
+import { LeaseStatusCircle } from '../LeaseStatusBar/LeaseStatusCircle';
 
 type UnitMixTabContentProps = {
   units: Unit[];
@@ -56,31 +56,32 @@ export function UnitMixTabContent({
 
   const columns: ITableCell[] = useMemo(
     () => [
+      { label: 'Status', sortable: true, className: 'bg-gray-950' },
       {
         label: 'Unit',
         sortable: true,
+        className: 'bg-gray-950',
       },
       {
-        label: 'BR',
+        label: 'Type',
         sortable: true,
+        className: 'bg-gray-950',
       },
       {
-        label: 'Bath',
+        label: 'Sq.Ft',
         sortable: true,
+        className: 'bg-gray-950',
       },
       {
-        label: 'sqft',
+        label: 'Lease',
         sortable: true,
-      },
-      {
-        label: 'Lease End',
-        sortable: true,
+        className: 'bg-gray-950',
       },
       {
         label: 'Rent',
         sortable: true,
+        className: 'bg-gray-950',
       },
-      { label: 'Status' },
     ],
     []
   );
@@ -90,35 +91,41 @@ export function UnitMixTabContent({
       const date = convertPseudoDateToRealDate(unit.leaseEndDate);
 
       const data = {
+        Status: {
+          label: unit.currentState,
+          value: unit.currentState,
+          children: <LeaseStatusCircle status={unit.currentState} />,
+          className: 'border-l border-zinc-600',
+        },
         Unit: {
           label: unit?.name || unit.id,
           value: unit?.name || unit.id,
         },
-        BR: {
-          label: `${
-            Number.isNaN(unit.numBedrooms) ? 'Studio' : unit.numBedrooms
-          }`,
-          value: unit.numBedrooms,
+        Type: {
+          value:
+            (Number.isNaN(unit.numBedrooms) ? 0 : +unit.numBedrooms) * 1000000 +
+            (Number.isNaN(unit.numBathrooms) ? 0 : +unit.numBathrooms),
+          label:
+            Number.isNaN(unit.numBedrooms) || +unit.numBedrooms === 0
+              ? 'Studio'
+              : `${unit.numBedrooms}B${
+                  Number.isNaN(unit.numBathrooms)
+                    ? ''
+                    : `/${unit.numBathrooms}B`
+                }`,
         },
-        Bath: {
-          label: `${Number.isNaN(unit.numBathrooms) ? '' : unit.numBathrooms}`,
-          value: unit.numBathrooms,
-        },
-        sqft: {
-          label: `${Number.isNaN(unit.sqft) ? '' : unit.sqft}`,
+        'Sq.Ft': {
+          label: `${Number.isNaN(unit.sqft) ? '-' : unit.sqft}`,
           value: unit.sqft,
         },
-        'Lease End': {
-          label: date ? dayjs(date).format('DD MMM YYYY') : '',
+        Lease: {
+          label: date ? dayjs(date).format('MM/DD/YYYY') : '',
           value: date?.getTime(),
         },
         Rent: {
           label: `$${getLongNumberStr(unit.actualRent || 0)}`,
           value: unit.actualRent || 0,
-        },
-        Status: {
-          label: unit.currentState,
-          children: <StatusBar status={unit.currentState} />,
+          className: 'border-r border-zinc-600',
         },
       } as Record<string, ITableCell>;
 
@@ -130,11 +137,9 @@ export function UnitMixTabContent({
   }, [units]);
 
   return (
-    <Card
-      variant="elevation"
-      elevation={0}
-      className="h-full min-w-[318px] bg-white bg-opacity-5 p-16"
-      style={{ width: '714px' }}
+    <div
+      className="h-full min-w-[318px] bg-zinc-900"
+      style={{ width: '500px' }}
       ref={ref}
     >
       <VirtualizedTable
@@ -145,7 +150,8 @@ export function UnitMixTabContent({
         onClickRow={handleClickRow}
         hoveredRowId={hoveredUnitId || undefined}
         onChangeHover={onSelectUnit}
+        classNames={{ container: 'rounded-none border-none' }}
       />
-    </Card>
+    </div>
   );
 }

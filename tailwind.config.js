@@ -89,6 +89,7 @@ export default {
         },
         zinc: {
           100: '#F4F4F5',
+          900: '#12161C',
         },
         neutral: {
           900: '#21212C',

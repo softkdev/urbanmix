@@ -302,7 +302,7 @@ export default function Building() {
           alignItems="center"
           className={twMerge(
             'relative min-h-[700px]',
-            collapsed ? 'w-full' : 'w-[calc(100%-734px)]'
+            collapsed ? 'w-full' : 'w-[calc(100%-534px)]'
           )}
         >
           <IconButton className="absolute left-0 top-0 z-20 rounded-md bg-white/10 p-4 hover:bg-white/20">
