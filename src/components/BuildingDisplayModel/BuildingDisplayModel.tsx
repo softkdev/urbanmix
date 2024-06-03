@@ -47,15 +47,21 @@ export default function BuildingDisplayModel({
         return;
       }
 
+      const currentStatus =
+        Array.isArray(unit.currentState) && unit.currentState.length > 0
+          ? unit.currentState[unit.currentState.length - 1]
+          : (unit.currentState as LeaseLifecycle) || LeaseLifecycle.NOTICE;
+
       tempMap.set(unit.meshId, unit);
+
       if (
         tempD3ModelMode !== 'standard' &&
-        !statusFilter.includes(unit.currentState)
+        !statusFilter.includes(currentStatus)
       ) {
         return;
       }
       tempMeshMaterialMap[unit.meshId] =
-        leaseLifecycleStateToColor[unit.currentState];
+        leaseLifecycleStateToColor[currentStatus];
     });
 
     return {

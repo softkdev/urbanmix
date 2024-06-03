@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-
+import { Stack } from '@mui/material';
 import dayjs from 'dayjs';
 
 import { Unit } from '@/shared/interfaces/Project';
+import { LeaseLifecycle } from '@/shared/enums';
 import {
   convertPseudoDateToRealDate,
   getLongNumberStr,
@@ -94,7 +95,23 @@ export function UnitMixTabContent({
         Status: {
           label: unit.currentState,
           value: unit.currentState,
-          children: <LeaseStatusCircle status={unit.currentState} />,
+          children:
+            Array.isArray(unit.currentState) && unit.currentState.length > 0 ? (
+              <Stack direction="row" gap="4px" alignItems="center">
+                {unit.currentState.map((currentStatus) => (
+                  <LeaseStatusCircle
+                    key={currentStatus}
+                    status={currentStatus}
+                  />
+                ))}
+              </Stack>
+            ) : (
+              <LeaseStatusCircle
+                status={
+                  (unit.currentState as LeaseLifecycle) || LeaseLifecycle.NOTICE
+                }
+              />
+            ),
           className: 'border-l border-zinc-600',
         },
         Unit: {

@@ -101,11 +101,16 @@ export default function BuildingModel({
             return;
           }
 
+          const currentStatus =
+            Array.isArray(unit.currentState) && unit.currentState.length > 0
+              ? unit.currentState[unit.currentState.length - 1]
+              : (unit.currentState as LeaseLifecycle) || LeaseLifecycle.NOTICE;
+
           tempMap.set(unit.meshId, unit);
 
           if (
             tempD3ModelMode !== 'standard' &&
-            !expandedStatus.includes(unit.currentState)
+            !expandedStatus.includes(currentStatus)
           ) {
             return;
           }
@@ -115,7 +120,7 @@ export default function BuildingModel({
           }
 
           tempMeshMaterialMap[unit.meshId] =
-            leaseLifecycleStateToColor[unit.currentState];
+            leaseLifecycleStateToColor[currentStatus];
         });
 
         break;
@@ -406,7 +411,15 @@ export default function BuildingModel({
             numBedrooms={anchor.unit.numBedrooms || 0}
             numBathrooms={anchor.unit.numBathrooms || 0}
             rent={anchor.unit.actualRent || 0}
-            statusList={[anchor.unit.currentState]}
+            statusList={
+              Array.isArray(anchor.unit.currentState) &&
+              anchor.unit.currentState.length > 0
+                ? anchor.unit.currentState
+                : [
+                    (anchor.unit.currentState as LeaseLifecycle) ||
+                      LeaseLifecycle.NOTICE,
+                  ]
+            }
           />
         )}
       </Popover>

@@ -188,7 +188,14 @@ export default function Building() {
         })
         .filter((unit) => {
           if (filters.statusFilter.length > 0) {
-            return filters.statusFilter.includes(unit.currentState);
+            return Array.isArray(unit.currentState) &&
+              unit.currentState.length > 0
+              ? filters.statusFilter.some((item) =>
+                  unit.currentState.includes(item)
+                )
+              : filters.statusFilter.includes(
+                  (unit.currentState as LeaseLifecycle) || LeaseLifecycle.NOTICE
+                );
           }
 
           return true;
