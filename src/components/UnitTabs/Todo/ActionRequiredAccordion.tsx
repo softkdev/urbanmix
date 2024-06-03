@@ -70,7 +70,7 @@ export function ActionRequiredAccordion({
         const now = new Date();
 
         priority = now > adayLater ? 0 : priority;
-        priority = now > adayAgo && now < adayLater ? 2 : priority;
+        priority = now <= adayAgo ? 1 : priority;
       }
 
       const data = {

@@ -68,7 +68,7 @@ export function ActionGroup({
         const now = new Date();
 
         priority = now > adayLater ? 0 : priority;
-        priority = now > adayAgo && now < adayLater ? 2 : priority;
+        priority = now <= adayAgo ? 1 : priority;
       }
 
       const data = {
@@ -102,8 +102,6 @@ export function ActionGroup({
       } as ITableRow;
     });
   }, [actionItems, category]);
-
-  console.log(rows.length);
 
   return (
     <Accordion className="!m-0 bg-transparent">

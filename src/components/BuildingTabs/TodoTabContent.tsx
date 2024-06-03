@@ -1,5 +1,5 @@
 import { useCallback, useState, useMemo } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { Stack } from '@mui/material';
 
 import { ActionItem } from '@/shared/interfaces/Project';
@@ -29,6 +29,11 @@ type TodoTabContentProps = {
 
 export function TodoTabContent({ actionItems }: TodoTabContentProps) {
   const navigate = useNavigate();
+  const { projectId, buildingId } = useParams<{
+    projectId: string;
+    buildingId: string;
+  }>();
+
   const [priorityFilter, setPriorityFilter] = useState<string>();
   const [unitFilter, setUnitFilter] = useState<string>();
   const [statusFilter, setStatusFilter] = useState<string>();
@@ -44,6 +49,13 @@ export function TodoTabContent({ actionItems }: TodoTabContentProps) {
       }
     },
     [actionItems, navigate]
+  );
+
+  const handleClickGroup = useCallback(
+    (unitId: string) => {
+      navigate(`/projects/${projectId}/${buildingId}/units/${unitId}`);
+    },
+    [buildingId, navigate, projectId]
   );
 
   const unitItems = useMemo(() => {
@@ -71,7 +83,7 @@ export function TodoTabContent({ actionItems }: TodoTabContentProps) {
           const now = new Date();
 
           priority = now > adayLater ? 0 : priority;
-          priority = now > adayAgo && now < adayLater ? 2 : priority;
+          priority = now <= adayAgo ? 1 : priority;
         }
 
         return (
@@ -113,7 +125,7 @@ export function TodoTabContent({ actionItems }: TodoTabContentProps) {
         actionItems={filteredActionItems.filter(
           (action) => action.status === 'active'
         )}
-        onClickActionItem={handleClickRow}
+        onClickGroup={handleClickGroup}
       />
       <CompletedAccordion
         isUnit

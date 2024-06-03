@@ -3,7 +3,7 @@ import { Stack } from '@mui/material';
 
 import { ActionItem, ActionItemCategory } from '@/shared/interfaces/Project';
 
-import { ActionGroup } from '@/components/UnitTabs/Todo/ActionGroup';
+import { ActionGroup } from './ActionGroup';
 
 const actionCategoryList: ActionItemCategory[] = [
   'inspect',
@@ -14,12 +14,12 @@ const actionCategoryList: ActionItemCategory[] = [
 
 export type ActionGroupListProps = {
   actionItems: ActionItem[];
-  onClickActionItem(id: string): void;
+  onClickGroup(unitId: string): void;
 };
 
 export function ActionGroupList({
   actionItems,
-  onClickActionItem,
+  onClickGroup,
 }: ActionGroupListProps) {
   const groups = useMemo(() => {
     const unitMap: Record<
@@ -62,7 +62,7 @@ export function ActionGroupList({
           actionItems={group.actionItems}
           category={group.category}
           unitId={group.unitId}
-          onClickActionItem={onClickActionItem}
+          onClick={() => onClickGroup(group.unitId)}
         />
       ))}
     </Stack>
