@@ -16,7 +16,7 @@ import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { ITableCell, ITableRow } from '@/components/shared/Table/Table';
 import { VirtualizedTable } from '@/components/shared/Table';
 
-import { borderColorClassByCategory } from './TodoAccordion';
+import { borderColorClassByCategory, labelByCategory } from './TodoAccordion';
 
 import { ActionCategoryCircle } from './ActionCategoryCircle';
 
@@ -122,7 +122,7 @@ export function ActionGroup({
             </span>
             <Divider orientation="vertical" className="h-16 border-white" />
             <span className="text-sm capitalize tracking-tight">
-              {category} Tasks
+              {labelByCategory[category]} Tasks
             </span>
             <Divider orientation="vertical" className="h-16 border-white" />
             <span className="text-sm tracking-tight">Overdue</span>

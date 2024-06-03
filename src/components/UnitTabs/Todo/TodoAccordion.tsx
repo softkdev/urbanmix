@@ -29,6 +29,13 @@ export const iconNamesByCategory: Record<
   general: 'emailMarkAsUnread',
 };
 
+export const labelByCategory: Record<ActionItemCategory, string> = {
+  inspect: 'Inspect',
+  makeReady: 'Make Ready',
+  lease: 'Lease',
+  general: 'General',
+};
+
 export type TodoAccordionProps = {
   defaultExpanded?: boolean;
   summary: ReactNode;

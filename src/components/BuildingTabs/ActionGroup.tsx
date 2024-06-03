@@ -5,7 +5,10 @@ import { twMerge } from 'tailwind-merge';
 import { ActionItem, ActionItemCategory } from '@/shared/interfaces/Project';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 
-import { borderColorClassByCategory } from '@/components/UnitTabs/Todo/TodoAccordion';
+import {
+  borderColorClassByCategory,
+  labelByCategory,
+} from '@/components/UnitTabs/Todo/TodoAccordion';
 
 import { ActionCategoryCircle } from '@/components/UnitTabs/Todo/ActionCategoryCircle';
 
@@ -62,7 +65,7 @@ export function ActionGroup({
         </span>
         <Divider orientation="vertical" className="h-16 border-white" />
         <span className="text-sm capitalize tracking-tight">
-          {category} Tasks
+          {labelByCategory[category]} Tasks
         </span>
         {hasOverdue ? (
           <>
