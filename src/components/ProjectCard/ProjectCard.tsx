@@ -13,6 +13,7 @@ import {
 
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import ErrorOutlinedIcon from '@mui/icons-material/ErrorOutlined';
 
 import { Building, Unit } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
@@ -31,6 +32,7 @@ import { NewProjectModalContent } from '@/components/NewProjectModalContent/NewP
 import { StatusBar } from './StatusBar';
 
 export type ProjectCardProps = {
+  hasActiveAction?: boolean;
   projectId: string;
   buildingId: number;
   building: Building;
@@ -48,6 +50,7 @@ export type ProjectCardProps = {
 };
 
 export function ProjectCard({
+  hasActiveAction,
   projectId,
   buildingId,
   building,
@@ -114,20 +117,25 @@ export function ProjectCard({
       style={{ width: `${width}px` }}
     >
       <Stack gap="16px" className="relative">
-        {userData?.isDev && isEditMode ? (
-          <Stack
-            direction="row"
-            alignItems="center"
-            className="absolute right-2 top-2 z-10"
-          >
-            <IconButton color="primary" onClick={handleEditProject}>
-              <EditOutlinedIcon />
-            </IconButton>
-            <IconButton color="primary" onClick={handleDeleteProject}>
-              <DeleteOutlineOutlinedIcon />
-            </IconButton>
-          </Stack>
-        ) : null}
+        <Stack
+          direction="row"
+          alignItems="center"
+          className="absolute right-8 top-8 z-10"
+        >
+          {userData?.isDev && isEditMode ? (
+            <>
+              <IconButton color="primary" onClick={handleEditProject}>
+                <EditOutlinedIcon />
+              </IconButton>
+              <IconButton color="primary" onClick={handleDeleteProject}>
+                <DeleteOutlineOutlinedIcon />
+              </IconButton>
+            </>
+          ) : null}
+          {hasActiveAction && (
+            <ErrorOutlinedIcon className="text-[44px] text-white" />
+          )}
+        </Stack>
 
         <Link to={`/projects/${projectId}/${buildingId}/`}>
           <CardMedia

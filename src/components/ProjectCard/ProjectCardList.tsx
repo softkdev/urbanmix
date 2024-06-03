@@ -1,9 +1,11 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 
 import { Stack } from '@mui/material';
 
-import { Project } from '@/shared/interfaces/Project';
+import { Project, ActionItem } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
+
+import { getActions } from '@/shared/data/data_connector';
 
 import { ProjectCard } from './ProjectCard';
 
@@ -57,6 +59,13 @@ export function ProjectCardList({
 }: ProjectCardListProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number>(CARD_MIN_WIDTH);
+  const [actionItems, setActionItems] = useState<ActionItem[]>([]);
+
+  useEffect(() => {
+    getActions().then((value) => {
+      setActionItems(value);
+    });
+  }, []);
 
   const handleResize = useCallback(() => {
     if (!ref.current) {
@@ -83,6 +92,25 @@ export function ProjectCardList({
     }
   }, [handleResize]);
 
+  const actionsByProjectId = useMemo(() => {
+    const obj: Record<string, ActionItem[]> = {};
+
+    actionItems.forEach((actionItem) => {
+      if (actionItem.status !== 'active') {
+        return;
+      }
+
+      if (obj[actionItem.projectId] !== undefined) {
+        const arr = obj[actionItem.projectId];
+        arr.push(actionItem);
+      } else {
+        obj[actionItem.projectId] = [actionItem];
+      }
+    });
+
+    return obj;
+  }, [actionItems]);
+
   return (
     <Stack
       direction="row"
@@ -92,6 +120,11 @@ export function ProjectCardList({
     >
       {projects.map((project) => (
         <ProjectCard
+          hasActiveAction={
+            actionsByProjectId[project.id]
+              ? actionsByProjectId[project.id].length > 0
+              : false
+          }
           key={project.id}
           projectId={project.id}
           buildingId={project.buildings[0].id}

@@ -8,17 +8,17 @@ import { LeaseLifecycle } from '@/shared/enums';
 import ProjectOverview from './ProjectOverview/ProjectOverview';
 import { LeaseStatusBar } from '../LeaseStatusBar/LeaseStatusBar';
 
-export type PortfolioHighlightProps = {
+export type HighlightProps = {
   units: Unit[];
   statusFilter: LeaseLifecycle[];
   onChangeStatusFilter(selected: string[]): void;
 };
 
-export function PortfolioHighlight({
+export function Highlight({
   units,
   statusFilter,
   onChangeStatusFilter,
-}: PortfolioHighlightProps) {
+}: HighlightProps) {
   const overviews = useMemo(() => {
     const marketRentUnits = units.filter((unit) => !unit.affordable).length;
     const affordableUnits = units.filter((unit) => unit.affordable).length;
@@ -116,7 +116,7 @@ export function PortfolioHighlight({
         className: 'w-1/4 min-w-[340px] px-[30px]',
       },
       {
-        id: 2,
+        id: 1,
         content: (
           <Stack className="w-full" gap="16px">
             <Stack gap="4px" className="w-fit">
@@ -204,6 +204,7 @@ export function PortfolioHighlight({
     <Stack direction="row" gap="16px">
       {overviews.map((overview) => (
         <Stack
+          key={overview.id}
           gap="16px"
           className={twMerge(
             'rounded-[10px] border border-stone-200 px-20 py-6',

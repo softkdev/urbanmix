@@ -7,7 +7,7 @@ import { getUnitsByProjectId } from '@/shared/data/data_connector';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import { ProjectCardList } from '@/components/ProjectCard';
-import { PortfolioHighlight } from '@/components/Highlights';
+import { Highlight } from '@/components/Highlights';
 import { Table, ITableCell, ITableRow } from '@/components/shared/Table';
 
 import { LeaseLifecycle } from '@/shared/enums';
@@ -27,7 +27,7 @@ const Portfolio = () => {
 
   const [viewMode, setViewMode] = useState<'card-list' | 'table'>('card-list');
   const [statusFilter, setStatusFilters] = useState<LeaseLifecycle[]>([]);
-  // const [actionItems, setActionItems] = useState<ActionItem[]>([]);
+
   const [isModalOpen, setIsModalOpen] = useState<'action' | 'project' | null>(
     null
   );
@@ -51,20 +51,6 @@ const Portfolio = () => {
   const handleClickRow = (id: string) => {
     navigate(id);
   };
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  // const handleClickActionItem = useCallback(
-  //   (actionId: string) => {
-  //     const action = actionItems.find((item) => item.id === actionId);
-
-  //     if (action) {
-  //       navigate(
-  //         `/projects/${action.projectId}/${action.buildingId}/units/${action.unitId}`
-  //       );
-  //     }
-  //   },
-  //   [actionItems, navigate]
-  // );
 
   const handleCloseModal = () => {
     setIsModalOpen(null);
@@ -206,47 +192,6 @@ const Portfolio = () => {
     setStatusFilters(selected);
   }, []);
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  // const filteredActionItems = useMemo(() => {
-  //   const projectMap = new Map<
-  //     string,
-  //     { project: Project; unitMap: Map<string, Unit> }
-  //   >();
-
-  //   filteredProjects.forEach((project) => {
-  //     const unitMap = new Map<string, Unit>();
-
-  //     const units = filteredUnits[project.id];
-
-  //     units.forEach((unit) => unitMap.set(unit.id, unit));
-
-  //     projectMap.set(project.id, { project, unitMap });
-  //   });
-
-  //   return actionItems
-  //     .map((action) => {
-  //       const data = projectMap.get(action.projectId);
-
-  //       if (!data) {
-  //         return null;
-  //       }
-
-  //       const unit = data.unitMap.get(action.unitId);
-
-  //       if (!unit) {
-  //         return null;
-  //       }
-
-  //       return {
-  //         ...action,
-  //         project: data.project,
-  //       };
-  //     })
-  //     .filter((action) => !!action) as (ActionItem & {
-  //     project: Project;
-  //   })[];
-  // }, [actionItems, filteredProjects, filteredUnits]);
-
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
       <Stack direction="row" justifyContent="space-between" alignItems="center">
@@ -274,7 +219,7 @@ const Portfolio = () => {
         </Stack>
       </Stack>
 
-      <PortfolioHighlight
+      <Highlight
         units={Object.values(filteredUnits).reduce(
           (acc, item) => [...acc, ...item],
           []
