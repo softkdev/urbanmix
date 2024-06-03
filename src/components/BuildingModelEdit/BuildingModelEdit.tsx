@@ -310,7 +310,7 @@ export default function BuildingModelEdit({
               : unit.coverImagePath,
             modelPath: data.modelPath ? data.modelPath : unit.modelPath,
             currentState: data.currentState
-              ? (data.currentState as LeaseLifecycle)
+              ? [data.currentState as LeaseLifecycle]
               : unit.currentState,
             currentSubState: data.currentSubState
               ? (data.currentSubState as SubStateType)

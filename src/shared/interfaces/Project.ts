@@ -59,7 +59,7 @@ export type Unit = {
   modelPath: string | null;
   '3dScanPath': string | null;
   updatedAt: Date;
-  currentState: LeaseLifecycle;
+  currentState: LeaseLifecycle | LeaseLifecycle[];
   currentSubState: SubStateType;
   meshId: string | null;
   numBedrooms: number;

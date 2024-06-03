@@ -137,12 +137,62 @@ export default function UnitPage() {
 
   const handleSaveAction = useCallback(
     async (actionItem: ActionItem, payload?: unknown) => {
+      if (!unit) {
+        return;
+      }
+
       await saveActionItem(actionItem);
 
       if (payload) {
         await saveActionItemPayload({
           id: actionItem.id,
           payload,
+        });
+      }
+
+      if (
+        ['inspect', 'makeReady', 'lease'].includes(actionItem.category) &&
+        ['done', 'ignored'].includes(actionItem.status)
+      ) {
+        let currentStatus: LeaseLifecycle[] = [];
+
+        const statusByCategory = {
+          inspect: LeaseLifecycle.INSPECT,
+          makeReady: LeaseLifecycle.TURNOVER,
+          lease: LeaseLifecycle.LEASE,
+        };
+
+        if (Array.isArray(unit.currentState)) {
+          currentStatus = [
+            ...unit.currentState.filter(
+              (item) =>
+                item !==
+                statusByCategory[
+                  actionItem.category as keyof typeof statusByCategory
+                ]
+            ),
+          ];
+        } else {
+          currentStatus =
+            unit.currentState &&
+            unit.currentState !==
+              statusByCategory[
+                actionItem.category as keyof typeof statusByCategory
+              ]
+              ? [unit.currentState]
+              : [];
+        }
+
+        if (actionItem.status === 'done') {
+          currentStatus.push(
+            statusByCategory[
+              actionItem.category as keyof typeof statusByCategory
+            ]
+          );
+        }
+
+        handleUpdateUnit({
+          currentStatus,
         });
       }
 
@@ -164,7 +214,7 @@ export default function UnitPage() {
         return [actionItem, ...prev];
       });
     },
-    []
+    [handleUpdateUnit, unit]
   );
 
   const handleSaveInspection = useCallback(
@@ -285,9 +335,24 @@ export default function UnitPage() {
             ),
           };
 
-          handleUpdateUnit({
-            currentState: LeaseLifecycle.INSPECT,
-          });
+          if (Array.isArray(unit.currentState)) {
+            handleUpdateUnit({
+              currentState: [
+                ...unit.currentState.filter(
+                  (item) => item !== LeaseLifecycle.INSPECT
+                ),
+                LeaseLifecycle.INSPECT,
+              ],
+            });
+          } else {
+            handleUpdateUnit({
+              currentState:
+                unit.currentState &&
+                unit.currentState !== LeaseLifecycle.INSPECT
+                  ? [unit.currentState, LeaseLifecycle.INSPECT]
+                  : [LeaseLifecycle.INSPECT],
+            });
+          }
 
           (
             [
@@ -421,9 +486,23 @@ export default function UnitPage() {
       data: getConditionReportItemTemplate(unit.numBedrooms, unit.numBathrooms),
     };
 
-    handleUpdateUnit({
-      currentState: LeaseLifecycle.TURNOVER,
-    });
+    if (Array.isArray(unit.currentState)) {
+      handleUpdateUnit({
+        currentState: [
+          ...unit.currentState.filter(
+            (item) => item !== LeaseLifecycle.TURNOVER
+          ),
+          LeaseLifecycle.TURNOVER,
+        ],
+      });
+    } else {
+      handleUpdateUnit({
+        currentState:
+          unit.currentState && unit.currentState !== LeaseLifecycle.TURNOVER
+            ? [unit.currentState, LeaseLifecycle.TURNOVER]
+            : [LeaseLifecycle.TURNOVER],
+      });
+    }
 
     (
       [
@@ -787,7 +866,7 @@ export default function UnitPage() {
       unitUpdate.actualRent = payload.rent;
     }
 
-    unitUpdate.currentState = LeaseLifecycle.DONE;
+    unitUpdate.currentState = [LeaseLifecycle.DONE];
 
     handleUpdateUnit(unitUpdate);
 
