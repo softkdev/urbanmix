@@ -44,7 +44,10 @@ import IconThe3dApp from '@/assets/images/icons/icon-the3dapp.svg?react';
 import IconSuccess from '@/assets/images/icons/icon-success.svg?react';
 import IconWarning from '@/assets/images/icons/icon-warning.svg?react';
 import IconFloorPlan from '@/assets/images/icons/icon-floorplan.svg?react';
-import IconSortVertical from '@/assets/images/icons/icon-sort-vertical.svg';
+import IconSortVertical from '@/assets/images/icons/icon-sort-vertical.svg?react';
+import IconEmailMarkAsUnread from '@/assets/images/icons/icon-email-mark-as-unread.svg?react';
+import IconKey from '@/assets/images/icons/icon-key.svg?react';
+import IconForbbiden from '@/assets/images/icons/icon-forbbiden.svg?react';
 
 export const iconTypes = {
   loop: IconLoop,
@@ -93,6 +96,9 @@ export const iconTypes = {
   warning: IconWarning,
   floorplan: IconFloorPlan,
   sortvertical: IconSortVertical,
+  key: IconKey,
+  emailMarkAsUnread: IconEmailMarkAsUnread,
+  forbbiden: IconForbbiden,
 };
 
 type Props = {

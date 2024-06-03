@@ -1,57 +1,27 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { Stack, Typography, Button } from '@mui/material';
+import { Checkbox, Divider, Stack, Typography } from '@mui/material';
+import { twMerge } from 'tailwind-merge';
 
-import { Unit, ActionItem, Project } from '@/shared/interfaces/Project';
+import { Unit } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
-import { convertPseudoDateToRealDate } from '@/helpers/common';
 
 import ProjectOverview from './ProjectOverview/ProjectOverview';
-import OccupancyOverview from './OccupancyOverview/OccupancyOverview';
-import ActionOverview from './ActionOverview/ActionOverview';
-import { HighlightCard } from './HighlightCard';
-
-const today = new Date();
+import { LeaseStatusBar } from '../LeaseStatusBar/LeaseStatusBar';
 
 export type PortfolioHighlightProps = {
-  projects: number;
   units: Unit[];
-  actions: (ActionItem & {
-    project: Project;
-  })[];
-  onClickActionItem: (actionId: string) => void;
+  statusFilter: LeaseLifecycle[];
+  onChangeStatusFilter(selected: string[]): void;
 };
 
 export function PortfolioHighlight({
-  projects,
   units,
-  actions,
-  onClickActionItem,
+  statusFilter,
+  onChangeStatusFilter,
 }: PortfolioHighlightProps) {
-  const actionItems = useMemo(
-    () =>
-      actions.map((action) => ({
-        id: action.id,
-        category: action.category,
-        suffix: `${action.project.name}, Unit ${action.unitId} >  `,
-        actionInfo: action.title,
-        overdue: today > (convertPseudoDateToRealDate(action.dueDate) || today),
-        dueDate: convertPseudoDateToRealDate(action.dueDate),
-        completed: action.status === 'done' || action.status === 'ignored',
-      })),
-    [actions]
-  );
-
   const overviews = useMemo(() => {
-    const totalUnits = units.length;
     const marketRentUnits = units.filter((unit) => !unit.affordable).length;
     const affordableUnits = units.filter((unit) => unit.affordable).length;
-
-    const occupiedUnits = units.filter(
-      (unit) => unit.currentState === LeaseLifecycle.DONE
-    ).length;
-
-    const occupancyPercentage = (occupiedUnits / totalUnits) * 100;
 
     const unitTypes: Record<string, string> = {};
 
@@ -96,15 +66,128 @@ export function PortfolioHighlight({
     return [
       {
         id: 0,
-        title: 'Overview',
-        rightWidget: (
-          <Typography
-            variant="body2Medium"
-            className="tracking-[0.4px] text-stone-200/80"
-          >
-            {`${projects} Projects  |  ${totalUnits} Units`}
-          </Typography>
+        content: (
+          <Stack gap="8px" className="w-full">
+            {[
+              LeaseLifecycle.NOTICE,
+              LeaseLifecycle.INSPECT,
+              LeaseLifecycle.TURNOVER,
+              LeaseLifecycle.LEASE,
+            ].map((status) => (
+              <Stack
+                key={status}
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+              >
+                <LeaseStatusBar status={status} />
+                <Stack direction="row" alignItems="center" gap="16px">
+                  <Typography
+                    variant="caption2"
+                    className="min-w-[80px] text-stone-200/80"
+                  >
+                    {`${
+                      units.filter((unit) => unit.currentState === status)
+                        .length
+                    } units`}
+                  </Typography>
+                  <Checkbox
+                    checked={statusFilter.includes(status)}
+                    onChange={(_e, checked) => {
+                      if (checked) {
+                        onChangeStatusFilter([
+                          ...statusFilter.filter((item) => item !== status),
+                          status,
+                        ]);
+                      } else {
+                        onChangeStatusFilter([
+                          ...statusFilter.filter((item) => item !== status),
+                        ]);
+                      }
+                    }}
+                    className="p-0"
+                    sx={{ '& .MuiSvgIcon-root': { color: 'white' } }}
+                  />
+                </Stack>
+              </Stack>
+            ))}
+          </Stack>
         ),
+        className: 'w-1/4 min-w-[340px] px-[30px]',
+      },
+      {
+        id: 2,
+        content: (
+          <Stack className="w-full" gap="16px">
+            <Stack gap="4px" className="w-fit">
+              <Typography
+                variant="h3"
+                className="leading-[25px] tracking-wide text-white"
+              >
+                102
+              </Typography>
+              <Divider className="border-zinc-400/50" />
+              <Typography
+                variant="caption"
+                className="font-medium leading-[14px] text-white"
+              >
+                Days of Vacancy
+              </Typography>
+
+              <Typography
+                variant="caption2"
+                className="pt-[4px] text-xs leading-[12px] text-stone-300"
+              >
+                ~-8% compare to last year
+              </Typography>
+            </Stack>
+
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+            >
+              <LeaseStatusBar status={LeaseLifecycle.DONE} />
+              <Stack direction="row" alignItems="center" gap="16px">
+                <Typography
+                  variant="caption2"
+                  className="min-w-[80px] text-stone-200/80"
+                >
+                  {`${
+                    units.filter(
+                      (unit) => unit.currentState === LeaseLifecycle.DONE
+                    ).length
+                  } units`}
+                </Typography>
+                <Checkbox
+                  checked={statusFilter.includes(LeaseLifecycle.DONE)}
+                  onChange={(_e, checked) => {
+                    if (checked) {
+                      onChangeStatusFilter([
+                        ...statusFilter.filter(
+                          (item) => item !== LeaseLifecycle.DONE
+                        ),
+                        LeaseLifecycle.DONE,
+                      ]);
+                    } else {
+                      onChangeStatusFilter([
+                        ...statusFilter.filter(
+                          (item) => item !== LeaseLifecycle.DONE
+                        ),
+                      ]);
+                    }
+                  }}
+                  className="p-0"
+                  sx={{ '& .MuiSvgIcon-root': { color: 'white' } }}
+                />
+              </Stack>
+            </Stack>
+          </Stack>
+        ),
+        className: 'w-1/4 min-w-[340px]',
+      },
+      {
+        id: 2,
         content: (
           <ProjectOverview
             marketUnits={marketRentUnits}
@@ -112,75 +195,25 @@ export function PortfolioHighlight({
             data={data}
           />
         ),
-        className: 'w-[40%] min-w-[420px]',
-      },
-      {
-        id: 1,
-        title: 'Occupancy',
-        rightWidget: (
-          <Typography
-            variant="body2Medium"
-            className="tracking-[0.4px] text-stone-200/80"
-          >
-            {occupancyPercentage.toFixed(2)}%
-          </Typography>
-        ),
-        content: (
-          <OccupancyOverview
-            vacancyDays={102}
-            compare={8}
-            stats={Object.values(LeaseLifecycle).map((v) => ({
-              status: v,
-              units: units.filter((unit) => unit.currentState === v).length,
-            }))}
-          />
-        ),
-        className: 'w-[30%] min-w-[350px]',
-      },
-      {
-        id: 2,
-        title: (
-          <Stack direction="row" gap="8px" alignItems="center">
-            <Typography
-              variant="body2Medium"
-              className="font-semibold text-stone-200"
-            >
-              Action
-            </Typography>
-            <div className="rounded-sm bg-rose-600 px-3 py-1 text-[10px] text-white">
-              {actionItems.length}
-            </div>
-          </Stack>
-        ),
-        rightWidget: (
-          <Link to="/todo">
-            <Button
-              variant="contained"
-              className="!h-[22px] !min-h-[20px] w-[70px] !bg-stone-200/80 text-xs font-medium leading-[14px] tracking-tight !text-gray-950"
-            >
-              View All
-            </Button>
-          </Link>
-        ),
-        content: (
-          <ActionOverview actions={actionItems} onClick={onClickActionItem} />
-        ),
-        className: 'w-[30%] min-w-[350px]',
+        className: 'w-1/2 min-w-[570px]',
       },
     ];
-  }, [actionItems, onClickActionItem, projects, units]);
+  }, [onChangeStatusFilter, statusFilter, units]);
 
   return (
     <Stack direction="row" gap="16px">
       {overviews.map((overview) => (
-        <HighlightCard
-          key={overview.id}
-          title={overview.title}
-          rightWidget={overview.rightWidget}
-          className={overview.className}
+        <Stack
+          gap="16px"
+          className={twMerge(
+            'rounded-[10px] border border-stone-200 px-20 py-6',
+            overview.className
+          )}
+          alignItems="center"
+          justifyContent="center"
         >
           {overview.content}
-        </HighlightCard>
+        </Stack>
       ))}
     </Stack>
   );

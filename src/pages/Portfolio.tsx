@@ -1,18 +1,9 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { twMerge } from 'tailwind-merge';
-import {
-  Stack,
-  Typography,
-  IconButton,
-  Tooltip,
-  Modal,
-  Box,
-  Button,
-} from '@mui/material';
+import { Stack, Typography, Tooltip, Modal, Box, Button } from '@mui/material';
 
-import { ActionItem, Project, Unit } from '@/shared/interfaces/Project';
-import { getActions, getUnitsByProjectId } from '@/shared/data/data_connector';
+import { Unit } from '@/shared/interfaces/Project';
+import { getUnitsByProjectId } from '@/shared/data/data_connector';
 
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import { ProjectCardList } from '@/components/ProjectCard';
@@ -23,8 +14,6 @@ import { LeaseLifecycle } from '@/shared/enums';
 import { useProjects } from '@/shared/hooks/useProjects';
 import { useAuth } from '@/shared/context/AuthProvider';
 
-import { FilterSelect } from '@/components/shared/Selects/FilterSelect';
-import { labelsByLeaseLifecycle } from '@/components/LeaseLifecycleBar/LeaseStatusItem';
 import { NewProjectModalContent } from '@/components/NewProjectModalContent/NewProjectModalContent';
 
 function getNumber(num: number | null) {
@@ -37,46 +26,18 @@ const Portfolio = () => {
   const { userData, selectedOption, isEditMode } = useAuth();
 
   const [viewMode, setViewMode] = useState<'card-list' | 'table'>('card-list');
-  const [filters, setFilters] = useState<{
-    projectFilter: string[];
-    houseFilter: string[];
-    unitFilter: string[];
-    occupancyFilter: string[];
-    statusFilter: string[];
-  }>({
-    projectFilter: [],
-    houseFilter: [],
-    unitFilter: [],
-    occupancyFilter: [],
-    statusFilter: [],
-  });
-  const [actionItems, setActionItems] = useState<ActionItem[]>([]);
+  const [statusFilter, setStatusFilters] = useState<LeaseLifecycle[]>([]);
+  // const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [isModalOpen, setIsModalOpen] = useState<'action' | 'project' | null>(
     null
   );
   const [unitsByProjectId, setUnitsByProjectId] = useState<
     Record<string, Unit[]>
   >({});
-  const [maxBRs, setMaxBRs] = useState<number>(0);
-
-  useEffect(() => {
-    getActions().then((value) => {
-      setActionItems(value);
-    });
-  }, []);
 
   useEffect(() => {
     projects.forEach((project) => {
       getUnitsByProjectId(project.id).then((value) => {
-        const mx = value.reduce(
-          (acc, item) => Math.max(acc, item.numBedrooms),
-          0
-        );
-
-        if (!Number.isNaN(mx)) {
-          setMaxBRs((prev) => Math.max(prev, mx));
-        }
-
         setUnitsByProjectId((prev) => {
           return {
             ...prev,
@@ -91,18 +52,19 @@ const Portfolio = () => {
     navigate(id);
   };
 
-  const handleClickActionItem = useCallback(
-    (actionId: string) => {
-      const action = actionItems.find((item) => item.id === actionId);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // const handleClickActionItem = useCallback(
+  //   (actionId: string) => {
+  //     const action = actionItems.find((item) => item.id === actionId);
 
-      if (action) {
-        navigate(
-          `/projects/${action.projectId}/${action.buildingId}/units/${action.unitId}`
-        );
-      }
-    },
-    [actionItems, navigate]
-  );
+  //     if (action) {
+  //       navigate(
+  //         `/projects/${action.projectId}/${action.buildingId}/units/${action.unitId}`
+  //       );
+  //     }
+  //   },
+  //   [actionItems, navigate]
+  // );
 
   const handleCloseModal = () => {
     setIsModalOpen(null);
@@ -112,73 +74,29 @@ const Portfolio = () => {
     setIsModalOpen('project');
   };
 
-  const filteredProjects = useMemo(
-    () =>
-      projects.filter((project) => {
-        if (filters.projectFilter.length === 0) {
-          return true;
-        }
-
-        return filters.projectFilter.includes(
-          project.buildings[0].type.toLowerCase()
-        );
-      }),
-    [filters, projects]
-  );
-
   const filteredUnits = useMemo(() => {
     const obj: Record<string, Unit[]> = {};
 
     projects.forEach((project) => {
-      if (
-        !unitsByProjectId[project.id] ||
-        (filters.projectFilter.length > 0 &&
-          !filters.projectFilter.includes(
-            project.buildings[0].type.toLowerCase()
-          ))
-      ) {
+      if (!unitsByProjectId[project.id]) {
         obj[project.id] = [];
         return;
       }
 
-      const tempUnits = unitsByProjectId[project.id]
-        .filter(
-          (unit) =>
-            filters.unitFilter.length === 0 ||
-            filters.unitFilter.includes(
-              `${!Number.isNaN(unit.numBedrooms) ? unit.numBedrooms : 0}`
-            )
-        )
-        .filter(
-          (unit) =>
-            filters.houseFilter.length === 0 ||
-            filters.houseFilter.includes(
-              unit.affordable ? 'affordable' : 'market'
-            )
-        )
-        .filter(
-          (unit) =>
-            filters.occupancyFilter.length === 0 ||
-            filters.occupancyFilter.includes(
-              unit.currentState === LeaseLifecycle.DONE ? 'occupied' : 'vacant'
-            )
-        )
-        .filter(
-          (unit) =>
-            filters.statusFilter.length === 0 ||
-            filters.statusFilter.includes(
-              unit.currentState || LeaseLifecycle.NOTICE
-            )
-        );
+      const tempUnits = unitsByProjectId[project.id].filter(
+        (unit) =>
+          statusFilter.length === 0 ||
+          statusFilter.includes(unit.currentState || LeaseLifecycle.NOTICE)
+      );
 
       obj[project.id] = tempUnits;
     });
 
     return obj;
-  }, [filters, projects, unitsByProjectId]);
+  }, [projects, statusFilter, unitsByProjectId]);
 
   const rows: ITableRow[] = useMemo(() => {
-    return filteredProjects.map((project) => {
+    return projects.map((project) => {
       const units = filteredUnits[project.id];
 
       const affordableRent = units.reduce(
@@ -241,7 +159,7 @@ const Portfolio = () => {
         },
       } as ITableRow;
     });
-  }, [filteredProjects, filteredUnits]);
+  }, [projects, filteredUnits]);
 
   const columns: ITableCell[] = [
     { label: 'Projects' },
@@ -284,161 +202,85 @@ const Portfolio = () => {
     { label: 'Total units' },
   ];
 
-  const unitTypeObj = useMemo(
-    () =>
-      Object.fromEntries(
-        Array.from(Array(maxBRs).keys()).map((item) =>
-          item === 0 ? ['0', 'Studio'] : [`${item}`, `${item} BR`]
-        )
-      ),
-    [maxBRs]
-  );
+  const handleChangeStatusFilter = useCallback((selected: LeaseLifecycle[]) => {
+    setStatusFilters(selected);
+  }, []);
 
-  const filterItems: {
-    label: string;
-    items: Record<string, string>;
-    value: string[];
-    onChange: (value: string[]) => void;
-  }[] = [
-    {
-      label: 'Projects',
-      items: {
-        residential: 'Residential',
-        commerical: 'Commercial',
-        industrial: 'Industrial',
-        retail: 'Retail',
-      },
-      value: filters.projectFilter,
-      onChange: (selected: string[]) => {
-        setFilters((oldFilters) => ({
-          ...oldFilters,
-          projectFilter: selected,
-        }));
-      },
-    },
-    {
-      label: 'Housing',
-      items: {
-        market: 'Market',
-        affordable: 'Affordable',
-        // stabilized: 'Stabilized',
-      },
-      value: filters.houseFilter,
-      onChange: (selected: string[]) => {
-        setFilters((oldFilters) => ({
-          ...oldFilters,
-          houseFilter: selected,
-        }));
-      },
-    },
-    {
-      label: 'Unit',
-      items: unitTypeObj,
-      value: filters.unitFilter,
-      onChange: (selected: string[]) => {
-        setFilters((oldFilters) => ({
-          ...oldFilters,
-          unitFilter: selected,
-        }));
-      },
-    },
-    {
-      label: 'Occupancy',
-      items: {
-        occupied: 'Occupied',
-        vacant: 'Vacant',
-      },
-      value: filters.occupancyFilter,
-      onChange: (selected: string[]) => {
-        setFilters((oldFilters) => ({
-          ...oldFilters,
-          occupancyFilter: selected,
-        }));
-      },
-    },
-    {
-      label: 'Status',
-      items: Object.fromEntries(
-        Object.values(LeaseLifecycle).map((v) => [v, labelsByLeaseLifecycle[v]])
-      ),
-      value: filters.statusFilter,
-      onChange: (selected: string[]) => {
-        setFilters((oldFilters) => ({
-          ...oldFilters,
-          statusFilter: selected,
-        }));
-      },
-    },
-  ];
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // const filteredActionItems = useMemo(() => {
+  //   const projectMap = new Map<
+  //     string,
+  //     { project: Project; unitMap: Map<string, Unit> }
+  //   >();
 
-  const filteredActionItems = useMemo(() => {
-    const projectMap = new Map<
-      string,
-      { project: Project; unitMap: Map<string, Unit> }
-    >();
+  //   filteredProjects.forEach((project) => {
+  //     const unitMap = new Map<string, Unit>();
 
-    filteredProjects.forEach((project) => {
-      const unitMap = new Map<string, Unit>();
+  //     const units = filteredUnits[project.id];
 
-      const units = filteredUnits[project.id];
+  //     units.forEach((unit) => unitMap.set(unit.id, unit));
 
-      units.forEach((unit) => unitMap.set(unit.id, unit));
+  //     projectMap.set(project.id, { project, unitMap });
+  //   });
 
-      projectMap.set(project.id, { project, unitMap });
-    });
+  //   return actionItems
+  //     .map((action) => {
+  //       const data = projectMap.get(action.projectId);
 
-    return actionItems
-      .map((action) => {
-        const data = projectMap.get(action.projectId);
+  //       if (!data) {
+  //         return null;
+  //       }
 
-        if (!data) {
-          return null;
-        }
+  //       const unit = data.unitMap.get(action.unitId);
 
-        const unit = data.unitMap.get(action.unitId);
+  //       if (!unit) {
+  //         return null;
+  //       }
 
-        if (!unit) {
-          return null;
-        }
-
-        return {
-          ...action,
-          project: data.project,
-        };
-      })
-      .filter((action) => !!action) as (ActionItem & {
-      project: Project;
-    })[];
-  }, [actionItems, filteredProjects, filteredUnits]);
+  //       return {
+  //         ...action,
+  //         project: data.project,
+  //       };
+  //     })
+  //     .filter((action) => !!action) as (ActionItem & {
+  //     project: Project;
+  //   })[];
+  // }, [actionItems, filteredProjects, filteredUnits]);
 
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
-      <Typography variant="h4" className="text-stone-200">
-        {selectedOption.value !== 'all'
-          ? selectedOption.label
-          : 'Portfolio Homepage'}
-      </Typography>
+      <Stack direction="row" justifyContent="space-between" alignItems="center">
+        <Typography variant="h4" className="text-stone-200">
+          {selectedOption.value !== 'all'
+            ? selectedOption.label
+            : 'Portfolio Homepage'}
+        </Typography>
 
-      <Stack direction="row" gap="16px" alignItems="center">
-        {filterItems.map((filter) => (
-          <FilterSelect
-            key={filter.label}
-            label={filter.label}
-            items={filter.items}
-            selected={filter.value}
-            onSelect={filter.onChange}
-          />
-        ))}
+        <Stack direction="row" gap="12px" alignItems="center">
+          <Typography variant="body2Medium" className="text-stone-200/80">
+            {`${projects.length} Projects`}
+          </Typography>
+          <Typography variant="body2Medium" className="text-stone-200/80">
+            |
+          </Typography>
+          <Typography variant="body2Medium" className="text-stone-200/80">
+            {`${
+              Object.values(filteredUnits).reduce(
+                (acc, item) => [...acc, ...item],
+                []
+              ).length
+            } Units`}
+          </Typography>
+        </Stack>
       </Stack>
 
       <PortfolioHighlight
-        projects={filteredProjects.length}
         units={Object.values(filteredUnits).reduce(
           (acc, item) => [...acc, ...item],
           []
         )}
-        actions={filteredActionItems}
-        onClickActionItem={handleClickActionItem}
+        statusFilter={statusFilter}
+        onChangeStatusFilter={handleChangeStatusFilter}
       />
 
       <Stack
@@ -448,13 +290,6 @@ const Portfolio = () => {
         gap="24px"
       >
         <Stack direction="row" alignItems="center" gap="24px">
-          <Typography
-            variant="caption"
-            className="whitespace-nowrap text-stone-200"
-          >
-            You projects
-          </Typography>
-
           {userData?.isDev && isEditMode && (
             <Button
               onClick={handleOpenProjectModal}
@@ -469,34 +304,29 @@ const Portfolio = () => {
         </Stack>
 
         <Stack direction="row" alignItems="center" gap="8px">
-          <IconButton onClick={() => setViewMode('card-list')}>
-            <AppIcon
-              name="grid"
-              className={twMerge([
-                viewMode === 'card-list' ? 'text-pink-600' : 'text-stone-200',
-              ])}
-              width={24}
-            />
-          </IconButton>
-          <IconButton onClick={() => setViewMode('table')}>
-            <AppIcon
-              name="menu"
-              className={twMerge([
-                viewMode === 'table' ? 'text-pink-600' : 'text-stone-200',
-              ])}
-              width={24}
-            />
-          </IconButton>
+          {viewMode === 'table' ? (
+            <Button
+              variant="text"
+              onClick={() => setViewMode('card-list')}
+              className="text-base font-normal text-white !underline !outline-none"
+            >
+              Grid View
+            </Button>
+          ) : (
+            <Button
+              onClick={() => setViewMode('table')}
+              className="text-base font-normal text-white !underline !outline-none"
+            >
+              List View
+            </Button>
+          )}
         </Stack>
       </Stack>
 
       {viewMode === 'table' ? (
         <Table rows={rows} columns={columns} onClickRow={handleClickRow} />
       ) : (
-        <ProjectCardList
-          projects={filteredProjects}
-          statusFilter={filters.statusFilter}
-        />
+        <ProjectCardList projects={projects} statusFilter={statusFilter} />
       )}
 
       <Modal open={!!isModalOpen} onClose={handleCloseModal}>
