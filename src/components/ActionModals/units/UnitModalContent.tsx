@@ -24,6 +24,7 @@ import { UnitGeneralModalContent } from './UnitGeneralModalContent';
 
 export type UnitModalContentProps = {
   readonly?: boolean;
+  projectName: string;
   unitName?: string;
   actionId: string;
   onChangeModalOpen: (val: boolean) => void;
@@ -38,6 +39,7 @@ export type UnitModalContentProps = {
 
 export function UnitModalContent({
   readonly,
+  projectName,
   unitName,
   actionId,
   onIgnoreActions,
@@ -190,6 +192,7 @@ export function UnitModalContent({
     <>
       {actionItemPayload && actionItem.category === 'inspect' && (
         <UnitInspectionModalContent
+          projectName={projectName}
           unitName={unitName || actionItem.unitId}
           actionItem={actionItem}
           actionItemPayload={actionItemPayload}

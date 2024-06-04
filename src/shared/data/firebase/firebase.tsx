@@ -10,6 +10,8 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
+import { getFunctions, httpsCallable } from 'firebase/functions';
+import dayjs from 'dayjs';
 import {
   getFirebaseCollectionRef,
   getFirebaseDocument,
@@ -59,6 +61,7 @@ const firebaseConfig = {
 /* eslint-enable @typescript-eslint/no-unsafe-assignment */
 
 const app: FirebaseApp = initializeApp(firebaseConfig);
+const functions = getFunctions(app);
 
 function getDatabase() {
   if (!app) {
@@ -734,4 +737,26 @@ export async function createNewInspectionImp(
     reportAppError(err as Error);
   }
   return null;
+}
+
+export async function sendMessageImp({
+  recipient,
+  projectName,
+  unitName,
+  scheduledDate,
+}: {
+  recipient: string;
+  projectName: string;
+  unitName: string;
+  scheduledDate: Date;
+}) {
+  return httpsCallable(
+    functions,
+    'sendMessage'
+  )({
+    to: recipient,
+    projectName,
+    unitName,
+    scheduledDateString: dayjs(scheduledDate).format('MM/DD/YYYY'),
+  }).then((data) => data.data as { success: boolean });
 }

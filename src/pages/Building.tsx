@@ -2,15 +2,7 @@ import { useEffect, useCallback, useState, useMemo, Fragment } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { twMerge } from 'tailwind-merge';
 
-import {
-  Button,
-  Stack,
-  Divider,
-  Modal,
-  Box,
-  Collapse,
-  IconButton,
-} from '@mui/material';
+import { Button, Stack, Divider, Collapse, IconButton } from '@mui/material';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
@@ -34,7 +26,7 @@ import { ArrowIcon } from '@/components/shared/Icons/ArrowIcon';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 
 import { Highlight } from '@/components/Highlights/Highlight';
-import { UnitModalContent } from '@/components/ActionModals/units/UnitModalContent';
+
 import { TodoTabContent } from '@/components/BuildingTabs/TodoTabContent';
 
 export default function Building() {
@@ -51,8 +43,7 @@ export default function Building() {
   const [project, setProject] = useState<Project | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
-  const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const [collapsed, setCollapsed] = useState(false);
   const [hoveredUnitId, setHoveredUnitId] = useState<string | null>(null);
 
@@ -107,18 +98,6 @@ export default function Building() {
   const handleHoverUnit = useCallback((unitId: string | null) => {
     setHoveredUnitId(unitId);
   }, []);
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setSelectedActionId(null);
-  };
-
-  const handleChangeModal = (open: boolean) => {
-    if (!open) {
-      setSelectedActionId(null);
-    }
-    setIsModalOpen(open);
-  };
 
   const handleChangeStatusFilter = useCallback((selected: LeaseLifecycle[]) => {
     setFilters((oldFilters) => ({
@@ -335,32 +314,6 @@ export default function Building() {
           ) : null}
         </Stack>
       </Stack>
-
-      <Modal open={isModalOpen} onClose={handleCloseModal}>
-        <Box
-          component="div"
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border border-stone-200 border-opacity-[0.15] shadow outline-none"
-        >
-          {selectedActionId ? (
-            <UnitModalContent
-              readonly
-              actionId={selectedActionId}
-              onChangeModalOpen={handleChangeModal}
-              onSaveAction={() => {
-                return new Promise((resolve) => {
-                  resolve();
-                });
-              }}
-              onSaveInspection={() => {}}
-              onIgnoreActions={() => {}}
-              onReinspectionAction={() => {}}
-              onNewInspectionAction={() => {}}
-              onNewMakeReadyAction={() => {}}
-              onSetNewTenant={() => {}}
-            />
-          ) : null}
-        </Box>
-      </Modal>
     </Stack>
   );
 }

@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 
-import { getActionItem, getInspectionById } from '@/shared/data/data_connector';
+import {
+  getActionItem,
+  getInspectionById,
+  sendMessage,
+} from '@/shared/data/data_connector';
 import {
   Inspection,
   ActionItem,
@@ -18,6 +22,8 @@ import { createUnitAction } from '@/helpers/actions';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { InspectionStatus } from '@/shared/enums';
 
+import { useAlert } from '@/contexts/Alert/AlertContext';
+
 import { AssignInspectorModalContent } from './AssignInspectorModalContent/AssignInspectorModalContent';
 import { ScheduleInspectionModalContent } from './ScheduleInspectionModalContent/ScheduleInspectionModalContent';
 import { PlanInspectionItemsModalContent } from './PlanInspectionItemsModalContent/PlanInspectionItemsModalContent';
@@ -27,6 +33,7 @@ import { ReviewInspectionReportModalContent } from './ReviewInspectionReportModa
 
 export type UnitInspectionModalContentProps = {
   readonly?: boolean;
+  projectName: string;
   unitName: string;
   actionItem: ActionItem;
   actionItemPayload: ActionItemPayload;
@@ -41,6 +48,7 @@ export type UnitInspectionModalContentProps = {
 
 export function UnitInspectionModalContent({
   readonly,
+  projectName,
   unitName,
   actionItem,
   actionItemPayload,
@@ -52,6 +60,8 @@ export function UnitInspectionModalContent({
   onSaveInspection,
   onOpenApproveModal,
 }: UnitInspectionModalContentProps) {
+  const { showAlert } = useAlert();
+
   const [inspection, setInspection] = useState<Inspection | null>(null);
 
   useEffect(() => {
@@ -187,7 +197,7 @@ export function UnitInspectionModalContent({
   };
 
   const handleSendInspectionRequest = async () => {
-    if (!inspection) {
+    if (!inspection || !inspection.inspectorId) {
       return;
     }
 
@@ -198,6 +208,21 @@ export function UnitInspectionModalContent({
     });
 
     await onApproveAction();
+
+    const realDate = convertPseudoDateToRealDate(inspection.scheduledDate);
+
+    if (realDate) {
+      sendMessage({
+        recipient: inspection.inspectorId,
+        projectName,
+        unitName,
+        scheduledDate: realDate,
+      }).then((data) => {
+        if (data.success !== true) {
+          showAlert('Failed to email inspector!', 'error');
+        }
+      });
+    }
 
     onChangeModalOpen(false);
   };

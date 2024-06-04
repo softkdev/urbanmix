@@ -61,6 +61,7 @@ export function Select({ label, items, selected, onSelect }: SelectProps) {
       >
         {items.map((item) => (
           <Button
+            key={item.label}
             variant="text"
             onClick={() => handleChange(item.value)}
             className="justify-start gap-16 rounded-none !border-b border-solid !border-gray-500 py-10 text-xs font-medium text-white !outline-none"

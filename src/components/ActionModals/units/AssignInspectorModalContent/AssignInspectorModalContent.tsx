@@ -63,7 +63,7 @@ export function AssignInspectorModalContent({
       const uniqueInspectors: Set<string> = new Set();
       projectTeams.forEach((team) => {
         team.users?.forEach((user) => {
-          const inspectorItem = user.name ?? user.email;
+          const inspectorItem = user.email;
           if (!uniqueInspectors.has(inspectorItem)) {
             uniqueInspectors.add(inspectorItem);
           }

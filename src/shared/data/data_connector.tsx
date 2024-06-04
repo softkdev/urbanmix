@@ -45,6 +45,7 @@ import {
   updateUnitImp,
   getActionsImp,
   uploadUnitAttachmentImp,
+  sendMessageImp,
 } from '@/shared/data/firebase/firebase';
 
 import {
@@ -389,4 +390,23 @@ export const getActionItemsByUnitId = async (
   unitId: string
 ): Promise<ActionItem[]> => {
   return getActionItemsByUnitIdImp(projectId, buildingId, unitId);
+};
+
+export const sendMessage = ({
+  recipient,
+  projectName,
+  unitName,
+  scheduledDate,
+}: {
+  recipient: string;
+  projectName: string;
+  unitName: string;
+  scheduledDate: Date;
+}) => {
+  return sendMessageImp({
+    recipient,
+    projectName,
+    unitName,
+    scheduledDate,
+  });
 };

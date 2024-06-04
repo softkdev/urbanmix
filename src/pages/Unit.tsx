@@ -1043,8 +1043,9 @@ export default function UnitPage() {
           component="div"
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border border-stone-200 border-opacity-[0.15] shadow outline-none"
         >
-          {unit && selectedActionId ? (
+          {unit && project && selectedActionId ? (
             <UnitModalContent
+              projectName={project.name}
               unitName={unit.name || unit.id}
               actionId={selectedActionId}
               onChangeModalOpen={handleChangeModal}
