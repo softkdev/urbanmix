@@ -87,8 +87,13 @@ export function Highlight({
                     className="min-w-[80px] text-stone-200/80"
                   >
                     {`${
-                      units.filter((unit) => unit.currentState === status)
-                        .length
+                      units.filter((unit) =>
+                        Array.isArray(unit.currentState) &&
+                        unit.currentState.length > 0
+                          ? unit.currentState.includes(status)
+                          : ((unit.currentState as LeaseLifecycle) ||
+                              LeaseLifecycle.NOTICE) === status
+                      ).length
                     } units`}
                   </Typography>
                   <Checkbox
@@ -154,8 +159,12 @@ export function Highlight({
                   className="min-w-[80px] text-stone-200/80"
                 >
                   {`${
-                    units.filter(
-                      (unit) => unit.currentState === LeaseLifecycle.DONE
+                    units.filter((unit) =>
+                      Array.isArray(unit.currentState) &&
+                      unit.currentState.length > 0
+                        ? unit.currentState.includes(LeaseLifecycle.DONE)
+                        : ((unit.currentState as LeaseLifecycle) ||
+                            LeaseLifecycle.NOTICE) === LeaseLifecycle.DONE
                     ).length
                   } units`}
                 </Typography>

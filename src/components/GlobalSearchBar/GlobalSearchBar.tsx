@@ -10,6 +10,7 @@ import { Project, Unit, Building } from '@/shared/interfaces/Project';
 import { SearchMixTypeItem } from '@/components/GlobalSearchBar/SearchMixTypeItem';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { useProjects } from '@/shared/hooks/useProjects';
+import { LeaseLifecycle } from '@/shared/enums';
 import { twMerge } from 'tailwind-merge';
 import ResultRow from './ResultRow';
 import AppIcon from '../shared/AppIcon/AppIcon';
@@ -68,7 +69,10 @@ const GlobalSearchBar = () => {
           convertPseudoDateToRealDate(unit.leaseEndDate)
         ).format('MM/DD/YYYY'),
         marketRent: unit.marketRent,
-        stage: unit.currentState,
+        stage:
+          Array.isArray(unit.currentState) && unit.currentState.length > 0
+            ? unit.currentState[unit.currentState.length - 1]
+            : (unit.currentState as LeaseLifecycle) || LeaseLifecycle.NOTICE,
       });
     });
 
