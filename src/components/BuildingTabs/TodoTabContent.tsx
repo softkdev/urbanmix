@@ -1,13 +1,13 @@
 import { useCallback, useState, useMemo } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { Stack } from '@mui/material';
 
 import { ActionItem } from '@/shared/interfaces/Project';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 
-import { ActionRequiredAccordion } from '../UnitTabs/Todo/ActionRequiredAccordion';
 import { CompletedAccordion } from '../UnitTabs/Todo/CompletedAccordion';
 import { Select } from '../shared/Selects/Select';
+import { ActionGroupList } from './ActionGroupList';
 
 const oneDayGap = 1 * 24 * 60 * 60 * 1000;
 
@@ -17,10 +17,10 @@ const priorityItems = [
 ];
 
 const statusItems = [
-  { label: 'Active', value: 'active' },
-  { label: 'Done', value: 'done' },
-  { label: 'Future', value: 'future' },
-  { label: 'Ignored', value: 'ignored' },
+  { label: 'Inspect', value: 'inspect' },
+  { label: 'Make Ready', value: 'makeReady' },
+  { label: 'Lease', value: 'lease' },
+  { label: 'General', value: 'general' },
 ];
 
 type TodoTabContentProps = {
@@ -29,6 +29,11 @@ type TodoTabContentProps = {
 
 export function TodoTabContent({ actionItems }: TodoTabContentProps) {
   const navigate = useNavigate();
+  const { projectId, buildingId } = useParams<{
+    projectId: string;
+    buildingId: string;
+  }>();
+
   const [priorityFilter, setPriorityFilter] = useState<string>();
   const [unitFilter, setUnitFilter] = useState<string>();
   const [statusFilter, setStatusFilter] = useState<string>();
@@ -44,6 +49,13 @@ export function TodoTabContent({ actionItems }: TodoTabContentProps) {
       }
     },
     [actionItems, navigate]
+  );
+
+  const handleClickGroup = useCallback(
+    (unitId: string) => {
+      navigate(`/projects/${projectId}/${buildingId}/units/${unitId}`);
+    },
+    [buildingId, navigate, projectId]
   );
 
   const unitItems = useMemo(() => {
@@ -71,7 +83,7 @@ export function TodoTabContent({ actionItems }: TodoTabContentProps) {
           const now = new Date();
 
           priority = now > adayLater ? 0 : priority;
-          priority = now > adayAgo && now < adayLater ? 2 : priority;
+          priority = now <= adayAgo ? 1 : priority;
         }
 
         return (
@@ -82,7 +94,7 @@ export function TodoTabContent({ actionItems }: TodoTabContentProps) {
       })
       .filter((actionItem) => !unitFilter || actionItem.unitId === unitFilter)
       .filter(
-        (actionItem) => !statusFilter || actionItem.status === statusFilter
+        (actionItem) => !statusFilter || actionItem.category === statusFilter
       );
   }, [actionItems, priorityFilter, statusFilter, unitFilter]);
 
@@ -109,12 +121,11 @@ export function TodoTabContent({ actionItems }: TodoTabContentProps) {
         />
       </Stack>
 
-      <ActionRequiredAccordion
-        isUnit
-        actions={filteredActionItems.filter(
+      <ActionGroupList
+        actionItems={filteredActionItems.filter(
           (action) => action.status === 'active'
         )}
-        onClickActionItem={handleClickRow}
+        onClickGroup={handleClickGroup}
       />
       <CompletedAccordion
         isUnit

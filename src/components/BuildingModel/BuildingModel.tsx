@@ -356,11 +356,15 @@ export default function BuildingModel({
     <Stack
       justifyContent="flex-start"
       alignItems="center"
-      className="h-full w-full"
+      className="h-full w-full rounded-xl"
     >
       {building.modelPath !== null && (
         <Suspense fallback={<Loader title="Rendering 3D..." center />}>
-          <Canvas onClick={handleContextMenu(hoveredMeshId)} ref={d3ModelRef}>
+          <Canvas
+            onClick={handleContextMenu(hoveredMeshId)}
+            ref={d3ModelRef}
+            className="rounded-xl"
+          >
             <D3Model
               url={building.modelPath}
               meshMaterialMap={meshMaterialMap}

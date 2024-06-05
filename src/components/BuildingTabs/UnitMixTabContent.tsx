@@ -167,7 +167,10 @@ export function UnitMixTabContent({
         onClickRow={handleClickRow}
         hoveredRowId={hoveredUnitId || undefined}
         onChangeHover={onSelectUnit}
-        classNames={{ container: 'rounded-none border-none' }}
+        classNames={{
+          container:
+            'rounded-none border-0 border-b border-b-solid border-zinc-600',
+        }}
       />
     </div>
   );

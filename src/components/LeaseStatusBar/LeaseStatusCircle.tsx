@@ -10,22 +10,27 @@ import {
 
 export type LeaseStatusCircleProps = {
   status: LeaseLifecycle;
+  size?: number;
 };
 
-export function LeaseStatusCircle({ status }: LeaseStatusCircleProps) {
+export function LeaseStatusCircle({ status, size }: LeaseStatusCircleProps) {
   return (
     <Stack
       gap="16px"
       direction="row"
-      className="h-30 w-30 rounded-full"
+      className="rounded-full"
       alignItems="center"
       justifyContent="center"
-      sx={{ backgroundColor: colorsByLeaseLifecycle[status] }}
+      sx={{
+        backgroundColor: colorsByLeaseLifecycle[status],
+        width: size ? `${size}px` : '30px',
+        height: size ? `${size}px` : '30px',
+      }}
     >
       <AppIcon
         name={iconNamesByLeaseLifecycle[status]}
-        width={24}
-        height={24}
+        width={size ? size - 6 : 24}
+        height={size ? size - 6 : 24}
         className="text-zinc-900"
       />
     </Stack>

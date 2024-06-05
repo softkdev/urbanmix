@@ -288,7 +288,7 @@ export default function Building() {
 
       <Tabs items={tabList} tabKey={tabKey} setTabKey={setTabKey} />
 
-      <Stack direction="row" className="flex-1" gap="16px">
+      <Stack direction="row" className="flex-1 pb-20" gap="16px">
         <Collapse in={!collapsed} orientation="horizontal">
           <Stack gap="18px" className="h-full">
             {tabKey === 'todos' ? (

@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
+import { iconTypes } from '@/components/shared/AppIcon/AppIcon';
 import { ActionItemCategory } from '@/shared/interfaces/Project';
 
 export const borderColorClassByCategory: Record<ActionItemCategory, string> = {
@@ -16,6 +17,23 @@ export const bgColorClassByCategory: Record<ActionItemCategory, string> = {
   makeReady: 'bg-orange-300',
   lease: 'bg-emerald-200',
   general: 'bg-gray-400',
+};
+
+export const iconNamesByCategory: Record<
+  ActionItemCategory,
+  keyof typeof iconTypes
+> = {
+  inspect: 'eye',
+  makeReady: 'tool',
+  lease: 'key',
+  general: 'emailMarkAsUnread',
+};
+
+export const labelByCategory: Record<ActionItemCategory, string> = {
+  inspect: 'Inspect',
+  makeReady: 'Make Ready',
+  lease: 'Lease',
+  general: 'General',
 };
 
 export type TodoAccordionProps = {
