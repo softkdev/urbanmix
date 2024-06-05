@@ -27,7 +27,15 @@ export const sendMessage = onCall(async (request) => {
     );
   }
 
-  const { to, projectName, unitName, scheduledDateString } = request.data;
+  const {
+    to,
+    projectName,
+    unitName,
+    inspectorName,
+    assignerName,
+    scheduledDateString,
+    address,
+  } = request.data;
 
   sgMail.setApiKey(process.env.SENDGRID_APIKEY!);
 
@@ -38,8 +46,12 @@ export const sendMessage = onCall(async (request) => {
     from: 'dev@beshi.tech',
     templateId,
     dynamic_template_data: {
+      project_and_unit: `${projectName}, unit ${unitName}`,
+      inspector_name: inspectorName,
+      assigner_name: assignerName,
+      date: scheduledDateString,
       for_unit: `for project ${projectName} unit ${unitName}`,
-      scheduled: `The inspection is scheduled for ${scheduledDateString}`,
+      address: address,
     },
   };
 
