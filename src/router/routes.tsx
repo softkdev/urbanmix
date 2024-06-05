@@ -69,6 +69,16 @@ const privateRoutes: RouteObject[] = [
           {
             path: 'units/:unitId',
             element: <UnitPage />,
+            children: [
+              {
+                index: true,
+                element: <UnitPage />,
+              },
+              {
+                path: 'group/:category',
+                element: <UnitPage />,
+              },
+            ],
           },
         ],
       },

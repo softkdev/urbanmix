@@ -8,8 +8,8 @@ import { createActionItem } from '@/helpers/actions';
 
 import { MarkAsOccupiedModalContent } from '../MarkAsOccupiedModalContent';
 import { CustomActionGenerationModalContent } from '../CustomActionGenerationModalContent';
-import { ActionRequiredAccordion } from './ActionRequiredAccordion';
 import { CompletedAccordion } from './CompletedAccordion';
+import { ActionGroupList } from './ActionGroupList';
 
 const today = new Date();
 
@@ -96,7 +96,7 @@ export function TodoTabContent({
         <Button
           variant="outlined"
           size="small"
-          className="px-8 py-0"
+          className="hidden px-8 py-0"
           onClick={onClickNewInspection}
         >
           Start Inspection
@@ -104,7 +104,7 @@ export function TodoTabContent({
         <Button
           variant="outlined"
           size="small"
-          className="px-8 py-0"
+          className="hidden px-8 py-0"
           onClick={onClickNewMakeReady}
         >
           Start Make Ready
@@ -112,7 +112,7 @@ export function TodoTabContent({
         <Button
           variant="outlined"
           size="small"
-          className="px-8 py-0"
+          className="hidden px-8 py-0"
           onClick={onClickNewLease}
         >
           Start Lease
@@ -120,7 +120,7 @@ export function TodoTabContent({
         <Button
           variant="outlined"
           size="small"
-          className="px-8 py-0"
+          className="hidden px-8 py-0"
           onClick={handleClickMarkAsOccupied}
         >
           Mark as Occupied
@@ -128,7 +128,7 @@ export function TodoTabContent({
         <Button
           variant="outlined"
           size="small"
-          className="px-8 py-0"
+          className="!border-white px-8 py-0 !text-white"
           onClick={handleClickAddCustomAction}
         >
           +
@@ -136,8 +136,8 @@ export function TodoTabContent({
       </Stack>
 
       <Stack className="h-full overflow-auto pr-[8px]" gap="16px">
-        <ActionRequiredAccordion
-          actions={actions.filter((action) => action.status === 'active')}
+        <ActionGroupList
+          actionItems={actions.filter((action) => action.status === 'active')}
           onClickActionItem={onClickActionItem}
         />
         <CompletedAccordion

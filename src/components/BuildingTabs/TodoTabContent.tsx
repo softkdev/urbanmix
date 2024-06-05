@@ -2,7 +2,7 @@ import { useCallback, useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Stack } from '@mui/material';
 
-import { ActionItem } from '@/shared/interfaces/Project';
+import { ActionItem, ActionItemCategory } from '@/shared/interfaces/Project';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 
 import { CompletedAccordion } from '../UnitTabs/Todo/CompletedAccordion';
@@ -52,8 +52,10 @@ export function TodoTabContent({ actionItems }: TodoTabContentProps) {
   );
 
   const handleClickGroup = useCallback(
-    (unitId: string) => {
-      navigate(`/projects/${projectId}/${buildingId}/units/${unitId}`);
+    (unitId: string, category: ActionItemCategory) => {
+      navigate(
+        `/projects/${projectId}/${buildingId}/units/${unitId}/group/${category}`
+      );
     },
     [buildingId, navigate, projectId]
   );
