@@ -15,13 +15,17 @@ import {
   saveProject as saveProjectV2,
   saveUnits as saveUnitsV2,
   saveMigrationVersion,
+  getActionItems,
 } from '@/shared/data/data_connector';
 
 import { Building, Unit } from '@/shared/interfaces/ProjectV1';
 import {
+  ActionItem,
+  ActionItemCategory,
   Project as ProjectV2,
   Unit as UnitV2,
 } from '@/shared/interfaces/Project';
+import { actionTitles } from '@/shared/constants';
 
 export const getUnitCntByTypes = (
   units: UnitV2[],
@@ -39,6 +43,82 @@ export const getUnitCntByTypes = (
     });
 
   return types;
+};
+
+export const syncUnitStateWithActionItems = async () => {
+  const projects = await getProjectsV2();
+  const allActionItems = await getActionItems();
+
+  const actionItemsMap: Record<string, Record<string, ActionItem[]>> = {};
+
+  const categories: ActionItemCategory[] = ['inspect', 'makeReady', 'lease'];
+  const leaseStatusByCategories = {
+    inspect: LeaseLifecycle.INSPECT,
+    makeReady: LeaseLifecycle.TURNOVER,
+    lease: LeaseLifecycle.LEASE,
+  };
+
+  allActionItems.forEach((actionItem) => {
+    if (
+      actionItem.title === actionTitles.considerNewInspeciton ||
+      !categories.includes(actionItem.category) ||
+      actionItem.status !== 'active'
+    ) {
+      return;
+    }
+
+    if (actionItemsMap[actionItem.projectId] === undefined) {
+      actionItemsMap[actionItem.projectId] = {
+        [actionItem.unitId]: [actionItem],
+      };
+    } else if (
+      actionItemsMap[actionItem.projectId][actionItem.unitId] === undefined
+    ) {
+      actionItemsMap[actionItem.projectId][actionItem.unitId] = [actionItem];
+    } else {
+      actionItemsMap[actionItem.projectId][actionItem.unitId].push(actionItem);
+    }
+  });
+
+  for (let i = 0; i < projects.length; i += 1) {
+    const project = projects[i];
+    // eslint-disable-next-line no-await-in-loop
+    const units = await getUnitsByProjectIdV2(project.id);
+
+    const newUnits = units.map((unit) => {
+      const actionItems =
+        actionItemsMap[project.id] && actionItemsMap[project.id][unit.id]
+          ? actionItemsMap[project.id][unit.id]
+          : [];
+
+      let currentState: LeaseLifecycle[] = Array.isArray(unit.currentState)
+        ? unit.currentState
+        : [(unit.currentState as LeaseLifecycle) || LeaseLifecycle.NOTICE];
+
+      actionItems.forEach((actionItem) => {
+        currentState = [
+          ...currentState.filter(
+            (state) =>
+              state !==
+              leaseStatusByCategories[
+                actionItem.category as keyof typeof leaseStatusByCategories
+              ]
+          ),
+          leaseStatusByCategories[
+            actionItem.category as keyof typeof leaseStatusByCategories
+          ],
+        ];
+      });
+
+      return {
+        ...unit,
+        currentState,
+      };
+    });
+
+    console.log('=====>', project.id);
+    saveUnitsV2(project.id, newUnits);
+  }
 };
 
 export const initializeUnitSummaries = async () => {
