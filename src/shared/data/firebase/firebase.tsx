@@ -740,23 +740,32 @@ export async function createNewInspectionImp(
 }
 
 export async function sendMessageImp({
-  recipient,
+  to,
   projectName,
   unitName,
+  inspectorName,
+  assignerName,
   scheduledDate,
+  address,
 }: {
-  recipient: string;
+  to: string;
   projectName: string;
   unitName: string;
+  inspectorName: string;
+  assignerName: string;
   scheduledDate: Date;
+  address: string;
 }) {
   return httpsCallable(
     functions,
     'sendMessage'
   )({
-    to: recipient,
+    to,
     projectName,
     unitName,
+    inspectorName,
+    assignerName,
     scheduledDateString: dayjs(scheduledDate).format('MM/DD/YYYY'),
+    address,
   }).then((data) => data.data as { success: boolean });
 }

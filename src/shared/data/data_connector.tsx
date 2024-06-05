@@ -393,20 +393,29 @@ export const getActionItemsByUnitId = async (
 };
 
 export const sendMessage = ({
-  recipient,
+  to,
   projectName,
   unitName,
+  inspectorName,
+  assignerName,
   scheduledDate,
+  address,
 }: {
-  recipient: string;
+  to: string;
   projectName: string;
   unitName: string;
+  inspectorName: string;
+  assignerName: string;
   scheduledDate: Date;
+  address: string;
 }) => {
   return sendMessageImp({
-    recipient,
+    to,
     projectName,
     unitName,
+    inspectorName,
+    assignerName,
     scheduledDate,
+    address,
   });
 };

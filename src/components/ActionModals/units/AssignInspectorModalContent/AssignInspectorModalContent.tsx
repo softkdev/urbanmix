@@ -22,7 +22,7 @@ export type AssignInspectorModalContentProps = {
   projectId: string;
   inspectorId: string | null;
   status: ActionItemStatus;
-  onAssign: (inspectorId: string) => void;
+  onAssign: (inspectorId: string, inspectorName: string | null) => void;
   onSkip: () => void;
   onChangeModalOpen: (val: boolean) => void;
 };
@@ -40,7 +40,9 @@ export function AssignInspectorModalContent({
 }: AssignInspectorModalContentProps) {
   const [inputValue, setInputValue] = useState('');
   const [inspector, setInspector] = useState<string | null>(inspectorId);
-  const [inspectors, setInspectors] = useState<string[]>([]);
+  const [inspectors, setInspectors] = useState<
+    { value: string; label: string }[]
+  >([]);
   const { userData } = useAuth();
 
   useEffect(() => {
@@ -60,17 +62,20 @@ export function AssignInspectorModalContent({
       const projectTeams =
         allTeams?.filter((t) => t.projectIds.includes(projectId)) ?? [];
 
-      const uniqueInspectors: Set<string> = new Set();
+      const uniqueInspectors: Record<string, string> = {};
+
       projectTeams.forEach((team) => {
         team.users?.forEach((user) => {
-          const inspectorItem = user.email;
-          if (!uniqueInspectors.has(inspectorItem)) {
-            uniqueInspectors.add(inspectorItem);
-          }
+          uniqueInspectors[user.email] = user.name;
         });
       });
 
-      setInspectors(Array.from(uniqueInspectors));
+      setInspectors(
+        Object.keys(uniqueInspectors).map((key) => ({
+          value: key,
+          label: uniqueInspectors[key],
+        }))
+      );
     };
 
     getInspectors();
@@ -92,7 +97,10 @@ export function AssignInspectorModalContent({
 
   const handleAssign = () => {
     if (inspector) {
-      onAssign(inspector);
+      onAssign(
+        inspector,
+        inspectors.find((item) => item.value === inspector)?.label || null
+      );
     }
   };
 
@@ -142,7 +150,7 @@ export function AssignInspectorModalContent({
           onChange={handleChangeInspector}
           inputValue={inputValue}
           onInputChange={handleChangeFilter}
-          options={inspectors}
+          options={inspectors.map((item) => item.value)}
           fullWidth
           className="w-[263px]"
         />
