@@ -79,7 +79,7 @@ export function ConfirmButtons({
           onClick={handleClickConfirm}
           color="primary"
           disabled={confirm.disabled}
-          className="h-full min-w-[92px] px-16"
+          className="h-full min-w-[92px] !bg-white px-16 !text-black"
         >
           {confirm.label}
         </Button>
@@ -90,7 +90,7 @@ export function ConfirmButtons({
           onClick={handleClickCancel}
           color="primary"
           disabled={cancel.disabled}
-          className="h-full min-w-[92px]"
+          className="h-full min-w-[92px] !border-white !text-white"
         >
           {cancel.label}
         </Button>
