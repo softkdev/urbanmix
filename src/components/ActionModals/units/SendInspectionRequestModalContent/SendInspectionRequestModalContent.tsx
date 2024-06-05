@@ -49,6 +49,7 @@ export function SendInspectionRequestModalContent({
             label: 'Submit',
             disabled:
               status !== 'active' ||
+              !scheduledDate ||
               new Date(scheduledDate.toLocaleDateString()) <
                 new Date(new Date().toLocaleDateString()) ||
               readonly,

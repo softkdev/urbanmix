@@ -69,14 +69,17 @@ const Portfolio = () => {
         return;
       }
 
-      const tempUnits = unitsByProjectId[project.id].filter((unit) =>
-        statusFilter.length === 0 ||
-        (Array.isArray(unit.currentState) && unit.currentState.length > 0)
+      const tempUnits = unitsByProjectId[project.id].filter((unit) => {
+        if (statusFilter.length === 0) {
+          return true;
+        }
+
+        return Array.isArray(unit.currentState) && unit.currentState.length > 0
           ? statusFilter.some((item) => unit.currentState.includes(item))
           : statusFilter.includes(
               (unit.currentState as LeaseLifecycle) || LeaseLifecycle.NOTICE
-            )
-      );
+            );
+      });
 
       obj[project.id] = tempUnits;
     });

@@ -192,7 +192,7 @@ export default function UnitPage() {
         }
 
         handleUpdateUnit({
-          currentStatus,
+          currentState: currentStatus,
         });
       }
 
@@ -570,6 +570,22 @@ export default function UnitPage() {
     );
 
     handleSaveAction(generateMarketPackageAction);
+
+    if (Array.isArray(unit.currentState)) {
+      handleUpdateUnit({
+        currentState: [
+          ...unit.currentState.filter((item) => item !== LeaseLifecycle.LEASE),
+          LeaseLifecycle.LEASE,
+        ],
+      });
+    } else {
+      handleUpdateUnit({
+        currentState:
+          unit.currentState && unit.currentState !== LeaseLifecycle.LEASE
+            ? [unit.currentState, LeaseLifecycle.LEASE]
+            : [LeaseLifecycle.LEASE],
+      });
+    }
   };
 
   const handleOverdueEvent = useCallback(
