@@ -8,6 +8,7 @@ import { useLoading } from '@/shared/context/UIContextProvider';
 import { getMigrationVersion } from '@/shared/data/data_connector';
 import {
   initializeUnitSummaries,
+  syncUnitStateWithActionItems,
   migrateDBToV2,
 } from '@/shared/data/firebase/migrate';
 import { MigrationVersion } from '@/shared/interfaces/Migration';
@@ -47,6 +48,18 @@ const MigrationPage = () => {
     loader.stopLoading();
   };
 
+  const handleSyncUnitStateWithActionItems = async () => {
+    const loader = createLoading();
+
+    loader.startLoading({
+      title: 'Synchronizing Unit State With ActionItems...',
+    });
+
+    await syncUnitStateWithActionItems();
+
+    loader.stopLoading();
+  };
+
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-16">
       {!version || version.version < MIGRATION_VERSION ? (
@@ -61,6 +74,14 @@ const MigrationPage = () => {
         onClick={handleInitUnitSummary}
       >
         Initialize Unit Summary
+      </Button>
+
+      <Button
+        variant="contained"
+        color="primary"
+        onClick={handleSyncUnitStateWithActionItems}
+      >
+        Sync Unit State with Action Items
       </Button>
 
       <Link to="/" className="button">
