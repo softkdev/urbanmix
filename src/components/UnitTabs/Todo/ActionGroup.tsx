@@ -23,16 +23,18 @@ import { ActionCategoryCircle } from './ActionCategoryCircle';
 const oneDayGap = 1 * 24 * 60 * 60 * 1000;
 
 export type ActionGroupProps = {
-  unitId: string;
   category: ActionItemCategory;
   actionItems: ActionItem[];
+  expanded?: boolean;
+  onChangeExpanded: (category: ActionItemCategory, expanded: boolean) => void;
   onClickActionItem(id: string): void;
 };
 
 export function ActionGroup({
-  unitId,
   category,
   actionItems,
+  expanded,
+  onChangeExpanded,
   onClickActionItem,
 }: ActionGroupProps) {
   const columns: ITableCell[] = useMemo(
@@ -104,7 +106,11 @@ export function ActionGroup({
   }, [actionItems, category]);
 
   return (
-    <Accordion className="!m-0 bg-transparent">
+    <Accordion
+      className="!m-0 bg-transparent"
+      expanded={expanded}
+      onChange={() => onChangeExpanded(category, !expanded)}
+    >
       <AccordionSummary
         className={twMerge(
           '!m-0 !min-h-0 rounded-xl border-[3px] border-solid !px-32 !py-10 text-white',
@@ -117,10 +123,6 @@ export function ActionGroup({
           <ActionCategoryCircle category={category} />
 
           <Stack direction="row" gap="8px" alignItems="center">
-            <span className="text-sm font-semibold capitalize tracking-tight">
-              {unitId}
-            </span>
-            <Divider orientation="vertical" className="h-16 border-white" />
             <span className="text-sm capitalize tracking-tight">
               {labelByCategory[category]} Tasks
             </span>

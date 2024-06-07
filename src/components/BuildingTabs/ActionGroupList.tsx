@@ -14,7 +14,7 @@ const actionCategoryList: ActionItemCategory[] = [
 
 export type ActionGroupListProps = {
   actionItems: ActionItem[];
-  onClickGroup(unitId: string): void;
+  onClickGroup(unitId: string, category: ActionItemCategory): void;
 };
 
 export function ActionGroupList({
@@ -62,7 +62,7 @@ export function ActionGroupList({
           actionItems={group.actionItems}
           category={group.category}
           unitId={group.unitId}
-          onClick={() => onClickGroup(group.unitId)}
+          onClick={() => onClickGroup(group.unitId, group.category)}
         />
       ))}
     </Stack>
