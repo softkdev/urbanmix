@@ -147,7 +147,7 @@ export function UnitMixEditModal({
   const coms = keys.map((key) => {
     if (numberKeys[key as keyof typeof numberKeys]) {
       return (
-        <Stack gap="4px">
+        <Stack key={key} gap="4px">
           <Typography variant="caption2" className="uppercase text-stone-200">
             {numberKeys[key as keyof typeof numberKeys]}
           </Typography>
@@ -166,7 +166,7 @@ export function UnitMixEditModal({
 
     if (strKeys[key as keyof typeof strKeys]) {
       return (
-        <Stack gap="4px">
+        <Stack key={key} gap="4px">
           <Typography variant="caption2" className="uppercase text-stone-200">
             {strKeys[key as keyof typeof strKeys]}
           </Typography>
@@ -191,7 +191,7 @@ export function UnitMixEditModal({
         : '';
 
       return (
-        <Stack gap="4px">
+        <Stack key={key} gap="4px">
           <Typography variant="caption2" className="uppercase text-stone-200">
             {dateKeys[key as keyof typeof dateKeys]}
           </Typography>
@@ -210,7 +210,7 @@ export function UnitMixEditModal({
 
     if (key === 'currentState') {
       return (
-        <Stack gap="4px">
+        <Stack key={key} gap="4px">
           <Typography variant="caption2" className="uppercase text-stone-200">
             Current State
           </Typography>
@@ -240,7 +240,7 @@ export function UnitMixEditModal({
 
     if (key === 'affordable') {
       return (
-        <Stack gap="4px">
+        <Stack key={key} gap="4px">
           <Typography variant="caption2" className="uppercase text-stone-200">
             Affordable
           </Typography>

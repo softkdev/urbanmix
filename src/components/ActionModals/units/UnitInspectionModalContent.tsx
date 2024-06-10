@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 
-import { getActionItem, getInspectionById } from '@/shared/data/data_connector';
+import {
+  getActionItem,
+  getInspectionById,
+  sendMessage,
+} from '@/shared/data/data_connector';
 import {
   Inspection,
   ActionItem,
@@ -18,15 +22,20 @@ import { createUnitAction } from '@/helpers/actions';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { InspectionStatus } from '@/shared/enums';
 
+import { useAlert } from '@/contexts/Alert/AlertContext';
+
 import { AssignInspectorModalContent } from './AssignInspectorModalContent/AssignInspectorModalContent';
 import { ScheduleInspectionModalContent } from './ScheduleInspectionModalContent/ScheduleInspectionModalContent';
 import { PlanInspectionItemsModalContent } from './PlanInspectionItemsModalContent/PlanInspectionItemsModalContent';
 import { SendInspectionRequestModalContent } from './SendInspectionRequestModalContent/SendInspectionRequestModalContent';
 import { CheckInOnInspectionProgressModalContent } from './CheckInOnInspectionProgressModalContent/CheckInOnInspectionProgressModalContent';
 import { ReviewInspectionReportModalContent } from './ReviewInspectionReportModalContent/ReviewInspectionReportModalContent';
+import { useAuth } from '@/shared/context/AuthProvider';
 
 export type UnitInspectionModalContentProps = {
   readonly?: boolean;
+  projectName: string;
+  projectAddress: string;
   unitName: string;
   actionItem: ActionItem;
   actionItemPayload: ActionItemPayload;
@@ -41,6 +50,8 @@ export type UnitInspectionModalContentProps = {
 
 export function UnitInspectionModalContent({
   readonly,
+  projectName,
+  projectAddress,
   unitName,
   actionItem,
   actionItemPayload,
@@ -52,6 +63,9 @@ export function UnitInspectionModalContent({
   onSaveInspection,
   onOpenApproveModal,
 }: UnitInspectionModalContentProps) {
+  const { showAlert } = useAlert();
+  const { userData } = useAuth();
+
   const [inspection, setInspection] = useState<Inspection | null>(null);
 
   useEffect(() => {
@@ -158,9 +172,11 @@ export function UnitInspectionModalContent({
 
   const handlePrepareInspection = async ({
     inspector,
+    inspectorName,
     scheduleDate,
   }: {
     inspector?: string;
+    inspectorName?: string | null;
     scheduleDate?: Date;
   }) => {
     if (!inspection) {
@@ -170,6 +186,7 @@ export function UnitInspectionModalContent({
     onSaveInspection({
       ...inspection,
       inspectorId: inspector || inspection.inspectorId,
+      inspectorName: inspectorName || inspection.inspectorName,
       scheduledDate: scheduleDate || inspection.scheduledDate,
       updateDate: new Date(),
     });
@@ -187,7 +204,7 @@ export function UnitInspectionModalContent({
   };
 
   const handleSendInspectionRequest = async () => {
-    if (!inspection) {
+    if (!inspection || !inspection.inspectorId) {
       return;
     }
 
@@ -198,6 +215,24 @@ export function UnitInspectionModalContent({
     });
 
     await onApproveAction();
+
+    const realDate = convertPseudoDateToRealDate(inspection.scheduledDate);
+
+    if (realDate && userData) {
+      sendMessage({
+        to: inspection.inspectorId,
+        projectName,
+        unitName,
+        inspectorName: inspection.inspectorName || inspection.inspectorId,
+        assignerName: userData.fullName,
+        scheduledDate: realDate,
+        address: projectAddress,
+      }).then((data) => {
+        if (data.success !== true) {
+          showAlert('Failed to email inspector!', 'error');
+        }
+      });
+    }
 
     onChangeModalOpen(false);
   };
@@ -223,7 +258,9 @@ export function UnitInspectionModalContent({
         projectId={actionItem.projectId}
         status={actionItem.status}
         onSkip={handleSkip}
-        onAssign={(inspector: string) => handlePrepareInspection({ inspector })}
+        onAssign={(inspector, inspectorName) =>
+          handlePrepareInspection({ inspector, inspectorName })
+        }
         onChangeModalOpen={onChangeModalOpen}
       />
     );

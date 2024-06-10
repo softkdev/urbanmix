@@ -41,6 +41,7 @@ export type Inspection = {
   createDate: Date;
   actualDate: Date | null;
   inspectorId: string | null;
+  inspectorName: string | null;
   status: InspectionStatus;
   conditionReport: ConditionReportItem[];
   notes: string;

@@ -317,6 +317,7 @@ export const migrateDBToV2 = async () => {
         unit.id,
         inspections.map((inspection) => ({
           ...inspection,
+          inspectorName: null,
           buildingId: project.buildings[0].id,
           conditionReport: inspection.conditionReport.map((report) => ({
             ...report,

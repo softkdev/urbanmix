@@ -44,8 +44,10 @@ import {
 import { InspectionStatus, LeaseLifecycle } from '@/shared/enums';
 import { convertPseudoDateToRealDate } from '@/helpers/common';
 import { actionTitles } from '@/shared/constants';
-import { createUnitAction } from '@/helpers/actions';
-import { getConditionReportItemTemplate } from '@/components/LeaseLifecycleBar/LeaseLifecycleModal/ScheduleInspectionModal';
+import {
+  createUnitAction,
+  getConditionReportItemTemplate,
+} from '@/helpers/actions';
 import AppIcon from '@/components/shared/AppIcon/AppIcon';
 import { TabListItem, Tabs } from '@/components/shared/Tabs/Tabs';
 
@@ -275,6 +277,7 @@ export default function UnitPage() {
           scheduledDate: null,
           actualDate: null,
           inspectorId: null,
+          inspectorName: null,
           createDate: new Date(),
           updateDate: new Date(),
           status: InspectionStatus.Draft,
@@ -1059,8 +1062,10 @@ export default function UnitPage() {
           component="div"
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border border-stone-200 border-opacity-[0.15] shadow outline-none"
         >
-          {unit && selectedActionId ? (
+          {unit && project && selectedActionId ? (
             <UnitModalContent
+              projectAddress={project.address}
+              projectName={project.name}
               unitName={unit.name || unit.id}
               actionId={selectedActionId}
               onChangeModalOpen={handleChangeModal}
