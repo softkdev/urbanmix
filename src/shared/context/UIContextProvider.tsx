@@ -165,14 +165,14 @@ export function UIContextProvider({ children }: UIContextProviderProps) {
             </DialogContent>
             <DialogActions>
               <Button onClick={handleClickDisagree} className="text-white">
-                Disagree
+                CANCEL
               </Button>
               <Button
                 onClick={handleClickAgree}
                 autoFocus
                 className="text-white"
               >
-                Agree
+                OK
               </Button>
             </DialogActions>
           </>
