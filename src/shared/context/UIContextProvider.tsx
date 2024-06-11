@@ -154,18 +154,24 @@ export function UIContextProvider({ children }: UIContextProviderProps) {
         <Loader {...loadingStack[loadingStack.length - 1]} center />
       </Backdrop>
 
-      <Dialog open={Boolean(confirm)} PaperProps={{ className: 'bg-black' }}>
+      <Dialog open={Boolean(confirm)} PaperProps={{ className: 'bg-zinc-900' }}>
         {confirm ? (
           <>
-            <DialogTitle color="primary">{confirm.title}</DialogTitle>
+            <DialogTitle color="white">{confirm.title}</DialogTitle>
             <DialogContent>
               <DialogContentText color="white">
                 {confirm.description}
               </DialogContentText>
             </DialogContent>
             <DialogActions>
-              <Button onClick={handleClickDisagree}>Disagree</Button>
-              <Button onClick={handleClickAgree} autoFocus>
+              <Button onClick={handleClickDisagree} className="text-white">
+                Disagree
+              </Button>
+              <Button
+                onClick={handleClickAgree}
+                autoFocus
+                className="text-white"
+              >
                 Agree
               </Button>
             </DialogActions>
