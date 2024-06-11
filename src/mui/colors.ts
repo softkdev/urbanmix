@@ -1,9 +1,9 @@
 const colors = {
   white: '#FFF',
 
-  text: '#e6e3e3cc',
-  hovered: '#FB43A6',
-  selected: '#CD3185',
+  text: '#e5e5e5',
+  hovered: '#fafaf9',
+  selected: '#fff',
 
   primary: '#CD3185',
   'primary-900': '#F13CA6',
