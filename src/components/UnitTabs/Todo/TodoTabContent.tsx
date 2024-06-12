@@ -131,7 +131,7 @@ export function TodoTabContent({
           className="!border-white px-8 py-0 !text-white"
           onClick={handleClickAddCustomAction}
         >
-          +
+          + Add Custom Task
         </Button>
       </Stack>
 
