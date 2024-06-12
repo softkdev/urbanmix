@@ -9,8 +9,16 @@ import {
 } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
-import { Environment, OrbitControls } from '@react-three/drei';
-import { Stack, Popover, PopoverPosition } from '@mui/material';
+import { Environment, GradientTexture, OrbitControls } from '@react-three/drei';
+import {
+  Stack,
+  Typography,
+  Divider,
+  IconButton,
+  ClickAwayListener,
+  Popover,
+  PopoverPosition,
+} from '@mui/material';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
@@ -391,6 +399,12 @@ export default function BuildingModel({
               <planeGeometry args={[100, 100]} />
               <meshStandardMaterial color={0x333333} />
             </mesh>
+            <GradientTexture
+              attach="background"
+              stops={[0, 0.6, 1]}
+              colors={['#090909', '#2e2e2e', '#dddddd']}
+              size={500}
+            />
           </Canvas>
         </Suspense>
       )}
