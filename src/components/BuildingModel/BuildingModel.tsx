@@ -10,15 +10,7 @@ import {
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import { Environment, GradientTexture, OrbitControls } from '@react-three/drei';
-import {
-  Stack,
-  Typography,
-  Divider,
-  IconButton,
-  ClickAwayListener,
-  Popover,
-  PopoverPosition,
-} from '@mui/material';
+import { Stack, Popover, PopoverPosition } from '@mui/material';
 
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
