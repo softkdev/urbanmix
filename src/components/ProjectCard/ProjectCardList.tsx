@@ -2,34 +2,30 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 
 import { Stack } from '@mui/material';
 
-import { Project, ActionItem } from '@/shared/interfaces/Project';
+import { Project, ActionItem, Unit } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
 
 import { getActions } from '@/shared/data/data_connector';
 
 import { ProjectCard } from './ProjectCard';
 
-export function getStats(
-  unitCnt: Record<LeaseLifecycle, Record<string, number>>
-): Record<
+export function getStats(units: Unit[]): Record<
   LeaseLifecycle,
   {
     units: number;
     percentage: number;
   }
 > {
-  let totalUnits = 0;
   const stats: Record<string, number> = {};
 
   Object.values(LeaseLifecycle).forEach((v) => {
-    const units = Object.values(unitCnt[v]).reduce(
-      (acc, item) => acc + item,
-      0
-    );
+    const cnt = units.filter((unit) =>
+      Array.isArray(unit.currentState) && unit.currentState.length > 0
+        ? unit.currentState.includes(v)
+        : ((unit.currentState as LeaseLifecycle) || LeaseLifecycle.NOTICE) === v
+    ).length;
 
-    totalUnits += units;
-
-    stats[v] = units;
+    stats[v] = cnt;
   });
 
   return Object.fromEntries(
@@ -38,7 +34,7 @@ export function getStats(
         key,
         {
           units: value,
-          percentage: totalUnits > 0 ? value / totalUnits : 0,
+          percentage: units.length > 0 ? value / units.length : 0,
         },
       ];
     })
@@ -50,11 +46,13 @@ const PADDING = 16;
 
 export type ProjectCardListProps = {
   projects: Project[];
+  unitsByProjectId: Record<string, Unit[]>;
   statusFilter: string[];
 };
 
 export function ProjectCardList({
   projects,
+  unitsByProjectId,
   statusFilter,
 }: ProjectCardListProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -131,7 +129,8 @@ export function ProjectCardList({
           name={project.name}
           address={project.address}
           building={project.buildings[0]}
-          stats={getStats(project.buildings[0].unitSummary.unitCnt)}
+          units={unitsByProjectId[project.id]}
+          stats={getStats(unitsByProjectId[project.id])}
           width={width}
           statusFilter={statusFilter}
         />

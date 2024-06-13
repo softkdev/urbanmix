@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, Suspense } from 'react';
+import { useEffect, useMemo, Suspense, memo } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls } from '@react-three/drei';
@@ -19,14 +19,12 @@ type BuildingDisplayModelProps = {
   statusFilter: LeaseLifecycle[];
 };
 
-export default function BuildingDisplayModel({
+export default memo(function BuildingDisplayModel({
   building,
   units,
   statusFilter,
 }: BuildingDisplayModelProps) {
   const { showAlert } = useAlert();
-
-  const d3ModelRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     if (!building.modelPath) {
@@ -70,6 +68,14 @@ export default function BuildingDisplayModel({
     };
   }, [statusFilter, units]);
 
+  const { target, distance, polarAngle } = useMemo(() => {
+    return {
+      target: building['3dData'].cameraConf.target,
+      distance: building['3dData'].cameraConf.distance,
+      polarAngle: building['3dData'].cameraConf.polarAngle,
+    };
+  }, [building]);
+
   return (
     <Stack
       justifyContent="flex-start"
@@ -78,22 +84,21 @@ export default function BuildingDisplayModel({
     >
       {building.modelPath !== null && (
         <Suspense fallback={<Loader title="Rendering 3D..." center />}>
-          <Canvas ref={d3ModelRef}>
+          <Canvas key={building.id}>
             <D3Model
               url={building.modelPath}
               meshMaterialMap={meshMaterialMap}
               mode={d3ModelMode}
+              hideOutline
             />
             <OrbitControls
-              target={building['3dData'].cameraConf.target}
-              minDistance={building['3dData'].cameraConf.distance || 0}
-              maxDistance={building['3dData'].cameraConf.distance || 0}
+              target={target}
+              minDistance={distance || 0}
+              maxDistance={distance || 0}
               enablePan={false}
               enableRotate={false}
-              minPolarAngle={building['3dData'].cameraConf.polarAngle || 0}
-              maxPolarAngle={
-                (building['3dData'].cameraConf.polarAngle || 0) * 1.2
-              }
+              minPolarAngle={polarAngle || 0}
+              maxPolarAngle={(polarAngle || 0) * 1.2}
             />
             <Environment preset="sunset" />
             <gridHelper
@@ -105,4 +110,4 @@ export default function BuildingDisplayModel({
       )}
     </Stack>
   );
-}
+});
