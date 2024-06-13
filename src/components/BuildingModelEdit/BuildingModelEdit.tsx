@@ -3,7 +3,6 @@ import {
   useState,
   useMemo,
   useRef,
-  useLayoutEffect,
   SyntheticEvent,
   useEffect,
   MouseEvent,
@@ -213,7 +212,7 @@ export default function BuildingModelEdit({
     }
   }, [object]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     setTimeout(() => {
       alignModel(building['3dData'].cameraConf);
     }, 0);
@@ -881,7 +880,6 @@ export default function BuildingModelEdit({
             variant="contained"
             endIcon={<FileDownloadIcon />}
             onClick={handleDownloadUnitMix}
-            disabled={!initialized}
           >
             UnitMix to CSV
           </Button>
