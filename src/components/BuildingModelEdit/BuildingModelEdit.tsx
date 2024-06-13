@@ -162,6 +162,7 @@ export default function BuildingModelEdit({
     }) => {
       if (orbitRef.current) {
         const cameraPosition = orbitRef.current.object.position;
+
         const target = {
           x: cameraConfig.target[0],
           y: cameraConfig.target[1],
@@ -173,7 +174,9 @@ export default function BuildingModelEdit({
         const deltaZ = cameraPosition.z - target.z;
 
         const d = cameraConfig.distance;
-        const distance = orbitRef.current.getDistance();
+        const distance = Math.sqrt(
+          deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ
+        );
 
         const newPosition = {
           x: target.x + (d / distance) * deltaX,
@@ -186,7 +189,6 @@ export default function BuildingModelEdit({
           newPosition.y,
           newPosition.z
         );
-
         orbitRef.current.setPolarAngle(cameraConfig.polarAngle);
 
         setTimeout(() => {
@@ -213,11 +215,8 @@ export default function BuildingModelEdit({
   }, [object]);
 
   useEffect(() => {
-    setTimeout(() => {
-      setInitialized(false);
-      alignModel(building['3dData'].cameraConf);
-    }, 0);
-  }, [alignModel, building]);
+    alignModel(building['3dData'].cameraConf);
+  }, [alignModel, building, initialized]);
 
   const handleChangeTarget = useCallback(
     (target: [number, number, number]) => {
@@ -971,16 +970,14 @@ export default function BuildingModelEdit({
       {modelUrl ? (
         <Suspense fallback={<Loader title="Rendering 3D..." center />}>
           {tabValue === 'camera' ? (
-            <Canvas
-              key={1}
-              style={{ visibility: initialized ? 'visible' : 'hidden' }}
-            >
+            <Canvas style={{ visibility: initialized ? 'visible' : 'hidden' }}>
               <D3Model url={modelUrl} mode="standard" />
               <Sphere
                 args={[1, 16, 16, 0, Math.PI * 2, 0, Math.PI * 2]}
                 position={parameters.target}
                 material={materials.redColor}
               />
+
               <OrbitControls
                 target={parameters.target}
                 ref={orbitRef}
@@ -1005,6 +1002,7 @@ export default function BuildingModelEdit({
                 position={parameters.target}
                 material={materials.redColor}
               />
+
               <OrbitControls
                 target={parameters.target}
                 minDistance={parameters.distance}
