@@ -140,6 +140,7 @@ const BuildingModelUpload = () => {
     <div className="relative flex h-full w-full items-center justify-center border-red-500">
       {project && project.buildings.length > 0 ? (
         <BuildingModelEdit
+          key={project.id}
           projectId={project.id}
           building={project.buildings[0]}
           units={units}

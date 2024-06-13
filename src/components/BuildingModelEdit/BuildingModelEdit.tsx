@@ -214,17 +214,21 @@ export default function BuildingModelEdit({
 
   useEffect(() => {
     setTimeout(() => {
+      setInitialized(false);
       alignModel(building['3dData'].cameraConf);
     }, 0);
   }, [alignModel, building]);
 
   const handleChangeTarget = useCallback(
-    (target: [number, number, number]) =>
-      setParameters((_prev) => ({
-        ..._prev,
-        target,
-      })),
-    []
+    (target: [number, number, number]) => {
+      if (initialized) {
+        setParameters((_prev) => ({
+          ..._prev,
+          target,
+        }));
+      }
+    },
+    [initialized]
   );
 
   const handleChangeFile = useCallback(
