@@ -1,8 +1,6 @@
 import {
   useEffect,
-  useState,
-  useLayoutEffect,
-  useRef,
+  useMemo,
   forwardRef,
   useImperativeHandle,
   PointerEvent,
@@ -27,6 +25,7 @@ interface D3ModelProps {
   hoveredMeshId?: string | null;
   setHoveredMeshId?: (item: string | null) => void;
   selectedMeshIds?: string[];
+  hideOutline?: boolean;
   outlineColor?: {
     visible: number;
     hidden: number;
@@ -43,15 +42,13 @@ export const D3Model = forwardRef<D3ModelHandle, D3ModelProps>(
       hoveredMeshId,
       setHoveredMeshId,
       selectedMeshIds,
+      hideOutline,
       outlineColor,
       mode,
     },
     ref
   ) => {
     const object = useLoader(GLTFLoader, url || '');
-    const modelRef = useRef(null);
-
-    const [selections, setSelections] = useState<THREE.Mesh[]>([]);
 
     useImperativeHandle(
       ref,
@@ -74,7 +71,7 @@ export const D3Model = forwardRef<D3ModelHandle, D3ModelProps>(
       [object.scene]
     );
 
-    useLayoutEffect(() => {
+    const selections = useMemo(() => {
       const selectedMeshIdsMap = new Map<string, boolean>();
 
       selectedMeshIds?.forEach((meshId) =>
@@ -112,7 +109,7 @@ export const D3Model = forwardRef<D3ModelHandle, D3ModelProps>(
         }
       });
 
-      setSelections(tempSelection);
+      return tempSelection;
     }, [hoveredMeshId, meshMaterialMap, mode, object.scene, selectedMeshIds]);
 
     useEffect(() => {
@@ -132,7 +129,6 @@ export const D3Model = forwardRef<D3ModelHandle, D3ModelProps>(
     return (
       <>
         <primitive
-          ref={modelRef}
           onPointerMove={(event: ThreeEvent<PointerEvent>) => {
             const layer = event.intersections;
             if (layer.length === 1) {
@@ -160,17 +156,19 @@ export const D3Model = forwardRef<D3ModelHandle, D3ModelProps>(
           // eslint-disable-next-line react/no-unknown-property
           object={object.scene}
         />
-        <EffectComposer autoClear={false}>
-          <Outline
-            selection={selections}
-            blendFunction={BlendFunction.SCREEN}
-            edgeStrength={outlineColor?.strength || 2}
-            pulseSpeed={0.0}
-            width={1000}
-            visibleEdgeColor={outlineColor?.visible || 0xffffff}
-            hiddenEdgeColor={outlineColor?.hidden || 0xffffff}
-          />
-        </EffectComposer>
+        {!hideOutline && (
+          <EffectComposer autoClear={false}>
+            <Outline
+              selection={selections}
+              blendFunction={BlendFunction.SCREEN}
+              edgeStrength={outlineColor?.strength || 2}
+              pulseSpeed={0.0}
+              width={1000}
+              visibleEdgeColor={outlineColor?.visible || 0xffffff}
+              hiddenEdgeColor={outlineColor?.hidden || 0xffffff}
+            />
+          </EffectComposer>
+        )}
       </>
     );
   }
