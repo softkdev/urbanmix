@@ -312,7 +312,9 @@ export default function BuildingModelEdit({
               : unit.coverImagePath,
             modelPath: data.modelPath ? data.modelPath : unit.modelPath,
             currentState: data.currentState
-              ? [data.currentState as LeaseLifecycle]
+              ? (data.currentState
+                  .replace(' ', '')
+                  .split(',') as LeaseLifecycle[])
               : unit.currentState,
             currentSubState: data.currentSubState
               ? (data.currentSubState as SubStateType)
@@ -691,11 +693,17 @@ export default function BuildingModelEdit({
 
       unitKeys.forEach((key) => {
         if (
-          unit[key as keyof typeof unit] !== undefined ||
+          unit[key as keyof typeof unit] !== undefined &&
           unit[key as keyof typeof unit] !== null
         ) {
           if (key === 'affordable') {
             newRow.push(unit.affordable ? 'Rent Stabilized' : 'Market');
+          } else if (key === 'currentState') {
+            if (Array.isArray(unit.currentState)) {
+              newRow.push(`"${unit.currentState.join(',')}"`);
+            } else {
+              newRow.push(unit.currentState);
+            }
           } else if (dateKeys.includes(key)) {
             newRow.push(
               dayjs(
