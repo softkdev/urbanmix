@@ -291,13 +291,15 @@ export default function Building() {
             collapsed ? 'w-full' : 'w-[calc(100%-534px)]'
           )}
         >
-          <IconButton className="absolute left-0 top-0 z-20 rounded-md bg-white/10 p-4 hover:bg-white/20">
+          <IconButton
+            onClick={() => setCollapsed(!collapsed)}
+            className="absolute left-0 top-0 z-20 rounded-md bg-white/10 p-4 hover:bg-white/20"
+          >
             <ArrowIcon
               className={twMerge(
                 'cursor-pointer text-stone-200',
                 collapsed && 'rotate-180'
               )}
-              onClick={() => setCollapsed(!collapsed)}
             />
           </IconButton>
           {project.buildings.length > 0 ? (

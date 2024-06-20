@@ -277,7 +277,11 @@ const Portfolio = () => {
       {viewMode === 'table' ? (
         <Table rows={rows} columns={columns} onClickRow={handleClickRow} />
       ) : (
-        <ProjectCardList projects={projects} statusFilter={statusFilter} />
+        <ProjectCardList
+          projects={projects}
+          unitsByProjectId={filteredUnits}
+          statusFilter={statusFilter}
+        />
       )}
 
       <Modal open={!!isModalOpen} onClose={handleCloseModal}>

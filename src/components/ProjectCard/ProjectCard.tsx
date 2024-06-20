@@ -1,4 +1,4 @@
-import { useEffect, useState, MouseEventHandler } from 'react';
+import { useState, MouseEventHandler } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Typography,
@@ -18,14 +18,11 @@ import ErrorOutlinedIcon from '@mui/icons-material/ErrorOutlined';
 import { Building, Unit } from '@/shared/interfaces/Project';
 import { LeaseLifecycle } from '@/shared/enums';
 
-import { useLoading, useUIContext } from '@/shared/context/UIContextProvider';
-import { useAlert } from '@/contexts/Alert/AlertContext';
+import { useUIContext } from '@/shared/context/UIContextProvider';
+
 import { useAuth } from '@/shared/context/AuthProvider';
 
-import {
-  deleteProject,
-  getUnitsByProjectId,
-} from '@/shared/data/data_connector';
+import { deleteProject } from '@/shared/data/data_connector';
 import BuildingDisplayModel from '@/components/BuildingDisplayModel/BuildingDisplayModel';
 import { NewProjectModalContent } from '@/components/NewProjectModalContent/NewProjectModalContent';
 
@@ -36,6 +33,7 @@ export type ProjectCardProps = {
   projectId: string;
   buildingId: number;
   building: Building;
+  units: Unit[];
   name: string;
   address: string;
   stats: Record<
@@ -54,37 +52,17 @@ export function ProjectCard({
   projectId,
   buildingId,
   building,
+  units,
   name,
   address,
   stats,
   width,
   statusFilter,
 }: ProjectCardProps) {
-  const [units, setUnits] = useState<Unit[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { createLoading } = useLoading();
-  const { showAlert } = useAlert();
   const { openConfirm } = useUIContext();
   const { userData, isEditMode } = useAuth();
-
-  useEffect(() => {
-    if (projectId) {
-      const loader = createLoading();
-
-      loader.startLoading({ title: 'Loading Units from db...' });
-
-      getUnitsByProjectId(projectId).then((_units) => {
-        setUnits(_units);
-        loader.stopLoading();
-      });
-    } else {
-      showAlert(
-        'There is something wrong, please check your connectivity!',
-        'error'
-      );
-    }
-  }, [projectId, buildingId, showAlert, createLoading]);
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
@@ -162,7 +140,7 @@ export function ProjectCard({
 
         <Typography variant="body2" className="truncate text-blue-500">
           <Tooltip placement="bottom" className="z-[20]" title={address}>
-            <p>{address}</p>
+            <span>{address}</span>
           </Tooltip>
         </Typography>
       </Stack>
