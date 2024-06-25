@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property */
 import { useEffect, useMemo, Suspense, memo } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
@@ -101,10 +102,10 @@ export default memo(function BuildingDisplayModel({
               maxPolarAngle={(polarAngle || 0) * 1.2}
             />
             <Environment preset="sunset" />
-            <gridHelper
-              // eslint-disable-next-line react/no-unknown-property
-              args={[100, 100, 0xc1c1c1, 0x8d8d8d]}
-            />
+            <mesh rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[100, 100]} />
+              <meshStandardMaterial color={0x8c8c8c} />
+            </mesh>
           </Canvas>
         </Suspense>
       )}
