@@ -1,5 +1,5 @@
 /* eslint-disable react/no-unknown-property */
-import { useEffect, useMemo, Suspense, memo } from 'react';
+import { useEffect, useMemo, memo, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls } from '@react-three/drei';
@@ -8,24 +8,32 @@ import { Stack } from '@mui/material';
 import { useAlert } from '@/contexts/Alert/AlertContext';
 
 import { Building, Unit } from '@/shared/interfaces/Project';
-import { Loader } from '@/components/Loader/Loader';
 import { LeaseLifecycle } from '@/shared/enums';
 
-import { D3Model } from '../D3Model/D3Model';
 import { leaseLifecycleStateToColor } from '../BuildingModel/BuildingModel';
+import D3ModelCapture from '../D3Model/D3ModelCapture';
 
 type BuildingDisplayModelProps = {
   building: Building;
   units: Unit[];
   statusFilter: LeaseLifecycle[];
+  onThumbnailCapture: (thumbnail: string) => void;
 };
 
 export default memo(function BuildingDisplayModel({
   building,
   units,
   statusFilter,
+  onThumbnailCapture,
 }: BuildingDisplayModelProps) {
+  const [capturedImage, setCapturedImage] = useState<string | null>(null);
+
   const { showAlert } = useAlert();
+
+  const handleCapture = (imageSrc: string) => {
+    setCapturedImage(imageSrc);
+    onThumbnailCapture(imageSrc);
+  };
 
   useEffect(() => {
     if (!building.modelPath) {
@@ -77,37 +85,51 @@ export default memo(function BuildingDisplayModel({
     };
   }, [building]);
 
+  if (!building.modelPath)
+    return (
+      <Stack
+        justifyContent="flex-start"
+        alignItems="center"
+        className="h-full w-full"
+      />
+    );
+
   return (
     <Stack
       justifyContent="flex-start"
       alignItems="center"
       className="h-full w-full"
     >
-      {building.modelPath !== null && (
-        <Suspense fallback={<Loader title="Rendering 3D..." center />}>
-          <Canvas key={building.id}>
-            <D3Model
-              url={building.modelPath}
-              meshMaterialMap={meshMaterialMap}
-              mode={d3ModelMode}
-              hideOutline
-            />
-            <OrbitControls
-              target={target}
-              minDistance={distance || 0}
-              maxDistance={distance || 0}
-              enablePan={false}
-              enableRotate={false}
-              minPolarAngle={polarAngle || 0}
-              maxPolarAngle={(polarAngle || 0) * 1.2}
-            />
-            <Environment preset="sunset" />
-            <mesh rotation={[-Math.PI / 2, 0, 0]}>
-              <planeGeometry args={[100, 100]} />
-              <meshStandardMaterial color={0x8c8c8c} />
-            </mesh>
-          </Canvas>
-        </Suspense>
+      {!capturedImage ? (
+        <Canvas key={building.id}>
+          <D3ModelCapture
+            url={building.modelPath}
+            meshMaterialMap={meshMaterialMap}
+            mode={d3ModelMode}
+            onCapture={handleCapture}
+          />
+
+          <OrbitControls
+            target={target}
+            minDistance={distance || 0}
+            maxDistance={distance || 0}
+            enablePan={false}
+            enableRotate={false}
+            minPolarAngle={polarAngle || 0}
+            maxPolarAngle={(polarAngle || 0) * 1.2}
+          />
+          <Environment preset="sunset" />
+          <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[100, 100]} />
+            <meshStandardMaterial color={0x8c8c8c} />
+          </mesh>
+        </Canvas>
+      ) : (
+        <img
+          src={capturedImage}
+          alt={building.name}
+          style={{ width: '300px', height: '300px' }}
+        />
       )}
     </Stack>
   );
