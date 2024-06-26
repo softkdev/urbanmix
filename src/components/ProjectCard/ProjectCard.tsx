@@ -1,4 +1,4 @@
-import { useState, MouseEventHandler } from 'react';
+import { useState, MouseEventHandler, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Typography,
@@ -27,6 +27,7 @@ import BuildingDisplayModel from '@/components/BuildingDisplayModel/BuildingDisp
 import { NewProjectModalContent } from '@/components/NewProjectModalContent/NewProjectModalContent';
 
 import { StatusBar } from './StatusBar';
+import { Loader } from '../Loader/Loader';
 
 export type ProjectCardProps = {
   hasActiveAction?: boolean;
@@ -45,6 +46,8 @@ export type ProjectCardProps = {
   >;
   width: number;
   statusFilter: string[];
+  shouldRender: boolean;
+  onThumbnailRendered: () => void;
 };
 
 export function ProjectCard({
@@ -58,11 +61,14 @@ export function ProjectCard({
   stats,
   width,
   statusFilter,
+  shouldRender,
+  onThumbnailRendered,
 }: ProjectCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { openConfirm } = useUIContext();
   const { userData, isEditMode } = useAuth();
+  const [thumbnail, setThumbnail] = useState<string | null>(null);
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
@@ -120,13 +126,25 @@ export function ProjectCard({
             component="div"
             className="center flex h-[294px] w-full cursor-pointer rounded-md bg-white bg-opacity-10 object-fill"
           >
-            {building && units.length > 0 && (
+            {building && units.length > 0 && shouldRender && (
               <Stack alignItems="center" width="100%">
-                <BuildingDisplayModel
-                  building={building}
-                  units={units}
-                  statusFilter={statusFilter as LeaseLifecycle[]}
-                />
+                {thumbnail ? (
+                  <img src={thumbnail} alt={building.name} />
+                ) : (
+                  <Suspense
+                    fallback={<Loader title="Rendering 3D..." center />}
+                  >
+                    <BuildingDisplayModel
+                      building={building}
+                      units={units}
+                      onThumbnailCapture={(value) => {
+                        setThumbnail(value);
+                        onThumbnailRendered();
+                      }}
+                      statusFilter={statusFilter as LeaseLifecycle[]}
+                    />
+                  </Suspense>
+                )}
               </Stack>
             )}
           </CardMedia>

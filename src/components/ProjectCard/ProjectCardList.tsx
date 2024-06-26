@@ -43,6 +43,7 @@ export function getStats(units: Unit[]): Record<
 
 const CARD_MIN_WIDTH = 318;
 const PADDING = 16;
+const MAX_ACTIVE_RENDERINGS = 9;
 
 export type ProjectCardListProps = {
   projects: Project[];
@@ -58,6 +59,49 @@ export function ProjectCardList({
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number>(CARD_MIN_WIDTH);
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
+  const [activeRenderingCount, setActiveRenderingCount] = useState(0);
+  const [renderQueue, setRenderQueue] = useState<string[]>([]);
+  const [renderedProjects, setRenderedProjects] = useState<Set<string>>(
+    new Set()
+  );
+
+  const handleThumbnailRendered = useCallback((projectId: string) => {
+    setActiveRenderingCount((prevCount) => prevCount - 1);
+    setRenderedProjects((prev) => new Set(prev).add(projectId));
+    setRenderQueue((queue) => queue.filter((id) => id !== projectId));
+  }, []);
+
+  const addToRenderQueue = useCallback(
+    (projectId: string) => {
+      if (
+        !renderedProjects.has(projectId) &&
+        !renderQueue.includes(projectId)
+      ) {
+        setRenderQueue((queue) => [...queue, projectId]);
+      }
+    },
+    [renderedProjects, renderQueue]
+  );
+
+  useEffect(() => {
+    if (
+      activeRenderingCount < MAX_ACTIVE_RENDERINGS &&
+      renderQueue.length > 0
+    ) {
+      const projectsToRender = renderQueue.slice(
+        0,
+        MAX_ACTIVE_RENDERINGS - activeRenderingCount
+      );
+      setActiveRenderingCount(
+        (prevCount) => prevCount + projectsToRender.length
+      );
+      setRenderQueue((queue) => queue.slice(projectsToRender.length));
+    }
+  }, [activeRenderingCount, renderQueue]);
+
+  useEffect(() => {
+    projects.forEach((project) => addToRenderQueue(project.id));
+  }, [projects, addToRenderQueue]);
 
   useEffect(() => {
     getActions().then((value) => {
@@ -133,6 +177,11 @@ export function ProjectCardList({
           stats={getStats(unitsByProjectId[project.id])}
           width={width}
           statusFilter={statusFilter}
+          onThumbnailRendered={() => handleThumbnailRendered(project.id)}
+          shouldRender={
+            renderedProjects.has(project.id) ||
+            renderQueue.slice(0, MAX_ACTIVE_RENDERINGS).includes(project.id)
+          }
         />
       ))}
     </Stack>
