@@ -311,6 +311,9 @@ export default function BuildingModelEdit({
               ? data.coverImagePath
               : unit.coverImagePath,
             modelPath: data.modelPath ? data.modelPath : unit.modelPath,
+            '3dScanPath': data['3dScanPath']
+              ? data['3dScanPath']
+              : unit['3dScanPath'],
             currentState: data.currentState
               ? (data.currentState
                   .replace(' ', '')

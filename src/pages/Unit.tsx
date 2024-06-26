@@ -61,7 +61,6 @@ import { TodoTabContent } from '@/components/UnitTabs/Todo/TodoTabContent';
 import { ReportsTabContent } from '@/components/UnitTabs/ReportsTabContent';
 
 import { FilesTabContent } from '@/components/UnitTabs/FilesTabContent';
-import the3dAppData from '@/pages/the3dAppData';
 import { FloorPlanView } from '@/components/UnitTabs/FloorPlanView';
 import { UnitMixEditModal } from '@/components/UnitTabs/UnitMixEditModal';
 
@@ -989,8 +988,6 @@ export default function UnitPage() {
     files: <FilesTabContent unit={unit} onUpdateUnit={handleUpdateUnit} />,
   };
 
-  const the3DAppDataForUnit: string = the3dAppData[unitId || ''] || '';
-
   return (
     <Stack gap="16px" className="w-full min-w-[470px] p-24">
       <Stack gap="12px" className="w-full">
@@ -1018,8 +1015,8 @@ export default function UnitPage() {
         <Tabs items={tabList} tabKey={tabKey} setTabKey={setTabKey} />
 
         <Stack direction="row" alignItems="center" gap="10px">
-          {projectId === '321_e_69th_st' && the3DAppDataForUnit && (
-            <Link target="_blank" to={the3DAppDataForUnit}>
+          {unit && unit['3dScanPath'] && (
+            <Link target="_blank" to={unit['3dScanPath']}>
               <ButtonBase className="leading-14 h-[30px] w-[107px] items-center justify-center gap-9 rounded-[4px] border !border-solid border-zinc-400 bg-neutral-700 text-xs font-medium tracking-tight text-stone-200/80">
                 <AppIcon name="the3dapp" className="-mt-1" />
                 3D scan
