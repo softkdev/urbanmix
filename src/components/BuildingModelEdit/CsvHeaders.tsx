@@ -26,6 +26,7 @@ export const unitKeys = [
   'floorPlanPath',
   'coverImagePath',
   'modelPath',
+  '3dScanPath',
   'currentState',
   'currentSubState',
   'meshId',
