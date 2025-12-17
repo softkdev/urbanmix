@@ -4,7 +4,6 @@
  * but use in-memory storage instead
  */
 
-import { mockDataService, initializeMockData } from './mockDataService';
 import type {
   ActionItem,
   ActionItemPayload,
@@ -14,6 +13,7 @@ import type {
 } from '@/shared/interfaces/Project';
 import type { InspectionStatus } from '@/shared/enums';
 import type { MigrationVersion } from '@/shared/interfaces/Migration';
+import { mockDataService, initializeMockData } from './mockDataService';
 
 // Initialize on import
 if (typeof window !== 'undefined') {
@@ -87,7 +87,10 @@ export const mockFirebaseService = {
     projectId: string,
     unitId: string
   ): Promise<boolean> => {
-    const inspections = await mockDataService.getInspectionsByUnitId(projectId, unitId);
+    const inspections = await mockDataService.getInspectionsByUnitId(
+      projectId,
+      unitId
+    );
     for (const inspection of inspections) {
       await mockDataService.deleteInspection(projectId, unitId, inspection.id);
     }
@@ -99,7 +102,10 @@ export const mockFirebaseService = {
     unitId: string,
     status: InspectionStatus
   ): Promise<Inspection[]> => {
-    const inspections = await mockDataService.getInspectionsByUnitId(projectId, unitId);
+    const inspections = await mockDataService.getInspectionsByUnitId(
+      projectId,
+      unitId
+    );
     return inspections.filter((i) => i.status === status);
   },
 
@@ -153,7 +159,9 @@ export const mockFirebaseService = {
   },
 
   // Action Item Payloads (mock)
-  getActionItemPayloadImp: async (_id: string): Promise<ActionItemPayload | null> => {
+  getActionItemPayloadImp: async (
+    _id: string
+  ): Promise<ActionItemPayload | null> => {
     return null;
   },
 
@@ -200,9 +208,14 @@ export const mockFirebaseService = {
     unitId: string,
     updateDate: Date
   ): Promise<ActionItem[]> => {
-    const actions = await mockDataService.getActionsByUnitId(projectId, buildingId, unitId);
+    const actions = await mockDataService.getActionsByUnitId(
+      projectId,
+      buildingId,
+      unitId
+    );
     return actions.filter(
-      (a) => a.title === 'Consider a new inspection' && a.updateDate >= updateDate
+      (a) =>
+        a.title === 'Consider a new inspection' && a.updateDate >= updateDate
     );
   },
 
@@ -212,7 +225,11 @@ export const mockFirebaseService = {
     unitId: string,
     title: string
   ): Promise<ActionItem[]> => {
-    const actions = await mockDataService.getActionsByUnitId(projectId, buildingId, unitId);
+    const actions = await mockDataService.getActionsByUnitId(
+      projectId,
+      buildingId,
+      unitId
+    );
     return actions.filter((a) => a.title === title);
   },
 
@@ -222,7 +239,11 @@ export const mockFirebaseService = {
     unitId: string,
     category: ActionItemCategory
   ): Promise<ActionItem[]> => {
-    const actions = await mockDataService.getActionsByUnitId(projectId, buildingId, unitId);
+    const actions = await mockDataService.getActionsByUnitId(
+      projectId,
+      buildingId,
+      unitId
+    );
     return actions.filter((a) => a.category === category);
   },
 
@@ -231,7 +252,11 @@ export const mockFirebaseService = {
     buildingId: number,
     unitId: string
   ): Promise<ActionItem[]> => {
-    const actions = await mockDataService.getActionsByUnitId(projectId, buildingId, unitId);
+    const actions = await mockDataService.getActionsByUnitId(
+      projectId,
+      buildingId,
+      unitId
+    );
     return actions.filter((a) => a.title === 'Check in on inspection progress');
   },
 
@@ -249,4 +274,3 @@ export const mockFirebaseService = {
     console.log('Mock: Sending message', params);
   },
 };
-

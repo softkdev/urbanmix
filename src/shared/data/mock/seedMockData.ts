@@ -19,7 +19,10 @@ import {
 } from '@/shared/enums';
 import { SubStateType } from '@/components/LeaseLifecycleBar/config';
 import { actionTitles } from '@/shared/constants';
-import { SAMPLE_3D_MODEL_URL, getCameraConfigForBuildingType } from './sample3DModel';
+import {
+  SAMPLE_3D_MODEL_URL,
+  getCameraConfigForBuildingType,
+} from './sample3DModel';
 
 const mockMeshIds = [
   'apt_8b',
@@ -71,7 +74,9 @@ const mockMeshIds = [
   'apt_11_pha_2',
 ];
 
-function generateStateCompletionStatus(keys: string[]): Record<string, StateCompletionStatus> {
+function generateStateCompletionStatus(
+  keys: string[]
+): Record<string, StateCompletionStatus> {
   return Object.fromEntries(
     keys.map((key) => [
       key,
@@ -99,7 +104,9 @@ function getRandomSubState(lifecycle: LeaseLifecycle): SubStateType {
   };
 
   const available = subStates[lifecycle];
-  return available[Math.floor(Math.random() * available.length)] as SubStateType;
+  return available[
+    Math.floor(Math.random() * available.length)
+  ] as SubStateType;
 }
 
 export function generateMockUnit(
@@ -118,11 +125,14 @@ export function generateMockUnit(
   const marketRent = isAffordable
     ? null
     : Math.floor(1500 + numBedrooms * 500 + Math.random() * 1000);
-  const actualRent = marketRent ? marketRent - Math.floor(Math.random() * 200) : null;
+  const actualRent = marketRent
+    ? marketRent - Math.floor(Math.random() * 200)
+    : null;
 
   // Generate dates based on state
   const leaseStartDate =
-    currentState === LeaseLifecycle.LEASE || currentState === LeaseLifecycle.DONE
+    currentState === LeaseLifecycle.LEASE ||
+    currentState === LeaseLifecycle.DONE
       ? faker.date.past()
       : null;
   const leaseEndDate =
@@ -153,7 +163,8 @@ export function generateMockUnit(
     marketRent,
     actualRent,
     contractSignedDate:
-      currentState === LeaseLifecycle.LEASE || currentState === LeaseLifecycle.DONE
+      currentState === LeaseLifecycle.LEASE ||
+      currentState === LeaseLifecycle.DONE
         ? faker.date.past()
         : null,
     leaseStartDate,
@@ -164,7 +175,9 @@ export function generateMockUnit(
     residentDeposit: actualRent ? Math.floor(actualRent * 0.5) : null,
     recurringCharges: actualRent ? Math.floor(actualRent * 0.1) : null,
     leaseEndDate,
-    scheduledMoveOutDate: leaseEndDate ? new Date(leaseEndDate.getTime() + 86400000) : null,
+    scheduledMoveOutDate: leaseEndDate
+      ? new Date(leaseEndDate.getTime() + 86400000)
+      : null,
     actualMoveOutDate: null,
     renewalNotices: [],
     renewalAccepted: null,
@@ -196,7 +209,8 @@ export function generateMockUnit(
       ) as Record<LeaseSubState, StateCompletionStatus>,
       [LeaseLifecycle.DONE]: {
         Occupied: {
-          startedAt: currentState === LeaseLifecycle.DONE ? faker.date.past() : null,
+          startedAt:
+            currentState === LeaseLifecycle.DONE ? faker.date.past() : null,
           updatedAt: faker.date.recent(),
           completedAt: null,
         },
@@ -212,7 +226,10 @@ function generateMockBuilding(
 ): Building {
   const numUnits = 20 + Math.floor(Math.random() * 30); // 20-50 units
   const units: Unit[] = [];
-  const usedMeshIds = [...mockMeshIds].slice(0, Math.min(numUnits, mockMeshIds.length));
+  const usedMeshIds = [...mockMeshIds].slice(
+    0,
+    Math.min(numUnits, mockMeshIds.length)
+  );
 
   for (let i = 0; i < numUnits; i += 1) {
     const meshId = i < usedMeshIds.length ? usedMeshIds[i] : null;
@@ -283,8 +300,8 @@ function generateMockBuilding(
   Object.keys(summariesByType).forEach((key) => {
     const summary = summariesByType[key];
     if (summary.units > 0) {
-      summary.avgMarketPrice = summary.avgMarketPrice / summary.units;
-      summary.avgAffordablePrice = summary.avgAffordablePrice / summary.units;
+      summary.avgMarketPrice /= summary.units;
+      summary.avgAffordablePrice /= summary.units;
     }
   });
 
@@ -364,7 +381,8 @@ export function generateMockActionItem(
     updateDate: now,
     createDate: faker.date.past(),
     reminderFrequency: 7,
-    status: Math.random() > 0.5 ? 'active' : Math.random() > 0.7 ? 'done' : 'future',
+    status:
+      Math.random() > 0.5 ? 'active' : Math.random() > 0.7 ? 'done' : 'future',
     category,
   };
 }
@@ -376,16 +394,20 @@ export function generateMockInspection(
 ): Inspection {
   const now = new Date();
   const statuses = Object.values(InspectionStatus);
-  const status = statuses[Math.floor(Math.random() * statuses.length)] as InspectionStatus;
+  const status = statuses[
+    Math.floor(Math.random() * statuses.length)
+  ] as InspectionStatus;
 
   return {
     id: uuidv4(),
     unitId,
     buildingId,
-    scheduledDate: status !== InspectionStatus.Draft ? faker.date.future() : null,
+    scheduledDate:
+      status !== InspectionStatus.Draft ? faker.date.future() : null,
     updateDate: now,
     createDate: faker.date.past(),
-    actualDate: status === InspectionStatus.Approved ? faker.date.recent() : null,
+    actualDate:
+      status === InspectionStatus.Approved ? faker.date.recent() : null,
     inspectorId: faker.string.uuid(),
     inspectorName: faker.person.fullName(),
     status,
@@ -420,25 +442,44 @@ export function seedMockData(): {
       // Generate units for this building
       const buildingUnits: Unit[] = [];
       const numUnits = 20 + Math.floor(Math.random() * 30);
-      const usedMeshIds = [...mockMeshIds].slice(0, Math.min(numUnits, mockMeshIds.length));
+      const usedMeshIds = [...mockMeshIds].slice(
+        0,
+        Math.min(numUnits, mockMeshIds.length)
+      );
 
       for (let j = 0; j < numUnits; j += 1) {
         const meshId = j < usedMeshIds.length ? usedMeshIds[j] : null;
-        const unit = generateMockUnit(uuidv4(), meshId, project.id, building.id, j);
+        const unit = generateMockUnit(
+          uuidv4(),
+          meshId,
+          project.id,
+          building.id,
+          j
+        );
         buildingUnits.push(unit);
         projectUnits.push(unit);
 
         // Generate action items for some units
         if (Math.random() > 0.6) {
-          const categories: ActionItem['category'][] = ['inspect', 'makeReady', 'lease', 'general'];
-          const category = categories[Math.floor(Math.random() * categories.length)];
-          actionItems.push(generateMockActionItem(project.id, building.id, unit.id, category));
+          const categories: ActionItem['category'][] = [
+            'inspect',
+            'makeReady',
+            'lease',
+            'general',
+          ];
+          const category =
+            categories[Math.floor(Math.random() * categories.length)];
+          actionItems.push(
+            generateMockActionItem(project.id, building.id, unit.id, category)
+          );
         }
 
         // Generate inspections for some units
         if (Math.random() > 0.7) {
           const inspections = inspectionsMap.get(unit.id) || [];
-          inspections.push(generateMockInspection(project.id, unit.id, building.id));
+          inspections.push(
+            generateMockInspection(project.id, unit.id, building.id)
+          );
           inspectionsMap.set(unit.id, inspections);
         }
       }
@@ -454,4 +495,3 @@ export function seedMockData(): {
     inspections: inspectionsMap,
   };
 }
-
