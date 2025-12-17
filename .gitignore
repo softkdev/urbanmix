@@ -26,3 +26,8 @@ dist-ssr
 # Sentry Config File
 .env.sentry-build-plugin
 /copy_file.cjs
+
+# Environment files
+.env
+.env.*
+functions/.env
