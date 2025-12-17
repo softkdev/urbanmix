@@ -1,4 +1,15 @@
-import {
+// Check if we should use mock data
+const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true';
+
+// Import the appropriate service
+import * as firebaseService from '@/shared/data/firebase/firebase';
+import { mockFirebaseService } from '@/shared/data/mock/mockFirebaseService';
+
+// Use mock service if enabled, otherwise use Firebase
+const service = USE_MOCK_DATA ? mockFirebaseService : firebaseService;
+
+// Extract functions from the appropriate service
+const {
   saveUserImp,
   getAllUsersImp,
   getUserDataByIdImp,
@@ -46,7 +57,7 @@ import {
   getActionsImp,
   uploadUnitAttachmentImp,
   sendMessageImp,
-} from '@/shared/data/firebase/firebase';
+} = service;
 
 import {
   Project,

@@ -187,28 +187,74 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [auth]);
 
   useEffect(() => {
+    // Bypass auth in demo mode
+    const BYPASS_AUTH = import.meta.env.VITE_BYPASS_AUTH === 'true';
+    const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true';
+    
+    if (BYPASS_AUTH) {
+      // Set mock user data for demo
+      const mockUserData: UserData = {
+        id: 'demo-user-id',
+        email: 'demo@urbanmix.com',
+        fullName: 'Demo User',
+        profileImageUrl: '',
+        role: 'admin',
+        isDev: true,
+        authProvider: 'email',
+      };
+      setUserData(mockUserData);
+      setAllowedProjectIds('all');
+      // Set a mock user object to avoid undefined state
+      setUser({} as User);
+      return;
+    }
+
     return onAuthStateChanged(auth, async (loggedUser: User | null) => {
       setUser(loggedUser);
 
       if (loggedUser) {
-        if (!userData) {
-          setIsLoading(true);
-          const userLoadedData = await getUserDataById(loggedUser.uid);
+        setIsLoading(true);
+        try {
+          let userLoadedData = await getUserDataById(loggedUser.uid);
+          
+          // If using mock data and user data is null, create mock user
+          if (USE_MOCK_DATA && !userLoadedData) {
+            userLoadedData = {
+              id: loggedUser.uid,
+              email: loggedUser.email || 'demo@urbanmix.com',
+              fullName: loggedUser.displayName || 'Demo User',
+              profileImageUrl: loggedUser.photoURL || '',
+              role: 'admin',
+              isDev: true,
+              authProvider: 'email',
+            };
+            await saveUser(userLoadedData);
+          }
+          
           setUserData(userLoadedData);
-          // LogRocket.identify(loggedUser.uid, {
-          //   name: `${userData?.fullName}`,
-          //   email: `${userData?.email}`,
-          //
-          //   isAdmin: `${userData?.isAdmin}`,
-          //   isDev: `${userData?.isDev}`,
-          // });
+        } catch (error) {
+          console.error('Error loading user data:', error);
+          // In mock mode, create a default user
+          if (USE_MOCK_DATA) {
+            const mockUserData: UserData = {
+              id: loggedUser.uid,
+              email: loggedUser.email || 'demo@urbanmix.com',
+              fullName: loggedUser.displayName || 'Demo User',
+              profileImageUrl: loggedUser.photoURL || '',
+              role: 'admin',
+              isDev: true,
+              authProvider: 'email',
+            };
+            setUserData(mockUserData);
+          }
+        } finally {
           setIsLoading(false);
         }
       } else {
         setUserData(null);
       }
     });
-  }, [auth, userData]);
+  }, [auth]);
 
   useEffect(() => {
     if (!userData) {

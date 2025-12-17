@@ -228,7 +228,7 @@ export function UnitInspectionModalContent({
         scheduledDate: realDate,
         address: projectAddress,
       }).then((data) => {
-        if (data.success !== true) {
+        if (data && data.success !== true) {
           showAlert('Failed to email inspector!', 'error');
         }
       });

@@ -6,11 +6,24 @@ import { Loader } from '@/components/Loader/Loader';
 import { useAuth } from '@/shared/context/AuthProvider';
 import { PrivateLayout } from '@/layouts/PrivateLayout';
 
+// Check if we should bypass authentication for demo
+const BYPASS_AUTH = import.meta.env.VITE_BYPASS_AUTH === 'true';
+
 export default function PrivateRoutes() {
   const { user, userData, allowedProjectIds } = useAuth();
   const { projectId } = useParams();
   const location = useLocation();
 
+  // Bypass authentication in demo mode
+  if (BYPASS_AUTH) {
+    return (
+      <PrivateLayout>
+        <Outlet />
+      </PrivateLayout>
+    );
+  }
+
+  // Original authentication logic
   if (isMobile) {
     return <Navigate to="/block-mobile-usage" />;
   }
