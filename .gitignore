@@ -27,7 +27,7 @@ dist-ssr
 .env.sentry-build-plugin
 /copy_file.cjs
 
-# Environment files
-.env
-.env.*
-functions/.env
+# Environment files - commented out per user request to commit .env files
+# .env
+# .env.*
+# functions/.env
